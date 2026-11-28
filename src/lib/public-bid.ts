@@ -83,8 +83,60 @@ function dropAgencyFromTitle(title: string, agency: string | null | undefined): 
   return /^(is|are|seeks|seeking|requests|invites|will|has|needs)\b/i.test(rest) ? `The agency ${rest}` : rest;
 }
 
+const PLACE_WORDS = "[A-Z][A-Za-z.'’-]*(?:\\s+[A-Z][A-Za-z.'’-]*){0,3}";
+const GOV_WORD = "(?:City|Town|Village|Borough|Township|County)";
+const NOT_A_PLACE = /^(?:the|board|of|school|schools|public|government|commissioners|commission|district|county|city|town)$/i;
+
+/**
+ * The town or county a local buyer is named for, read from the agency however it is written
+ * ("City of Joliet", "Duluth, City Of", "Hanover County", "County of Surry") and from the job's
+ * location ("Joliet, IL"). Lower-case, without "City of" or "County". PURE.
+ */
+export function buyerPlaceNames(agency: string | null | undefined, location?: string | null): string[] {
+  const a = String(agency ?? "").trim();
+  const stateNames = Object.values(STATE_NAMES).map((st) => st.toLowerCase());
+  const names = new Set<string>();
+  const add = (v: string | undefined) => {
+    const n = String(v ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (n.length >= 3 && !NOT_A_PLACE.test(n) && !stateNames.includes(n)) names.add(n);
+  };
+  add(a.match(new RegExp(`\\b${GOV_WORD}\\s+[Oo]f\\s+(${PLACE_WORDS})`))?.[1]);
+  add(a.match(new RegExp(`^(${PLACE_WORDS}),\\s*${GOV_WORD}\\s+[Oo]f\\b`))?.[1]);
+  const county = a.match(/((?:[A-Z][A-Za-z.'’-]*\s+){1,3})(?:County|Township|Parish)\b/);
+  if (county) {
+    const words = county[1]!.trim().split(/\s+/);
+    while (words.length && NOT_A_PLACE.test(words[0]!)) words.shift();
+    if (words.length) add(words.join(" "));
+  }
+  const first = String(location ?? "").split(",")[0]!.trim();
+  if (first && !/\d/.test(first) && first.split(/\s+/).length <= 4) {
+    add(first.replace(new RegExp(`^${GOV_WORD}\\s+of\\s+`, "i"), "").replace(/\s+(?:County|Township|Parish)$/i, ""));
+  }
+  return [...names];
+}
+
+/**
+ * A local government's own name taken out of a title (owner 2026-11-28, "yes"): "City of Joliet
+ * Armed & Unarmed Security Services" named the buyer on a page that describes it as "An Illinois
+ * city or town". Only the government forms are removed ("City of Joliet", "Hanover County's"); a
+ * bare place name stays, because the page shows the town anyway and it is often part of the job's
+ * name. PURE.
+ */
+export function dropLocalGovernmentFromTitle(title: string, agency: string | null | undefined, location?: string | null): string {
+  let t = title;
+  const states = Object.values(STATE_NAMES).map(escapeRe).join("|");
+  const tail = `(?:['’]s)?(?:,\\s*(?:${states}|[A-Z]{2})\\b)?`;
+  for (const name of buyerPlaceNames(agency, location)) {
+    const n = escapeRe(name).replace(/ /g, "\\s+");
+    t = t
+      .replace(new RegExp(`(?:\\bthe\\s+)?\\b${GOV_WORD}\\s+of\\s+${n}\\b${tail}`, "gi"), " ")
+      .replace(new RegExp(`(?:\\bthe\\s+)?\\b${n}\\s+(?:County|Township|Parish)\\b(?:\\s+(?:Government|Board\\s+of\\s+(?:Commissioners|Supervisors)|Public\\s+Schools|School\\s+District))?${tail}`, "gi"), " ");
+  }
+  return t.replace(/\s{2,}/g, " ").replace(/\s+([,:;])/g, "$1").trim();
+}
+
 /** A title without the agency's own numbers or name: "IFB-26-27-020 Street Resurfacing" → "Street Resurfacing". */
-export function publicTitle(title: string | null | undefined, agency?: string | null, ids?: string | null): string {
+export function publicTitle(title: string | null | undefined, agency?: string | null, ids?: string | null, location?: string | null): string {
   const original = String(title ?? "").replace(/\s+/g, " ").trim();
   let t = stripAgencyNumbers(original, ids);
   // Codes at the end: ", Project No. 2027-01", "(IFB 2027-005)", ", RFQ 704022".
@@ -99,9 +151,19 @@ export function publicTitle(title: string | null | undefined, agency?: string | 
     afterKeyword = KEYWORD.test(tokens[i]!.replace(/[,:;]+$/, ""));
     i++;
   }
-  t = dropAgencyFromTitle(tokens.slice(i).join(" "), agency).replace(/^[\s,:;–-]+/, "").replace(/[\s,:;(–-]+$/, "").trim();
+  const tidy = (v: string) => v.replace(/^(?:['’]s\b)?[\s,:;–-]+/, "").replace(/[\s,:;(–-]+$/, "").replace(/\s+(?:for|at|in|of|by|with)(?:\s+the)?$/i, "").trim();
+  const joined = tokens.slice(i).join(" ");
+  const beforePlace = tidy(dropAgencyFromTitle(joined, agency));
+  // The government form first ("Town of Herndon's"), so its possessive goes with it.
+  const stripped = tidy(dropAgencyFromTitle(dropLocalGovernmentFromTitle(joined, agency, location), agency));
+  // A title that is a sentence about the buyer keeps a subject ("The agency is seeking…").
+  const afterPlace = /^(is|are|seeks|seeking|requests|invites|will|has|needs)\b/i.test(stripped) ? `The agency ${stripped}` : stripped;
+  // Keep the masked title when a real job name is left ("HVAC"); otherwise leave the title as it was.
+  const placeMasked = afterPlace !== beforePlace && /[A-Za-z]{3,}/.test(afterPlace);
+  t = placeMasked ? afterPlace : beforePlace;
   // A named school identifies the buyer as surely as the district's name does.
   t = t.replace(/\b(?:[A-Z][\w.'’-]*\s+){1,3}(Elementary|Middle|High|Primary|Intermediate|Junior High) School\b/g, "$1 School");
+  if (t.length < 8 && placeMasked) return t.charAt(0).toUpperCase() + t.slice(1);
   if (t.length < 8) return original.length >= 8 && !/\d{3,}/.test(original) ? original : "Public bid";
   return t.charAt(0).toUpperCase() + t.slice(1);
 }

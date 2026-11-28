@@ -175,7 +175,7 @@ async function loadSimilar(id: number, state: string | null, naics: string | nul
       if (!title || seen.has(key)) continue;
       seen.add(key);
       // Owner 2026-11-18 ("no more freebies"): the buyer is described, not named, and the agency's numbers are out of the title.
-      out.push({ id: Number(r.id), title: publicTitle(title, r.agency ? String(r.agency) : null), agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date).toISOString() : null });
+      out.push({ id: Number(r.id), title: publicTitle(title, r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null), agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date).toISOString() : null });
       if (out.length === SIMILAR_BIDS_LIMIT) break;
     }
     return out;
@@ -269,7 +269,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         // Owner 2026-11-18 ("we need to make it for all visitors, no more freebies"): the public page
         // describes the buyer and never names it, and the title carries none of the agency's numbers.
         // getBid gives a paying member the real ones.
-        title: publicTitle(String(r.title ?? ""), agency, r.solicitation_number ? String(r.solicitation_number) : null),
+        title: publicTitle(String(r.title ?? ""), agency, r.solicitation_number ? String(r.solicitation_number) : null, r.location ? String(r.location) : null),
         agency: publicAgency(agency, code ? (STATE_CODE_TO_NAME[code] ?? null) : null, r.source ? String(r.source) : null),
         // The free page's data is readable in the browser: the agency's numbers and the "where the
         // documents are" notes are removed here, on the server (owner 2026-11-12).

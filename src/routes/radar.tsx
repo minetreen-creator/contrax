@@ -955,7 +955,7 @@ export const runRadarScan = createServerFn({ method: "POST" })
             // paid access the buyer is described, not named, and the agency's own numbers are out
             // of the title (src/lib/public-bid.ts). Sorting and state buckets were settled above.
             const cardState = resolveBidState(card.location, card.agency);
-            card.title = publicTitle(card.title, card.agency);
+            card.title = publicTitle(card.title, card.agency, null, card.location);
             card.agency = publicAgency(card.agency, cardState ? (STATE_CODE_TO_NAME[cardState] ?? null) : null);
           }
         }

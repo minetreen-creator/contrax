@@ -50,7 +50,7 @@ function toBid(r: any, local: boolean): OpenToAllBid | null {
     id,
     // Owner 2026-11-18 ("no more freebies"): the buyer is described, not named (src/lib/public-bid.ts).
     // These are federal bids with no set-aside.
-    title: publicTitle(title, r.agency ? String(r.agency) : null).slice(0, 200),
+    title: publicTitle(title, r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null).slice(0, 200),
     agency: publicAgency(r.agency ? String(r.agency) : null, null, "sam"),
     place: r.location ? String(r.location).slice(0, 80) : null,
     due_date: iso(r.due_date),

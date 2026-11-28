@@ -26,6 +26,7 @@ import {
 } from "~/lib/contract-map";
 import { getEverydaySample, type EverydaySampleBid } from "~/lib/sample-bids";
 import { BIG_NUMBER_CTA, BIG_NUMBER_NO_COUNT, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_PROOF, BIG_NUMBER_REST, BIG_NUMBER_ROWS, BIG_NUMBER_SEARCH_TEXT, BIG_NUMBER_SUB, bigNumber, dueShort } from "~/lib/home-big-number";
+import { YEARLY_ALSO_TEXT } from "~/lib/unlock-plan-choice";
 import { MAX_PROOF, maxProofStillCurrent } from "~/lib/max-proof";
 
 // ── Server Functions ──────────────────────────────────────────────────────────
@@ -478,7 +479,7 @@ function HomeBigNumber({ sample = [], openTotal }: { sample?: EverydaySampleBid[
           {BIG_NUMBER_CTA} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </a>
         <p className="mt-3 text-sm font-semibold text-amber-300">{BIG_NUMBER_PROOF}</p>
-        <p className="mt-1 text-sm text-slate-300">{BIG_NUMBER_PRICE_NOTE}</p>
+        <p className="mt-1 text-sm text-slate-300">{BIG_NUMBER_PRICE_NOTE} {YEARLY_ALSO_TEXT}</p>
       </div>
       {rows.length > 0 ? (
         <div className="mx-auto mt-8 max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-white text-left text-slate-900 shadow-2xl">

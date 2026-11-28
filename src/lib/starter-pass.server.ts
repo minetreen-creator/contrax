@@ -27,6 +27,7 @@ import { passContinueTrialEnd,
   renewalReminderEmail,
   RENEWAL_REMIND_DAYS,
   STARTER_MONTHLY_FLAG,
+  planBoughtOwnerAlert,
   starterMonthlyConfirmationEmail,
   starterMonthlyOwnerAlert,
   starterNextChargeAt,
@@ -116,7 +117,7 @@ export async function ensureStarterPassColumns(): Promise<void> {
 
 export async function recordCheckoutPass(
   userId: number,
-  session: { metadata?: Record<string, string> | null; mode?: string | null; created: number },
+  session: { id?: string | null; metadata?: Record<string, string> | null; mode?: string | null; created: number; amount_total?: number | null },
 ): Promise<void> {
   await ensureStarterPassColumns();
   if (session.metadata?.[STARTER_PASS_FLAG] === "true") {
@@ -151,6 +152,32 @@ export async function recordCheckoutPass(
     }
   } else if (session.mode === "subscription") {
     await sql()`UPDATE users SET starter_pass_ends_at = NULL WHERE id = ${userId}`;
+    await alertOwnerOfPlan(userId, session);
+  }
+}
+
+/**
+ * Every other paid plan (yearly Starter, higher tiers) tells the owner too (owner 2026-11-28: "I also
+ * wasnt notified someone bought a plan"). The webhook and /post-checkout both land here, so the
+ * checkout's id is claimed once in plan_purchase_alerts and only that call alerts. Never throws.
+ */
+async function alertOwnerOfPlan(
+  userId: number,
+  session: { id?: string | null; metadata?: Record<string, string> | null; amount_total?: number | null },
+): Promise<void> {
+  try {
+    if (!session.id) return;
+    await sql()`CREATE TABLE IF NOT EXISTS plan_purchase_alerts (session_id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+    const claimed = (await sql()`INSERT INTO plan_purchase_alerts (session_id) VALUES (${session.id}) ON CONFLICT DO NOTHING RETURNING session_id`) as unknown[];
+    if (!claimed.length) return;
+    const who = (await sql()`SELECT email FROM users WHERE id = ${userId}`) as { email: string | null }[];
+    await sendOwnerAlert(planBoughtOwnerAlert(who[0]?.email ?? null, {
+      tier: session.metadata?.plan_tier,
+      interval: session.metadata?.billing_interval,
+      amountCents: session.amount_total,
+    }));
+  } catch (e) {
+    console.error("[starter-pass] plan purchase alert failed:", (e as Error).message);
   }
 }
 

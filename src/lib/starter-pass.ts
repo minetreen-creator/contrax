@@ -423,3 +423,34 @@ export function starterMonthlyOwnerAlert(buyerEmail: string | null, nextChargeAt
     },
   };
 }
+
+/**
+ * Any other paid plan (owner 2026-11-28: a yearly Starter sold at 1 AM and nothing told him). The pass
+ * and the monthly Starter had alerts; a yearly plan or a higher tier fell through with none. PURE.
+ */
+export function planBoughtOwnerAlert(
+  buyerEmail: string | null,
+  plan: { tier?: string | null; interval?: string | null; amountCents?: number | null },
+): { subject: string; text: string; push: { title: string; body: string; tag: string; url: string } } {
+  const who = buyerEmail?.trim() || "(no email on the checkout)";
+  const tier = String(plan.tier || "plan").replace(/^./, (c) => c.toUpperCase());
+  const every = plan.interval === "year" ? "yearly" : plan.interval === "month" ? "monthly" : "";
+  const cents = Number(plan.amountCents);
+  const paid = Number.isFinite(cents) && cents > 0 ? `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}` : "";
+  const what = [tier, every].filter(Boolean).join(" ");
+  const headline = paid ? `New ${what}: ${paid}` : `New ${what}`;
+  return {
+    subject: `💰 ${headline}: ${who}`,
+    text: [
+      `Someone just bought ${what}${paid ? ` for ${paid}` : ""}.`,
+      `Buyer: ${who}`,
+      "Live view: https://www.contrax.company/admin/live",
+    ].join("\n\n"),
+    push: {
+      title: `💰 ${headline}`,
+      body: `${who} just bought ${what}${paid ? ` for ${paid}` : ""}.`,
+      tag: `plan-${who}`.slice(0, 64),
+      url: "/admin/live",
+    },
+  };
+}

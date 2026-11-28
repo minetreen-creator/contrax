@@ -18,3 +18,12 @@ export function unlockButtonLabel(interval: UnlockInterval): string {
     ? `Continue to secure checkout: $${STARTER_ANNUAL_PRICE} for the year`
     : `Continue to secure checkout: $${STARTER_FIRST_MONTH_PRICE} a month`;
 }
+
+/**
+ * The yearly price beside the $9 buttons (owner 2026-11-28, "2"): yearly was only named inside the
+ * unlock box. Where a button opens that box the line is text; where a button goes straight to
+ * checkout it is a link to the yearly checkout.
+ */
+export const YEARLY_ALSO_TEXT = `Or $${STARTER_ANNUAL_PRICE} a year: two months free.`;
+export const YEARLY_ALSO_PICK = `Or $${STARTER_ANNUAL_PRICE} a year, two months free. You pick at the next step.`;
+export const YEARLY_ALSO_LINK = `Or pay $${STARTER_ANNUAL_PRICE} for the year: two months free`;

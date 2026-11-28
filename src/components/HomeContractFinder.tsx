@@ -20,6 +20,7 @@ import { redirectToCheckout } from "~/lib/checkout";
 import { ADDRESS_TIP, ADDRESS_TIP_ES, isKnownTrade, looksLikeAddress, notATradeLine } from "~/lib/trade-input";
 import { splitTradeAndPlace } from "~/lib/trade-place";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+import { YearlyOption } from "~/components/YearlyOption";
 
 const STATES = [...US_PLACES].sort((a, b) =>
   (STATE_NAMES[a] ?? a).localeCompare(STATE_NAMES[b] ?? b),
@@ -560,6 +561,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                     >
                       See all {result.total} for ${STARTER_FIRST_MONTH_PRICE} a month →
                     </a>
+                    <YearlyOption where="home_results" className="mt-3" />
                     <CheckoutTrust tone="dark" className="mt-2" />
                     <p className="mt-3 text-sm text-slate-300">
                       Not ready?{" "}

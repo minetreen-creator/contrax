@@ -21,6 +21,7 @@ import { typicalRangeText } from "~/lib/area-awards";
 import { deriveWinnerPrice } from "~/lib/winner-price";
 import type { FPDSIntel } from "~/lib/fpds";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+import { YEARLY_ALSO_PICK } from "~/lib/unlock-plan-choice";
 import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, BID_TOP_BUTTON_LEAD, bidTopLockLine } from "~/lib/bid-top-offer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { STARTER_PASS_CONTINUE_PRICE } from "~/lib/starter-pass";
@@ -673,7 +674,8 @@ function BidDetailPage() {
                       </span>
                       <span aria-hidden="true">→</span>
                     </a>
-                    <p className="mt-2 text-xs text-slate-300">{BID_TOP_ALSO}</p>
+                    <p className="mt-2 text-sm font-semibold text-amber-200">{YEARLY_ALSO_PICK}</p>
+                    <p className="mt-1 text-xs text-slate-300">{BID_TOP_ALSO}</p>
                   </div>
                 )}
               </div>
@@ -1038,6 +1040,7 @@ function NoticeLock({ bidId, signedIn, isNew = false, pass, onUnlock }: { bidId:
       >
         {pass ? `Open this bid + every new one: $${STARTER_FIRST_MONTH_PRICE} a month` : `Open this bid with Starter: $${STARTER_PASS_CONTINUE_PRICE}/month`}
       </a>
+      <p className="mt-2 text-sm text-amber-200">{YEARLY_ALSO_PICK}</p>
     </div>
   );
 }

@@ -13,6 +13,7 @@
  * verified live homepage hero). No "unlimited" claims anywhere.
  */
 import { biddableFirst } from "~/lib/biddable-first";
+import { AskChatGpt } from "~/components/AskChatGpt";
 import { publicAgency, publicPlace, publicTitle, scrubAgencyName } from "~/lib/public-bid";
 import { agencyCardLabel, jobSummary, publicJobText, valueLabel } from "~/lib/bid-job-summary";
 import { displayTitle } from "~/lib/bid-title";
@@ -698,6 +699,9 @@ export function SeoLanding(props: {
           <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <SeoFooterLinks />
           </nav>
+          <div className="mt-5">
+            <AskChatGpt where="landing_footer" tone="dark" />
+          </div>
           <p className="mt-6 text-xs text-gray-500">
             &copy; {new Date().getFullYear()} Contrax LLC. All rights reserved.
           </p>

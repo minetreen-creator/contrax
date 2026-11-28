@@ -18,6 +18,7 @@ import { BRAND_MESSAGE, BRAND_STEPS } from "~/lib/brand-message";
 import { BID_PREP_DELIVERY, BID_PREP_INCLUDES, BID_PREP_MIN_DAYS, BID_PREP_NO_PROMISE, BID_PREP_PRICE, BID_PREP_YOU_PROVIDE } from "~/lib/bid-prep";
 import { STARTER_PASS_ANCHOR, STARTER_PASS_NOTE } from "~/lib/starter-pass";
 import { SiteHeader } from "~/components/SiteHeader";
+import { AskChatGpt } from "~/components/AskChatGpt";
 import { PUBLIC_OPEN_BIDS_WHERE } from "~/lib/open-count";
 import {
   buildContractMap,
@@ -821,6 +822,9 @@ export function Footer() {
             <a key={link.href} href={link.href} className={linkClass}>{link.label}</a>
           ))}
         </nav>
+        <div className="border-t border-[#dde3ec] py-4 dark:border-[#24334f]">
+          <AskChatGpt where="home_footer" />
+        </div>
         <div className="flex flex-col gap-4 border-t border-[#dde3ec] pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#24334f]">
           <span>&copy; {new Date().getFullYear()} Contrax LLC</span>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-1">

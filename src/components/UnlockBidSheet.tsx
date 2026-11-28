@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { displayTitle } from "~/lib/bid-title";
 import { redirectToCheckout } from "~/lib/checkout";
 import { rememberCheckoutBid } from "~/lib/checkout-resume";
-import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { trackEvent } from "~/lib/track";
 import { CheckoutTrust } from "~/components/CheckoutTrust";
+import { UNLOCK_PLANS, unlockButtonLabel, type UnlockInterval } from "~/lib/unlock-plan-choice";
 
 /**
  * The bid-page $5 confirm step (owner 2026-11-08, "yes 2"): 4 of the day's 6 Stripe checkouts came
@@ -35,6 +35,8 @@ function dueLine(due: string | null | undefined): string | null {
 
 export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: UnlockBidSummary | null; onClose: () => void }) {
   const [opening, setOpening] = useState(false);
+  // Owner 2026-11-28: monthly or yearly, chosen here. Monthly is the default.
+  const [interval, setIntervalChoice] = useState<UnlockInterval>("month");
   useEffect(() => {
     trackEvent("bid_lock_sheet_shown", String(bidId));
     const onKey = (e: KeyboardEvent) => {
@@ -49,11 +51,12 @@ export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: U
     if (opening) return;
     setOpening(true);
     trackEvent("bid_lock_sheet_continue", String(bidId));
+    trackEvent("bid_lock_sheet_plan", interval);
     // Sent at once: the browser leaves for Stripe a moment later, and on iPhones the queued event
     // was lost (seen 2026-11-18: a buyer's "shown" and checkout were recorded, the tap between was not).
     flushTracking();
     rememberCheckoutBid(bidId);
-    redirectToCheckout("starter").finally(() => setOpening(false));
+    redirectToCheckout("starter", interval === "year" ? { interval: "year" } : undefined).finally(() => setOpening(false));
   };
 
   return (
@@ -61,7 +64,7 @@ export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: U
       <div className="w-full max-w-md rounded-t-2xl bg-white p-5 text-slate-900 shadow-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <p id="unlock-bid-title" className="text-lg font-extrabold leading-tight">
-            Unlock this bid for ${STARTER_FIRST_MONTH_PRICE} a month
+            Unlock this bid with Starter
           </p>
           <button type="button" onClick={onClose} aria-label="Close" className="px-1 text-xl leading-none text-slate-400 hover:text-slate-600">
             ✕
@@ -84,11 +87,29 @@ export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: U
           <li>✓ Every other locked bid on Contrax, open</li>
         </ul>
 
-        <div className="mt-4 rounded-xl bg-amber-50 px-3 py-2.5 text-center">
-          <p className="text-base font-extrabold text-slate-900">${STARTER_FIRST_MONTH_PRICE} a month. Cancel anytime.</p>
-          <p className="mt-1 text-sm text-slate-700">{STARTER_PASS_ANCHOR}</p>
-          <p className="mt-0.5 text-xs text-slate-600">On day 30 it simply ends. We email you once before; do nothing and you&apos;re never charged again.</p>
+        {/* Owner 2026-11-28: two ways to pay. This box used to say the plan "simply ends" on day 30,
+            which was the old one-time pass; Starter renews, and both lines now say so. */}
+        <div className="mt-4 grid gap-2" role="radiogroup" aria-label="How to pay">
+          {UNLOCK_PLANS.map((p) => (
+            <button
+              key={p.interval}
+              type="button"
+              role="radio"
+              aria-checked={interval === p.interval}
+              onClick={() => setIntervalChoice(p.interval)}
+              className={`flex items-start gap-3 rounded-xl border-2 px-3 py-2.5 text-left ${interval === p.interval ? "border-amber-400 bg-amber-50" : "border-slate-200 bg-white hover:border-slate-300"}`}
+            >
+              <span aria-hidden="true" className={`mt-1 h-4 w-4 shrink-0 rounded-full border-2 ${interval === p.interval ? "border-amber-500 bg-amber-400" : "border-slate-300 bg-white"}`} />
+              <span>
+                <span className="block text-base font-extrabold text-slate-900">
+                  {p.label}: {p.price}
+                </span>
+                <span className="block text-xs text-slate-600">{p.detail}</span>
+              </span>
+            </button>
+          ))}
         </div>
+        <p className="mt-2 text-center text-sm text-slate-700">{STARTER_PASS_ANCHOR}</p>
 
         <button
           type="button"
@@ -96,7 +117,7 @@ export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: U
           disabled={opening}
           className="mt-4 w-full rounded-xl bg-amber-400 px-4 py-3 text-base font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
         >
-          {opening ? "Opening secure checkout…" : `Continue to secure checkout: $${STARTER_FIRST_MONTH_PRICE} a month`}
+          {opening ? "Opening secure checkout…" : unlockButtonLabel(interval)}
         </button>
         <CheckoutTrust className="mt-2 text-center" />
         <p className="mt-1 text-center text-xs text-slate-500">You&apos;ll come right back to this bid.</p>

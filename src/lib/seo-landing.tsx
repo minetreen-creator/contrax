@@ -290,7 +290,7 @@ export function pickRegionBids(rows: { id: unknown; title: unknown; agency: unkn
     const key = title.toLowerCase();
     if (!title || seen.has(key)) continue;
     seen.add(key);
-    out.push({ id: Number(r.id), title: publicTitle(title, r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null), agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date as string).toISOString() : null });
+    out.push({ id: Number(r.id), title: publicTitle(title, r.agency ? String(r.agency) : null), agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date as string).toISOString() : null });
     if (out.length === REGION_RECENT_BIDS) break;
   }
   return out;

@@ -9,6 +9,8 @@ export const BIG_NUMBER_NO_COUNT = "Government jobs open for bids, in every stat
 export const BIG_NUMBER_SUB = "City, county, school, state and federal work. Search it by your trade and state.";
 export const BIG_NUMBER_CTA = "Search open bids";
 export const BIG_NUMBER_PRICE_NOTE = "Starter is $9 a month, cancel anytime.";
+/** Owner 2026-11-28: true as of that day (monthly members, and the first yearly one). No count is shown. */
+export const BIG_NUMBER_PROOF = "Contractors are signing up monthly and yearly.";
 export const BIG_NUMBER_SEARCH_TEXT = "Open bids by trade and state";
 export const BIG_NUMBER_ROWS = 3;
 

@@ -53,3 +53,11 @@ test("a job that is only the design phase is not shown as hands-on work", () => 
   expect(bidIsServiceJob("Chiller Replacement for Health Department-Norman Location")).toBe(true);
   expect(bidIsServiceJob("Design Center Roof Replacement")).toBe(true);
 });
+
+test("the sign-up line sits under the gold button, above the price, and gives no count", () => {
+  const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+  const lib = readFileSync(new URL("./home-big-number.ts", import.meta.url), "utf8");
+  expect(lib).toContain('export const BIG_NUMBER_PROOF = "Contractors are signing up monthly and yearly.";');
+  expect(home.indexOf("{BIG_NUMBER_CTA}")).toBeLessThan(home.indexOf("{BIG_NUMBER_PROOF}"));
+  expect(home.indexOf("{BIG_NUMBER_PROOF}")).toBeLessThan(home.indexOf("{BIG_NUMBER_PRICE_NOTE}"));
+});

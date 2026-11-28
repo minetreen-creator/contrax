@@ -68,7 +68,7 @@ export const getSdvosbSample = createServerFn({ method: "GET" }).handler(
       return picked.slice(0, 5).map((r) => ({
         id: Number(r.id),
         // Owner 2026-11-18 ("no more freebies"): the buyer is described, not named (src/lib/public-bid.ts).
-        title: publicTitle(fixTitleTypos(cleanBidTitle(String(r.title ?? "")).title), r.agency ? String(r.agency) : null),
+        title: publicTitle(fixTitleTypos(cleanBidTitle(String(r.title ?? "")).title), r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null),
         agency: publicAgency(r.agency ? String(r.agency) : null, sampleStateName(r)),
         location: displayLocation(r.location),
         due_date: r.due_date ? String(r.due_date) : null,
@@ -196,7 +196,7 @@ export const getEverydaySample = createServerFn({ method: "GET" }).handler(
         return {
           id: Number(r.id),
           // Owner 2026-11-18 ("no more freebies"): the buyer is described, not named (src/lib/public-bid.ts).
-          title: publicTitle(fixTitleTypos(cleanBidTitle(String(r.title ?? "")).title), r.agency ? String(r.agency) : null),
+          title: publicTitle(fixTitleTypos(cleanBidTitle(String(r.title ?? "")).title), r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null),
           agency: publicAgency(r.agency ? String(r.agency) : null, sampleStateName(r), r.source ? String(r.source) : null),
           location: displayLocation(r.location),
           due_date: r.due_date ? String(r.due_date) : null,

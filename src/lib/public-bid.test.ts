@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { agencyKind, publicAgency, publicTitle, scrubAgencyName } from "./public-bid";
+import { agencyKind, buyerPlaceNames, publicAgency, publicTitle, scrubAgencyName } from "./public-bid";
 
 describe("what a bid shows without a pass (owner 2026-11-18: no more freebies)", () => {
   test("the buyer is described, never named", () => {
@@ -27,7 +27,7 @@ describe("what a bid shows without a pass (owner 2026-11-18: no more freebies)",
     expect(publicTitle("Bid 4001-091626 High Point Transit System Sewer Line CIPP Rehabilitation")).toBe("High Point Transit System Sewer Line CIPP Rehabilitation");
     expect(publicTitle("#2026-30 Concrete Maintenance")).toBe("Concrete Maintenance");
     expect(publicTitle("BL162-26, Emergency Repair Services for Water and Sewer Mains on an Annual Contract")).toBe("Emergency Repair Services for Water and Sewer Mains on an Annual Contract");
-    expect(publicTitle("RFP2027-01 - HVAC City of Duluth", "Duluth, City Of")).toBe("HVAC City of Duluth");
+    expect(publicTitle("RFP2027-01 - HVAC City of Duluth", "Duluth, City Of")).toBe("HVAC");
     expect(publicTitle("047-26 Water Department Bathroom Renovation")).toBe("Water Department Bathroom Renovation");
     expect(publicTitle("ITB No. 26-3026-11JL - Westwood Sewer Improvements Phase 1")).toBe("Westwood Sewer Improvements Phase 1");
     expect(publicTitle("RFQ 704022: Construction of the Dulles West Boulevard")).toBe("Construction of the Dulles West Boulevard");
@@ -62,5 +62,18 @@ describe("what a bid shows without a pass (owner 2026-11-18: no more freebies)",
     expect(read("../routes/radar.tsx")).toContain("card.agency = publicAgency(card.agency,");
     expect(read("./sample-bids.ts")).toContain("agency: publicAgency(");
     expect(read("./open-to-all.ts")).toContain("agency: publicAgency(");
+  });
+  test("a local government's name comes out of the title, by agency or by location (owner 2026-11-28)", () => {
+    expect(publicTitle("City of Joliet Armed & Unarmed Security Services", "City of Joliet, Illinois")).toBe("Armed & Unarmed Security Services");
+    expect(publicTitle("City of Joliet Armed & Unarmed Security Services", "Illinois Purchasing Group (BidNet Direct)", null, "Joliet, IL")).toBe("Armed & Unarmed Security Services");
+    expect(publicTitle("Hanover County Temporary Janitorial Services", "Hanover County", null, "Hanover County, VA")).toBe("Temporary Janitorial Services");
+    expect(publicTitle("IFB #2027-02 Surry County Industrial Park Water System", "County of Surry")).toBe("Industrial Park Water System");
+    expect(publicTitle("Town of Herndon's Chestnut Grove Cemetery Development Project", "Town of Herndon")).toBe("Chestnut Grove Cemetery Development Project");
+    // A bare place name stays: the page shows the town anyway, and it is often part of the job's name.
+    expect(publicTitle("Joliet Junction Trail Resurfacing", "City of Joliet")).toBe("Joliet Junction Trail Resurfacing");
+    // No local government in the agency or location: nothing changes.
+    expect(publicTitle("City of Light Festival Electrical Services", "Department of General Services", null, "Virginia")).toBe("City of Light Festival Electrical Services");
+    expect(buyerPlaceNames("Duluth, City Of")).toEqual(["duluth"]);
+    expect(buyerPlaceNames("Lancaster County School District", "South Carolina")).toEqual(["lancaster"]);
   });
 });

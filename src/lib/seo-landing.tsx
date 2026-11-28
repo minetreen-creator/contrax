@@ -148,7 +148,7 @@ export function mapSeoBid(r: any): SeoBid {
     id: Number(r.id),
     // Owner 2026-11-18 ("no more freebies"): the buyer is described, not named, and the agency's
     // own numbers are out of the title (src/lib/public-bid.ts). Members see the real ones on the bid page.
-    title: publicTitle(String(r.title ?? ""), r.agency ? String(r.agency) : null, r.solicitation_number ? String(r.solicitation_number) : null),
+    title: publicTitle(String(r.title ?? ""), r.agency ? String(r.agency) : null, r.solicitation_number ? String(r.solicitation_number) : null, r.location ? String(r.location) : null),
     agency: publicAgency(r.agency ? String(r.agency) : null, seoBidStateName(r), r.source ? String(r.source) : null),
     // Public pages: no agency numbers, no "where the documents are" notes (src/lib/bid-job-summary.ts).
     description: publicJobText(r.description ? String(r.description) : null, r.solicitation_number ? String(r.solicitation_number) : null),
@@ -290,7 +290,7 @@ export function pickRegionBids(rows: { id: unknown; title: unknown; agency: unkn
     const key = title.toLowerCase();
     if (!title || seen.has(key)) continue;
     seen.add(key);
-    out.push({ id: Number(r.id), title: publicTitle(title, r.agency ? String(r.agency) : null), agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date as string).toISOString() : null });
+    out.push({ id: Number(r.id), title: publicTitle(title, r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null), agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date as string).toISOString() : null });
     if (out.length === REGION_RECENT_BIDS) break;
   }
   return out;

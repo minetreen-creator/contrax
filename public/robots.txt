@@ -1,3 +1,7 @@
+# Reflectionbot collects pages to train AI models and sends no visitors (owner 2026-11-28: "yes").
+User-agent: Reflectionbot
+Disallow: /
+
 User-agent: *
 Allow: /
 

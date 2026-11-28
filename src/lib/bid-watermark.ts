@@ -63,6 +63,11 @@ const DECLARED_CRAWLERS = [
   "googlebot", "google-inspectiontool", "googleother", "adsbot-google", "bingbot", "duckduckbot", "applebot", "yandexbot", "baiduspider",
   "gptbot", "oai-searchbot", "chatgpt-user", "claudebot", "claude-user", "perplexitybot", "amazonbot", "bytespider", "ccbot",
   "ahrefsbot", "semrushbot", "mj12bot", "dotbot", "petalbot", "facebookexternalhit", "meta-externalagent",
+  // Owner 2026-11-28 ("yes"): the first hour of recording who reads the marked pages showed two AI
+  // search indexes behind most of about 20,000 loads a day. They name themselves, so they are
+  // crawlers to count as crawlers, not visits to trace. Reflectionbot (AI training) is not here:
+  // robots.txt turns it away, and a load from it should still be marked and seen.
+  "exasearchbot", "keenablebot",
 ];
 export function isDeclaredCrawler(userAgent: string | null | undefined): boolean {
   const ua = String(userAgent ?? "").toLowerCase();

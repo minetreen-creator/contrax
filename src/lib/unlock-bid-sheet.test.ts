@@ -33,7 +33,8 @@ describe("bid-page $9 confirm step", () => {
     expect(page).toContain("Starter is $${STARTER_PASS_CONTINUE_PRICE}/month. Cancel anytime.");
     expect(page).toContain('await import("~/lib/starter-pass.server")');
     const sheet = readFileSync(new URL("../components/UnlockBidSheet.tsx", import.meta.url), "utf8");
-    expect(sheet).toContain("a month. Cancel anytime.");
+    // Owner 2026-11-28: the price lines moved to ~/lib/unlock-plan-choice (monthly or yearly).
+    expect(sheet).toContain("UNLOCK_PLANS.map(");
     expect(sheet).toContain("rememberCheckoutBid(bidId);");
   });
 

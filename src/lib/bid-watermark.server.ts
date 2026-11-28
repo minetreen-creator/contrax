@@ -16,7 +16,23 @@ async function ensureTable(): Promise<void> {
   // Owner 2026-11-15 ("watermark the pages too"): report pages carry the same mark. bid_id is 0
   // for those rows and `page` holds the address that was served.
   await sql()`ALTER TABLE bid_watermarks ADD COLUMN IF NOT EXISTS page TEXT`;
+  // Owner 2026-11-28 ("1"): about 20,000 marked bid pages a day were being read from a pool of
+  // rotating addresses and the row could not say by whom. Each mark now also keeps the browser
+  // string, the country and the network number of the request. The IP itself is still never kept.
+  await sql()`ALTER TABLE bid_watermarks ADD COLUMN IF NOT EXISTS ua TEXT, ADD COLUMN IF NOT EXISTS country TEXT, ADD COLUMN IF NOT EXISTS asn TEXT`;
   ready = true;
+}
+
+/** Who asked for the page, from the request's own headers: browser string, country, network number. Never throws. */
+async function requestOrigin(): Promise<{ ua: string | null; country: string | null; asn: string | null }> {
+  try {
+    const { getRequest } = await import("@tanstack/react-start/server");
+    const h = getRequest().headers;
+    const clean = (v: string | null, max: number) => (v ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) || null : null);
+    return { ua: clean(h.get("user-agent"), 180), country: clean(h.get("x-vercel-ip-country"), 2), asn: clean(h.get("x-vercel-ip-as-number"), 12) };
+  } catch {
+    return { ua: null, country: null, asn: null };
+  }
 }
 
 /** The browser string of the request being served, or "" when there is none (a job, a test). */
@@ -38,7 +54,8 @@ export async function recordBidWatermark(bidId: number): Promise<string | null> 
     const ip = getRequestContext().ip;
     const ipMd5 = ip ? createHash("md5").update(ip).digest("hex") : null;
     const token = newWatermarkToken();
-    await sql()`INSERT INTO bid_watermarks (token, bid_id, ip_md5) VALUES (${token}, ${bidId}, ${ipMd5}) ON CONFLICT (token) DO NOTHING`;
+    const who = await requestOrigin();
+    await sql()`INSERT INTO bid_watermarks (token, bid_id, ip_md5, ua, country, asn) VALUES (${token}, ${bidId}, ${ipMd5}, ${who.ua}, ${who.country}, ${who.asn}) ON CONFLICT (token) DO NOTHING`;
     return token;
   } catch (e) {
     console.error("[bid-watermark] not recorded:", (e as Error).message);
@@ -56,7 +73,8 @@ export async function recordPageWatermark(page: string): Promise<string | null> 
     const ip = getRequestContext().ip;
     const ipMd5 = ip ? createHash("md5").update(ip).digest("hex") : null;
     const token = newWatermarkToken();
-    await sql()`INSERT INTO bid_watermarks (token, bid_id, ip_md5, page) VALUES (${token}, 0, ${ipMd5}, ${page.slice(0, 200)}) ON CONFLICT (token) DO NOTHING`;
+    const who = await requestOrigin();
+    await sql()`INSERT INTO bid_watermarks (token, bid_id, ip_md5, page, ua, country, asn) VALUES (${token}, 0, ${ipMd5}, ${page.slice(0, 200)}, ${who.ua}, ${who.country}, ${who.asn}) ON CONFLICT (token) DO NOTHING`;
     return token;
   } catch (e) {
     console.error("[bid-watermark] page mark not recorded:", (e as Error).message);

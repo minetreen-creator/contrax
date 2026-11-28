@@ -1974,6 +1974,9 @@ export function serviceTradeMismatch(titleText: string, expansion: TradeExpansio
   if (!serviceTrade) return false;
   if (codes.some((c) => c.startsWith("484")) && /\b(?:lift trucks?|forklifts?|pallet jacks?)\b/.test(titleText)) return true;
   if (codes.includes("561612") && /\bkitchen patrol\b/.test(titleText)) return true;
+  // A patrol boat or car is a vehicle buy, not guard work (owner 2026-11-28: "Class 4 Inshore Patrol
+  // Vessels" showed on the Illinois security guard page).
+  if (codes.includes("561612") && /\bpatrol (?:vessels?|boats?|craft|cars?|vehicles?|aircraft|cutters?|ships?)\b/.test(titleText)) return true;
   // Cooking for a Marine Security Guard detachment is food service (owner 2026-11-09).
   if (codes.includes("561612") && /\b(?:food services?|cooking|catering|meals?)\b/.test(titleText)) return true;
   // A truck for sale or a chassis upfit is a vehicle buy, not hauling work

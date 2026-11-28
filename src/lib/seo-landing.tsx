@@ -693,7 +693,7 @@ export function SeoLanding(props: {
       <footer className="border-t border-gray-800 bg-slate-900 py-10 text-gray-300">
         <div className="mx-auto max-w-6xl px-6">
           <p className="text-sm font-bold text-white">
-            ⬢ Contrax — set-aside intelligence for small federal contractors
+            Contrax: government bids for contractors, from cities, counties, schools, states and federal agencies
           </p>
           <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <SeoFooterLinks />
@@ -1220,7 +1220,7 @@ export function DailyEmailOffer({ tradeLabel, stateName, count }: { tradeLabel: 
         📬 Get new {trade} bids in {stateName} in your inbox at 6 AM
       </p>
       <p className="mt-2 text-sm text-slate-300">
-        {count.toLocaleString("en-US")} are open today and more post every week. Starter emails you each new one in your
+        {count.toLocaleString("en-US")} {count === 1 ? "is" : "are"} open today and more post every week. Starter emails you each new one in your
         trade every weekday morning and opens every official notice.
       </p>
       <a

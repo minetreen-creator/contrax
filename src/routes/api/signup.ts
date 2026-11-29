@@ -12,6 +12,7 @@ import {
 } from "~/lib/rate-limit";
 import { isBot, ensureFunnelEventsTable } from "~/lib/tracking-intake";
 import { normalizeSignupSource } from "~/lib/signup-source";
+import { FREE_DOOR_CLOSED_HREF, FREE_DOOR_CLOSED_NOTE, signupDoorOpen } from "~/lib/signup-door";
 import { newAccountPlan } from "~/lib/trial";
 import {
   extractAttemptTokenFromBody,
@@ -164,6 +165,12 @@ async function handler({ request }: { request: Request }) {
     // the Nonprofit Free entitlement still comes ONLY from
     // nonprofit_applications.status.
     const signupSource = normalizeSignupSource(body.signup_source);
+    // Owner 2026-11-29 ("close it"): no new free accounts. The form only posts a paid plan now
+    // (or the nonprofit application); anything else is refused here too, so the page and the
+    // write path agree (src/lib/signup-door.ts).
+    if (!signupDoorOpen({ plan: typeof body.plan === "string" ? body.plan : null, source: signupSource })) {
+      return Response.json({ error: FREE_DOOR_CLOSED_NOTE, redirect: FREE_DOOR_CLOSED_HREF }, { status: 403 });
+    }
     // Persistent per-visitor id (contrax_vid) rides in the body so the identity
     // backfill can tie this visitor's ENTIRE anonymous funnel to the new account.
     visitorId = (body.visitor_id || "").trim().slice(0, 64) || null;

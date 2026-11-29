@@ -31,3 +31,15 @@ test("an open signup is for a paid plan, and Basic is offered only to a nonprofi
   expect(page).toContain("if (!signupDoorOpen(search)) throw redirect({ href: closedDoorHref(search), statusCode: 302 });");
   expect(page).toContain('PLAN_OPTIONS.filter((opt) => freeAllowed || opt.slug !== "basic")');
 });
+
+test("Google and LinkedIn sign-in and the signup API make no new free account either", () => {
+  for (const f of ["../routes/auth/google/callback.tsx", "../routes/auth/linkedin/callback.tsx"]) {
+    const src = read(f);
+    expect(src).toContain("if (userId === null && !allowNew) throw new Error(FREE_DOOR_CLOSED_ERROR);");
+    expect(src).toContain("allowNew: signupDoorOpen({ next, plan })");
+    expect(src).toContain("throw redirect({ href: FREE_DOOR_CLOSED_HREF });");
+  }
+  const api = read("../routes/api/signup.ts");
+  expect(api).toContain("if (!signupDoorOpen({ plan: typeof body.plan === \"string\" ? body.plan : null, source: signupSource })) {");
+  expect(api).toContain("{ status: 403 }");
+});

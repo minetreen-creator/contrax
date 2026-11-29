@@ -10,6 +10,8 @@ import { SIGNUP_SOURCE_NONPROFIT_APPLY } from "~/lib/signup-source";
  * PURE.
  */
 export const FREE_DOOR_CLOSED_HREF = "/upgrade?plan=starter&from=free";
+/** Thrown by the Google and LinkedIn sign-in handlers when the visitor has no account and is not headed to a paid plan. */
+export const FREE_DOOR_CLOSED_ERROR = "FREE_DOOR_CLOSED";
 export const FREE_DOOR_CLOSED_NOTE = "Free accounts are closed to new signups. Starter opens every bid: $19 a month, or $90 a year.";
 
 export function signupDoorOpen(search: { next?: string | null; plan?: string | null; source?: string | null }): boolean {

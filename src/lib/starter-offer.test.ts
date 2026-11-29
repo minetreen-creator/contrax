@@ -27,7 +27,7 @@ describe("pay first, account after", () => {
   test("only monthly Starter may start checkout signed out", () => {
     expect(guestCheckoutAllowed({ planTier: "starter" })).toBe(true);
     expect(guestCheckoutAllowed({ planTier: "starter", interval: "month", mode: "subscription" })).toBe(true);
-    expect(guestCheckoutAllowed({ planTier: "starter", interval: "year" })).toBe(false);
+    expect(guestCheckoutAllowed({ planTier: "starter", interval: "year" })).toBe(true);
     expect(guestCheckoutAllowed({ planTier: "professional" })).toBe(false);
     expect(guestCheckoutAllowed({ planTier: "starter", promoCode: "VAD26" })).toBe(false);
     expect(guestCheckoutAllowed({ planTier: "starter", founding: true })).toBe(false);

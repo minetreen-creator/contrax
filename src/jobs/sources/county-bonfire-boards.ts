@@ -231,6 +231,10 @@ const BOARDS: Board[] = [
   // 3,131 candidate tenants for the largest cities, counties, districts, transit and colleges; each
   // confirmed by its portal page title.
   { tenant: "wichita", source: "ks_wichita_bonfire", stateName: "Kansas", place: "Wichita", buyer: "City of Wichita, Kansas", idPrefix: "wichitabonfire", location: "Wichita, KS" },
+  // Owner 2026-11-29 ("Find more cities"): each portal answered ContraxBot with its own page title that day
+  // ("Portal — Open Opportunities - City of Olathe, KS", "... - City of Bend"); Olathe listed 5 open.
+  { tenant: "olatheks", source: "ks_olathe_bonfire", stateName: "Kansas", place: "Olathe", buyer: "City of Olathe, Kansas", idPrefix: "olatheksbonfire", location: "Olathe, KS" },
+  { tenant: "bendoregon", source: "or_bend_bonfire", stateName: "Oregon", place: "Bend", buyer: "City of Bend, Oregon", idPrefix: "bendoregonbonfire", location: "Bend, OR" },
   { tenant: "metra", source: "il_metra_bonfire", stateName: "Illinois", place: "Metra", buyer: "Metra (Northeast Illinois Commuter Railroad)", idPrefix: "metrabonfire", location: "Chicago, IL" },
   { tenant: "psta", source: "fl_psta_bonfire", stateName: "Florida", place: "PSTA", buyer: "Pinellas Suncoast Transit Authority", idPrefix: "pstabonfire", location: "Pinellas County, FL" },
   { tenant: "sandysprings", source: "ga_sandy_springs_bonfire", stateName: "Georgia", place: "Sandy Springs", buyer: "City of Sandy Springs, Georgia", idPrefix: "sandyspringsbonfire", location: "Sandy Springs, GA" },

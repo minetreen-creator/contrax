@@ -74,3 +74,34 @@ describe("starter-pass announcement", () => {
     }
   });
 });
+
+describe("starter-year announcement (owner 2026-11-29)", () => {
+  const now = Date.UTC(2026, 10, 29, 16);
+  const day = 24 * 60 * 60 * 1000;
+  test("it goes to free accounts made in the last 30 days, never to anyone who paid", async () => {
+    const { starterYearOfferFits, STARTER_YEAR_ANNOUNCEMENT_KEY } = await import("./announcement-email");
+    expect(STARTER_YEAR_ANNOUNCEMENT_KEY).toBe("starter-year-2026-11");
+    expect(starterYearOfferFits({ email: "a@b.com", created_at: new Date(now - 3 * day) }, now)).toBe(true);
+    expect(starterYearOfferFits({ email: "a@b.com", created_at: new Date(now - 45 * day) }, now)).toBe(false);
+    expect(starterYearOfferFits({ email: "a@b.com", created_at: null }, now)).toBe(false);
+    expect(starterYearOfferFits({ email: "a@b.com", created_at: new Date(now - day), subscription_status: "active" }, now)).toBe(false);
+    expect(starterYearOfferFits({ email: "a@b.com", created_at: new Date(now - day), starter_pass_bought_at: new Date(now - day) }, now)).toBe(false);
+  });
+  test("it states the price, that it renews, how to cancel, and how to unsubscribe", async () => {
+    const { starterYearEmail } = await import("./announcement-email");
+    const m = starterYearEmail("https://www.contrax.company/u/abc");
+    expect(m.subject).toBe("Contrax for a year: $90");
+    expect(m.text).toContain("$90, one payment. It renews each year until you cancel");
+    expect(m.text).toContain("paying by the month is $19");
+    expect(m.text).toContain("www.contrax.company/upgrade?plan=starter&interval=year");
+    expect(m.text).not.toContain("https://www.contrax.company/upgrade");
+    expect(m.text).toContain("Unsubscribe: https://www.contrax.company/u/abc");
+    expect(m.html).toContain("interval=year");
+    expect(m.html).not.toMatch(/two months free|never charged|free trial/i);
+  });
+  test("the plan page opens on yearly when the link asks for it", () => {
+    const page = require("node:fs").readFileSync(new URL("../routes/upgrade.tsx", import.meta.url), "utf8");
+    expect(page).toContain('interval: search.interval === "year" ? ("year" as const) : undefined,');
+    expect(page).toContain('useState<"month" | "year">(startInterval ?? "month")');
+  });
+});

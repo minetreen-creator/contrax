@@ -14,13 +14,18 @@ export const ANNOUNCEMENT_KEY = "federal-coverage-2026-10";
 /** The $5 Starter pass offer (owner 2026-10-31: "send an email to all my signups about the $5 plan"). */
 export const STARTER_PASS_ANNOUNCEMENT_KEY = "starter-pass-2026-10";
 
-export type AnnouncementName = "federal-coverage" | "starter-pass";
+/** The $90 year, to free accounts made in the last 30 days (owner 2026-11-29, "2": none of 91 free accounts had bought). */
+export const STARTER_YEAR_ANNOUNCEMENT_KEY = "starter-year-2026-11";
+export const STARTER_YEAR_RECENT_DAYS = 30;
+
+export type AnnouncementName = "federal-coverage" | "starter-pass" | "starter-year";
 
 export interface AnnouncementUserRow {
   email: string | null;
   is_admin?: boolean | null;
   subscription_status?: string | null;
   starter_pass_bought_at?: string | Date | null;
+  created_at?: string | Date | null;
 }
 
 /** Statuses of an account that is already paying (or about to be billed): a $5 offer would only confuse it. */
@@ -138,7 +143,7 @@ export function starterPassEmail(unsubscribeUrl: string): { subject: string; htm
         <h2 style="margin:0 0 16px;color:#111827;font-size:20px;line-height:1.3;">⚡ Contrax Starter: $19 a month</h2>
         <ul style="margin:0 0 16px;padding-left:20px;color:#111827;font-size:15px;line-height:1.7;font-weight:600;">${PASS_HIGHLIGHTS.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
         ${PASS_PARAGRAPHS.map(p).join("\n        ")}
-        <p style="margin:0 0 20px;"><a href="${PASS_URL}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;">Start my 30 days for $19 →</a></p>
+        <p style="margin:0 0 20px;"><a href="${PASS_URL}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;">Start Starter for $19 a month →</a></p>
         <p style="margin:0;color:#4b5563;font-size:15px;line-height:1.6;">Nathaniel Minetree<br>Owner and CEO, Contrax LLC</p>
       </td></tr>
       <tr><td style="padding:16px 32px 24px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.5;">
@@ -162,10 +167,67 @@ export function starterPassEmail(unsubscribeUrl: string): { subject: string; htm
 }
 
 /** Each announcement's log key, who it is for and its email. */
+/** A free account made in the last STARTER_YEAR_RECENT_DAYS days: not paying, never bought. PURE. */
+export function starterYearOfferFits(u: AnnouncementUserRow, now: number = Date.now()): boolean {
+  if (!starterPassOfferFits(u)) return false;
+  const made = u.created_at ? new Date(u.created_at).getTime() : NaN;
+  return Number.isFinite(made) && now - made <= STARTER_YEAR_RECENT_DAYS * 24 * 60 * 60 * 1000;
+}
+
+const YEAR_SUBJECT = "Contrax for a year: $90";
+const YEAR_URL = "https://www.contrax.company/upgrade?plan=starter&interval=year&utm_source=email&utm_campaign=starter_year";
+const YEAR_LINK_TEXT = "www.contrax.company/upgrade?plan=starter&interval=year";
+const YEAR_HIGHLIGHTS = [
+  "📂 Open the official notice and the bid documents on every bid",
+  "📬 New bids in your trade and states, emailed every morning at 6 AM",
+  "💵 $90 for the year. That is $7.50 a month; paying by the month is $19.",
+];
+const YEAR_PARAGRAPHS = [
+  "You have a free Contrax account. It lets you search, but it does not open the official notice, the documents or the contact for a bid. Starter does.",
+  "A year of Starter is $90, one payment. It renews each year until you cancel, and you can cancel anytime in Settings: you then keep Starter to the end of the year you paid for.",
+  "Sign in with the account you already have, and the yearly plan is selected for you.",
+];
+
+export function starterYearEmail(unsubscribeUrl: string): { subject: string; html: string; text: string } {
+  const p = (t: string) => `<p style="margin:0 0 16px;color:#4b5563;font-size:15px;line-height:1.6;">${escapeHtml(t)}</p>`;
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(YEAR_SUBJECT)}</title></head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f4f4f5;"><tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
+      <tr><td style="background:#102342;padding:24px 32px;color:#ffffff;"><h1 style="margin:0;font-size:22px;">Contrax</h1></td></tr>
+      <tr><td style="padding:28px 32px;">
+        <h2 style="margin:0 0 16px;color:#111827;font-size:20px;line-height:1.3;">Contrax Starter for a year: $90</h2>
+        <ul style="margin:0 0 16px;padding-left:20px;color:#111827;font-size:15px;line-height:1.7;font-weight:600;">${YEAR_HIGHLIGHTS.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
+        ${YEAR_PARAGRAPHS.map(p).join("\n        ")}
+        <p style="margin:0 0 20px;"><a href="${YEAR_URL}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;">Get the year for $90 →</a></p>
+        <p style="margin:0;color:#4b5563;font-size:15px;line-height:1.6;">Nathaniel Minetree<br>Owner and CEO, Contrax LLC</p>
+      </td></tr>
+      <tr><td style="padding:16px 32px 24px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.5;">
+        You're getting this one-time offer because you have a Contrax account. Questions? Reply to this email.
+        ${escapeHtml(TRADEMARK_LINE)}
+        <a href="${escapeHtml(unsubscribeUrl)}" style="color:#6b7280;">Unsubscribe from Contrax updates and the weekly bid email</a>.
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`;
+  const text = [
+    "Contrax Starter for a year: $90",
+    YEAR_HIGHLIGHTS.join("\n"),
+    ...YEAR_PARAGRAPHS,
+    `Get the year for $90: ${YEAR_LINK_TEXT}`,
+    "Nathaniel Minetree\nOwner and CEO, Contrax LLC",
+    `You're getting this one-time offer because you have a Contrax account. Unsubscribe: ${unsubscribeUrl}`,
+    TRADEMARK_LINE,
+  ].join("\n\n");
+  return { subject: YEAR_SUBJECT, html, text };
+}
+
 export const ANNOUNCEMENTS: Record<
   AnnouncementName,
   { key: string; fits: (u: AnnouncementUserRow) => boolean; email: (unsubscribeUrl: string) => { subject: string; html: string; text: string } }
 > = {
   "federal-coverage": { key: ANNOUNCEMENT_KEY, fits: () => true, email: federalUpgradeEmail },
   "starter-pass": { key: STARTER_PASS_ANNOUNCEMENT_KEY, fits: starterPassOfferFits, email: starterPassEmail },
+  "starter-year": { key: STARTER_YEAR_ANNOUNCEMENT_KEY, fits: (u) => starterYearOfferFits(u), email: starterYearEmail },
 };

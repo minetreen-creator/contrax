@@ -413,6 +413,11 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // a block we respect (owner rule: "403 = stop"). The reader stays; remove this line if the county
   // allows it again.
   "fl_miami_dade",
+  // City of Gastonia, NC (2026-11-29, owner: "1" = pause): gastonianc.gov now answers the sync with a
+  // bot check ("One moment, please... your request is being verified") two syncs in a row. A bot check
+  // is a block we respect and never work around. The page also changed (bids are grouped under RFP /
+  // ITB / RFQ headings), so the reader needs rewriting before this line is removed.
+  "nc_gastonia",
 ]);
 
 /** The registry without the paused sources: what a sync actually reads. PURE. */

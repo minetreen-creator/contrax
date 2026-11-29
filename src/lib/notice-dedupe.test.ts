@@ -259,3 +259,30 @@ describe("aggregator mirrors with a notice label on the agency title", () => {
     expect(collapseAggregatorMirrors(rows).collapsed).toBe(0);
   });
 });
+
+describe("aggregator copies are in the same state as their original (owner 2026-11-28)", () => {
+  const due = "2026-12-08T17:00:00Z";
+  test("the same plain title in another state is another job", () => {
+    const rows = [
+      { title: "Security Guard Services", agency: "City of Tyler", source: "tx_esbd", location: "Tyler, TX", due_date: due },
+      { title: "Security Guard Services", agency: "BidNet Direct", source: "ma_bidnet", location: "Massachusetts", due_date: due },
+    ];
+    expect(collapseAggregatorMirrors(rows).rows.length).toBe(2);
+  });
+  test("the same title in the same state is still one job", () => {
+    const rows = [
+      { title: "Security Guard Services", agency: "City of Boston", source: "ma_commbuys", location: "Boston, MA", due_date: due },
+      { title: "Security Guard Services", agency: "BidNet Direct", source: "ma_bidnet", location: "Massachusetts", due_date: due },
+    ];
+    const out = collapseAggregatorMirrors(rows);
+    expect(out.rows.length).toBe(1);
+    expect(out.rows[0]!.source).toBe("ma_commbuys");
+  });
+  test("an original with no stated place still absorbs its copy", () => {
+    const rows = [
+      { title: "Unarmed Security Guards at Sarasota National Cemetery", agency: "Veterans Affairs", source: "sam_gov", location: "", due_date: due },
+      { title: "Unarmed Security Guards at Sarasota National Cemetery", agency: "BidNet Direct", source: "va_bidnet", location: "Virginia", due_date: due },
+    ];
+    expect(collapseAggregatorMirrors(rows).rows.length).toBe(1);
+  });
+});

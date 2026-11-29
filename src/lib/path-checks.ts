@@ -22,7 +22,7 @@ export interface PathCheck {
 export const PATH_CHECKS: readonly PathCheck[] = [
   { name: "Homepage", path: "/", expectStatus: 200, mustContain: "first-contract-title" },
   { name: "Search page", path: "/radar", expectStatus: 200, mustContain: "See my matches" },
-  { name: "Signup", path: "/signup?plan=basic", expectStatus: 200, mustContain: "Continue with Google" },
+  { name: "Signup", path: "/signup?plan=starter", expectStatus: 200, mustContain: "Continue with Google" },
   { name: "Sign in", path: "/login", expectStatus: 200, mustContain: "Password" },
   { name: "Pricing", path: "/pricing", expectStatus: 200, mustContain: "Start Starter for $" },
   // The free trial ended 2026-11-01 (#963); the signed-out headline is the check.

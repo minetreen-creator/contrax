@@ -269,7 +269,7 @@ function RecompetesPage() {
                   onClick={() => trackEvent(d.signedIn ? "recompetes_upgrade_click" : "recompetes_signup_click", d.trade)}
                   className="mt-3 inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
                 >
-                  {d.signedIn ? "Upgrade to see the full list" : `Create a free account to see ${ACCOUNT_ROWS}`}
+                  {d.signedIn ? "Upgrade to see the full list" : `See ${ACCOUNT_ROWS} with Starter`}
                 </a>
                 {d.signedIn && <p className="mt-2 text-xs text-slate-500">{RADAR_PRO_PRICE_NOTE}</p>}
                 {/* Owner 2026-11-14: a visitor who will not make an account can still have the list prepared. */}

@@ -1,5 +1,7 @@
 import { paidPlanReturn } from "~/lib/purchase-intent";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { closedDoorHref, signupDoorOpen, signupPaidPlan } from "~/lib/signup-door";
+import { SIGNUP_SOURCE_NONPROFIT_APPLY as NONPROFIT_SOURCE } from "~/lib/signup-source";
 import { createServerFn } from "@tanstack/react-start";
 // Server-only module (tanstack-start-server-imports skill, rule 1): a route
 // file may import these bindings as long as they are referenced ONLY inside
@@ -417,6 +419,11 @@ export const Route = createFileRoute("/signup")({
     state: typeof search.state === "string" ? search.state.slice(0, 4) : undefined,
     size: typeof search.size === "string" ? search.size.slice(0, 24) : undefined,
   }),
+  // Owner 2026-11-29 ("close it"): no new free accounts. A signup link that is not on the way to a
+  // paid plan (and is not the nonprofit application) lands on the plan page (src/lib/signup-door.ts).
+  beforeLoad: ({ search }) => {
+    if (!signupDoorOpen(search)) throw redirect({ href: closedDoorHref(search), statusCode: 302 });
+  },
   loader: async () => {
     // Owner 09-12 — the SSR loader returns attemptToken: null BY DESIGN. The
     // loader body is client-bundled, so it must not import or call the
@@ -498,7 +505,10 @@ function SignupPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<Plan>(plan as Plan);
+  // The free door is closed: unless this is the nonprofit application, the plan is a paid one.
+  const freeAllowed = source === NONPROFIT_SOURCE;
+  const startPlan = (freeAllowed || plan !== "basic" ? plan : signupPaidPlan({ next: requestedNext, plan })) as Plan;
+  const [selectedPlan, setSelectedPlan] = useState<Plan>(startPlan);
   // Owner 2026-11-02 (checkout check): the plan return keeps the bid the $5
   // click came from (paidPlanReturn keeps a numeric `bid`), so the plan page
   // can link back to it.
@@ -1000,8 +1010,8 @@ function SignupPage() {
   // Keep the selector in sync if the ?plan= search param changes (e.g. a
   // pricing page CTA navigates here while the component is mounted).
   useEffect(() => {
-    setSelectedPlan(plan as Plan);
-  }, [plan]);
+    setSelectedPlan(startPlan);
+  }, [startPlan]);
 
   // Google OAuth URL, built from the runtime-verified base the loader's
   // getGoogleAuthUrl() returned. That base is null unless BOTH GOOGLE_CLIENT_ID
@@ -1690,7 +1700,7 @@ function SignupPage() {
               Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month, and you can cancel anytime.
             </p>
             <div className="mt-2.5 space-y-2" role="radiogroup" aria-label="Plan">
-              {PLAN_OPTIONS.map((opt) => {
+              {PLAN_OPTIONS.filter((opt) => freeAllowed || opt.slug !== "basic").map((opt) => {
                 const isSelected = selectedPlan === opt.slug;
                 // De-emphasize the paid tiers on the free flow (?plan=basic) so the
                 // "Basic is free forever" path reads unmistakably free — the paid

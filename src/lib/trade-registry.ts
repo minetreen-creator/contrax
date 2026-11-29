@@ -677,6 +677,16 @@ export const TRADE_ALIASES: Record<string, TradeAliasEntry> = {
       "security escorts",
       "security patrol",
       "event security",
+      // Owner 2026-11-28 ("we need more security guard jobs nationwide"): open guard jobs the page
+      // did not show: "Security Services for Silas Bronson & Branch Libraries" (CT), "Car Park
+      // Facility Roving Security Services" (MO), "Temporary Security Staffing" (NYC), "Site Security
+      // Services" (CO), "Alarm System Monitoring, Maintenance & Guard Service" (MO). Still never bare
+      // "security services"; computer security under these phrases is dropped in serviceTradeMismatch.
+      "security services for",
+      "roving security",
+      "security staffing",
+      "site security services",
+      "guard service",
     ],
     naics: ["561612"],
   },
@@ -1977,6 +1987,10 @@ export function serviceTradeMismatch(titleText: string, expansion: TradeExpansio
   // A patrol boat or car is a vehicle buy, not guard work (owner 2026-11-28: "Class 4 Inshore Patrol
   // Vessels" showed on the Illinois security guard page).
   if (codes.includes("561612") && /\bpatrol (?:vessels?|boats?|craft|cars?|vehicles?|aircraft|cutters?|ships?)\b/.test(titleText)) return true;
+  // Computer security is not guard work ("City RFP - Cyber Security Services for ..."), and a wall
+  // guard, guard booth, guardrail or freeway tow patrol is not a guard (owner 2026-11-28).
+  if (codes.includes("561612") && /\b(?:cyber\s?security|managed security|network (?:monitoring|security)|firewalls?|(?:information|data|it|computer|cloud|email|endpoint) security|security (?:assessment|audit|software|systems?|cameras?))\b/.test(titleText)) return true;
+  if (codes.includes("561612") && /\b(?:(?:wall|corner|door|bed|rub|splash|hose|gutter|leaf|tree|snow|cattle) (?:and |& )?(?:corner )?guards?|guard ?(?:booths?|houses?|shacks?|rails?|fenc\w+)|guardrails?|freeway service patrol|color guard)\b/.test(titleText)) return true;
   // Cooking for a Marine Security Guard detachment is food service (owner 2026-11-09).
   if (codes.includes("561612") && /\b(?:food services?|cooking|catering|meals?)\b/.test(titleText)) return true;
   // A truck for sale or a chassis upfit is a vehicle buy, not hauling work

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { serviceTradeMismatch } from "./trade-registry";
+import { expandTrade, serviceTradeMismatch, termMatches } from "./trade-registry";
 
 // Owner 2026-11-28 ("1,2"): the first yearly buyer landed on the Illinois security guard page.
 const guard = { naicsCodes: ["561612"] } as Parameters<typeof serviceTradeMismatch>[1];
@@ -16,4 +16,34 @@ test("the page says '1 is open', and its footer describes the site as it is toda
   const page = readFileSync(new URL("./seo-landing.tsx", import.meta.url), "utf8");
   expect(page).toContain('{count === 1 ? "is" : "are"} open today');
   expect(page).not.toContain("set-aside intelligence for small federal contractors");
+});
+
+// Owner 2026-11-28: "we need more security guard jobs nationwide, we need to find way more".
+test("guard jobs named by who they are for, roving, staffing or site are guard work", () => {
+  const terms = expandTrade("security guard").terms;
+  for (const t of [
+    "security services for silas bronson & branch libraries",
+    "car park facility roving security services",
+    "temporary security staffing",
+    "as-needed emergency board up, temporary fencing, and site security services",
+    "alarm system monitoring, maintenance & guard service",
+  ]) {
+    expect(terms.some((x) => termMatches(t, x))).toBe(true);
+    expect(serviceTradeMismatch(t, guard)).toBe(false);
+  }
+  expect(terms).not.toContain("security services");
+});
+
+test("computer security and things called guards are not guard work", () => {
+  for (const t of [
+    "city rfp - cyber security services for the city",
+    "pci compliance and information security services",
+    "w.w. samuell hs replacement 95% cd - wall & corner guards",
+    "vehicle gate security guard booths replacement, iad",
+    "freeway service patrol beat 14",
+    "metal beam guard fence repair",
+  ]) expect(serviceTradeMismatch(t, guard)).toBe(true);
+  for (const t of ["security guard services", "crossing guard services", "unarmed security guards at sarasota national cemetery", "airport screening and security guard services"]) {
+    expect(serviceTradeMismatch(t, guard)).toBe(false);
+  }
 });

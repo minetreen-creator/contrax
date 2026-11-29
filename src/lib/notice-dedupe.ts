@@ -47,6 +47,8 @@
  * a caller's ordering (due-date/score) decides which representative wins rather
  * than this module guessing); the input array is never mutated.
  */
+import { resolveBidState } from "~/lib/location-state";
+
 
 /** The fields the dedupe key reads. Extra fields are ignored and preserved. */
 export interface NoticeKeyRow {
@@ -148,6 +150,7 @@ export interface MirrorRow {
   agency?: string | null;
   source?: string | null;
   due_date?: string | Date | null;
+  location?: string | null;
 }
 
 /** True for a row listed by a third-party aggregator rather than the agency. PURE. */
@@ -177,15 +180,24 @@ const MIRROR_DUE_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
 
 /** Drop aggregator rows that mirror an agency row in the same set. PURE; keeps order. */
 export function collapseAggregatorMirrors<T extends MirrorRow>(rows: readonly T[]): { rows: T[]; collapsed: number } {
+  // Owner 2026-11-28 ("we need more security guard jobs nationwide"): a state search also reads a
+  // nationwide slice, so BidNet's "Security Guard Services" in Massachusetts was dropped as a copy of
+  // another state's agency row with the same plain title. A copy is in the same state as its original;
+  // two rows whose states are both known and differ are two jobs.
+  const stateOf = (r: MirrorRow) => resolveBidState(r.location ?? null, r.agency ?? null);
   const agencyRows = rows
     .filter((r) => !isAggregatorMirror(r))
-    .map((r) => ({ key: mirrorTitleKey(r.title), due: r.due_date ? new Date(r.due_date).getTime() : NaN }));
+    .map((r) => ({ key: mirrorTitleKey(r.title), due: r.due_date ? new Date(r.due_date).getTime() : NaN, state: stateOf(r) }));
   const out = rows.filter((r) => {
     if (!isAggregatorMirror(r)) return true;
     const key = mirrorTitleKey(r.title);
     const due = r.due_date ? new Date(r.due_date).getTime() : NaN;
+    const state = stateOf(r);
     return !agencyRows.some(
-      (a) => sameTitle(a.key, key) && (!Number.isFinite(a.due) || !Number.isFinite(due) || Math.abs(a.due - due) <= MIRROR_DUE_WINDOW_MS),
+      (a) =>
+        sameTitle(a.key, key) &&
+        !(a.state && state && a.state !== state) &&
+        (!Number.isFinite(a.due) || !Number.isFinite(due) || Math.abs(a.due - due) <= MIRROR_DUE_WINDOW_MS),
     );
   });
   return { rows: out, collapsed: rows.length - out.length };

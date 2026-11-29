@@ -439,7 +439,7 @@ function AutopsyPage() {
                           }}
                           className="inline-block rounded-xl bg-amber-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-amber-400"
                         >
-                          Create a free account (no card) to see the full autopsy →
+                          See the full autopsy with Starter →
                         </a>
                       )}
                       <button onClick={reset} className="text-sm text-slate-500 underline hover:text-slate-700">
@@ -447,8 +447,7 @@ function AutopsyPage() {
                       </button>
                     </div>
                     <p className="mt-3 text-xs text-slate-400">
-                      Free account, no credit card, free forever. Basic includes 1 Award Autopsy/month — the
-                      first one is yours free.
+                      Starter is $19 a month, or $90 a year. Cancel anytime.
                     </p>
                   </div>
                 </>

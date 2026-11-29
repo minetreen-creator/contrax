@@ -450,8 +450,8 @@ function RevealList({
       </ul>
       {bids.length < count && (
         <p className="mt-3 text-center text-xs text-slate-500">
-          Showing {bids.length} of {count.toLocaleString("en-US")} — see them
-          all by creating a free account.
+          Showing {bids.length} of {count.toLocaleString("en-US")}. Starter
+          opens them all.
         </p>
       )}
       <div className="mt-6 rounded-2xl bg-slate-900 p-5 text-center ring-1 ring-slate-800">
@@ -460,10 +460,10 @@ function RevealList({
           onClick={() => trackEvent("fb_funnel_signup_cta", cert.label)}
           className="block w-full rounded-xl bg-amber-500 px-6 py-4 text-base font-bold text-slate-950 transition-all hover:bg-amber-400 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
-          Create a free account to view and track these bids →
+          See them all with Starter: $19 a month, or $90 a year →
         </a>
         <p className="mt-3 text-xs leading-relaxed text-slate-400">
-          Basic is free forever — 1 saved bid, no card required.
+          Starter is $19 a month, or $90 a year. Cancel anytime.
           AI match scoring is on Professional. Proposal drafting comes with every paid plan.
         </p>
       </div>

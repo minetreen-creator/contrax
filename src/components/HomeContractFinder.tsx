@@ -449,7 +449,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                 <p className="mt-2 text-slate-300">
                   {result.signedIn
                     ? "Continue in Radar to review your search access and saved opportunities."
-                    : "Create your free account to continue. Your search criteria will come with you."}
+                    : "Starter keeps the search going: $19 a month, or $90 a year."}
                 </p>
                 <a
                   href={result.signedIn ? result.radarHref : result.signupHref}
@@ -457,7 +457,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                 >
                   {result.signedIn
                     ? "Continue in Radar"
-                    : "Create my free account"}{" "}
+                    : "See Starter"}{" "}
                   →
                 </a>
               </div>
@@ -563,16 +563,6 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                     </a>
                     <YearlyOption where="home_results" className="mt-3" />
                     <CheckoutTrust tone="dark" className="mt-2" />
-                    <p className="mt-3 text-sm text-slate-300">
-                      Not ready?{" "}
-                      <a
-                        href={result.signupHref}
-                        onClick={() => trackEvent("radar_save_signup_clicked", "homepage_shortlist")}
-                        className="font-semibold text-blue-200 underline underline-offset-4"
-                      >
-                        Save these matches with a free account
-                      </a>
-                    </p>
                   </div>
                 ) : (
                 <div className="mt-7 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-blue-400/30 bg-blue-500/10 p-6">
@@ -583,7 +573,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                     <p className="mt-2 text-sm text-slate-300">
                       {result.signedIn
                         ? "Continue in Radar to save and track opportunities."
-                        : "Your search and preview matches carry through signup. No payment card required."}
+                        : "Starter saves your matches and emails you each new one at 6 AM."}
                     </p>
                   </div>
                   <a
@@ -600,7 +590,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                   >
                     {result.signedIn
                       ? "Continue to my matches"
-                      : "Save my matches — create a free account"}{" "}
+                      : "Save my matches with Starter"}{" "}
                     →
                   </a>
                 </div>

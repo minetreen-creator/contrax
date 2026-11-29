@@ -123,7 +123,7 @@ function Visitor() {
         onClick={() => trackEvent("roadmap_signup_click")}
         className="mt-6 inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
       >
-        Create a free account to get my roadmap
+        Get my roadmap with Starter
       </a>
       <p className="mt-2 text-xs text-slate-500">Already have an account? <a href="/login?next=%2Froadmap" className="font-semibold text-blue-700">Sign in</a></p>
     </main>

@@ -79,7 +79,7 @@ describe("free Radar preview allowance (owner 2026-10-07)", () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync(new URL("../src/routes/radar.tsx", import.meta.url), "utf8");
     expect(src).toContain("claimRadarSearchBudget(budget.keys, budget.limit)");
-    expect(src).toContain("Create a free account to keep searching");
+    expect(src).toContain("Keep searching with Starter");
   });
 });
 

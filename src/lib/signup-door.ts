@@ -17,6 +17,8 @@ export const FREE_DOOR_CLOSED_NOTE = "Free accounts are closed to new signups. S
 export function signupDoorOpen(search: { next?: string | null; plan?: string | null; source?: string | null }): boolean {
   if (search.source === SIGNUP_SOURCE_NONPROFIT_APPLY) return true;
   if (paidPlanReturn(search.next ?? null)) return true;
+  // A supplier listing its company needs an account to own the listing (src/routes/suppliers/join.tsx).
+  if (String(search.next ?? "").startsWith("/suppliers/join")) return true;
   return ["starter", "professional", "agency"].includes(String(search.plan ?? ""));
 }
 

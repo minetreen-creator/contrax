@@ -49,6 +49,7 @@ import { CheckoutTrust } from "~/components/CheckoutTrust";
 import { redirectToCheckout } from "~/lib/checkout";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { YearlyOption } from "~/components/YearlyOption";
+import { TRADE_YEAR_NOTE, tradeYearLabel } from "~/lib/unlock-plan-choice";
 import { resolveBidState, STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { RELATED_SEO_TRADES, SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { SiteHeader } from "~/components/SiteHeader";
@@ -1239,7 +1240,12 @@ export function DailyEmailOffer({ tradeLabel, stateName, count }: { tradeLabel: 
       >
         Start for ${STARTER_FIRST_MONTH_PRICE} a month · cancel anytime →
       </a>
-      <YearlyOption where="landing_daily_email" className="mt-3" />
+      <YearlyOption
+        where="landing_trade_year"
+        className="mt-3"
+        label={tradeYearLabel(trade, stateName)}
+        note={TRADE_YEAR_NOTE}
+      />
       <CheckoutTrust tone="dark" className="mt-2" />
     </div>
   );

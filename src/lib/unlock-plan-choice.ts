@@ -27,3 +27,13 @@ export function unlockButtonLabel(interval: UnlockInterval): string {
 export const YEARLY_ALSO_TEXT = `Or $${STARTER_ANNUAL_PRICE} a year: two months free.`;
 export const YEARLY_ALSO_PICK = `Or $${STARTER_ANNUAL_PRICE} a year, two months free. You pick at the next step.`;
 export const YEARLY_ALSO_LINK = `Or pay $${STARTER_ANNUAL_PRICE} for the year: two months free`;
+
+/**
+ * The year for one trade in one state (owner 2026-11-29, "1,3"): the first yearly buyer came in on
+ * the Illinois security guard page and paid within the hour. The button names what that visitor
+ * came for; the note says plainly that the plan is not limited to it.
+ */
+export function tradeYearLabel(trade: string, stateName: string): string {
+  return `Every ${trade} bid in ${stateName} for a year: $${STARTER_ANNUAL_PRICE}`;
+}
+export const TRADE_YEAR_NOTE = "One payment for the year. It is Starter, so every other trade and state is included too. Renews each year until you cancel.";

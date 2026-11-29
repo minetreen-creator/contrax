@@ -98,7 +98,7 @@ describe("head start: no promise of a free date (owner 2026-11-01)", () => {
     const lock = read("src/components/HeadStartLock.tsx");
     expect(lock).not.toContain("opens for free accounts on {opens}");
     expect(lock).not.toContain("free on {opens}");
-    expect(lock).toContain("Open it today with Starter, $9 a month");
+    expect(lock).toContain("Open it today with Starter, $19 a month");
     expect(read("src/routes/upgrade.tsx")).not.toContain("free accounts wait");
   });
 });

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { YEARLY_ALSO_LINK, YEARLY_ALSO_PICK, YEARLY_ALSO_TEXT } from "./unlock-plan-choice";
+import { TRADE_YEAR_NOTE, tradeYearLabel, YEARLY_ALSO_LINK, YEARLY_ALSO_PICK, YEARLY_ALSO_TEXT } from "./unlock-plan-choice";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -15,10 +15,17 @@ test("the yearly lines name $90 and two months free, and never say it ends by it
 test("the yearly price sits beside the $9 buttons", () => {
   expect(read("../routes/index.tsx")).toContain("{BIG_NUMBER_PRICE_NOTE} {YEARLY_ALSO_TEXT}");
   expect(read("../routes/bid.$bidId.tsx").split("{YEARLY_ALSO_PICK}").length).toBe(3);
-  expect(read("./seo-landing.tsx")).toContain('<YearlyOption where="landing_daily_email"');
+  expect(read("./seo-landing.tsx")).toContain('where="landing_trade_year"');
   expect(read("../components/HomeContractFinder.tsx")).toContain('<YearlyOption where="home_results"');
 });
 
 test("the yearly link goes to the yearly checkout", () => {
   expect(read("../components/YearlyOption.tsx")).toContain('redirectToCheckout("starter", { interval: "year" })');
+});
+
+test("a state and trade page offers the year for that trade and state, and says the plan covers the rest", () => {
+  expect(tradeYearLabel("security guard", "Illinois")).toBe("Every security guard bid in Illinois for a year: $90");
+  expect(TRADE_YEAR_NOTE).toContain("every other trade and state is included");
+  expect(TRADE_YEAR_NOTE).toContain("Renews each year");
+  expect(read("./seo-landing.tsx")).toContain("label={tradeYearLabel(trade, stateName)}");
 });

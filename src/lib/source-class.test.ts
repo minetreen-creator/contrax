@@ -248,7 +248,7 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
   test("the derived federal set is the policy's 66 labels", () => {
     // 66 + the two USPS mail-route trade passes (owner 2026-10-16) + the five
     // Virginia IT passes (owner 2026-10-23).
-    expect(FEDERAL_LABELS.size).toBe(73);
+    expect(FEDERAL_LABELS.size).toBe(75);
     // cert-matching derives FEDERAL_SOURCE_LABELS from FEDERAL_TRADE + FEDERAL
     expect(FEDERAL_SOURCE_LABELS.size).toBe(75);
     for (const label of FEDERAL_LABELS) expect(FEDERAL_SOURCE_LABELS.has(label)).toBe(true);

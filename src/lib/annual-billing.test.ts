@@ -111,7 +111,7 @@ describe("yearly checkout", () => {
   test("yearly amounts are 10 × monthly", () => {
     // Owner 2026-11-22: Starter is $9 a month for a new buyer, so $90 a year ("$90 is good").
     expect(stripeLib.ANNUAL_UNIT_AMOUNTS).toEqual({ starter: 9000, professional: 79000, agency: 199000 });
-    // Starter's ten months are the $9 a new buyer pays, not the $14 list month.
+    // Starter's year stays $90 while a new buyer's month is $19 (owner 2026-11-29).
     expect(stripeLib.ANNUAL_UNIT_AMOUNTS.starter).toBe(900 * 10);
     for (const tier of ["professional", "agency"] as const) {
       expect(stripeLib.ANNUAL_UNIT_AMOUNTS[tier]).toBe(stripeLib.MONTHLY_PRICE_USD[tier]! * 100 * 10);
@@ -208,13 +208,13 @@ describe("Starter $9 first month", () => {
   });
 });
 
-describe("Starter at $9 a month for a new buyer (owner 2026-11-22; a one-time pass before that)", () => {
-  test("a new buyer's checkout is a $9 monthly subscription on the Starter product, with no coupon and no trial", async () => {
+describe("Starter for a new buyer: a monthly subscription ($19 since 2026-11-29, $9 from 2026-11-22; a one-time pass before that)", () => {
+  test("a new buyer's checkout is a $19 monthly subscription on the Starter product, with no coupon and no trial", async () => {
     created.length = 0;
     expect((await stripeLib.createCheckoutSession("starter", { starterPass: true })).success).toBe(true);
     const s = created[0];
     expect(s.mode).toBe("subscription");
-    expect(s.line_items[0].price_data.unit_amount).toBe(900);
+    expect(s.line_items[0].price_data.unit_amount).toBe(1900);
     expect(s.line_items[0].price_data.recurring).toEqual({ interval: "month" });
     expect(s.line_items[0].price_data.product_data.name).toBe("Contrax Starter");
     expect(s.discounts).toBeUndefined();
@@ -224,7 +224,7 @@ describe("Starter at $9 a month for a new buyer (owner 2026-11-22; a one-time pa
     expect(s.metadata.starter_pass).toBeUndefined();
     expect(s.customer_creation).toBeUndefined();
     expect(s.custom_text.submit.message).toContain("6 AM");
-    expect(s.custom_text.submit.message).toContain("$9 today, then $9 each month until you cancel");
+    expect(s.custom_text.submit.message).toContain("$19 today and $19 each month after that, until you cancel");
   });
 
   test("a returning pass buyer continues at full price; the pass is never yearly or Professional", async () => {

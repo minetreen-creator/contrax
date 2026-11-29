@@ -11,7 +11,7 @@ describe("no leftover trial buttons", () => {
     }
     const seo = readFileSync("src/lib/seo-landing.tsx", "utf8");
     expect(seo).toContain("🔍 See open bids now →");
-    expect(seo).toContain("No card to search · $9 a month to open every notice · Cancel anytime");
+    expect(seo).toContain("No card to search · $19 a month to open every notice · Cancel anytime");
     expect(seo).not.toContain("No credit card · Cancel anytime");
   });
 });

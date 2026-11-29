@@ -15,13 +15,13 @@ import {
 const read = (f: string) => readFileSync(f, "utf8");
 
 describe("one offer story", () => {
-  // Owner 2026-11-22: Starter is $9 a month. Every place that names the price says that it renews
+  // Owner 2026-11-22: Starter is $19 a month. Every place that names the price says that it renews
   // and that the buyer can cancel; nowhere may still promise "nothing renews" for a new purchase.
   test("the Starter note is the same everywhere and says it renews until cancelled", () => {
     expect(STARTER_FIRST_MONTH_NOTE).toBe(STARTER_PASS_NOTE);
-    expect(STARTER_PASS_NOTE).toBe("$9 a month. Renews each month until you cancel, and you can cancel anytime in Settings.");
+    expect(STARTER_PASS_NOTE).toBe("$19 a month. Renews each month until you cancel, and you can cancel anytime in Settings.");
     expect(STARTER_PASS_PRODUCT_DESCRIPTION).toContain("charged each month until you cancel");
-    expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("$9 today, then $9 each month until you cancel");
+    expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("$19 today and $19 each month after that, until you cancel");
     for (const f of [
       "src/lib/starter-offer.ts", "src/routes/signup.tsx", "src/routes/pricing/index.tsx", "src/routes/upgrade.tsx", "src/routes/copilot.tsx",
       "src/routes/compare/index.tsx", "src/routes/radar.tsx", "src/routes/bid.$bidId.tsx", "src/components/TrialEndedCard.tsx",
@@ -30,7 +30,7 @@ describe("one offer story", () => {
       "src/lib/seo-landing.tsx", "src/lib/plan-gates.ts", "src/lib/email.ts", "src/lib/checkout-followup.ts", "src/lib/repeat-search.ts",
     ]) {
       const src = read(f).split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
-      expect({ f, hit: /nothing renews|no automatic renewal|no auto-renew|\$9,? once|\$9 one time/i.test(src) }).toEqual({ f, hit: false });
+      expect({ f, hit: /nothing renews|no automatic renewal|no auto-renew|\$9,? once|\$19 one time/i.test(src) }).toEqual({ f, hit: false });
     }
   });
 
@@ -53,7 +53,7 @@ describe("one offer story", () => {
     }
     expect(read("src/components/CEOPosts.tsx")).toContain("Past update: the 7-day trial (ended November 1, 2026)");
     expect(read("src/lib/plan-gates.ts")).toContain('"$79/mo · Cancel anytime"');
-    expect(read("src/lib/pipeline-contacts.ts")).toContain('"Starter: $9 a month · Cancel anytime"');
+    expect(read("src/lib/pipeline-contacts.ts")).toContain('"Starter: $19 a month · Cancel anytime"');
   });
 
   test("free Basic shows the real search limit, and a free signup never says 'Cancel anytime'", () => {

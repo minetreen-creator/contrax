@@ -20,13 +20,13 @@ export const STARTER_MONTHLY_CENTS = 1400;
 export const VAD_STARTER_MONTHLY_CENTS = 1000;
 /** Starter billed yearly, in dollars: 10 × the $9 month a new buyer pays (2 months free). */
 export const STARTER_ANNUAL_PRICE = 90; // owner 2026-11-22: "$90 is good" (ten months at $9 a month); stripe.ts bills STARTER_PASS_AMOUNT * 10
-export const STARTER_FIRST_MONTH_PRICE = 9;
+export const STARTER_FIRST_MONTH_PRICE = 19; // owner 2026-11-29: "$19" for a new buyer (two-week test); mirrors STARTER_PASS_AMOUNT
 /** The regular Starter month in dollars ($5 + the $14 first-month coupon); client-safe copy of stripe.ts MONTHLY_PRICE_USD.starter. */
-export const STARTER_FULL_PRICE = STARTER_FIRST_MONTH_PRICE + STARTER_FIRST_MONTH_AMOUNT_OFF / 100;
+export const STARTER_FULL_PRICE = STARTER_MONTHLY_CENTS / 100;
 
 /** Short line under the Starter price. */
 /** Owner 2026-10-30: the $5 is now a 30-day pass with no automatic renewal (starter-pass.ts). */
-export const STARTER_FIRST_MONTH_NOTE = "$9 a month. Renews each month until you cancel, and you can cancel anytime in Settings.";
+export const STARTER_FIRST_MONTH_NOTE = "$19 a month. Renews each month until you cancel, and you can cancel anytime in Settings.";
 
 /**
  * Monthly Starter subscriptions only: not yearly (already 2 months free), not

@@ -5,8 +5,12 @@ import { welcomeEmailHtml } from "./email";
 import { MONTHLY_PRICE_USD } from "./stripe";
 
 describe("Starter $9 first month", () => {
-  test("the coupon takes the monthly price down to the advertised first month", () => {
-    expect((MONTHLY_PRICE_USD.starter ?? 0) * 100 - STARTER_FIRST_MONTH_AMOUNT_OFF).toBe(STARTER_FIRST_MONTH_PRICE * 100);
+  // The old "$14 list month with a first-month coupon" checkout is only reached by an account that
+  // already has a subscription; its first month stays $9. A new buyer pays STARTER_FIRST_MONTH_PRICE
+  // ($19 since 2026-11-29) with no coupon.
+  test("the coupon takes the list month down to $9 on the old list-price checkout", () => {
+    expect((MONTHLY_PRICE_USD.starter ?? 0) * 100 - STARTER_FIRST_MONTH_AMOUNT_OFF).toBe(900);
+    expect(STARTER_FIRST_MONTH_PRICE).toBe(19);
   });
 
   test("only monthly Starter subscriptions outside the VAD price", () => {

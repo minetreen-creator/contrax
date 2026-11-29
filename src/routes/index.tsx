@@ -224,7 +224,7 @@ function Home() {
       <HomeContractFinder sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} heading="h2" underBand />
       <section aria-label="More for contractors" className="border-b border-white/10 bg-[#07162e] px-4 pb-8 text-center text-sm text-slate-300 sm:px-8">
         <a href="/contractors" className="font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300">
-          Bid Prep, Starter at $9 a month and everything else for contractors →
+          Bid Prep, Starter at $19 a month and everything else for contractors →
         </a>
       </section>
       <HomeSupplierHero samples={supplierSamples} />
@@ -695,7 +695,7 @@ function HomeExecutionLine({ sample = [] }: { sample?: EverydaySampleBid[] }) {
 // The $5 Starter pass offer (src/lib/starter-pass.ts), one compact strip.
 function StarterPassStrip({ where = "strip" }: { where?: "strip" | "closing" }) {
   return (
-    <section aria-label={where === "closing" ? "Start Contrax Starter for $9" : "Contrax Starter for $9"} className={`mx-auto max-w-[1120px] px-4 sm:px-6 ${where === "closing" ? "mt-12 mb-12" : "mt-8"}`}>
+    <section aria-label={where === "closing" ? "Start Contrax Starter for $19" : "Contrax Starter for $19"} className={`mx-auto max-w-[1120px] px-4 sm:px-6 ${where === "closing" ? "mt-12 mb-12" : "mt-8"}`}>
       <div className="flex flex-col gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-blue-900 dark:bg-blue-950/40">
         <div>
           <p className="text-lg font-bold text-slate-900 dark:text-white">📬 New bids in your trade, in your inbox every morning at 6 AM</p>
@@ -710,7 +710,7 @@ function StarterPassStrip({ where = "strip" }: { where?: "strip" | "closing" }) 
           onClick={() => trackEvent("home_starter_pass_click", where)}
           className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 font-bold text-slate-950 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
         >
-          Start for $9 <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          Start for $19 <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </a>
       </div>
     </section>

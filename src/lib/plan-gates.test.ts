@@ -192,7 +192,7 @@ describe("plan gates: the attempt prompt copy", () => {
       body:
         "Proposal drafting and pipeline CSV export come with every paid Contrax plan, starting with Starter.",
       ctaLabel: "See plans →",
-      priceNote: "Starter: $9 a month · Cancel anytime",
+      priceNote: "Starter: $19 a month · Cancel anytime",
       href: "/pricing",
       checkout: false,
       checkoutPlan: "starter",
@@ -209,7 +209,7 @@ describe("plan gates: the attempt prompt copy", () => {
       // Every price mentioned is the product's real price (no invented figure).
       const prices = new Set(text.match(/\$[\d,]+/g) ?? []);
       // Radar Pro is $79/mo; the drafting/export prompt names the $5 Starter first 30 days.
-      expect([...prices]).toEqual([gate === "radar_pro" ? "$79" : "$9"]);
+      expect([...prices]).toEqual([gate === "radar_pro" ? "$79" : "$19"]);
       expect(text).not.toContain("free forever");
     }
   });

@@ -13,7 +13,7 @@ import { handleBidScoutSubscriptionEvent } from "~/lib/bid-scout";
 import { sendWelcomeEmail } from "~/lib/email";
 import { hashPassword } from "~/lib/password";
 import { issuePasswordResetToken, SET_PASSWORD_TOKEN_TTL_MS } from "~/lib/password-reset-tokens";
-import { STARTER_MONTHLY_CENTS, VAD_STARTER_MONTHLY_CENTS,
+import { STARTER_ANNUAL_PRICE, STARTER_MONTHLY_CENTS, VAD_STARTER_MONTHLY_CENTS,
   checkoutCreatedAccount,
   STARTER_FIRST_MONTH_AMOUNT_OFF,
   STARTER_FIRST_MONTH_COUPON,
@@ -119,7 +119,7 @@ export type BillingInterval = "month" | "year";
 
 /** Yearly unit_amount (cents) per tier: 10 × the monthly price. */
 export const ANNUAL_UNIT_AMOUNTS: Partial<Record<PlanTier, number>> = {
-  starter: STARTER_PASS_AMOUNT * 10, // $90/yr (owner 2026-11-22: "$90 is good"; ten months at $9)
+  starter: STARTER_ANNUAL_PRICE * 100, // $90/yr (owner 2026-11-22: "$90 is good"; kept at $90 when the month went to $19, owner 2026-11-29)
   professional: 7900 * 10, // $790/yr
   agency: 19900 * 10, // $1,990/yr
 };
@@ -639,7 +639,7 @@ export async function createCheckoutSession(
     // subscription at STARTER_PASS_AMOUNT, billed inline. Until that day this was a one-time 30-day pass.
     const starterPass = opts.starterPass === true && planTier === "starter" && interval === "month" && !isVad && !founding;
     if (opts.starterPass === true && !starterPass) {
-      return { success: false, error: "The $9 a month price is for monthly Starter only." };
+      return { success: false, error: "The $19 a month price is for monthly Starter only." };
     }
     if (starterPass) {
       lineItem = {

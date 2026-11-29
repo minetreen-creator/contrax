@@ -69,7 +69,7 @@ test("thin markets stay out of search; titles say federal and carry the years", 
 
 test("the page offers both doors, the list needs an account, and the pages are cached and mapped", () => {
   const page = readFileSync("src/routes/contracts-ending/$state.$trade.tsx", "utf8");
-  expect(page).toContain("Create a free account");
+  expect(page).toContain("See Starter →");
   expect(page).toContain("Pipeline Snapshot · {REPORT_PRICE} once");
   expect(page).toContain("publicSlice(await reportData(");
   const api = readFileSync("src/routes/api/ending-list.ts", "utf8");

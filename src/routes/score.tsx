@@ -739,8 +739,8 @@ function ScorePage() {
               You&rsquo;ve used your 3 free scores
             </h2>
             <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-slate-600">
-              Create a free account to search opportunities, filter by set-aside, and save up to
-              3 bids. Bid scoring runs on the Radar Pro plan ($79/month) — upgrade any time to
+              Starter lets you search opportunities, filter by set-aside and save
+              bids. Bid scoring runs on the Radar Pro plan ($79/month) — upgrade any time to
               score the bids you're chasing.
             </p>
             <a
@@ -1152,7 +1152,7 @@ function ScorePage() {
               to="/signup"
               className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-amber-500/25 transition-all hover:bg-amber-400 hover:shadow-xl active:scale-[0.98]"
             >
-              Create your free account
+              See Starter
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

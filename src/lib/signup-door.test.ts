@@ -12,6 +12,7 @@ test("a plain or Basic signup link is closed; a paid plan or the nonprofit appli
   expect(signupDoorOpen({ plan: "starter" })).toBe(true);
   expect(signupDoorOpen({ plan: "basic", next: "/upgrade?plan=professional" })).toBe(true);
   expect(signupDoorOpen({ plan: "basic", source: "nonprofit_apply" })).toBe(true);
+  expect(signupDoorOpen({ plan: "basic", next: "/suppliers/join" })).toBe(true);
 });
 
 test("a closed link lands on the plan page, keeps the bid, and the page says why", () => {

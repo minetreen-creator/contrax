@@ -2129,16 +2129,16 @@ function RadarLanding() {
               Free Radar allowance used
             </p>
             <h2 className="mt-2 text-2xl font-bold text-white">
-              {scan.signupRequired ? "Create a free account to keep searching" : "Upgrade to keep searching with Radar"}
+              {scan.signupRequired ? "Keep searching with Starter" : "Upgrade to keep searching with Radar"}
             </h2>
             <p className="mt-3 text-slate-300">
               {scan.signupRequired
-                ? "You've used your anonymous preview. Create a free account to keep going, or get unlimited Radar searches, every state and trade, and the daily bid email with Starter: $19 a month, cancel anytime."
+                ? "You've used your free preview. Starter gives you unlimited Radar searches, every state and trade, and the daily bid email: $19 a month, or $90 a year. Cancel anytime."
                 : "You've used the two Radar searches included with your free Basic account. Choose a paid plan for continued Radar access."}
             </p>
             <a href={scan.signupRequired ? radarSignupHref({ trade, state, cert, sizePref }, { cta: true, free: true }) : "/upgrade"}
               className="mt-6 rounded-2xl bg-amber-500 px-6 py-4 font-bold text-slate-950 hover:bg-amber-400">
-              {scan.signupRequired ? "Create my free account" : "Choose a paid plan"}
+              {scan.signupRequired ? "See Starter" : "Choose a paid plan"}
             </a>
             {scan.signupRequired && <a href="/login?redirect=%2Fradar" className="mt-6 text-sm text-slate-300 underline">Already have an account? Sign in</a>}
             <p className="mt-4 text-sm text-slate-400">All three government contracting courses remain free.</p>
@@ -2166,14 +2166,14 @@ function RadarLanding() {
               <div className="mb-5 rounded-2xl border border-blue-400/40 bg-blue-500/10 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
                 <div>
                   <p className="font-bold text-white">Welcome back — your matches are still open.</p>
-                  <p className="mt-1 text-sm text-blue-100/80">Create your free account to keep searching.</p>
+                  <p className="mt-1 text-sm text-blue-100/80">Starter keeps them, and emails you each new one at 6 AM.</p>
                 </div>
                 <a
                   href={radarSignupHref({ trade, state, cert, sizePref }, { cta: true })}
                   onClick={() => trackEvent("radar_restored_signup_clicked", scan.certLabel)}
                   className="mt-3 inline-flex shrink-0 items-center justify-center rounded-xl bg-blue-500 px-4 py-3 text-sm font-bold text-white hover:bg-blue-400 sm:mt-0"
                 >
-                  Save these matches with a free account →
+                  Save these matches with Starter →
                 </a>
               </div>
             )}
@@ -3366,10 +3366,10 @@ export function SignupGate({
         onClick={() => trackEvent("radar_results_unlock_clicked", certLabel)}
         className="mt-5 block w-full rounded-xl bg-amber-500 px-6 py-4 text-base font-bold text-slate-950 transition-all hover:bg-amber-400 active:scale-[0.98]"
       >
-        {locked > 0 ? `Unlock My ${locked} Matches →` : `Create my account →`}
+        {locked > 0 ? `Unlock My ${locked} Matches →` : `See Starter →`}
       </a>
       <p className="mt-3 text-xs leading-relaxed text-slate-400">
-        Create your free account to see them all.
+        Starter opens them all: $19 a month, or $90 a year.
       </p>
     </div>
   );
@@ -3566,8 +3566,8 @@ export function SaveMatchesCard({
         <div>
           <h3 className="text-base font-bold text-white">Save your matches</h3>
           <p className="mt-1 text-sm leading-relaxed text-slate-300">
-            Leave your email — when you create a free account with it, these
-            matches and deadline alerts are waiting in your dashboard.
+            Leave your email and we send these matches to you. Starter keeps
+            them, with deadline alerts, in your dashboard.
           </p>
         </div>
         <button
@@ -3866,12 +3866,6 @@ function EmailUnlockCard({
         </p>
       ) : null}
       <p className="mt-3 text-xs text-slate-400">No password. No credit card. Unsubscribe anytime.</p>
-      <p className="mt-2 text-xs text-slate-500">
-        Rather have an account?{" "}
-        <a href={signupHref} className="font-semibold text-slate-300 underline">
-          Create a free account
-        </a>
-      </p>
     </section>
   );
 }

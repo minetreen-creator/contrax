@@ -167,19 +167,19 @@ function FullList({ m, p, askNow }: { m: EndingMarket; p: EndingPublic; askNow: 
           {p.more > 0 ? `${p.more} more contracts and the agency breakdown` : "The agency breakdown and the rest of the report"}
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-slate-700">
-          This page shows the {Math.min(ENDING_FREE_ROWS, p.top.length)} largest. A free account opens the {ENDING_ACCOUNT_ROWS} largest. The full list of up to 25,
+          This page shows the {Math.min(ENDING_FREE_ROWS, p.top.length)} largest. Starter opens the {ENDING_ACCOUNT_ROWS} largest. The full list of up to 25,
           and which of {p.agencies.toLocaleString("en-US")} {p.agencies === 1 ? "agency has" : "agencies have"} the most work ending, come in the Pipeline Snapshot.
         </p>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="font-bold text-slate-900">Free account</h3>
-            <p className="mt-1 text-sm text-slate-700">Read the {ENDING_ACCOUNT_ROWS} largest on this page. No card.</p>
+            <h3 className="font-bold text-slate-900">Starter</h3>
+            <p className="mt-1 text-sm text-slate-700">Read the {ENDING_ACCOUNT_ROWS} largest on this page. $19 a month, or $90 a year.</p>
             <a
               href={signup}
               onClick={() => trackEvent("ending_page_click", "signup")}
               className="mt-4 inline-block rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-slate-700"
             >
-              Create a free account →
+              See Starter →
             </a>
             <p className="mt-3 text-sm text-slate-700">
               Already have one?{" "}

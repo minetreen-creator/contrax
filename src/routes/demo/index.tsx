@@ -171,7 +171,7 @@ function DemoPage() {
               href="/signup"
               className="inline-flex items-center rounded-xl border border-blue-400/30 px-6 py-4 text-base font-medium text-blue-100 transition-colors hover:bg-blue-400/10 hover:text-white"
             >
-              Create a free account
+              See Starter
             </a>
           </div>
         </div>

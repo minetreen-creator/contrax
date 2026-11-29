@@ -69,7 +69,7 @@ export function SignupContextPanel({ source, title, agency, closingLabel, radar,
             {radar?.sizeLabel ? ` · ${radar.sizeLabel}` : ""}
           </p>
           <p className="mt-3 text-xs text-amber-600">
-            Create your free account to continue searching and save bids. No credit card.
+            Create your account, then choose your plan, to keep searching and save bids.
           </p>
           {/* Seen matches — the actual scanned bids (read-only). Absent/empty
               seen list = no block, criteria still shown. */}
@@ -129,7 +129,7 @@ export function SignupContextPanel({ source, title, agency, closingLabel, radar,
             <p className="mt-1 text-sm font-medium text-indigo-700 line-clamp-2">{agency}</p>
           )}
           <p className="mt-3 text-xs text-indigo-600">
-            Create your free account below, then add Contrax Professional to see the incumbent&apos;s full contract history and past pricing.
+            Create your account below, then add Contrax Professional to see the incumbent&apos;s full contract history and past pricing.
           </p>
         </div>
       </div>
@@ -156,7 +156,7 @@ export function SignupContextPanel({ source, title, agency, closingLabel, radar,
         <p className="text-sm font-bold text-slate-900">
           {closingLabel
             ? "Unlock this bid before it closes"
-            : "Create your free account to review this opportunity"}
+            : "Create your account to review this opportunity"}
         </p>
         <p className="mt-1 text-sm text-amber-700 line-clamp-2">
           <span className="font-medium">{agency ? `${agency} — ` : ""}</span>
@@ -164,8 +164,8 @@ export function SignupContextPanel({ source, title, agency, closingLabel, radar,
         </p>
         <p className="mt-3 text-xs text-amber-600">
           {closingLabel
-            ? "Create your free account below for the details. AI Executive Briefs are part of Contrax Professional. Verify the original notice before bidding."
-            : "Create your free account below, then open the full opportunity with Starter for $19 a month."}
+            ? "Create your account below for the details. AI Executive Briefs are part of Contrax Professional. Verify the original notice before bidding."
+            : "Create your account below, then open the full opportunity with Starter for $19 a month."}
         </p>
       </div>
     </div>

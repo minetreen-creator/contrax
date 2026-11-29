@@ -156,7 +156,7 @@ export function SaveToPipeline({
           title={
             user
               ? "Save this bid to your pipeline"
-              : "Create a free account — this bid is saved to your pipeline automatically"
+              : "Starter saves this bid to your pipeline"
           }
           className={`inline-flex items-center gap-1.5 rounded-lg bg-amber-500 font-semibold text-white shadow-sm transition-colors hover:bg-amber-600 disabled:cursor-wait disabled:opacity-60 ${
             compact ? "px-2.5 py-1 text-xs" : "px-3.5 py-2 text-sm"

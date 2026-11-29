@@ -12,11 +12,12 @@ import { SEO_TRADES } from "~/lib/seo-trades";
 const llms = readFileSync("public/llms.txt", "utf8");
 
 test("llms.txt gives today's offer, not the old plans and trial", () => {
-  expect(llms).toContain("Starter: $9 a month");
-  expect(llms).toContain("renews each month until the member cancels");
+  expect(llms).toContain("Starter: $19 a month, or $90 a year");
+  expect(llms).toContain("renews each month (or each year on the yearly plan) until the member cancels");
   expect(llms).toContain("There is no trial");
-  // $199 a month is the supplier report (owner 2026-11-12); the old $19 and $79 plans stay out.
-  expect(llms).not.toMatch(/\$19(?!9)|\$79|7-day|free trial/i);
+  // $199 a month is the supplier report (owner 2026-11-12); the old $79 plan and the trial stay out.
+  // Starter is $19 a month for a new buyer since 2026-11-29.
+  expect(llms).not.toMatch(/\$79|7-day|free trial/i);
   expect(llms).toContain("$199 a month");
   expect(llms).toContain("$29 one time");
   expect(llms.indexOf("## For material suppliers")).toBeLessThan(llms.indexOf("## Find open bids"));

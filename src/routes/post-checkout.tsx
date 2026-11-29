@@ -500,7 +500,7 @@ function PostCheckoutPage() {
               )}
               {monthlyNextChargeAt && (
                 <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-                  You paid $9 today. Starter renews at <span className="font-semibold">$9 each month</span> until you cancel; the next charge is on{" "}
+                  You paid $19 today. Starter renews at <span className="font-semibold">$19 each month</span> until you cancel; the next charge is on{" "}
                   <span className="font-semibold">
                     {new Date(monthlyNextChargeAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" })}
                   </span>

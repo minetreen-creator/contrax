@@ -4,10 +4,10 @@ import { TRADE_YEAR_NOTE, tradeYearLabel, YEARLY_ALSO_LINK, YEARLY_ALSO_PICK, YE
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-test("the yearly lines name $90 and two months free, and never say it ends by itself", () => {
+test("the yearly lines name $90 and what it works out to a month, and never say it ends by itself", () => {
   for (const s of [YEARLY_ALSO_TEXT, YEARLY_ALSO_PICK, YEARLY_ALSO_LINK]) {
     expect(s).toContain("$90");
-    expect(s.toLowerCase()).toContain("two months free");
+    expect(s.toLowerCase()).toContain("that is $7.50 a month");
     expect(s.toLowerCase()).not.toContain("never charged");
   }
 });

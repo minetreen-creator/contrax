@@ -60,7 +60,7 @@ describe("starter-pass announcement", () => {
   const e = starterPassEmail("https://www.contrax.company/api/email/weekly-unsubscribe?token=abc");
   test("the offer's terms, the pricing link and the unsubscribe link", () => {
     for (const body of [e.html, e.text]) {
-      expect(body).toContain("$9 a month");
+      expect(body).toContain("$19 a month");
       expect(body).toContain("Renews each month until you cancel");
       expect(body).toContain("reminder three days before each charge");
       expect(body).toContain("https://www.contrax.company/pricing?utm_source=email&utm_campaign=starter_pass");

@@ -2133,7 +2133,7 @@ function RadarLanding() {
             </h2>
             <p className="mt-3 text-slate-300">
               {scan.signupRequired
-                ? "You've used your anonymous preview. Create a free account to keep going, or get unlimited Radar searches, every state and trade, and the daily bid email with Starter: $9 a month, cancel anytime."
+                ? "You've used your anonymous preview. Create a free account to keep going, or get unlimited Radar searches, every state and trade, and the daily bid email with Starter: $19 a month, cancel anytime."
                 : "You've used the two Radar searches included with your free Basic account. Choose a paid plan for continued Radar access."}
             </p>
             <a href={scan.signupRequired ? radarSignupHref({ trade, state, cert, sizePref }, { cta: true, free: true }) : "/upgrade"}
@@ -4221,7 +4221,7 @@ function BidsFirst({ signedIn }: { signedIn: boolean | null }) {
           onClick={() => trackEvent("radar_bids_first_starter")}
           className="rounded-xl border border-emerald-500/50 px-3 py-2.5 text-center text-xs font-semibold text-emerald-300 hover:border-emerald-400"
         >
-          📧 Daily bid email · $9 Starter
+          📧 Daily bid email · $19 Starter
         </a>
       </div>
     </div>

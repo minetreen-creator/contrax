@@ -547,7 +547,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                       {result.answers.state ? ` in ${STATE_NAMES[result.answers.state] ?? result.answers.state}` : ""} are waiting.
                     </h3>
                     <p className="mt-2 text-sm text-slate-200">
-                      Open every official notice, and get each new bid in your trade at 6 AM. $9 a month, cancel anytime.
+                      Open every official notice, and get each new bid in your trade at 6 AM. $19 a month, cancel anytime.
                     </p>
                     <a
                       href="/upgrade?plan=starter"

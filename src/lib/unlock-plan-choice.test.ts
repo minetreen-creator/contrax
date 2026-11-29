@@ -6,10 +6,10 @@ const sheet = readFileSync(new URL("../components/UnlockBidSheet.tsx", import.me
 
 test("the unlock box offers the month and the year, month first, and both say they renew", () => {
   expect(UNLOCK_PLANS.map((p) => p.interval)).toEqual(["month", "year"]);
-  expect(UNLOCK_PLANS[0].price).toBe("$9 a month");
+  expect(UNLOCK_PLANS[0].price).toBe("$19 a month");
   expect(UNLOCK_PLANS[1].price).toBe("$90 a year");
   for (const p of UNLOCK_PLANS) expect(p.detail).toContain("until you cancel");
-  expect(unlockButtonLabel("month")).toBe("Continue to secure checkout: $9 a month");
+  expect(unlockButtonLabel("month")).toBe("Continue to secure checkout: $19 a month");
   expect(unlockButtonLabel("year")).toBe("Continue to secure checkout: $90 for the year");
   expect(sheet).toContain('useState<UnlockInterval>("month")');
   expect(sheet).toContain('redirectToCheckout("starter", interval === "year" ? { interval: "year" } : undefined)');

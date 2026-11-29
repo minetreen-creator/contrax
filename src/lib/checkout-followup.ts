@@ -67,9 +67,9 @@ export function checkoutFollowupEmail(i: {
     "Hi,",
     "",
     pass
-      ? `You started Contrax Starter ($9 a month) but didn't finish. No problem, nothing was charged.`
+      ? `You started Contrax Starter ($19 a month) but didn't finish. No problem, nothing was charged.`
       : `You started checkout for ${plan} but didn't finish. No problem, nothing was charged.`,
-    ...(pass ? ["", `Starter emails you ${what} every morning at 6 AM. It's $9 a month, and you can cancel anytime.`] : []),
+    ...(pass ? ["", `Starter emails you ${what} every morning at 6 AM. It's $19 a month, and you can cancel anytime.`] : []),
     "",
     `If you'd like to pick up where you left off: ${link}`,
     "",

@@ -35,9 +35,9 @@ export const Route = createFileRoute("/upgrade")({
   component: Upgrade,
 });
 
-// Yearly = 10 × monthly (2 months free); mirrors ANNUAL_UNIT_AMOUNTS in src/lib/stripe.ts.
+// Yearly mirrors ANNUAL_UNIT_AMOUNTS in src/lib/stripe.ts: 10 × monthly, except Starter, which stays $90 while the month is $19 (owner 2026-11-29).
 const plans = [
-  { id: "starter", name: "Starter", price: 9, yearly: 90 },
+  { id: "starter", name: "Starter", price: 19, yearly: 90 },
   { id: "professional", name: "Professional", price: 79, yearly: 790 },
   { id: "agency", name: "Agency", price: 199, yearly: 1990 },
 ] as const;
@@ -64,7 +64,7 @@ function Upgrade() {
         </a>
         {bid && plan === "starter" && (
           <p className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-center text-sm text-amber-900">
-            Starter opens the official notice for the bid you were looking at, and every other one. $9 a month, cancel anytime.
+            Starter opens the official notice for the bid you were looking at, and every other one. $19 a month, cancel anytime.
           </p>
         )}
         <h1 className="mt-8 text-center text-3xl font-bold text-slate-900">
@@ -72,9 +72,9 @@ function Upgrade() {
         </h1>
         <p className="mt-3 text-center text-slate-600">
           {!signedIn && plan === "starter" && checkout !== "cancelled"
-            ? "Starter is $9 a month, and you can cancel anytime."
+            ? "Starter is $19 a month, and you can cancel anytime."
             : !signedIn
-            ? "Starter is $9 a month, and you can cancel anytime. Or create a free account and keep searching."
+            ? "Starter is $19 a month, and you can cancel anytime. Or create a free account and keep searching."
             : plan && checkout !== "cancelled" ? "Continue with your selected plan, or explore Contrax first." : status?.active
             ? `Your trial ends in ${status.daysLeft} day${status.daysLeft === 1 ? "" : "s"}${
                 endsLabel ? ` (${endsLabel})` : ""
@@ -100,7 +100,7 @@ function Upgrade() {
             button to Stripe, which asks for the email; /post-checkout creates the account after payment. */}
         {!signedIn && plan === "starter" && checkout !== "cancelled" && (
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border-2 border-amber-400 bg-white p-6 text-center shadow-sm">
-            <p className="text-lg font-bold text-slate-900">$9 a month. No account needed first.</p>
+            <p className="text-lg font-bold text-slate-900">$19 a month. No account needed first.</p>
             <p className="mt-1 text-sm text-slate-600">Stripe asks for your email, and your Contrax account is set up the moment you pay.</p>
             <button
               type="button"
@@ -112,7 +112,7 @@ function Upgrade() {
               }}
               className="mt-4 w-full rounded-xl bg-amber-400 px-6 py-3 text-base font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
             >
-              {pendingPlan === "starter" ? "Opening secure checkout…" : "Pay $9 and start now →"}
+              {pendingPlan === "starter" ? "Opening secure checkout…" : "Pay $19 and start now →"}
             </button>
             <CheckoutTrust className="mt-2" />
             <p className="mt-3 text-xs text-slate-500">
@@ -124,7 +124,7 @@ function Upgrade() {
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center">
             <p className="text-sm text-slate-700">
               Not ready to pay? A free account keeps searching on Basic. When you want unlimited Radar searches, every
-              state and trade and the 6 AM email of new bids, Starter is $9 a month.
+              state and trade and the 6 AM email of new bids, Starter is $19 a month.
             </p>
             <a href={TRIAL_SIGNUP_HREF} className="mt-4 inline-block rounded-xl bg-amber-500 px-6 py-3 font-bold text-slate-950 hover:bg-amber-400">
               Create my free account
@@ -149,7 +149,7 @@ function Upgrade() {
                   interval === v ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {v === "month" ? "Monthly" : "Yearly · 2 months free"}
+                {v === "month" ? "Monthly" : "Yearly · costs less"}
               </button>
             ))}
           </div>
@@ -189,7 +189,7 @@ function Upgrade() {
                       ${p.yearly.toLocaleString("en-US")}
                       <span className="text-sm font-normal text-slate-500">/yr</span>
                     </p>
-                    {/* The saving is only stated where paying yearly really costs less (Starter: $90 against $108). */}
+                    {/* The saving is only stated where paying yearly really costs less (Starter: $90 against $228). */}
                     {p.yearly < p.price * 12 ? (
                       <p className="mt-1 text-sm text-emerald-700">
                         ${(p.price * 12).toLocaleString("en-US")} if paid monthly. You save ${(p.price * 12 - p.yearly).toLocaleString("en-US")}.
@@ -288,7 +288,7 @@ function YourMatches({ pitch }: { pitch: UpgradePitch }) {
         <p className="mt-3 text-sm text-slate-700">
           Recent federal contracts for {pitch.typicalAward.scope === "state" ? where : pitch.tradeLabel || "your trade"}{" "}
           were awarded at a median of <strong>{formatDollars(pitch.typicalAward.median)}</strong> ({pitch.typicalAward.count}{" "}
-          awards, USAspending.gov). Starter is $9 a month.
+          awards, USAspending.gov). Starter is $19 a month.
         </p>
       )}
     </section>

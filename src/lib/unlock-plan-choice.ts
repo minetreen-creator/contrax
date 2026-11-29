@@ -6,11 +6,16 @@ import { STARTER_ANNUAL_PRICE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-o
  * offered the month. Monthly stays the default. PURE wording, shared with the test. Both lines
  * say the plan renews, because both do.
  */
+/** What the year works out to per month ("$7.50"), from the yearly price itself. PURE. */
+export const YEARLY_PER_MONTH_PRICE = `$${(STARTER_ANNUAL_PRICE / 12).toFixed(2)}`;
+export const YEARLY_PER_MONTH = `That is ${YEARLY_PER_MONTH_PRICE} a month`;
+export const YEARLY_PER_MONTH_LOWER = `that is ${YEARLY_PER_MONTH_PRICE} a month`;
+
 export type UnlockInterval = "month" | "year";
 
 export const UNLOCK_PLANS: readonly { interval: UnlockInterval; label: string; price: string; detail: string }[] = [
   { interval: "month", label: "Monthly", price: `$${STARTER_FIRST_MONTH_PRICE} a month`, detail: "Renews each month until you cancel. Cancel anytime in Settings." },
-  { interval: "year", label: "Yearly", price: `$${STARTER_ANNUAL_PRICE} a year`, detail: "Two months free. Renews each year until you cancel." },
+  { interval: "year", label: "Yearly", price: `$${STARTER_ANNUAL_PRICE} a year`, detail: `${YEARLY_PER_MONTH}. Renews each year until you cancel.` },
 ];
 
 export function unlockButtonLabel(interval: UnlockInterval): string {
@@ -24,9 +29,9 @@ export function unlockButtonLabel(interval: UnlockInterval): string {
  * unlock box. Where a button opens that box the line is text; where a button goes straight to
  * checkout it is a link to the yearly checkout.
  */
-export const YEARLY_ALSO_TEXT = `Or $${STARTER_ANNUAL_PRICE} a year: two months free.`;
-export const YEARLY_ALSO_PICK = `Or $${STARTER_ANNUAL_PRICE} a year, two months free. You pick at the next step.`;
-export const YEARLY_ALSO_LINK = `Or pay $${STARTER_ANNUAL_PRICE} for the year: two months free`;
+export const YEARLY_ALSO_TEXT = `Or $${STARTER_ANNUAL_PRICE} a year: ${YEARLY_PER_MONTH_LOWER}.`;
+export const YEARLY_ALSO_PICK = `Or $${STARTER_ANNUAL_PRICE} a year, ${YEARLY_PER_MONTH_LOWER}. You pick at the next step.`;
+export const YEARLY_ALSO_LINK = `Or pay $${STARTER_ANNUAL_PRICE} for the year: ${YEARLY_PER_MONTH_LOWER}`;
 
 /**
  * The year for one trade in one state (owner 2026-11-29, "1,3"): the first yearly buyer came in on

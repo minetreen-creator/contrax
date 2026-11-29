@@ -19,7 +19,13 @@
 
 export const STARTER_PASS_DAYS = 30;
 /** $5, in cents. */
-export const STARTER_PASS_AMOUNT = 900;
+/**
+ * What a NEW buyer pays each month, in cents. Owner 2026-11-29 ("$19"): a two-week price test; sales
+ * held at about three a week from $5 to $9. Yearly stays $90 (STARTER_ANNUAL_PRICE). Anyone who
+ * bought before keeps what they were sold: running $9 subscriptions are not touched, and a pass
+ * holder who continues pays STARTER_PASS_CONTINUE_CENTS ($9), as promised.
+ */
+export const STARTER_PASS_AMOUNT = 1900;
 /** The reminder goes out this many days before the pass ends (day 25). */
 export const STARTER_PASS_REMIND_DAYS = 5;
 /**
@@ -84,7 +90,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** What the Stripe page shows as the product line. */
 export const STARTER_PASS_PRODUCT_NAME = "Contrax Starter";
 export const STARTER_PASS_PRODUCT_DESCRIPTION =
-  "New government bids in your trade and states, emailed every morning at 6 AM. $9 a month, charged each month until you cancel. Cancel anytime in Settings.";
+  "New government bids in your trade and states, emailed every morning at 6 AM. $19 a month, charged each month until you cancel. Cancel anytime in Settings.";
 
 /** Shown under Stripe's pay button on every plan checkout (owner item 3). */
 export const CHECKOUT_SUBMIT_MESSAGE =
@@ -97,19 +103,19 @@ export const CHECKOUT_SUBMIT_MESSAGE =
  * at $19/month. There is no trial. "We'll ask before charging $19/month" read as a charge that would
  * come unless they said no, so it is gone.
  */
-export const STARTER_PASS_NOTE = "$9 a month. Renews each month until you cancel, and you can cancel anytime in Settings.";
+export const STARTER_PASS_NOTE = "$19 a month. Renews each month until you cancel, and you can cancel anytime in Settings.";
 /**
  * The price next to what the alternatives cost (owner 2026-11-17: "anchor the $9 price against ...
  * paying thousands for legacy platforms"). Both figures are the entry prices on /compare, each taken
  * from that company's own page: HigherGov $500 a year, GovTribe $1,900 a year for one seat.
  */
-export const STARTER_PASS_ANCHOR = "Other bid tools cost $500 to $1,900 a year. This is $9 a month, and one job found pays for it many times over.";
+export const STARTER_PASS_ANCHOR = "Other bid tools cost $500 to $1,900 a year. This is $19 a month, and one job found pays for it many times over.";
 /** What happens on day 30, in full. */
 export const STARTER_DAY30_LINE =
-  "Your card is charged $9 today and $9 each month after that. Three days before each charge we email you a reminder, and you can cancel anytime in Settings: your account then goes back to free Basic at the end of the month you paid for.";
+  "Your card is charged $19 today and $19 each month after that. Three days before each charge we email you a reminder, and you can cancel anytime in Settings: your account then goes back to free Basic at the end of the month you paid for.";
 /** Under Stripe's pay button on the $5 pass checkout. */
 export const STARTER_PASS_SUBMIT_MESSAGE =
-  "$9 today, then $9 each month until you cancel. Cancel anytime in Settings and you are not charged again. Pick your trade and states on the next screen; your first bid email arrives the next morning at 6 AM.";
+  "$19 today and $19 each month after that, until you cancel. Cancel anytime in Settings and you are not charged again. Pick your trade and states on the next screen; your first bid email arrives the next morning at 6 AM.";
 
 export type StarterCheckoutKind = "pass" | "subscription" | "subscription_full_price";
 

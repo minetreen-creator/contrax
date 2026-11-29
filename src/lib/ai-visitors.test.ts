@@ -50,7 +50,7 @@ test("the buyer reads right inside a sentence", () => {
 });
 
 test("the pricing calculator uses today's Starter price", () => {
-  expect(STARTER_YEARLY_COST).toBe(108);
+  expect(STARTER_YEARLY_COST).toBe(228);
 });
 
 test("mail-scanner clicks on outreach emails are not counted as visitors", () => {

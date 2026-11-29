@@ -30,6 +30,8 @@ export const Route = createFileRoute("/upgrade")({
     plan: ["starter", "professional", "agency"].includes(String(search.plan)) ? String(search.plan) : undefined,
     // Owner 2026-11-02: the bid a $5 click came from, so the page can link back to it.
     bid: /^\d{1,10}$/.test(String(search.bid ?? "")) ? String(search.bid) : undefined,
+    // Owner 2026-11-29: the $90 year email opens this page with the yearly plan already chosen.
+    interval: search.interval === "year" ? ("year" as const) : undefined,
   }),
   loader: () => getStatus(),
   component: Upgrade,
@@ -44,9 +46,9 @@ const plans = [
 
 function Upgrade() {
   const { status, pitch, signedIn } = Route.useLoaderData();
-  const { checkout, plan, bid } = Route.useSearch();
+  const { checkout, plan, bid, interval: startInterval } = Route.useSearch();
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
-  const [interval, setInterval] = useState<"month" | "year">("month");
+  const [interval, setInterval] = useState<"month" | "year">(startInterval ?? "month");
   const endsLabel =
     status?.active && status.endsAt
       ? new Date(status.endsAt).toLocaleDateString("en-US", {

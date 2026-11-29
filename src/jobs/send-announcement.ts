@@ -35,7 +35,7 @@ export async function sendAnnouncement(
   `;
   await sql()`ALTER TABLE users ADD COLUMN IF NOT EXISTS starter_pass_bought_at TIMESTAMPTZ`;
   const users = (await sql()`
-    SELECT email, is_admin, subscription_status, starter_pass_bought_at FROM users ORDER BY id
+    SELECT email, is_admin, subscription_status, starter_pass_bought_at, created_at FROM users ORDER BY id
   `) as AnnouncementUserRow[];
   const optedOut = (await sql()`
     SELECT email_lower FROM email_preferences WHERE weekly_digest_unsubscribed_at IS NOT NULL

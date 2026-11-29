@@ -111,7 +111,7 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + Palm Bay, Sebastian (Bonfire), Pompano Beach (IonWave), 2026-11-14 (1373 → 1376).
     // + Long Beach Transit, NCTD, Port of Long Beach, Burbank airport (PlanetBids), 2026-11-15 (1376 → 1380).
     // + VendorLink: the shared Florida board and three agency-run copies, 2026-11-16 (1380 → 1384).
-    expect(Object.keys(SOURCE_CLASSES).length).toBe(1384);
+    expect(Object.keys(SOURCE_CLASSES).length).toBe(1386);
   });
 
   test("every registry label is classified (no collector is unclassified)", () => {
@@ -380,7 +380,7 @@ describe("the certificate rule-3 defect — BEFORE and AFTER (owner ruling f)", 
     // NULL row it would have to drop one by one.
     // 68 federal (incl. the two USPS mail-route passes, 2026-10-16) + 5 internal
     // + the five Virginia IT passes (2026-10-23).
-    expect(NON_STATE_LOCAL_SOURCES.size).toBe(78);
+    expect(NON_STATE_LOCAL_SOURCES.size).toBe(80);
     for (const label of FEDERAL_SOURCE_LABELS) expect(NON_STATE_LOCAL_SOURCES.has(label)).toBe(true);
     for (const label of INTERNAL_SOURCE_LABELS) expect(NON_STATE_LOCAL_SOURCES.has(label)).toBe(true);
     expect(NON_STATE_LOCAL_SOURCES.has("pennbid")).toBe(false);

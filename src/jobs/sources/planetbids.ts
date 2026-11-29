@@ -89,6 +89,11 @@ export const PLANETBIDS_BOARDS: readonly PlanetbidsBoard[] = [
   { source: "ca_nctd_planetbids", cid: 20134, agency: "North County Transit District", location: "San Diego County, CA", idPrefix: "nctdplanetbids" },
   { source: "ca_port_of_long_beach_planetbids", cid: 19236, agency: "Port of Long Beach", location: "Long Beach, CA", idPrefix: "portoflongbeachplanetbids" },
   { source: "ca_burbank_airport_planetbids", cid: 21910, agency: "Burbank-Glendale-Pasadena Airport Authority", location: "Burbank, CA", idPrefix: "burbankairportplanetbids" },
+  // Owner 2026-11-29 ("Find more cities"): portal ids from public bid notices that name each city's own
+  // PlanetBids portal; the first sync after this change is their first read.
+  { source: "ca_temecula_planetbids", cid: 14837, agency: "City of Temecula", location: "Temecula, CA", idPrefix: "temeculaplanetbids" },
+  { source: "ca_escondido_planetbids", cid: 46106, agency: "City of Escondido", location: "Escondido, CA", idPrefix: "escondidoplanetbids" },
+  { source: "ca_anaheim_planetbids", cid: 14424, agency: "City of Anaheim", location: "Anaheim, CA", idPrefix: "anaheimplanetbids" },
 ];
 
 export interface PlanetbidsBid {

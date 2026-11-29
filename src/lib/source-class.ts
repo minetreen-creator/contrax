@@ -8560,6 +8560,42 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
+  // Owner 2026-11-29 ("Find more cities").
+  ks_olathe_bonfire: {
+    class: "local",
+    city: "Olathe",
+    scopeState: "KS",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  or_bend_bonfire: {
+    class: "local",
+    city: "Bend",
+    scopeState: "OR",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  ca_temecula_planetbids: {
+    class: "local",
+    city: "Temecula",
+    scopeState: "CA",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  ca_escondido_planetbids: {
+    class: "local",
+    city: "Escondido",
+    scopeState: "CA",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  ca_anaheim_planetbids: {
+    class: "local",
+    city: "Anaheim",
+    scopeState: "CA",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
   va_vbcps_beacon: {
     class: "local",
     city: "Virginia Beach",

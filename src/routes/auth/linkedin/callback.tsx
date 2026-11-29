@@ -1,6 +1,7 @@
 import { paidPlanReturn } from "~/lib/purchase-intent";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { FREE_DOOR_CLOSED_ERROR, FREE_DOOR_CLOSED_HREF, signupDoorOpen } from "~/lib/signup-door";
 import { setCookie, getRequest } from "@tanstack/react-start/server";
 import { SESSION_COOKIE } from "~/lib/auth";
 import { safeNext, saveMatch } from "~/lib/saved-matches";
@@ -82,7 +83,7 @@ const readOauthStateCookie = createServerFn({ method: "GET" }).handler(async () 
 
 const handleLinkedInAuth = createServerFn({ method: "POST" })
   .validator((data: unknown) => {
-    const d = data as { code?: unknown; plan?: unknown };
+    const d = data as { code?: unknown; plan?: unknown; allowNew?: unknown };
     if (typeof d.code !== "string" || d.code.length === 0) {
       throw new Error("Missing authorization code");
     }
@@ -93,9 +94,10 @@ const handleLinkedInAuth = createServerFn({ method: "POST" })
       typeof d.plan === "string" && ["basic", "starter", "professional", "agency"].includes(d.plan)
         ? d.plan
         : undefined;
-    return { code: d.code, plan };
+    // Owner 2026-11-29 ("close it"): a brand-new account is made only on the way to a paid plan.
+    return { code: d.code, plan, allowNew: d.allowNew === true };
   })
-  .handler(async ({ data: { code, plan: _plan } }) => {
+  .handler(async ({ data: { code, plan: _plan, allowNew } }) => {
     const { sql } = await import("~/db");
     const clientId = process.env.LINKEDIN_CLIENT_ID;
     const clientSecret = process.env.LINKEDIN_CLIENT_SECRET;
@@ -171,6 +173,7 @@ const handleLinkedInAuth = createServerFn({ method: "POST" })
     //    for LinkedIn-only users; fall back to an unusable placeholder if the DB
     //    enforces NOT NULL.
     let isNewUser = false;
+    if (userId === null && !allowNew) throw new Error(FREE_DOOR_CLOSED_ERROR);
     if (userId === null) {
       isNewUser = true;
       const trialStartedAt = null; // lazy trial start: no trial at signup
@@ -337,12 +340,13 @@ export const Route = createFileRoute("/auth/linkedin/callback")({
     let isNewUser = false;
     let userEmail: string | null = null;
     try {
-      const result = await handleLinkedInAuth({ data: { code, plan } });
+      const result = await handleLinkedInAuth({ data: { code, plan, allowNew: signupDoorOpen({ next, plan }) } });
       userId = result.userId;
       isNewUser = result.isNewUser;
       userEmail = result.email ?? null;
     } catch (err) {
       console.error("[linkedin-auth] callback failed:", err);
+      if (String((err as Error)?.message ?? "").includes(FREE_DOOR_CLOSED_ERROR)) throw redirect({ href: FREE_DOOR_CLOSED_HREF });
       throw redirect({ href: "/login?error=linkedin_auth_failed" });
     }
 

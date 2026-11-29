@@ -1360,7 +1360,7 @@ function SignupPage() {
               ? "Create your free account to save this bid"
               : score_rec
               ? "Get your Technical Approach in 60 seconds."
-              : contextualHeader || "Create your free Contrax account"}
+              : contextualHeader || (freeAllowed ? "Create your free Contrax account" : "Create your Contrax account")}
           </h1>
           {save_bid && (
             <p className="mt-2 text-sm text-slate-700">

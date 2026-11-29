@@ -45,8 +45,9 @@ export function starterFirstMonthApplies(opts: {
  * Pay first, account after (CEO 2026-10-22, owner "1"): the signup page lost
  * every visitor who reached it, so a visitor who is NOT signed in may start the
  * monthly Starter checkout directly; Stripe collects the email and the account
- * is created from the paid checkout. Every other plan, interval, promo code or
- * offer still requires an account (owner order 2026-09-18).
+ * is created from the paid checkout. Owner 2026-11-29 ("close it", then "yes"): the yearly
+ * Starter checkout is pay first too, so no account exists before a payment does. Every other
+ * plan, promo code or offer still requires an account (owner order 2026-09-18).
  */
 export function guestCheckoutAllowed(body: {
   planTier?: string;
@@ -58,7 +59,6 @@ export function guestCheckoutAllowed(body: {
   return (
     body.planTier === "starter" &&
     (body.mode ?? "subscription") === "subscription" &&
-    body.interval !== "year" &&
     !body.promoCode &&
     !body.founding
   );

@@ -2,6 +2,11 @@
 User-agent: Reflectionbot
 Disallow: /
 
+# ElevenlabsCrawler collects pages to train ElevenLabs' AI models (elevenlabs.io/docs/bots) and sends
+# no visitors (owner 2026-11-29: "Yes"). ElevenlabsBot, which fetches pages its customers add, is not blocked.
+User-agent: ElevenlabsCrawler
+Disallow: /
+
 User-agent: *
 Allow: /
 

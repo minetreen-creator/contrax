@@ -143,6 +143,9 @@ export const FEDERAL_TRADE_LABELS: readonly string[] = [
   "sam_naics_541513_va",
   "sam_naics_541519_va",
   "sam_naics_518210_va",
+  // Owner 2026-11-28 ("we need more security guard jobs nationwide"): guard work, nationwide.
+  "sam_naics_561612",
+  "sam_psc_s206",
 ];
 
 /**

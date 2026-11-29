@@ -23,6 +23,9 @@ import {
   SAM_TRADE_FILTERS,
   TRUCKING_TRADE_FILTERS,
   VA_IT_TRADE_FILTERS,
+  SECURITY_TRADE_FILTERS,
+  TRADE_PAGE_SIZE,
+  tradePageLimit,
   TradeResponseShapeError,
   buildTradeSearchUrl,
   fetchTradeFilter,
@@ -71,7 +74,7 @@ function pageFetcher(page: any) {
 
 describe("R1 — the structured filters the API actually honours", () => {
   test("every registered filter is valid and the names are unique", () => {
-    expect(SAM_TRADE_FILTERS.length).toBe(JANITORIAL_TRADE_FILTERS.length + TRUCKING_TRADE_FILTERS.length + VA_IT_TRADE_FILTERS.length);
+    expect(SAM_TRADE_FILTERS.length).toBe(JANITORIAL_TRADE_FILTERS.length + TRUCKING_TRADE_FILTERS.length + VA_IT_TRADE_FILTERS.length + SECURITY_TRADE_FILTERS.length);
     expect(new Set(SAM_TRADE_FILTERS.map((f) => f.name)).size).toBe(SAM_TRADE_FILTERS.length);
     // janitorial = NAICS 561720 + PSC S201 (the CORRECTED mapping — live SAM data
     // shows S201 is the janitorial set and R602 is courier/delivery)
@@ -692,5 +695,19 @@ describe("Virginia IT passes (owner 2026-10-23)", () => {
     for (const f of [...JANITORIAL_TRADE_FILTERS, ...TRUCKING_TRADE_FILTERS]) {
       expect(buildTradeSearchUrl(f, 0)).not.toContain("state=");
     }
+  });
+});
+
+describe("Security guard passes (owner 2026-11-28)", () => {
+  test("NAICS 561612 and PSC S206, nationwide, up to 250 notices each", () => {
+    expect(SECURITY_TRADE_FILTERS.map((f) => `${f.kind}:${f.code}`)).toEqual(["naics:561612", "psc:S206"]);
+    for (const f of SECURITY_TRADE_FILTERS) {
+      expect(f.trade).toBe("security");
+      expect(f.state).toBeUndefined();
+      expect(buildTradeSearchUrl(f, 0)).not.toContain("pop_state");
+      expect(tradePageLimit(f) * TRADE_PAGE_SIZE).toBe(250);
+    }
+    expect(buildTradeSearchUrl(SECURITY_TRADE_FILTERS[0]!, 0)).toContain("&naics=561612");
+    expect(buildTradeSearchUrl(SECURITY_TRADE_FILTERS[1]!, 0)).toContain("&psc=S206");
   });
 });

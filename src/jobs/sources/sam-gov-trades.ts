@@ -79,8 +79,15 @@ export const TRUCKING_MAX_PAGES = 20;
  */
 export const JANITORIAL_MAX_PAGES = 12;
 
+/**
+ * Security guard: SAM reported 197 active notices under NAICS 561612 on 2026-11-28 (owner: "we
+ * need more security guard jobs nationwide"). 10 pages reads 250.
+ */
+export const SECURITY_MAX_PAGES = 10;
+
 export function tradePageLimit(filter: SamTradeFilter): number {
   if (filter.trade === "trucking") return TRUCKING_MAX_PAGES;
+  if (filter.trade === "security") return SECURITY_MAX_PAGES;
   return filter.trade === "janitorial" ? JANITORIAL_MAX_PAGES : TRADE_MAX_PAGES;
 }
 /** Inter-page politeness delay (same as the national pass). */
@@ -96,7 +103,7 @@ export interface SamTradeFilter {
   /** `naics` = 6 digits, `psc` = letter + 3 digits. Validated at module load. */
   code: string;
   /** The owner-facing trade this pass serves. */
-  trade: "janitorial" | "trucking" | "it";
+  trade: "janitorial" | "trucking" | "it" | "security";
   /** Two-letter state: SAM's honoured `state=` filter (see sam-gov.ts buildSamSearchUrl). Nationwide when absent. */
   state?: string;
   /** Human label (run-log / PR description). */
@@ -160,10 +167,24 @@ export const VA_IT_TRADE_FILTERS: SamTradeFilter[] = [
   { name: "sam_naics_518210_va", kind: "naics", code: "518210", trade: "it", state: "VA", label: "Computing Infrastructure, Data Processing and Hosting (Virginia)" },
 ];
 
+/**
+ * SECURITY GUARD (owner 2026-11-28: "we need more security guard jobs nationwide, we need to find
+ * way more"). Measured that day on GitHub's runners: SAM lists 197 active notices under NAICS
+ * 561612 (Security Guards and Patrol Services) and 63 under PSC S206 (Housekeeping, Guard), while
+ * Contrax held 5 open federal guard bids, caught only by the national recency window and the state
+ * keyword doors. No purchased-service gate: the janitorial and trucking gates do not know guard
+ * work, and the page-level rule (serviceTradeMismatch) already drops patrol boats and food service.
+ */
+export const SECURITY_TRADE_FILTERS: SamTradeFilter[] = [
+  { name: "sam_naics_561612", kind: "naics", code: "561612", trade: "security", label: "Security Guards and Patrol Services" },
+  { name: "sam_psc_s206", kind: "psc", code: "S206", trade: "security", label: "Housekeeping — Guard Services" },
+];
+
 export const SAM_TRADE_FILTERS: SamTradeFilter[] = [
   ...JANITORIAL_TRADE_FILTERS,
   ...TRUCKING_TRADE_FILTERS,
   ...VA_IT_TRADE_FILTERS,
+  ...SECURITY_TRADE_FILTERS,
 ];
 
 /** Fail fast on a malformed code or a duplicate source name (module load). */
@@ -416,7 +437,7 @@ export async function fetchTradeFilterDetailed(
         // stores (identical extraction: item.title + stripped description).
         const title = String(item?.title ?? "");
         const description = stripHtml(item?.descriptions?.[0]?.content || "").substring(0, 2000);
-        const exclusion = filter.trade === "it" ? null : tradePassExclusion(filter.trade, title, description);
+        const exclusion = filter.trade === "it" || filter.trade === "security" ? null : tradePassExclusion(filter.trade, title, description);
         if (exclusion) {
           skipped[exclusion] = (skipped[exclusion] ?? 0) + 1;
           skippedRows.push({

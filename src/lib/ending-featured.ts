@@ -21,7 +21,7 @@ export type FeaturedEnding = {
 export const FEATURED_MIN_AMOUNT = 100_000;
 export const FEATURED_LEAD = "Another company holds this contract today. It has an end date.";
 export const FEATURED_HIDDEN_LABEL = "Hidden";
-export const FEATURED_CTA = "Create a free account to see who holds it";
+export const FEATURED_CTA = "See who holds it with Starter";
 export const FEATURED_PRIVATE_NOTE = "Contrax is a private company, not a government agency. Source: USAspending.gov.";
 
 /** The largest candidate that is not already listed, by name, in the rows below. */

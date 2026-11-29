@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { FREE_DOOR_CLOSED_NOTE } from "~/lib/signup-door";
 import { createServerFn } from "@tanstack/react-start";
 import { getCurrentUser } from "~/lib/auth";
 import { checkTrial } from "~/routes/dashboard";
@@ -20,7 +21,6 @@ const getStatus = createServerFn({ method: "GET" }).handler(async () => {
 // Owner 2026-10-26: 11 Radar visitors reached /upgrade and none bought. Signed-out
 // visitors get the free trial first; each plan shows its top features, the rest folded.
 const TOP_FEATURES = 4;
-const TRIAL_SIGNUP_HREF = `/signup?plan=basic&next=${encodeURIComponent("/radar?first_run=1")}`;
 
 export const Route = createFileRoute("/upgrade")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -32,6 +32,8 @@ export const Route = createFileRoute("/upgrade")({
     bid: /^\d{1,10}$/.test(String(search.bid ?? "")) ? String(search.bid) : undefined,
     // Owner 2026-11-29: the $90 year email opens this page with the yearly plan already chosen.
     interval: search.interval === "year" ? ("year" as const) : undefined,
+    // Owner 2026-11-29 ("close it"): a closed free-signup link lands here and is told so.
+    from: search.from === "free" ? ("free" as const) : undefined,
   }),
   loader: () => getStatus(),
   component: Upgrade,
@@ -46,7 +48,7 @@ const plans = [
 
 function Upgrade() {
   const { status, pitch, signedIn } = Route.useLoaderData();
-  const { checkout, plan, bid, interval: startInterval } = Route.useSearch();
+  const { checkout, plan, bid, interval: startInterval, from } = Route.useSearch();
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [interval, setInterval] = useState<"month" | "year">(startInterval ?? "month");
   const endsLabel =
@@ -69,6 +71,11 @@ function Upgrade() {
             Starter opens the official notice for the bid you were looking at, and every other one. $19 a month, cancel anytime.
           </p>
         )}
+        {from === "free" && !signedIn && (
+          <p role="status" className="mx-auto mt-6 max-w-2xl rounded-xl border border-slate-300 bg-white px-5 py-3 text-center text-sm font-semibold text-slate-800">
+            {FREE_DOOR_CLOSED_NOTE}
+          </p>
+        )}
         <h1 className="mt-8 text-center text-3xl font-bold text-slate-900">
           {signedIn ? "Keep going with Contrax" : "Get every new bid in your trade"}
         </h1>
@@ -76,7 +83,7 @@ function Upgrade() {
           {!signedIn && plan === "starter" && checkout !== "cancelled"
             ? "Starter is $19 a month, and you can cancel anytime."
             : !signedIn
-            ? "Starter is $19 a month, and you can cancel anytime. Or create a free account and keep searching."
+            ? "Starter is $19 a month, or $90 a year, and you can cancel anytime."
             : plan && checkout !== "cancelled" ? "Continue with your selected plan, or explore Contrax first." : status?.active
             ? `Your trial ends in ${status.daysLeft} day${status.daysLeft === 1 ? "" : "s"}${
                 endsLabel ? ` (${endsLabel})` : ""
@@ -123,18 +130,9 @@ function Upgrade() {
           </div>
         )}
         {!signedIn && !(plan === "starter" && checkout !== "cancelled") && (
-          <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center">
-            <p className="text-sm text-slate-700">
-              Not ready to pay? A free account keeps searching on Basic. When you want unlimited Radar searches, every
-              state and trade and the 6 AM email of new bids, Starter is $19 a month.
-            </p>
-            <a href={TRIAL_SIGNUP_HREF} className="mt-4 inline-block rounded-xl bg-amber-500 px-6 py-3 font-bold text-slate-950 hover:bg-amber-400">
-              Create my free account
-            </a>
-            <p className="mt-3 text-xs text-slate-500">
-              Already have an account? <a href="/login?redirect=%2Fupgrade" className="underline">Sign in</a>
-            </p>
-          </div>
+          <p className="mx-auto mt-6 max-w-xl text-center text-xs text-slate-500">
+            Already have an account? <a href="/login?redirect=%2Fupgrade" className="underline">Sign in</a>
+          </p>
         )}
         {!signedIn && <h2 className="mt-12 text-center text-lg font-semibold text-slate-700">Or choose a plan now</h2>}
         {pitch && <YourMatches pitch={pitch} />}

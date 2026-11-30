@@ -39,7 +39,8 @@ describe("supplier report (owner 2026-11-18)", () => {
     expect(home).toContain('href="/suppliers"');
     // Owner 2026-11-18: the homepage opens with the supplier report and its request form.
     expect(home).toContain("<HomeSupplierHero samples={supplierSamples} />");
-    expect(home).toContain("<HomeSupplierRows key={shown.state} sample={shown} />");
+    // Owner 2026-11-30: the rows sit in the state explorer, one kind at a time.
+    expect(home).toContain("<HomeSupplierRows key={`${shown.state}-${tab}`} sample={shown} show={tab} />");
     // Owner 2026-11-18 ("lets add NC too", "might as well add VA, FL and GA"); small awards left out.
     expect([...SUPPLIER_SAMPLE_STATES]).toEqual(["SC", "NC", "VA", "GA", "FL", "TX", "PA", "OH", "NY", "CA", "MA", "MI", "CT", "WA", "TN"]);
     expect(home).toContain("<HomeSupplierTabs samples={supplierSamples} />");

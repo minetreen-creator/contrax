@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
+import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_PLAN_HREF, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
 import { SupplierRequestForm } from "~/components/SupplierRequestForm";
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
 import { WinnersListOffer } from "~/components/WinnersListOffer";
@@ -322,80 +322,132 @@ function HomePrivateBids() {
 }
 
 /** The sample rows for one state at a time, with a tab for each state that has rows this week. */
+/**
+ * The state explorer (owner 2026-11-30: a split pane in place of the static state table and the tab
+ * bar under it). Left: every sample state with its open count and how many close within 7 days.
+ * Right: the picked state's counts, its newest jobs or latest federal winners, and the two offers.
+ * Every figure is the same live sample the page already loaded; nothing here is fetched on a click.
+ */
 function HomeSupplierTabs({ samples }: { samples: SupplierSample[] }) {
-  const withRows = samples.filter((one) => one.newJobs.length > 0 || one.awards.length > 0);
-  const [picked, setPicked] = useState(withRows[0]?.state ?? "");
-  if (withRows.length === 0) return null;
-  const shown = withRows.find((one) => one.state === picked) ?? withRows[0];
+  const states = [...samples].sort((a, b) => b.open - a.open);
+  const [picked, setPicked] = useState(states[0]?.state ?? "");
+  const [tab, setTab] = useState<"jobs" | "awards">("jobs");
+  if (states.length === 0) return null;
+  const shown = states.find((one) => one.state === picked) ?? states[0];
   return (
-    <>
-      {withRows.length > 1 && (
-        <div className="bg-white px-4 pt-6 text-slate-900 sm:px-8">
-          <div className="mx-auto max-w-7xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">This week's real rows · pick a state</p>
-            <div role="tablist" aria-label="Sample state" className="mt-3 flex flex-wrap gap-2">
-              {withRows.map((one) => (
+    <section aria-label="Public construction jobs by state" className="bg-white px-4 py-8 text-slate-900 sm:px-8 sm:py-12">
+      <div className="mx-auto max-w-7xl">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">This week's real numbers · pick a state</p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[18rem_1fr]">
+          <div role="tablist" aria-label="State" aria-orientation="vertical" className="flex gap-2 overflow-x-auto pb-1 lg:max-h-[34rem] lg:flex-col lg:overflow-y-auto lg:overflow-x-visible lg:pb-0 lg:pr-1">
+            {states.map((one) => {
+              const on = one.state === shown.state;
+              const share = one.open > 0 ? Math.min(100, Math.round((one.closingSoon / one.open) * 100)) : 0;
+              return (
                 <button
                   key={one.state}
                   type="button"
                   role="tab"
-                  aria-selected={one.state === shown.state}
+                  aria-selected={on}
                   onClick={() => {
                     setPicked(one.state);
                     trackEvent("home_supplier_tab", one.state);
                   }}
-                  className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${one.state === shown.state ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"}`}
+                  className={`min-w-[10.5rem] shrink-0 rounded-xl border px-3 py-2 text-left transition-colors lg:min-w-0 ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"}`}
                 >
-                  {one.stateName}
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="text-sm font-semibold">{one.stateName}</span>
+                    <span className="text-base font-bold tabular-nums">{one.open}</span>
+                  </span>
+                  <span aria-hidden className={`mt-1.5 block h-1.5 overflow-hidden rounded-full ${on ? "bg-white/20" : "bg-slate-100"}`}>
+                    <span className="block h-full rounded-full bg-amber-500" style={{ width: `${share}%` }} />
+                  </span>
+                  <span className={`mt-1 block text-xs ${on ? "text-slate-300" : "text-slate-500"}`}>{one.closingSoon} closing in 7 days</span>
+                </button>
+              );
+            })}
+          </div>
+          <div key={shown.state} role="tabpanel" aria-label={`${shown.stateName} this week`} className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
+            <h2 className="text-lg font-bold">{shown.stateName} public construction</h2>
+            <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+              {([["Open now", shown.open], ["New this week", shown.newThisWeek], ["Closing in 7 days", shown.closingSoon]] as const).map(([label, n]) => (
+                <div key={label} className="rounded-xl border border-slate-200 bg-white px-2 py-3">
+                  <dd className="font-mono text-2xl font-bold tabular-nums text-slate-900">{n}</dd>
+                  <dt className="mt-0.5 text-xs text-slate-600">{label}</dt>
+                </div>
+              ))}
+            </dl>
+            <div role="tablist" aria-label="What to show" className="mt-4 flex gap-2">
+              {([["jobs", "Open bids"], ["awards", "Federal winners"]] as const).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  onClick={() => setTab(id)}
+                  className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${tab === id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:border-slate-500"}`}
+                >
+                  {label}
                 </button>
               ))}
             </div>
+            <HomeSupplierRows key={`${shown.state}-${tab}`} sample={shown} show={tab} />
+            <p className="mt-3 text-xs text-slate-500">{SUPPLIER_CLOSING_NOTE}</p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <a
+                href="/upgrade?plan=starter"
+                onClick={() => trackEvent("home_state_offer_click", `starter_${shown.state}`)}
+                className="rounded-xl bg-amber-400 px-4 py-3 text-center text-sm font-bold text-slate-950 hover:bg-amber-300"
+              >
+                Get 6 AM contractor alerts: $19 a month →
+              </a>
+              <a
+                href={SUPPLIER_PLAN_HREF}
+                onClick={() => trackEvent("home_state_offer_click", `supplier_${shown.state}`)}
+                className="rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-bold text-white hover:bg-slate-800"
+              >
+                Get the weekly supplier report: $199 a month →
+              </a>
+            </div>
           </div>
         </div>
-      )}
-      <HomeSupplierRows key={shown.state} sample={shown} />
-    </>
+      </div>
+    </section>
   );
 }
 
-/** Real rows under the supplier hero: this week's new jobs and the latest federal awards. Nothing when there are none. */
-function HomeSupplierRows({ sample }: { sample: SupplierSample }) {
-  if (sample.newJobs.length === 0 && sample.awards.length === 0) return null;
+/** The picked state's real rows: this week's new jobs, or the latest federal awards. */
+function HomeSupplierRows({ sample, show }: { sample: SupplierSample; show: "jobs" | "awards" }) {
+  if (show === "jobs") {
+    if (sample.newJobs.length === 0) return <p className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">No new construction jobs were posted in {sample.stateName} this week.</p>;
+    return (
+      <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        {sample.newJobs.slice(0, 4).map((j) => (
+          <li key={j.id} className="px-4 py-3">
+            <a href={`/bid/${j.id}`} className="font-semibold text-slate-900 underline-offset-4 hover:underline">{j.title}</a>
+            <p className="text-sm text-slate-600">{j.agency}{j.agency ? " · " : ""}bids due {supplierDay(j.due)}</p>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (sample.awards.length === 0) return <p className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">No federal construction award over $100,000 is on file for {sample.stateName} yet.</p>;
   return (
-    <section aria-label={`${sample.stateName} this week`} className="bg-white px-4 py-6 text-slate-900 sm:px-8 sm:py-8">
-      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
-        {sample.newJobs.length > 0 && (
-          <div>
-            <h2 className="text-lg font-bold">New in {sample.stateName} this week</h2>
-            <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200">
-              {sample.newJobs.slice(0, 4).map((j) => (
-                <li key={j.id} className="px-4 py-3">
-                  <a href={`/bid/${j.id}`} className="font-semibold text-slate-900 underline-offset-4 hover:underline">{j.title}</a>
-                  <p className="text-sm text-slate-600">{j.agency}{j.agency ? " · " : ""}bids due {supplierDay(j.due)}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {sample.awards.length > 0 && (
-          <div>
-            <h2 className="text-lg font-bold">Just awarded in {sample.stateName} (federal)</h2>
-            <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200">
-              {sample.awards.slice(0, 3).map((a, i) => (
-                <li key={i} className="px-4 py-3">
-                  <p className="font-semibold text-slate-900">{a.company}{a.where ? ` (${a.where})` : ""}: {supplierMoney(a.amount)}</p>
-                  <p className="text-sm text-slate-600">{a.what}{a.what ? " · " : ""}awarded {supplierDay(a.date)}</p>
-                  <p className="text-sm text-slate-500">{SUPPLIER_SAMPLE_HIDDEN}</p>
-                  <p className="text-sm">
-                    <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">Federal award record →</a>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </section>
+    <ul className="mt-4 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+      {sample.awards.slice(0, 3).map((a, i) => (
+        <li key={i} className="px-4 py-3">
+          <p className="font-semibold text-slate-900">
+            {a.company}{a.where ? ` (${a.where})` : ""}{" "}
+            <span className="ml-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-sm font-bold tabular-nums text-emerald-800">{supplierMoney(a.amount)}</span>
+          </p>
+          <p className="text-sm text-slate-600">{a.what}{a.what ? " · " : ""}awarded {supplierDay(a.date)}</p>
+          <p className="text-sm text-slate-500">{SUPPLIER_SAMPLE_HIDDEN}</p>
+          <p className="text-sm">
+            <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">Federal award record →</a>
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -526,30 +578,6 @@ function HomeSupplierHero({ samples }: { samples: SupplierSample[] }) {
               <li key={f} className="flex gap-2"><span aria-hidden className="text-amber-400">✓</span><span>{f}</span></li>
             ))}
           </ul>
-          {samples.length > 0 && (
-            <table className="mt-6 w-full max-w-lg text-left text-sm">
-              <thead>
-                <tr className="text-xs text-slate-400">
-                  <th scope="col" className="pb-2 font-normal">Public construction jobs</th>
-                  <th scope="col" className="pb-2 font-normal">Open now</th>
-                  <th scope="col" className="pb-2 font-normal">New this week</th>
-                  <th scope="col" className="pb-2 font-normal">Closing in 7 days</th>
-                </tr>
-              </thead>
-              <tbody>
-                {/* Largest first (2026-11-20): the reader sees the biggest states before the smallest. */}
-                {[...samples].sort((a, b) => b.open - a.open).map((one) => (
-                  <tr key={one.state} className="border-t border-white/10">
-                    <th scope="row" className="py-2 font-semibold">{one.stateName}</th>
-                    <td className="py-2 text-xl font-bold">{one.open}</td>
-                    <td className="py-2 text-xl font-bold">{one.newThisWeek}</td>
-                    <td className="py-2 text-xl font-bold">{one.closingSoon}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          <p className="mt-3 max-w-lg text-sm text-slate-300">{SUPPLIER_CLOSING_NOTE}</p>
           <p className="mt-2 max-w-lg text-sm text-slate-400">{SUPPLIER_ANY_STATE_NOTE}</p>
           <p className="mt-4 text-sm text-slate-300">
             <a href="/suppliers#sample" className="font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300">See this week's full sample for all {SUPPLIER_SAMPLE_COUNT_WORD} states →</a>

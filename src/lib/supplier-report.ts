@@ -4,15 +4,18 @@
  * suppliers, equipment rental, staffing, bonding and insurance, licensing) spend money to reach
  * them. For those firms the same data is a list of who to call: which public jobs are opening in
  * their state, which federal jobs were just awarded and to whom, and which federal contracts end
- * soon. /suppliers shows a live sample and takes a request for a free report; each request is
- * emailed to the owner. Nothing here is charged online yet.
+ * soon. /suppliers shows a live sample and sends the reader to the paid plan.
+ *
+ * Owner 2026-11-29 ("they should not get a free report and the full sample rows should hide the
+ * contact"): there is no free first report any more, and the public sample does not show a
+ * winner's website, office address or named contact. Those come with the paid report.
  *
  * Data honesty: winners are known for FEDERAL awards only. State, county and school award
  * winners are not collected, so the page says so and never promises them.
  */
 import { STATE_NAMES } from "./contract-map";
 
-/** The Agency plan's price (owner 2026-11-12: "$199 it is"). The paid step after the free report. */
+/** The Agency plan's price (owner 2026-11-12: "$199 it is"). The only way to get the report (owner 2026-11-29). */
 export const SUPPLIER_PRICE = "$199";
 /**
  * What suppliers are told the paid plan is called (owner 2026-11-18, review: "Agency plan" reads as
@@ -26,6 +29,12 @@ export const SUPPLIER_SUBHEAD =
   "A weekly list of the public construction jobs opening in your state, and the contractors who just won federal work there, so you can quote before bid day.";
 /** The small line above the headline: who the page is for, by trade (2026-11-20, moved out of the subhead). */
 export const SUPPLIER_EYEBROW = "For material suppliers, equipment rental, staffing and bonding agents";
+/** Where every supplier offer sends its reader: the paid plan's checkout page. */
+export const SUPPLIER_PLAN_HREF = "/upgrade?plan=agency&source=suppliers";
+/** False since 2026-11-29: the public sample leaves out each winner's website, address and named contact. */
+export const SUPPLIER_SAMPLE_SHOWS_CONTACT = false;
+/** Shown in each sample award row, in place of the details the sample leaves out. */
+export const SUPPLIER_SAMPLE_HIDDEN = "Website, office address and named contact: in the paid report.";
 export const SUPPLIER_SAMPLE_STATE = "SC";
 /** States shown in the live sample (owner 2026-11-18: "lets add NC too", then "might as well add VA, FL and GA"). The first is the form's default. */
 // Owner 2026-11-19 ("we need to add more states"): Texas, Pennsylvania and Ohio added, the three
@@ -68,9 +77,9 @@ export const SUPPLIER_FORWARD_NOTE = "Need a manager's sign-off? The report arri
  * 10 territories are what /suppliers and the plan already say.
  */
 export const SUPPLIER_FORM_POINTS: readonly (readonly [string, string])[] = [
-  ["Try it free", `Your first weekly report is free. To keep getting it, the ${SUPPLIER_PLAN_NAME} is ${SUPPLIER_PRICE} a month, month to month. Cancel anytime.`],
+  ["Month to month", `The ${SUPPLIER_PLAN_NAME} is ${SUPPLIER_PRICE} a month. Cancel anytime.`],
   ["More than one state", `Up to 10 territories, each with its own states and trades, for the same ${SUPPLIER_PRICE} a month.`],
-  ["Manager sign-off", "The report arrives as a plain email you can forward to your branch manager."],
+  ["On your receipt", SUPPLIER_PLAN_BILLED_AS],
 ];
 
 export const SUPPLIER_INCLUDES: readonly string[] = [
@@ -92,7 +101,7 @@ export const SUPPLIER_USES: readonly { part: string; use: string }[] = [
 /** What a row contains, said plainly so nobody expects a phone list. */
 export const SUPPLIER_CONTACT_NOTE =
   "Federal winners are listed with the award record and, from the company's public SAM.gov registration where it has one, its website, business address and named contact. The report does not include phone numbers or email addresses, which SAM.gov does not publish.";
-/** The free report is built by hand for the request, so it can be led with what fits the requester. */
+/** Written when a first report was built by hand for each request; the offer card no longer shows it. */
 export const SUPPLIER_TAILOR_NOTE = "Tell us what you sell and your report leads with the jobs most likely to need it.";
 /** True of the Agency plan (PLAN_COPY.agency: up to 10 workspaces, each with its own states and trades). */
 export const SUPPLIER_MULTI_STATE = "Cover more than one state? The plan includes up to 10 territories, each with its own states and trades, at the same price.";
@@ -229,14 +238,14 @@ export function supplierNotice(r: SupplierRequest): { subject: string; text: str
   return {
     subject: `Supplier report request: ${r.company || r.email}, ${state}`,
     text: [
-      "Someone asked for the free supplier report on /suppliers.",
+      "Someone asked for the supplier report.",
       "",
       `Company: ${r.company || "(not given)"}`,
       `Business: ${type}`,
       `State: ${state}`,
       `Email: ${r.email}`,
       "",
-      `Reply to this email to answer them. The page told them the report is free this once and ${SUPPLIER_PRICE} a month after that.`,
+      `Reply to this email to answer them. There is no free report: it is ${SUPPLIER_PRICE} a month.`,
     ].join("\n"),
   };
 }

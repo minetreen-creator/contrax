@@ -50,7 +50,7 @@ test("a visitor is sent 5 contracts and 2 bids; holders and the agency list neve
   expect(pro.byAgency.length).toBe(10);
   expect(readFileSync("src/routes/api/ending-list.ts", "utf8")).toContain("accountSlice(await reportData(market.code, market.trade, 12), professional)");
   const older = readFileSync("src/routes/recompetes.tsx", "utf8");
-  expect(older).toContain("limit: hasAccess ? FULL_LIMIT : signedIn ? ACCOUNT_ROWS : PREVIEW_ROWS");
+  expect(older).toContain("limit: hasAccess ? FULL_LIMIT : paying ? ACCOUNT_ROWS : PREVIEW_ROWS");
   expect(older).toContain("const ACCOUNT_ROWS = ENDING_ACCOUNT_ROWS;");
 });
 

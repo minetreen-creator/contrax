@@ -52,13 +52,18 @@ const getRecompetesPage = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     let hasAccess = false;
     let signedIn = false;
+    // Owner 2026-11-30 ("yes"): the 10-row list and the holder's name are for paying members
+    // (Starter and up), not for any signed-in account. Free accounts see what a visitor sees.
+    let paying = false;
     try {
       const { getCurrentUser } = await import("~/lib/auth");
       const user = await getCurrentUser();
       if (user) {
         signedIn = true;
-        const { hasProfessionalAccess, loadUserTrialStatus } = await import("~/lib/trial");
-        hasAccess = hasProfessionalAccess(await loadUserTrialStatus(user.id), user);
+        const { hasProfessionalAccess, hasUnlimitedSaves, loadUserTrialStatus } = await import("~/lib/trial");
+        const status = await loadUserTrialStatus(user.id);
+        hasAccess = hasProfessionalAccess(status, user);
+        paying = hasAccess || hasUnlimitedSaves(status, user);
       }
     } catch {
       /* page still renders for visitors; fail closed on access */
@@ -67,7 +72,7 @@ const getRecompetesPage = createServerFn({ method: "GET" })
     let failed = false;
     try {
       const { queryRecompetes } = await import("~/lib/federal-trade-data.server");
-      result = await queryRecompetes({ ...data, limit: hasAccess ? FULL_LIMIT : signedIn ? ACCOUNT_ROWS : PREVIEW_ROWS });
+      result = await queryRecompetes({ ...data, limit: hasAccess ? FULL_LIMIT : paying ? ACCOUNT_ROWS : PREVIEW_ROWS });
     } catch (e) {
       console.error("[recompetes] query failed:", e);
       failed = true;
@@ -79,12 +84,12 @@ const getRecompetesPage = createServerFn({ method: "GET" })
       try {
         const { largestRecompetes } = await import("~/lib/federal-trade-data.server");
         const candidates = await largestRecompetes({ ...data, limit: PREVIEW_ROWS + ACCOUNT_ROWS + 1 });
-        featured = featuredEnding(pickFeatured(candidates, result.rows.map((r) => r.award_key)), signedIn, SEO_TRADE_BY_SLUG[data.trade]?.label ?? "Federal");
+        featured = featuredEnding(pickFeatured(candidates, result.rows.map((r) => r.award_key)), paying, SEO_TRADE_BY_SLUG[data.trade]?.label ?? "Federal");
       } catch (e) {
         console.error("[recompetes] featured contract failed (hidden):", (e as Error).message);
       }
     }
-    return { ...data, ...result, hasAccess, signedIn, failed, featured };
+    return { ...data, ...result, hasAccess, signedIn, paying, failed, featured };
   });
 
 export const Route = createFileRoute("/recompetes")({
@@ -265,13 +270,13 @@ function RecompetesPage() {
                   The full list, with every holder, agency, value and end date, is part of Contrax Professional.
                 </p>
                 <a
-                  href={d.signedIn ? RADAR_PRO_HREF : `/signup?source=recompetes&next=${encodeURIComponent(here)}`}
-                  onClick={() => trackEvent(d.signedIn ? "recompetes_upgrade_click" : "recompetes_signup_click", d.trade)}
+                  href={d.paying ? RADAR_PRO_HREF : d.signedIn ? `/upgrade?plan=starter&next=${encodeURIComponent(here)}` : `/signup?source=recompetes&next=${encodeURIComponent(here)}`}
+                  onClick={() => trackEvent(d.paying ? "recompetes_upgrade_click" : "recompetes_signup_click", d.trade)}
                   className="mt-3 inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
                 >
-                  {d.signedIn ? "Upgrade to see the full list" : `See ${ACCOUNT_ROWS} with Starter`}
+                  {d.paying ? "Upgrade to see the full list" : `See ${ACCOUNT_ROWS} with Starter`}
                 </a>
-                {d.signedIn && <p className="mt-2 text-xs text-slate-500">{RADAR_PRO_PRICE_NOTE}</p>}
+                {d.paying && <p className="mt-2 text-xs text-slate-500">{RADAR_PRO_PRICE_NOTE}</p>}
                 {/* Owner 2026-11-14: a visitor who will not make an account can still have the list prepared. */}
                 <p className="mt-3 text-sm text-slate-700">
                   Rather have it prepared for you?{" "}

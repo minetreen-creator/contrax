@@ -33,3 +33,16 @@ export function dueShort(due: string | null | undefined): string {
   if (Number.isNaN(d.getTime())) return "";
   return `Due ${d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`;
 }
+
+/**
+ * "Closes in 14d" for a bid card (owner 2026-11-30). `soon` is true with a week or less left.
+ * null when there is no readable due date or it has passed. PURE.
+ */
+export function closesIn(due: string | null | undefined, now: number = Date.now()): { label: string; soon: boolean } | null {
+  if (!due) return null;
+  const t = new Date(due).getTime();
+  if (Number.isNaN(t) || t <= now) return null;
+  const days = Math.floor((t - now) / 86_400_000);
+  if (days < 1) return { label: "Closes today", soon: true };
+  return { label: `Closes in ${days}d`, soon: days <= 7 };
+}

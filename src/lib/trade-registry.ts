@@ -362,6 +362,10 @@ export const TRADE_ALIASES: Record<string, TradeAliasEntry> = {
       "trauma cleaning",
       "biohazard cleaning",
       "crime scene cleaning",
+      // Owner 2026-11-30 (his janitorial list): the three title phrases not already here.
+      "office cleaning",
+      "strip and wax",
+      "porter service",
     ],
     naics: ["561720"],
   },

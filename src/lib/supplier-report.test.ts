@@ -34,7 +34,7 @@ describe("supplier report (owner 2026-11-18)", () => {
     // The paid step is the existing Agency plan at $199 (owner 2026-11-12), the same price the form names.
     expect(SUPPLIER_PRICE).toBe("$199");
     expect(page).toContain('href="/upgrade?plan=agency&source=suppliers"');
-    expect(readFileSync(new URL("../components/SupplierRequestForm.tsx", import.meta.url), "utf8")).toContain('fetch("/api/supplier-report"');
+    expect(readFileSync(new URL("../components/SupplierRequestForm.tsx", import.meta.url), "utf8")).toContain("href={SUPPLIER_PLAN_HREF}");
     const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
     expect(home).toContain('href="/suppliers"');
     // Owner 2026-11-18: the homepage opens with the supplier report and its request form.
@@ -54,7 +54,14 @@ describe("supplier report (owner 2026-11-18)", () => {
     expect(SUPPLIER_CONTACT_NOTE).toContain("does not include phone numbers or email addresses");
     // The address and contact come from a separate lookup, so a missing table never hides an award.
     expect(readFileSync(new URL("./supplier-report.server.ts", import.meta.url), "utf8")).toContain("FROM sam_contacts WHERE uei = ANY(${ueis})`.catch(() => [])");
-    expect(page).toContain("Contact on file: {a.contact}");
+    // Owner 2026-11-29: the public sample hides the winner's website, address and named contact.
+    expect(page).not.toContain("Contact on file");
+    expect(home).not.toContain("Contact on file");
+    expect(page + home).not.toContain("{a.address}");
+    expect(page + home).not.toContain("Company website");
+    expect(page).toContain("{SUPPLIER_SAMPLE_HIDDEN}");
+    expect(home).toContain("{SUPPLIER_SAMPLE_HIDDEN}");
+    expect(readFileSync(new URL("./supplier-report.server.ts", import.meta.url), "utf8")).toContain("{ site: null, address: null, contact: null }");
     expect(SUPPLIER_MULTI_STATE).toContain("up to 10 territories");
     expect(readFileSync(new URL("./plan-features.ts", import.meta.url), "utf8")).toContain("Up to 10 client workspaces");
     expect(page).toContain("{SUPPLIER_CONTACT_NOTE}");
@@ -66,7 +73,7 @@ describe("supplier report (owner 2026-11-18)", () => {
     expect(home).toContain("<a href={a.url} target=\"_blank\" rel=\"noopener noreferrer\"");
     expect(page).toContain("Federal award record →");
     // 2026-11-18: and to the company's own website when its public SAM.gov registration lists one (about 6 in 10).
-    expect(page).toContain("{a.site && (");
+    expect(page).not.toContain("{a.site && (");
     expect(readFileSync(new URL("./supplier-report.server.ts", import.meta.url), "utf8")).toContain("LEFT JOIN sam_registrants r ON r.uei = a.recipient_uei");
     // The contractor sections are one click away, unchanged, on /contractors.
     expect(home).toContain("export function ContractorSections(");
@@ -135,7 +142,7 @@ describe("role lines, closing note and forward note", () => {
     for (const t of SUPPLIER_TYPES) expect(t.why.length).toBeGreaterThan(40);
     expect(new Set(SUPPLIER_TYPES.map((t) => t.why)).size).toBe(SUPPLIER_TYPES.length);
     const form = readFileSync(new URL("../components/SupplierRequestForm.tsx", import.meta.url), "utf8");
-    expect(form).toContain("?.why");
+    // Owner 2026-11-29: the dropdown went with the free-report form; the card keeps the labelled points.
     expect(form).toContain("SUPPLIER_FORM_POINTS");
   });
   test("the homepage says what closing in 7 days means for a supplier, and nothing promises a document we do not send", async () => {
@@ -160,14 +167,17 @@ describe("second round of review notes (2026-11-18)", () => {
 describe("third round of review notes (2026-11-18)", () => {
   test("no state is pre-picked, and the fine print leads with the use and still states the limit", async () => {
     const form = readFileSync(new URL("../components/SupplierRequestForm.tsx", import.meta.url), "utf8");
-    expect(form).toContain('useState("")');
-    expect(form).toContain('<option value="">Choose your state</option>');
+    // Owner 2026-11-29 ("they should not get a free report"): the form is now one button to the paid plan.
+    expect(form).not.toMatch(/free/i);
+    expect(form).not.toContain("/api/supplier-report");
+    expect(form).toContain("href={SUPPLIER_PLAN_HREF}");
     const { SUPPLIER_FINE_PRINT_SHORT, cleanSupplierRequest } = await import("./supplier-report");
     expect(SUPPLIER_FINE_PRINT_SHORT).toContain("Phone numbers and emails are not included.");
     // Review note 2026-11-21: what you get comes first, the limit last.
     expect(SUPPLIER_FINE_PRINT_SHORT.startsWith("Federal winners come with")).toBe(true);
     const { SUPPLIER_FORM_POINTS } = await import("./supplier-report");
-    expect(SUPPLIER_FORM_POINTS.map((p) => p[0])).toEqual(["Try it free", "More than one state", "Manager sign-off"]);
+    expect(SUPPLIER_FORM_POINTS.map((p) => p[0])).toEqual(["Month to month", "More than one state", "On your receipt"]);
+    expect(SUPPLIER_FORM_POINTS.map((p) => p[1]).join(" ")).not.toMatch(/free/i);
     expect(SUPPLIER_FORM_POINTS[1][1]).toContain("Up to 10 territories");
     expect(cleanSupplierRequest({ email: "a@b.co", state: "", type: "materials" }).ok).toBe(false);
   });

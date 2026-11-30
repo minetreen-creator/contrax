@@ -1,7 +1,7 @@
 import { STATE_NAMES } from "./contract-map";
 import { usaspendingUrl } from "./award-leads";
 import { AWARD_PAGE_MIN, awardPath } from "./award-pages";
-import { SUPPLIER_SAMPLE_STATES, SUPPLIER_AWARD_MIN, SUPPLIER_SUPPLY_PATTERN, SUPPLIER_TITLE_PATTERN, clip, contactLine, tidyCaps, tidyJobTitle, type SupplierSample } from "./supplier-report";
+import { SUPPLIER_SAMPLE_STATES, SUPPLIER_SAMPLE_SHOWS_CONTACT, SUPPLIER_AWARD_MIN, SUPPLIER_SUPPLY_PATTERN, SUPPLIER_TITLE_PATTERN, clip, contactLine, tidyCaps, tidyJobTitle, type SupplierSample } from "./supplier-report";
 
 const okUrl = (v: unknown): string | null => (/^https?:\/\/[^\s"'<>]+$/i.test(String(v ?? "")) ? String(v) : null);
 
@@ -17,7 +17,12 @@ function awardContact(
   return { site: okUrl(c.url) ?? okUrl(site), address, contact };
 }
 
-/** The live sample shown on /suppliers: real rows only; null when the database cannot be read. */
+/**
+ * The live sample shown on /suppliers: real rows only; null when the database cannot be read.
+ * Owner 2026-11-29 ("the full sample rows should hide the contact"): the public sample names the
+ * winner and the award but not its website, office address or named contact, which are what the
+ * paid report sells. They are left out here, on the server, so they never reach the page's data.
+ */
 export async function loadSupplierSample(state: string): Promise<SupplierSample | null> {
   try {
     const { sql } = await import("~/db");
@@ -57,7 +62,7 @@ export async function loadSupplierSample(state: string): Promise<SupplierSample 
     const awards = awardsRaw as { id: number; site: string | null; award_key: string; recipient_uei: string | null; recipient_name: string; recipient_city: string | null; recipient_state: string | null; amount: number | string; awarded_on: string; description: string | null }[];
     const ending = endingRaw as { recipient_name: string; amount: number | string; end_date: string; agency: string | null }[];
     // Public address and contact, kept in their own table so a missing table or row never hides an award.
-    const ueis = awards.map((x) => x.recipient_uei).filter((u): u is string => Boolean(u));
+    const ueis = SUPPLIER_SAMPLE_SHOWS_CONTACT ? awards.map((x) => x.recipient_uei).filter((u): u is string => Boolean(u)) : [];
     const contactRows = ueis.length
       ? ((await s`SELECT uei, street, city, state, zip, url, contact, contact_title FROM sam_contacts WHERE uei = ANY(${ueis})`.catch(() => [])) as {
           uei: string; street: string | null; city: string | null; state: string | null; zip: string | null; url: string | null; contact: string | null; contact_title: string | null;
@@ -81,7 +86,9 @@ export async function loadSupplierSample(state: string): Promise<SupplierSample 
         url: usaspendingUrl(a.award_key),
         // Its own page (src/lib/award-pages.ts) when the award is large enough to have one.
         page: Number(a.amount) >= AWARD_PAGE_MIN && SUPPLIER_SAMPLE_STATES.includes(state) ? awardPath(tidyCaps(a.recipient_name), state, Number(a.id)) : null,
-        ...awardContact(a.site, a.recipient_uei ? contactByUei.get(a.recipient_uei) : undefined),
+        ...(SUPPLIER_SAMPLE_SHOWS_CONTACT
+          ? awardContact(a.site, a.recipient_uei ? contactByUei.get(a.recipient_uei) : undefined)
+          : { site: null, address: null, contact: null }),
       })),
       ending: ending
         .map((e) => ({ company: tidyCaps(e.recipient_name), amount: Number(e.amount), end: iso(e.end_date), agency: e.agency ?? "" }))

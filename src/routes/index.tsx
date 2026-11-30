@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
+import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
 import { SupplierRequestForm } from "~/components/SupplierRequestForm";
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
 import { WinnersListOffer } from "~/components/WinnersListOffer";
@@ -385,15 +385,8 @@ function HomeSupplierRows({ sample }: { sample: SupplierSample }) {
                 <li key={i} className="px-4 py-3">
                   <p className="font-semibold text-slate-900">{a.company}{a.where ? ` (${a.where})` : ""}: {supplierMoney(a.amount)}</p>
                   <p className="text-sm text-slate-600">{a.what}{a.what ? " · " : ""}awarded {supplierDay(a.date)}</p>
-                  {a.address && <p className="text-sm text-slate-600">{a.address}</p>}
-                  {a.contact && <p className="text-sm text-slate-600">Contact on file: {a.contact}</p>}
+                  <p className="text-sm text-slate-500">{SUPPLIER_SAMPLE_HIDDEN}</p>
                   <p className="text-sm">
-                    {a.site && (
-                      <>
-                        <a href={a.site} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">Company website →</a>
-                        <span className="text-slate-400"> · </span>
-                      </>
-                    )}
                     <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">Federal award record →</a>
                   </p>
                 </li>

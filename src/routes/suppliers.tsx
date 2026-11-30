@@ -12,6 +12,7 @@ import {
   SUPPLIER_PLAN_BILLED_AS,
   SUPPLIER_PLAN_NAME,
   SUPPLIER_CONTACT_NOTE,
+  SUPPLIER_SAMPLE_HIDDEN,
   SUPPLIER_MULTI_STATE,
   SUPPLIER_SAMPLE_STATES,
   SUPPLIER_USES,
@@ -26,7 +27,7 @@ import {
 /**
  * /suppliers — the weekly report for businesses that sell to contractors (owner 2026-11-18; see
  * ~/lib/supplier-report). The page shows this week's real South Carolina rows and takes a request
- * for a free report in the visitor's state; each request reaches the owner by email. The paid step is
+ * for the paid plan (owner 2026-11-29: no free report, and the sample hides winners' contact details). The paid step is
  * the Agency plan at $199 a month (owner 2026-11-12: "lift it for suppliers", "$199 it is"), the offer
  * this page carried before 2026-11-18, kept here as the second button.
  */
@@ -79,7 +80,7 @@ function SuppliersPage() {
                 ))}
               </ul>
               <p className="mt-4 text-xs text-slate-400">{SUPPLIER_NOT_YET}</p>
-              <a href="#sample" className="mt-5 inline-block text-sm font-semibold text-amber-400 hover:text-amber-300">See this week's real rows before you ask ↓</a>
+              <a href="#sample" className="mt-5 inline-block text-sm font-semibold text-amber-400 hover:text-amber-300">See this week's real rows before you buy ↓</a>
             </div>
             <RequestForm where="hero" />
           </div>
@@ -160,15 +161,8 @@ function SuppliersPage() {
                       <li key={i} className="px-4 py-3">
                         <p className="font-semibold text-slate-900">{a.company}{a.where ? ` (${a.where})` : ""}: {supplierMoney(a.amount)}</p>
                         <p className="text-sm text-slate-600">{a.what}{a.what ? " · " : ""}awarded {supplierDay(a.date)}</p>
-                  {a.address && <p className="text-sm text-slate-600">{a.address}</p>}
-                  {a.contact && <p className="text-sm text-slate-600">Contact on file: {a.contact}</p>}
+                  <p className="text-sm text-slate-500">{SUPPLIER_SAMPLE_HIDDEN}</p>
                   <p className="text-sm">
-                    {a.site && (
-                      <>
-                        <a href={a.site} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">Company website →</a>
-                        <span className="text-slate-400"> · </span>
-                      </>
-                    )}
                     <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-900">Federal award record →</a>
                     {a.page && (
                       <>
@@ -198,7 +192,7 @@ function SuppliersPage() {
               )}
               <p className="mt-4 text-xs text-slate-500">Taken from public bid boards and federal award records. {SUPPLIER_NOT_YET}</p>
               <p className="mt-4">
-                <a href="#get-report" className="inline-block rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400">Get this for my state, free →</a>
+                <a href="#get-report" className="inline-block rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400">Get this for my state: $199 a month →</a>
               </p>
             </div>
           </section>
@@ -233,7 +227,7 @@ function SuppliersPage() {
         <section id="get-report" className="scroll-mt-20 px-4 py-12 sm:py-16">
           <div className="mx-auto max-w-xl">
             <h2 className="text-center text-2xl font-extrabold text-slate-900 sm:text-3xl">See your own state</h2>
-            <p className="mt-2 text-center text-slate-600">Tell us where you sell and what you sell. The first report is free.</p>
+            <p className="mt-2 text-center text-slate-600">Any state, with each winner's website, office address and named contact.</p>
             <div className="mt-6"><RequestForm where="bottom" /></div>
           </div>
         </section>

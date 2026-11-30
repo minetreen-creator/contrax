@@ -19,10 +19,11 @@ describe("supplier email", () => {
     expect(text).toContain("Sunset Park Partial Roof Replacement, Rock Hill School District 3, bids due Dec 17");
     expect(text).toContain("84 public construction jobs are open in South Carolina, and 22 of them close in the next 7 days.");
     expect(text).toContain("The contact on file there is Christina McAlhaney.");
-    expect(text).toContain('Reply "report"');
+    // Owner 2026-11-29: no free first report, so the email no longer offers one.
+    expect(text).not.toContain('Reply "report"');
+    expect(text).not.toMatch(/\bfree\b/i);
     expect(text).toContain("$199 a month, month to month");
-    // The free offer comes before the price.
-    expect(text.indexOf("free")).toBeLessThan(text.indexOf("$199"));
+    expect(text).toContain("$199 a month");
     // No phone number or email address of the winner is in the email.
     expect(text).not.toMatch(/\(\d{3}\)|\d{3}-\d{3}-\d{4}|@/);
   });

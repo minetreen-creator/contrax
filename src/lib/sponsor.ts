@@ -73,6 +73,36 @@ export function sponsorFromMetadata(m: Record<string, string> | null | undefined
   return cleanSponsorOrder({ email: m.sponsor_email, business: m.sponsor_business, site: m.sponsor_site });
 }
 
+/**
+ * The email that offers the spot to a local business (owner 2026-11-30: "I want at least 25 emails
+ * sent out tomorrow locally here in Central VA for sponsor spots pitch"). Plain text, one link, no
+ * claim about visitors. `region` is the sender's own area, said once ("Central Virginia").
+ */
+export const SPONSOR_PITCH_SUBJECT = "One sponsor spot on Contrax, offered locally first";
+export function sponsorPitchBody(business: string, region: string): string[] {
+  return [
+    "Hi,",
+    "",
+    `I'm Nathaniel Minetree, a local business owner here in ${region}. I run Contrax, a website where contractors look for government contracts to bid on.`,
+    "",
+    `Contrax has one sponsor spot, and I'm offering it to ${region} businesses first. ${business} sells to the kind of contractors who use the site, so I thought of you.`,
+    "",
+    "What you get:",
+    "",
+    "- Your business name, one line in your own words and a link to your website",
+    "- Shown at the foot of the pages of contrax.company",
+    "- One sponsor at a time. While you hold the spot, nobody else is on it",
+    `- ${SPONSOR_PRICE} a month. Month to month, cancel anytime`,
+    "",
+    "You would be buying the placement, not a promised number of visitors or clicks.",
+    "",
+    "See how it looks and take the spot here:",
+    "www.contrax.company/sponsor",
+    "",
+    "If you would rather ask a question first, just reply to this email.",
+  ];
+}
+
 export type SponsorMoment = "started" | "cancelled" | "payment_failed";
 
 /** What the owner is told. PURE. */

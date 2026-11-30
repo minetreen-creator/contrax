@@ -1,0 +1,48 @@
+name: Sponsor Outreach
+
+# Owner 2026-11-30: the sponsor-spot email for Central Virginia businesses that sell to contractors
+# (src/jobs/sponsor-outreach.ts). SENDS NOTHING itself: it queues drafts, and the weekday Outreach
+# Send job sends what is waiting. Run by hand; without apply it only prints the business names.
+
+on:
+  workflow_dispatch:
+    inputs:
+      wanted:
+        description: "How many drafts to queue (1 to 60)"
+        type: string
+        default: "25"
+      apply:
+        description: "Queue the drafts (leave off for a dry run)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: outreach-prepare
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sponsors:
+    name: Queue sponsor emails
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      WANTED: ${{ inputs.wanted }}
+      APPLY: ${{ inputs.apply && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Sponsor outreach
+        run: bun run sponsor-outreach

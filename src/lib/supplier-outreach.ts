@@ -80,10 +80,11 @@ export function supplierPitchBody(business: string, stateName: string, p: Suppli
     "We put this together every week: the new jobs, what closes soon, who just won federal work with the company's address and named contact, and the federal contracts about to end.",
     ...(why ? ["", why] : []),
     "",
-    `Reply "report" and I'll send you this week's ${stateName} report, free. This week's sample is here:`,
+    // Owner 2026-11-29: there is no free first report any more, so the email no longer offers one.
+    "This week's sample is here:",
     sampleLink,
     "",
-    `After the free one it is ${SUPPLIER_PRICE} a month, month to month, and only if you want it.`,
+    `The weekly report is ${SUPPLIER_PRICE} a month, month to month. Cancel anytime.`,
     "",
     "I'm Nathaniel, and I run Contrax.",
   ];

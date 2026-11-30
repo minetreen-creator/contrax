@@ -7972,6 +7972,8 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     recordType: "opportunity",
   },
   tn_tbr: { class: "state", scopeState: "TN", searchScope: "state-portal", recordType: "opportunity" },
+  // Owner 2026-11-30: Illinois public universities (one state bulletin).
+  il_higher_ed: { class: "state", scopeState: "IL", searchScope: "state-portal", recordType: "opportunity" },
   tn_ut_capital: { class: "state", scopeState: "TN", searchScope: "state-portal", recordType: "opportunity" },
   tn_memphis_beacon: {
     class: "local",

@@ -16,7 +16,7 @@ import { trackEvent } from "~/lib/track";
 // unchanged — they already carry the prices.
 const PAGE_TITLE = "Pricing: Government Bid Alerts from $19/Month";
 const META_DESCRIPTION =
-  "Contrax plans for every stage of growth. Start with Starter for $19 a month, and you can cancel anytime, or keep searching on free Basic.";
+  "Contrax plans for every stage of growth. Start with Starter for $19 a month, and you can cancel anytime. Or $90 a year.";
 
 export const Route = createFileRoute("/pricing/")({
   component: PricingPage,
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/pricing/")({
       { name: "description", content: META_DESCRIPTION },
       { name: "robots", content: "index, follow" },
       { property: "og:title", content: PAGE_TITLE },
-      { property: "og:description", content: "Contrax plans for every stage of growth. Starter is $19 a month, cancel anytime. Basic search is free." },
+      { property: "og:description", content: "Contrax plans for every stage of growth. Starter is $19 a month, cancel anytime, or $90 a year." },
       { property: "og:image", content: "https://www.contrax.company/logo-square.png" },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
@@ -124,22 +124,7 @@ const pricingJsonLd = {
       brand: { "@type": "Brand", name: "Contrax" },
       url: `${PROD_URL}/pricing`,
       offers: [
-        {
-          "@type": "Offer",
-          name: "Basic",
-          description: "Free search plan: one state and one trade, 5 Radar searches a day, 1 saved bid.",
-          price: "0",
-          priceCurrency: "USD",
-          category: "subscription",
-          url: `${PROD_URL}/signup?plan=basic`,
-          availability: "https://schema.org/InStock",
-          priceSpecification: {
-            "@type": "UnitPriceSpecification",
-            price: "0",
-            priceCurrency: "USD",
-            unitCode: "MON",
-          },
-        },
+        // Owner 2026-11-29 ("close it"): free accounts are closed, so no $0 Basic offer is listed.
         ...plans.flatMap((p) => [
           {
             "@type": "Offer",
@@ -267,13 +252,6 @@ function PricingPage() {
               >
                 {starterLabel} →
               </a>
-              <a
-                href="/signup?plan=basic"
-                onClick={() => trackEvent("pricing_basic_click", "hero")}
-                className="text-sm font-semibold text-blue-700 hover:text-blue-600"
-              >
-                Or keep searching on free Basic
-              </a>
             </div>
             {/* Owner 2026-10-30 (item 4): the merchandise before the plan cards. */}
             <EmailSample />
@@ -383,11 +361,6 @@ function PricingPage() {
 
           {/* Footer notes */}
           <p className="mt-8 text-center text-sm text-gray-500">Cancel anytime.</p>
-          <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-gray-600">
-            Not ready to pay? Keep searching on{" "}
-            <a href="/signup?plan=basic" className="font-medium text-amber-600 hover:text-amber-500">free Basic</a>: one state and
-            one trade, 5 Radar searches a day, 1 saved bid, and new bids open to you after a 7-day head start for paying members.
-          </p>
           {/* Owner 2026-11-03 ("do 2 and 3"): one product until there are
               paying customers. The other plans and products stay reachable by
               their own links but are no longer listed here. */}

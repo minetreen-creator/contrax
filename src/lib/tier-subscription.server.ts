@@ -666,6 +666,21 @@ export async function handleTierSubscriptionEvent(
       return false;
     }
 
+    // Money came in on this account: tell the owner (owner 2026-11-30). Before the no-change
+    // returns below, because a renewal usually changes nothing in the stored row. Production
+    // store only, so suites with an injected store never reach the database or the push service.
+    if (!deps.store && (event.type === "invoice.paid" || event.type === "invoice_payment.paid")) {
+      const { alertOwnerOfRenewal } = await import("~/lib/renewal-alert.server");
+      await alertOwnerOfRenewal(event.data.object as unknown as Record<string, unknown>, Number(row.id), async () => {
+        if (deps.stripe) return deps.stripe;
+        try {
+          return await stripeClient();
+        } catch {
+          return undefined;
+        }
+      });
+    }
+
     const transition = tierBillingAfterEvent(
       event.type,
       incomingStatus,

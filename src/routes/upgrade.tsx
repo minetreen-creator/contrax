@@ -197,6 +197,7 @@ function Upgrade() {
                     ) : (
                       <p className="mt-1 text-sm text-slate-600">Paying monthly costs less: ${p.price} a month.</p>
                     )}
+                    <p className="mt-1 text-xs text-slate-500">Renews each year until you cancel. Yearly plans are not refunded.</p>
                   </>
                 )}
                 {/* What the plan includes (owner 2026-10-19): the same list as /pricing. */}

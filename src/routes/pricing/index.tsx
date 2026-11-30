@@ -105,7 +105,7 @@ const plans = [
 const FAQS = [
   { q: "What do I get?", a: "Every new government bid in your trade and states, in your inbox at 6 AM Eastern every morning, plus the official notice link and documents for every bid on Contrax. City, county, state and federal bids, matched to what your business does." },
   { q: "Is there a free trial?", a: "Instead of a free trial, Starter costs $19 a month, and you can cancel anytime. That is the daily bid email and every state and trade. It renews each month until you cancel, and we email you a reminder three days before each charge." },
-  { q: "Can I cancel anytime?", a: "Yes. Cancel anytime and your access continues until the end of the billing period. No refunds for partial months." },
+  { q: "Can I cancel anytime?", a: "Yes. Cancel anytime and your access continues until the end of the billing period. No refunds for partial months, and yearly plans are not refunded." },
   { q: "What payment methods do you accept?", a: "We accept all major credit and debit cards through Stripe." },
 ];
 

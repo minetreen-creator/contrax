@@ -1863,6 +1863,7 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   ct_woodbridge: "CT",
   pa_allegheny_county_bonfire: "PA",
   il_joliet_bonfire: "IL",
+  il_springfield: "IL",
   ky_owensboro_bonfire: "KY",
   ky_lexington_bonfire: "KY",
   ky_covington_bonfire: "KY",

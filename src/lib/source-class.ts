@@ -5257,6 +5257,13 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
+  il_springfield: {
+    class: "local",
+    city: "Springfield",
+    scopeState: "IL",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
   il_joliet_bonfire: {
     class: "local",
     city: "Joliet",

@@ -30,7 +30,7 @@ const PROD_URL = "https://www.contrax.company";
 // The title carries the full address so the name and what we do read together.
 const SITE_TITLE = "Contrax (contrax.company): Government Bids for Contractors";
 const SITE_DESCRIPTION =
-  "Find open government bids for your trade and state: federal, state, county, city and school district. Search free, with no account needed.";
+  "Find open government bids for your trade and state: federal, state, county, city and school district. Search by trade and state.";
 
 export const Route = createRootRoute({
   head: () => ({

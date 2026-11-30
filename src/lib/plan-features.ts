@@ -23,11 +23,11 @@ export const PLAN_COPY = {
     ],
   },
   starter: {
-    description: "The new bids in your trade and states, in your inbox each morning, 7 days before free accounts see them.",
+    description: "The new bids in your trade and states, in your inbox each morning, the day they post.",
     features: [
       "Everything in Basic",
       "Open the official notice and bid documents for every bid",
-      "New bids the day they post, 7 days before free accounts",
+      "New bids the day they post",
       "A 6 AM email of new bids in your trade and states",
       "Bid matches for every state and trade you work in",
       "Unlimited Saved Bids",

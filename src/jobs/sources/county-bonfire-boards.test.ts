@@ -143,14 +143,16 @@ const NO_CAPTURE = new Set([
   "fl_palm_bay_bonfire", "fl_sebastian_bonfire",
   // 2026-11-29 cities (no fixtures captured).
   "ks_olathe_bonfire", "or_bend_bonfire",
+  // 2026-11-30 Chicago area (no fixtures captured).
+  "il_chicago_parks_bonfire", "il_cta_bonfire", "il_kane_forest_bonfire",
   "wa_clark_county_bonfire", "wa_renton_bonfire", "wa_port_of_everett_bonfire", "wa_tacoma_schools_bonfire", "wa_lake_washington_schools_bonfire", "wa_northshore_schools_bonfire", "id_west_ada_schools_bonfire",
 ]);
 
 describe("county Bonfire boards", () => {
   test("142 boards, unique sources and id prefixes", () => {
-    expect(COUNTY_BONFIRE_CONFIGS).toHaveLength(200);
-    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.source)).size).toBe(200);
-    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.idPrefix)).size).toBe(200);
+    expect(COUNTY_BONFIRE_CONFIGS).toHaveLength(203);
+    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.source)).size).toBe(203);
+    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.idPrefix)).size).toBe(203);
   });
 
   for (const cfg of COUNTY_BONFIRE_CONFIGS.filter((c) => !NO_CAPTURE.has(c.source))) {

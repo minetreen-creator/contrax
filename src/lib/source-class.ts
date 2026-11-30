@@ -8575,6 +8575,28 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
+  // Owner 2026-11-30 (boards around Cicero, Illinois).
+  il_chicago_parks_bonfire: {
+    class: "local",
+    city: "Chicago",
+    scopeState: "IL",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  il_cta_bonfire: {
+    class: "local",
+    city: "Chicago",
+    scopeState: "IL",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  il_kane_forest_bonfire: {
+    class: "local",
+    city: "Kane County",
+    scopeState: "IL",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
   ca_temecula_planetbids: {
     class: "local",
     city: "Temecula",

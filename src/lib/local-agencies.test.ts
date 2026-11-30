@@ -39,7 +39,9 @@ describe("local agency registry", () => {
   test("Chicago groups the City, schools and Cook County buyers", () => {
     const chicago = findPlace("illinois", "chicago");
     expect(chicago?.agencies.map((a) => a.slug).sort()).toEqual([
+      "chicago-park-district-il",
       "chicago-public-schools",
+      "chicago-transit-authority-il",
       "city-colleges-of-chicago-il",
       "city-of-chicago",
       "cook-county",
@@ -118,7 +120,7 @@ describe("buyers inside a state portal", () => {
     expect(scope.pairAgencies).toContain("City of Richmond Government");
     const chicago = agencyScope(findPlace("illinois", "chicago")!.agencies);
     expect(chicago.pairSources).toEqual([]);
-    expect(chicago.sources.length).toBe(6);
+    expect(chicago.sources.length).toBe(8);
   });
 
   test("agencyForRow matches the exact buyer only", () => {

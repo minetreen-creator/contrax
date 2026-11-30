@@ -235,6 +235,12 @@ const BOARDS: Board[] = [
   // ("Portal — Open Opportunities - City of Olathe, KS", "... - City of Bend"); Olathe listed 5 open.
   { tenant: "olatheks", source: "ks_olathe_bonfire", stateName: "Kansas", place: "Olathe", buyer: "City of Olathe, Kansas", idPrefix: "olatheksbonfire", location: "Olathe, KS" },
   { tenant: "bendoregon", source: "or_bend_bonfire", stateName: "Oregon", place: "Bend", buyer: "City of Bend, Oregon", idPrefix: "bendoregonbonfire", location: "Bend, OR" },
+  // Owner 2026-11-30 ("start on those": boards around Cicero, Illinois, for a member looking for guard work there).
+  // Each open list answered ContraxBot that night: the Park District listed 6 open, the CTA 9; the Kane County
+  // Forest Preserve's own bids page names kaneforest.bonfirehub.com and had none open.
+  { tenant: "chicagoparkdistrict", source: "il_chicago_parks_bonfire", stateName: "Illinois", place: "Chicago Park District", buyer: "Chicago Park District", idPrefix: "chicagoparkdistrictbonfire", location: "Chicago, IL" },
+  { tenant: "transitchicago", source: "il_cta_bonfire", stateName: "Illinois", place: "Chicago Transit Authority", buyer: "Chicago Transit Authority", idPrefix: "transitchicagobonfire", location: "Chicago, IL" },
+  { tenant: "kaneforest", source: "il_kane_forest_bonfire", stateName: "Illinois", place: "Kane County", buyer: "Forest Preserve District of Kane County", idPrefix: "kaneforestbonfire", location: "Kane County, IL" },
   { tenant: "metra", source: "il_metra_bonfire", stateName: "Illinois", place: "Metra", buyer: "Metra (Northeast Illinois Commuter Railroad)", idPrefix: "metrabonfire", location: "Chicago, IL" },
   { tenant: "psta", source: "fl_psta_bonfire", stateName: "Florida", place: "PSTA", buyer: "Pinellas Suncoast Transit Authority", idPrefix: "pstabonfire", location: "Pinellas County, FL" },
   { tenant: "sandysprings", source: "ga_sandy_springs_bonfire", stateName: "Georgia", place: "Sandy Springs", buyer: "City of Sandy Springs, Georgia", idPrefix: "sandyspringsbonfire", location: "Sandy Springs, GA" },

@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BidValueCalculator } from "~/components/BidValueCalculator";
 import { EmailSample } from "~/components/EmailSample";
 import { SiteHeader } from "~/components/SiteHeader";
+import { YEARLY_ALSO_TEXT, YEARLY_NO_REFUND } from "~/lib/unlock-plan-choice";
 import { PLAN_COPY, upgradeFeatures } from "~/lib/plan-features";
 import { redirectToCheckout } from "~/lib/checkout";
 import { STARTER_FIRST_MONTH_NOTE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
@@ -297,6 +298,19 @@ function PricingPage() {
                   <span className="text-gray-500">{interval === "month" ? "/month" : "/year"}</span>
                   {interval === "month" && plan.slug === "starter" && (
                     <p className="mt-1 text-sm font-semibold text-emerald-700">{STARTER_FIRST_MONTH_NOTE}</p>
+                  )}
+                  {/* Owner 2026-11-30 ("yes"): the yearly price and its no-refund line, as on the homepage. */}
+                  {plan.slug === "starter" && (
+                    <p className="mt-2 text-sm text-slate-700">
+                      <a
+                        href="/upgrade?plan=starter&interval=year"
+                        onClick={() => trackEvent("pricing_yearly_click", "card")}
+                        className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-600"
+                      >
+                        {YEARLY_ALSO_TEXT}
+                      </a>{" "}
+                      <span className="text-slate-500">{YEARLY_NO_REFUND}</span>
+                    </p>
                   )}
                   {interval === "year" && (
                     <p className="mt-1 text-sm text-emerald-700">

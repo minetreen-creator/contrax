@@ -719,6 +719,7 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "ct_woodbridge", slug: "town-of-woodbridge-ct", name: "Town of Woodbridge, Connecticut" },
   { source: "pa_allegheny_county_bonfire", slug: "allegheny-county-pennsylvania", name: "Allegheny County, Pennsylvania" },
   { source: "il_joliet_bonfire", slug: "city-of-joliet-illinois", name: "City of Joliet, Illinois" },
+  { source: "il_springfield", slug: "city-of-springfield-il", name: "City of Springfield, Illinois" },
   { source: "ky_owensboro_bonfire", slug: "city-of-owensboro-kentucky", name: "City of Owensboro, Kentucky" },
   { source: "ky_lexington_bonfire", slug: "lexington-fayette-urban-county-government", name: "Lexington-Fayette Urban County Government" },
   { source: "ky_covington_bonfire", slug: "city-of-covington-kentucky", name: "City of Covington, Kentucky" },

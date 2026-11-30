@@ -120,6 +120,7 @@ import { fetchNcEvpBids } from "./sources/nc-evp";
 import { fetchNcGastoniaBids } from "./sources/nc-gastonia";
 import { fetchNcGastonCountyBids } from "./sources/nc-gaston-county";
 import { fetchNcWayneCountyBids } from "./sources/nc-wayne-county";
+import { fetchIlSpringfieldBids } from "./sources/il-springfield";
 import { fetchTxDallasBonfireBids } from "./sources/tx-dallas-bonfire";
 import { fetchDcPassBids } from "./sources/dc-pass";
 import { fetchMdMontgomeryBids } from "./sources/md-montgomery";
@@ -630,6 +631,8 @@ export const TAIL_SOURCES: SyncSource[] = [
   // Tennessee construction coverage (owner 2026-11-06: "I want ALL construction bids in TN").
   { name: "tn_knox_county", fetchFn: () => fetchTnKnoxCountyBids() },
   { name: "tn_tbr", fetchFn: () => fetchTnTbrBids() },
+  // Owner 2026-11-30: the City of Springfield, Illinois, its own public bid list.
+  { name: "il_springfield", fetchFn: () => fetchIlSpringfieldBids() },
   ...TN_BEACON_SOURCES,
   { name: "tn_epb", fetchFn: () => fetchTnEpbBids() },
   { name: "tn_kingsport", fetchFn: () => fetchTnKingsportBids() },

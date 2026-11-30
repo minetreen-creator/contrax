@@ -9,6 +9,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { initBotId } from "botid/client/core";
 
 import { ReturnVisitorCatch } from "~/components/ReturnVisitorCatch";
+import { SponsorSpot } from "~/components/SponsorSpot";
 import {
   ATTR_COOKIE_NAME,
   attributionCookieSetHeader,
@@ -235,9 +236,12 @@ function GoogleAdsTag() {
 }
 
 function RootComponent() {
+  const { pathname } = useLocation();
   return (
     <RootDocument>
       <Outlet />
+      {/* Owner 2026-11-30: the sitewide sponsor line, at the foot of every page (~/lib/sponsor). */}
+      <SponsorSpot pathname={pathname} />
       <GoogleAdsTag />
       <AttributionCookie />
       <PageViewTracker />

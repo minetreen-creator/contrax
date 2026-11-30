@@ -881,6 +881,7 @@ const FOOTER_GROUPS = [
       { href: "/our-story", label: "Our Story" },
       { href: "/from-the-ceo", label: "From the CEO" },
       { href: "/blog", label: "Blog" },
+      { href: "/sponsor", label: "Sponsor Contrax" },
       { href: "mailto:contrax.companyllc@gmail.com", label: "Contact" },
     ],
   },

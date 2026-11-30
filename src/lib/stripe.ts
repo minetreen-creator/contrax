@@ -799,6 +799,11 @@ export async function handleStripeWebhook(
   const { handleManagedEvent } = await import("~/lib/contrax-managed.server");
   if (await handleManagedEvent(event)) return { success: true };
 
+  // Sitewide sponsor spot, $99 a month (owner 2026-11-30): product "sitewide_sponsor"; its events
+  // tell the owner and never reach the plan tiers.
+  const { handleSponsorEvent } = await import("~/lib/sponsor.server");
+  if (await handleSponsorEvent(event)) return { success: true };
+
   // Reseller partners (owner 2026-11-15: "make sure these payments can be put on stripe too"):
   // product "contrax_reseller", billed per client; its events never reach the plan tiers.
   const { handleResellerEvent } = await import("~/lib/reseller.server");

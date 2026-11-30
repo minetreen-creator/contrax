@@ -121,6 +121,7 @@ import { fetchNcGastoniaBids } from "./sources/nc-gastonia";
 import { fetchNcGastonCountyBids } from "./sources/nc-gaston-county";
 import { fetchNcWayneCountyBids } from "./sources/nc-wayne-county";
 import { fetchIlSpringfieldBids } from "./sources/il-springfield";
+import { fetchIlHigherEdBids } from "./sources/il-higher-ed";
 import { fetchTxDallasBonfireBids } from "./sources/tx-dallas-bonfire";
 import { fetchDcPassBids } from "./sources/dc-pass";
 import { fetchMdMontgomeryBids } from "./sources/md-montgomery";
@@ -633,6 +634,8 @@ export const TAIL_SOURCES: SyncSource[] = [
   { name: "tn_tbr", fetchFn: () => fetchTnTbrBids() },
   // Owner 2026-11-30: the City of Springfield, Illinois, its own public bid list.
   { name: "il_springfield", fetchFn: () => fetchIlSpringfieldBids() },
+  // Owner 2026-11-30: every Illinois public university, from the state higher education bulletin.
+  { name: "il_higher_ed", fetchFn: () => fetchIlHigherEdBids() },
   ...TN_BEACON_SOURCES,
   { name: "tn_epb", fetchFn: () => fetchTnEpbBids() },
   { name: "tn_kingsport", fetchFn: () => fetchTnKingsportBids() },

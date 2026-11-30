@@ -839,16 +839,15 @@ const FOOTER_GROUPS = [
       // offered until there are paying customers; the other products stay
       // reachable by their own links.
       // Owner 2026-11-18: suppliers lead the site; contractors have their own page.
+      // Owner 2026-11-30 ("yes"): the three "For..." links first, then the bid pages. Pricing and
+      // Blog moved to About Contrax; the Tampa page sits with the local bids, not the nationwide tools.
       { href: "/suppliers", label: "For suppliers" },
       { href: "/contractors", label: "For contractors" },
-      { href: "/private-bids", label: "Private bid requests" },
+      { href: "/teams", label: "For sales teams" },
       { href: "/radar", label: "Search bids" },
       { href: "/local-bids", label: "City & County Bids" },
-      { href: "/pricing", label: "Pricing" },
-      // Owner 2026-11-14 ("teams arent on the footer"): one link, here, so the four columns stay
-      // about the same length (owner 2026-11-11).
-      { href: "/teams", label: "For sales teams" },
-      { href: "/blog", label: "Blog" },
+      { href: "/tampa-contractors", label: "Tampa: bids and subs" },
+      { href: "/private-bids", label: "Private bid requests" },
     ],
   },
   {
@@ -872,15 +871,16 @@ const FOOTER_GROUPS = [
       { href: "/sub-finder", label: "Sub Finder" },
       { href: "/subs-wanted", label: "Subs Wanted" },
       { href: "/megaprojects", label: "Megaprojects" },
-      { href: "/tampa-contractors", label: "Tampa: bids and subs" },
     ],
   },
   {
     title: "About Contrax",
     links: [
+      { href: "/pricing", label: "Pricing" },
       { href: "/about", label: "About" },
       { href: "/our-story", label: "Our Story" },
       { href: "/from-the-ceo", label: "From the CEO" },
+      { href: "/blog", label: "Blog" },
       { href: "mailto:contrax.companyllc@gmail.com", label: "Contact" },
     ],
   },

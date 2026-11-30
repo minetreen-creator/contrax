@@ -7,6 +7,8 @@ import { STARTER_ANNUAL_PRICE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-o
  * say the plan renews, because both do.
  */
 /** What the year works out to per month ("$7.50"), from the yearly price itself. PURE. */
+/** Owner 2026-11-30 ("no money back on yearly plans"). Shown wherever a yearly plan is chosen, and in the terms. */
+export const YEARLY_NO_REFUND = "Yearly plans are not refunded.";
 export const YEARLY_PER_MONTH_PRICE = `$${(STARTER_ANNUAL_PRICE / 12).toFixed(2)}`;
 export const YEARLY_PER_MONTH = `That is ${YEARLY_PER_MONTH_PRICE} a month`;
 export const YEARLY_PER_MONTH_LOWER = `that is ${YEARLY_PER_MONTH_PRICE} a month`;
@@ -15,7 +17,7 @@ export type UnlockInterval = "month" | "year";
 
 export const UNLOCK_PLANS: readonly { interval: UnlockInterval; label: string; price: string; detail: string }[] = [
   { interval: "month", label: "Monthly", price: `$${STARTER_FIRST_MONTH_PRICE} a month`, detail: "Renews each month until you cancel. Cancel anytime in Settings." },
-  { interval: "year", label: "Yearly", price: `$${STARTER_ANNUAL_PRICE} a year`, detail: `${YEARLY_PER_MONTH}. Renews each year until you cancel.` },
+  { interval: "year", label: "Yearly", price: `$${STARTER_ANNUAL_PRICE} a year`, detail: `${YEARLY_PER_MONTH}. Renews each year until you cancel. ${YEARLY_NO_REFUND}` },
 ];
 
 export function unlockButtonLabel(interval: UnlockInterval): string {
@@ -41,4 +43,4 @@ export const YEARLY_ALSO_LINK = `Or pay $${STARTER_ANNUAL_PRICE} for the year: $
 export function tradeYearLabel(trade: string, stateName: string): string {
   return `Every ${trade} bid in ${stateName} for a year: $${STARTER_ANNUAL_PRICE}`;
 }
-export const TRADE_YEAR_NOTE = "One payment for the year. It is Starter, so every other trade and state is included too. Renews each year until you cancel.";
+export const TRADE_YEAR_NOTE = "One payment for the year. It is Starter, so every other trade and state is included too. Renews each year until you cancel. Yearly plans are not refunded.";

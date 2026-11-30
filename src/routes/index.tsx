@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE } from "~/lib/sponsor";
 import { publishedPrivateBids } from "~/lib/private-bids";
 import { POST_PROJECT_PATH } from "~/lib/private-bid-post";
 import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
@@ -266,6 +267,21 @@ function Home() {
           <WinnersListOffer source="/" place="home" />
         </div>
       </section>
+      {/* Owner 2026-11-30 ("put the sponsor page ... somewhere on the homepage, your choice"): in the
+          lane for businesses that sell to contractors, who are the ones a sponsor spot is for. */}
+      {!CURRENT_SPONSOR && (
+        <section aria-labelledby="home-sponsor-title" className="bg-[#f5f7fa] px-4 pb-10 sm:px-8">
+          <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 id="home-sponsor-title" className="text-lg font-extrabold">Put your business in front of contractors: {SPONSOR_PRICE} a month</h2>
+              <p className="mt-1 text-sm text-slate-600">One sponsor at a time. Your name, one line and a link at the foot of the pages of Contrax.</p>
+            </div>
+            <a href={SPONSOR_PATH} onClick={() => trackEvent("sponsor_open_click", "home_lane")} className="shrink-0 rounded-xl bg-slate-900 px-5 py-3 text-center text-sm font-bold text-white hover:bg-slate-800">
+              See the sponsor spot →
+            </a>
+          </div>
+        </section>
+      )}
       </div>
       <div hidden={lane !== "private"}>
         <HomePrivateBids />

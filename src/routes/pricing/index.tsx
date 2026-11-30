@@ -103,9 +103,11 @@ const plans = [
 // structured data read this ONE array, so the markup can never drift from what
 // visitors read (4 items; owner 2026-11-06: one offer, no plan comparisons).
 const FAQS = [
-  { q: "What do I get?", a: "Every new government bid in your trade and states, in your inbox at 6 AM Eastern every morning, plus the official notice link and documents for every bid on Contrax. City, county, state and federal bids, matched to what your business does." },
-  { q: "Is there a free trial?", a: "Instead of a free trial, Starter costs $19 a month, and you can cancel anytime. That is the daily bid email and every state and trade. It renews each month until you cancel, and we email you a reminder three days before each charge." },
-  { q: "Can I cancel anytime?", a: "Yes. Cancel anytime and your access continues until the end of the billing period. No refunds for partial months, and yearly plans are not refunded." },
+  // Owner 2026-11-30: his own wording for these, after a person looking for a job paid for a yearly plan.
+  { q: "Is Contrax a job board for individuals?", a: "No. Contrax is a commercial bidding platform for businesses and contractors looking to bid on government contracts—not a job board for individual employment." },
+  { q: "What do I get?", a: "Every new government bid in your trade and states, delivered to your inbox at 6 AM Eastern every morning—plus direct links to the official notice and bid documents for every listing on Contrax. City, county, state, and federal contracts, matched to what your business does." },
+  { q: "Is there a free trial?", a: "Instead of a free trial, Starter costs $19 a month, and you can cancel anytime. That includes the daily bid email across every state and trade. It renews each month until you cancel, and we email you a reminder three days before each charge." },
+  { q: "Can I cancel anytime?", a: "Yes. Cancel anytime and your access continues until the end of your current billing period. All sales are final—there are no refunds for partial months, and yearly plans ($90/year) are non-refundable." },
   { q: "What payment methods do you accept?", a: "We accept all major credit and debit cards through Stripe." },
 ];
 

@@ -214,7 +214,7 @@ const PLAN_OPTIONS: {
     price: 19,
     bullets: [
       "Everything in Basic",
-      "New bids the day they post, 7 days before free accounts",
+      "New bids the day they post",
       "A 6 AM email of new bids in your trade and states",
       "Unlimited saved bids",
     ],

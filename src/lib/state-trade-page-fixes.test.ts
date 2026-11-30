@@ -34,6 +34,35 @@ test("guard jobs named by who they are for, roving, staffing or site are guard w
   expect(terms).not.toContain("security services");
 });
 
+// Owner 2026-11-30: patrol, watchman, crossing guard and fire watch work is guard work.
+test("patrol service, watchman, crossing guard and fire watch titles are guard work", () => {
+  const terms = expandTrade("security guard").terms;
+  for (const t of [
+    "night patrol services for park district facilities",
+    "watchman services at the maintenance yard",
+    "school crossing guard services",
+    "fire watch services for city hall",
+  ]) {
+    expect(terms.some((x) => termMatches(t, x))).toBe(true);
+    expect(serviceTradeMismatch(t, guard)).toBe(false);
+  }
+  for (const t of [
+    "roving patrol of district parking lots",
+    "mobile patrol and alarm response",
+    "access control officers for county buildings",
+    "rail station security staffing",
+    "protective services for transit facilities",
+  ]) {
+    expect(terms.some((x) => termMatches(t, x))).toBe(true);
+    expect(serviceTradeMismatch(t, guard)).toBe(false);
+  }
+  for (const t of ["child protective services case review", "pump station security upgrades", "security guard tour software", "fire alarm installation and station security"]) {
+    expect(serviceTradeMismatch(t, guard)).toBe(true);
+  }
+  expect(serviceTradeMismatch("railroad crossing guard arms replacement", guard)).toBe(true);
+  expect(serviceTradeMismatch("freeway service patrol beat 14", guard)).toBe(true);
+});
+
 test("computer security and things called guards are not guard work", () => {
   for (const t of [
     "city rfp - cyber security services for the city",

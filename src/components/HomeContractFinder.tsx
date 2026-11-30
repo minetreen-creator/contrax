@@ -68,6 +68,8 @@ export const HERO_COPY = {
     titleCount: (n: string) => `${n} Government Contracts.`,
     titleCountTail: "Find Your Next Opportunity.",
     eyebrow: "Free search · pick your trade and state",
+    // The hidden title under the homepage band (owner 2026-11-30: it repeated the eyebrow word for word).
+    searchTitle: "Search open government bids by trade and state",
     titleFallback: "Your next government customer",
     titleFallbackTail: "starts here.",
     sub: "Federal, state, city, county and school bids in all 50 states, matched to your trade.",
@@ -87,6 +89,7 @@ export const HERO_COPY = {
     titleCount: (n: string) => `${n} contratos del gobierno.`,
     titleCountTail: "Encuentre su próxima oportunidad.",
     eyebrow: "Búsqueda gratis · elija su oficio y estado",
+    searchTitle: "Busque licitaciones del gobierno abiertas por oficio y estado",
     titleFallback: "Su próximo cliente del gobierno",
     titleFallbackTail: "empieza aquí.",
     sub: "Licitaciones federales, estatales, municipales, de condados y escuelas en los 50 estados y Puerto Rico, según su oficio.",
@@ -291,7 +294,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
             {/* Under the homepage band the count is already the page's headline, so this hidden title
                 names the search instead of repeating the number (it showed up when the page was copied). */}
             {underBand
-              ? c.eyebrow
+              ? c.searchTitle
               : openTotal > 0
                 ? `${c.titleCount(openTotal.toLocaleString("en-US"))} ${c.titleCountTail}`
                 : `${c.titleFallback} ${c.titleFallbackTail}`}

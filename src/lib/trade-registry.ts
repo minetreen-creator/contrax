@@ -362,8 +362,9 @@ export const TRADE_ALIASES: Record<string, TradeAliasEntry> = {
       "trauma cleaning",
       "biohazard cleaning",
       "crime scene cleaning",
-      // Owner 2026-11-30 (his janitorial list): the three title phrases not already here.
-      "office cleaning",
+      // Owner 2026-11-30 (his janitorial list): the title phrases not already here. "office cleaning" is
+      // left out: it pulled the office-administration search into janitorial, and "cleaning services"
+      // already catches those titles.
       "strip and wax",
       "porter service",
     ],

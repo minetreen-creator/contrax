@@ -687,6 +687,14 @@ export const TRADE_ALIASES: Record<string, TradeAliasEntry> = {
       "security staffing",
       "site security services",
       "guard service",
+      // Owner 2026-11-30 (his list, for a guard search near Cicero, Illinois): patrol, watchman,
+      // crossing guard and fire watch work. "security guard", "unarmed" and "armed security" were
+      // already here. These match on every source, the Bonfire boards included.
+      "patrol service",
+      "patrol services",
+      "watchman",
+      "crossing guard",
+      "fire watch",
     ],
     naics: ["561612"],
   },
@@ -1990,7 +1998,7 @@ export function serviceTradeMismatch(titleText: string, expansion: TradeExpansio
   // Computer security is not guard work ("City RFP - Cyber Security Services for ..."), and a wall
   // guard, guard booth, guardrail or freeway tow patrol is not a guard (owner 2026-11-28).
   if (codes.includes("561612") && /\b(?:cyber\s?security|managed security|network (?:monitoring|security)|firewalls?|(?:information|data|it|computer|cloud|email|endpoint) security|security (?:assessment|audit|software|systems?|cameras?))\b/.test(titleText)) return true;
-  if (codes.includes("561612") && /\b(?:(?:wall|corner|door|bed|rub|splash|hose|gutter|leaf|tree|snow|cattle) (?:and |& )?(?:corner )?guards?|guard ?(?:booths?|houses?|shacks?|rails?|fenc\w+)|guardrails?|freeway service patrol|color guard)\b/.test(titleText)) return true;
+  if (codes.includes("561612") && /\b(?:(?:wall|corner|door|bed|rub|splash|hose|gutter|leaf|tree|snow|cattle) (?:and |& )?(?:corner )?guards?|guard ?(?:booths?|houses?|shacks?|rails?|fenc\w+)|guardrails?|freeway service patrol|color guard|crossing guard (?:arms?|gates?|signals?|equipment|signs?|vests?|uniforms?))\b/.test(titleText)) return true;
   // Cooking for a Marine Security Guard detachment is food service (owner 2026-11-09).
   if (codes.includes("561612") && /\b(?:food services?|cooking|catering|meals?)\b/.test(titleText)) return true;
   // A truck for sale or a chassis upfit is a vehicle buy, not hauling work

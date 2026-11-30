@@ -7,6 +7,11 @@
 export const BIG_NUMBER_REST = "government jobs open for bids.";
 export const BIG_NUMBER_NO_COUNT = "Government jobs open for bids, in every state.";
 export const BIG_NUMBER_SUB = "City, county, school, state and federal work. Search it by your trade and state.";
+/**
+ * Owner 2026-11-30 ("yes"): a person looking for a guard job paid for a year, reading "government
+ * jobs" as employment. Shown under the homepage headline and wherever a buyer chooses a plan.
+ */
+export const NOT_A_JOB_BOARD = "Contrax lists government contracts for businesses to bid on. It is not a job board.";
 export const BIG_NUMBER_CTA = "Search open bids";
 export const BIG_NUMBER_PRICE_NOTE = "Starter is $19 a month, cancel anytime.";
 /** Owner 2026-11-28: true as of that day (monthly members, and the first yearly one). No count is shown. */

@@ -25,7 +25,7 @@ import {
   type ContractMapAggregate,
 } from "~/lib/contract-map";
 import { getEverydaySample, type EverydaySampleBid } from "~/lib/sample-bids";
-import { BIG_NUMBER_CTA, BIG_NUMBER_NO_COUNT, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_PROOF, BIG_NUMBER_REST, BIG_NUMBER_ROWS, BIG_NUMBER_SEARCH_TEXT, BIG_NUMBER_SUB, bigNumber, dueShort } from "~/lib/home-big-number";
+import { BIG_NUMBER_CTA, BIG_NUMBER_NO_COUNT, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_PROOF, BIG_NUMBER_REST, BIG_NUMBER_ROWS, BIG_NUMBER_SEARCH_TEXT, BIG_NUMBER_SUB, NOT_A_JOB_BOARD, bigNumber, dueShort } from "~/lib/home-big-number";
 import { YEARLY_ALSO_TEXT } from "~/lib/unlock-plan-choice";
 import { MAX_PROOF, maxProofStillCurrent } from "~/lib/max-proof";
 
@@ -464,6 +464,7 @@ function HomeBigNumber({ sample = [], openTotal }: { sample?: EverydaySampleBid[
           )}
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base text-slate-200 sm:text-lg">{BIG_NUMBER_SUB}</p>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-slate-300">{NOT_A_JOB_BOARD}</p>
         <a
           href="#find-bids"
           onClick={() => trackEvent("home_big_number_click", "cta")}

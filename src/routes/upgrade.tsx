@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NOT_A_JOB_BOARD } from "~/lib/home-big-number";
 import { createFileRoute } from "@tanstack/react-router";
 import { FREE_DOOR_CLOSED_NOTE } from "~/lib/signup-door";
 import { createServerFn } from "@tanstack/react-start";
@@ -90,6 +91,7 @@ function Upgrade() {
               }. Choose a plan to keep going.`
             : "Choose a plan to keep going."}
         </p>
+        <p className="mt-2 text-center text-sm text-slate-500">{NOT_A_JOB_BOARD}</p>
         {checkout === "cancelled" && (
           <p role="status" className="mx-auto mt-6 max-w-3xl rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-center text-sm text-amber-900">
             Checkout was canceled. No payment was made. You can choose a plan below whenever you’re ready.

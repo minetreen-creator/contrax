@@ -8606,6 +8606,42 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
+  // Owner 2026-11-30 (New York and Pennsylvania boards).
+  ny_suffolk_county_bonfire: {
+    class: "local",
+    city: "Suffolk County",
+    scopeState: "NY",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  ny_nyc_sca_bonfire: {
+    class: "local",
+    city: "New York",
+    scopeState: "NY",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  pa_delaware_county_bonfire: {
+    class: "local",
+    city: "Delaware County",
+    scopeState: "PA",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  pa_philadelphia_schools_bonfire: {
+    class: "local",
+    city: "Philadelphia",
+    scopeState: "PA",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
+  pa_pittsburgh_housing_bonfire: {
+    class: "local",
+    city: "Pittsburgh",
+    scopeState: "PA",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
   ca_temecula_planetbids: {
     class: "local",
     city: "Temecula",

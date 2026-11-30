@@ -241,6 +241,14 @@ const BOARDS: Board[] = [
   { tenant: "chicagoparkdistrict", source: "il_chicago_parks_bonfire", stateName: "Illinois", place: "Chicago Park District", buyer: "Chicago Park District", idPrefix: "chicagoparkdistrictbonfire", location: "Chicago, IL" },
   { tenant: "transitchicago", source: "il_cta_bonfire", stateName: "Illinois", place: "Chicago Transit Authority", buyer: "Chicago Transit Authority", idPrefix: "transitchicagobonfire", location: "Chicago, IL" },
   { tenant: "kaneforest", source: "il_kane_forest_bonfire", stateName: "Illinois", place: "Kane County", buyer: "Forest Preserve District of Kane County", idPrefix: "kaneforestbonfire", location: "Kane County, IL" },
+  // Owner 2026-11-30 ("agreed": fill thin large states, starting with New York, New Jersey and
+  // Pennsylvania). Each portal answered ContraxBot that night with its own page title ("Portal —
+  // Open Opportunities - Suffolk County Government", "... - Delaware County, PA", and so on).
+  { tenant: "suffolkcountyny", source: "ny_suffolk_county_bonfire", stateName: "New York", place: "Suffolk County", buyer: "Suffolk County, New York", idPrefix: "suffolkcountynybonfire", location: "Suffolk County, NY" },
+  { tenant: "nycsca", source: "ny_nyc_sca_bonfire", stateName: "New York", place: "New York City School Construction Authority", buyer: "New York City School Construction Authority", idPrefix: "nycscabonfire", location: "New York, NY" },
+  { tenant: "delcopa", source: "pa_delaware_county_bonfire", stateName: "Pennsylvania", place: "Delaware County", buyer: "Delaware County, Pennsylvania", idPrefix: "delcopabonfire", location: "Delaware County, PA" },
+  { tenant: "philasd", source: "pa_philadelphia_schools_bonfire", stateName: "Pennsylvania", place: "School District of Philadelphia", buyer: "School District of Philadelphia", idPrefix: "philasdbonfire", location: "Philadelphia, PA" },
+  { tenant: "hacp", source: "pa_pittsburgh_housing_bonfire", stateName: "Pennsylvania", place: "Housing Authority of the City of Pittsburgh", buyer: "Housing Authority of the City of Pittsburgh", idPrefix: "hacpbonfire", location: "Pittsburgh, PA" },
   { tenant: "metra", source: "il_metra_bonfire", stateName: "Illinois", place: "Metra", buyer: "Metra (Northeast Illinois Commuter Railroad)", idPrefix: "metrabonfire", location: "Chicago, IL" },
   { tenant: "psta", source: "fl_psta_bonfire", stateName: "Florida", place: "PSTA", buyer: "Pinellas Suncoast Transit Authority", idPrefix: "pstabonfire", location: "Pinellas County, FL" },
   { tenant: "sandysprings", source: "ga_sandy_springs_bonfire", stateName: "Georgia", place: "Sandy Springs", buyer: "City of Sandy Springs, Georgia", idPrefix: "sandyspringsbonfire", location: "Sandy Springs, GA" },

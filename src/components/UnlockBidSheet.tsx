@@ -1,4 +1,5 @@
 import { flushTracking } from "~/lib/track-queue";
+import { NOT_A_JOB_BOARD } from "~/lib/home-big-number";
 import { STARTER_PASS_ANCHOR } from "~/lib/starter-pass";
 import { useEffect, useState } from "react";
 import { displayTitle } from "~/lib/bid-title";
@@ -121,6 +122,7 @@ export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: U
         </button>
         <CheckoutTrust className="mt-2 text-center" />
         <p className="mt-1 text-center text-xs text-slate-500">You&apos;ll come right back to this bid.</p>
+        <p className="mt-1 text-center text-xs text-slate-500">{NOT_A_JOB_BOARD}</p>
         <button type="button" onClick={onClose} className="mt-2 w-full py-1 text-center text-sm text-slate-500 underline">
           Not now
         </button>

@@ -46,6 +46,19 @@ test("patrol service, watchman, crossing guard and fire watch titles are guard w
     expect(terms.some((x) => termMatches(t, x))).toBe(true);
     expect(serviceTradeMismatch(t, guard)).toBe(false);
   }
+  for (const t of [
+    "roving patrol of district parking lots",
+    "mobile patrol and alarm response",
+    "access control officers for county buildings",
+    "rail station security staffing",
+    "protective services for transit facilities",
+  ]) {
+    expect(terms.some((x) => termMatches(t, x))).toBe(true);
+    expect(serviceTradeMismatch(t, guard)).toBe(false);
+  }
+  for (const t of ["child protective services case review", "pump station security upgrades", "security guard tour software", "fire alarm installation and station security"]) {
+    expect(serviceTradeMismatch(t, guard)).toBe(true);
+  }
   expect(serviceTradeMismatch("railroad crossing guard arms replacement", guard)).toBe(true);
   expect(serviceTradeMismatch("freeway service patrol beat 14", guard)).toBe(true);
 });

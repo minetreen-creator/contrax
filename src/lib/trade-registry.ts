@@ -695,6 +695,12 @@ export const TRADE_ALIASES: Record<string, TradeAliasEntry> = {
       "watchman",
       "crossing guard",
       "fire watch",
+      // His second list the same night: patrol and post wording used around Chicago.
+      "roving patrol",
+      "mobile patrol",
+      "access control officer",
+      "station security",
+      "protective service",
     ],
     naics: ["561612"],
   },
@@ -1999,6 +2005,9 @@ export function serviceTradeMismatch(titleText: string, expansion: TradeExpansio
   // guard, guard booth, guardrail or freeway tow patrol is not a guard (owner 2026-11-28).
   if (codes.includes("561612") && /\b(?:cyber\s?security|managed security|network (?:monitoring|security)|firewalls?|(?:information|data|it|computer|cloud|email|endpoint) security|security (?:assessment|audit|software|systems?|cameras?))\b/.test(titleText)) return true;
   if (codes.includes("561612") && /\b(?:(?:wall|corner|door|bed|rub|splash|hose|gutter|leaf|tree|snow|cattle) (?:and |& )?(?:corner )?guards?|guard ?(?:booths?|houses?|shacks?|rails?|fenc\w+)|guardrails?|freeway service patrol|color guard|crossing guard (?:arms?|gates?|signals?|equipment|signs?|vests?|uniforms?))\b/.test(titleText)) return true;
+  // Owner 2026-11-30 (his exclusion list): software and alarm installs are not guard work; nor are
+  // child or adult protective services (social work), or a station's security hardware.
+  if (codes.includes("561612") && /\b(?:software|alarm (?:system )?install\w*|(?:child|adult|family|elder) protective services?|security (?:upgrades?|improvements?|fenc\w+|gates?|lighting|hardware|equipment))\b/.test(titleText)) return true;
   // Cooking for a Marine Security Guard detachment is food service (owner 2026-11-09).
   if (codes.includes("561612") && /\b(?:food services?|cooking|catering|meals?)\b/.test(titleText)) return true;
   // A truck for sale or a chassis upfit is a vehicle buy, not hauling work

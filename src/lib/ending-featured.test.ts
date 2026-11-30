@@ -42,7 +42,7 @@ test("the contract shown is the largest one not already listed by name below, an
 
 test("the page hides the holder on the server and puts the card above the search form", () => {
   const page = readFileSync(new URL("../routes/recompetes.tsx", import.meta.url), "utf8");
-  expect(page).toContain("featuredEnding(pickFeatured(candidates, result.rows.map((r) => r.award_key)), signedIn, ");
+  expect(page).toContain("featuredEnding(pickFeatured(candidates, result.rows.map((r) => r.award_key)), paying, ");
   expect(page.indexOf("<FeaturedContract ")).toBeLessThan(page.indexOf('<form method="get" action="/recompetes"'));
   expect(page).toContain('trackEvent("recompetes_featured_click", d.trade)');
 });

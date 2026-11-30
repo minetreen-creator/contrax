@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { publishedPrivateBids } from "~/lib/private-bids";
+import { POST_PROJECT_PATH } from "~/lib/private-bid-post";
 import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
 import { SupplierRequestForm } from "~/components/SupplierRequestForm";
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
@@ -25,7 +27,7 @@ import {
   type ContractMapAggregate,
 } from "~/lib/contract-map";
 import { getEverydaySample, type EverydaySampleBid } from "~/lib/sample-bids";
-import { BIG_NUMBER_CTA, BIG_NUMBER_NO_COUNT, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_PROOF, BIG_NUMBER_REST, BIG_NUMBER_ROWS, BIG_NUMBER_SEARCH_TEXT, BIG_NUMBER_SUB, NOT_A_JOB_BOARD, bigNumber, dueShort } from "~/lib/home-big-number";
+import { BIG_NUMBER_CTA, BIG_NUMBER_NO_COUNT, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_PROOF, BIG_NUMBER_REST, BIG_NUMBER_ROWS, BIG_NUMBER_SUB, NOT_A_JOB_BOARD, bigNumber, closesIn, dueShort } from "~/lib/home-big-number";
 import { YEARLY_ALSO_TEXT } from "~/lib/unlock-plan-choice";
 import { MAX_PROOF, maxProofStillCurrent } from "~/lib/max-proof";
 
@@ -181,6 +183,22 @@ export const Route = createFileRoute("/")({
 // Shared page tokens (2026 redesign). Light values first, dark via `dark:`.
 
 function Home() {
+  const [lane, setLane] = useState<HomeLane>("contractors");
+  // A link to the supplier block or the $29 list (#suppliers, #list) opens the supplier lane.
+  useEffect(() => {
+    const fromHash = () => {
+      const h = window.location.hash;
+      if (h === "#suppliers" || h === "#list") {
+        setLane("suppliers");
+        // The block was hidden when the browser looked for the anchor, so scroll once it is shown.
+        requestAnimationFrame(() => document.getElementById(h.slice(1))?.scrollIntoView());
+      }
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+  const hasPrivateBids = publishedPrivateBids().length > 0;
 
   const { contractMap } = Route.useLoaderData();
   const { sample, supplierSamples } = Route.useLoaderData();
@@ -222,11 +240,21 @@ function Home() {
           paid; the supplier report follows, unchanged. The count and the three examples are said
           once, in the band above (underBand). */}
       <HomeContractFinder sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} heading="h2" underBand />
+      <HomeLanePills
+        lane={lane}
+        onPick={(l) => {
+          setLane(l);
+          trackEvent("home_lane_pick", l);
+        }}
+      />
+      <div hidden={lane !== "contractors"}>
       <section aria-label="More for contractors" className="border-b border-white/10 bg-[#07162e] px-4 pb-8 text-center text-sm text-slate-300 sm:px-8">
         <a href="/contractors" className="font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300">
           Bid Prep, Starter at $19 a month and everything else for contractors →
         </a>
       </section>
+      </div>
+      <div hidden={lane !== "suppliers"}>
       <HomeSupplierHero samples={supplierSamples} />
       {/* 2026-11-20: one state at a time, chosen from a tab bar, so the page is half as long and a
           visitor from Texas or New York can look at their own state. */}
@@ -237,7 +265,16 @@ function Home() {
           <WinnersListOffer source="/" place="home" />
         </div>
       </section>
-      <HomePrivateBids />
+      </div>
+      <div hidden={lane !== "private"}>
+        <HomePrivateBids />
+        {!hasPrivateBids && (
+          <section className="bg-amber-50 px-4 py-10 text-center text-slate-900 sm:px-8">
+            <p className="text-lg font-bold">Have a project for a contractor?</p>
+            <a href={POST_PROJECT_PATH} className="mt-4 inline-block rounded-xl bg-amber-500 px-6 py-3 font-bold text-slate-950 hover:bg-amber-400">Post your project free →</a>
+          </section>
+        )}
+      </div>
       <Footer />
     </div>
   );
@@ -477,14 +514,9 @@ function HomeBigNumber({ sample = [], openTotal }: { sample?: EverydaySampleBid[
       </div>
       {rows.length > 0 ? (
         <div className="mx-auto mt-8 max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-white text-left text-slate-900 shadow-2xl">
-          <a
-            href="#find-bids"
-            onClick={() => trackEvent("home_big_number_click", "search_bar")}
-            className="flex items-center justify-between gap-3 bg-[#0a1f44] px-4 py-3"
-          >
-            <span className="flex-1 truncate rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-sm text-slate-100">{BIG_NUMBER_SEARCH_TEXT}</span>
-            <span className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950">Search</span>
-          </a>
+          {/* Owner 2026-11-30: the look-alike search bar that sat here is gone. The real search is the next
+              block, so the page has one search, not two. */}
+          <p className="bg-[#0a1f44] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-slate-200">Open right now</p>
           <ul className="divide-y divide-slate-200">
             {rows.map((b) => (
               <li key={b.id}>
@@ -497,7 +529,7 @@ function HomeBigNumber({ sample = [], openTotal }: { sample?: EverydaySampleBid[
                     <span className="block truncate text-sm font-bold">{b.title}</span>
                     <span className="block truncate text-xs text-slate-600">{[b.trade, b.location].filter(Boolean).join(" · ")}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">{dueShort(b.due_date) || "Open now"}</span>
+                  <ClosesPill due={b.due_date} />
                 </a>
               </li>
             ))}
@@ -506,6 +538,49 @@ function HomeBigNumber({ sample = [], openTotal }: { sample?: EverydaySampleBid[
         </div>
       ) : null}
     </section>
+  );
+}
+
+/** "Closes in 14d" in slate, or in amber once a week or less is left (owner 2026-11-30). The date stays in the tooltip. */
+function ClosesPill({ due }: { due: string | null | undefined }) {
+  const c = closesIn(due);
+  if (!c) return <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">Open now</span>;
+  return (
+    <span suppressHydrationWarning title={dueShort(due)} className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${c.soon ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700"}`}>
+      <span aria-hidden>● </span>{c.label}
+    </span>
+  );
+}
+
+/**
+ * Three lanes under the search (owner 2026-11-30, "do as you suggested"): each visitor sees one
+ * offer. Every lane's content stays in the page's HTML; the two not picked are only hidden.
+ */
+export const HOME_LANE_PILLS = [
+  { key: "contractors", label: "For contractors" },
+  { key: "suppliers", label: "For suppliers and bonding" },
+  { key: "private", label: "Post a private project" },
+] as const;
+export type HomeLane = (typeof HOME_LANE_PILLS)[number]["key"];
+
+function HomeLanePills({ lane, onPick }: { lane: HomeLane; onPick: (l: HomeLane) => void }) {
+  return (
+    <div className="bg-[#07162e] px-4 pb-6 sm:px-8">
+      <div role="tablist" aria-label="Who are you?" className="mx-auto flex max-w-3xl flex-wrap justify-center gap-2">
+        {HOME_LANE_PILLS.map((l) => (
+          <button
+            key={l.key}
+            type="button"
+            role="tab"
+            aria-selected={lane === l.key}
+            onClick={() => onPick(l.key)}
+            className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${lane === l.key ? "border-amber-400 bg-amber-400 text-slate-950" : "border-white/25 bg-white/5 text-slate-100 hover:border-white/60"}`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

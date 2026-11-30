@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { bidIsServiceJob } from "./outreach";
-import { bigNumber, dueShort, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_ROWS } from "./home-big-number";
+import { bigNumber, closesIn, dueShort, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_ROWS } from "./home-big-number";
 
 test("the big number is the real count with commas, and nothing when the count is missing", () => {
   expect(bigNumber(12345)).toBe("12,345");
@@ -60,4 +60,22 @@ test("the sign-up line sits under the gold button, above the price, and gives no
   expect(lib).toContain('export const BIG_NUMBER_PROOF = "Contractors are signing up monthly and yearly.";');
   expect(home.indexOf("{BIG_NUMBER_CTA}")).toBeLessThan(home.indexOf("{BIG_NUMBER_PROOF}"));
   expect(home.indexOf("{BIG_NUMBER_PROOF}")).toBeLessThan(home.indexOf("{BIG_NUMBER_PRICE_NOTE}"));
+});
+
+// Owner 2026-11-30: a countdown pill on the top cards, one search block, and three lanes under it.
+test("the countdown reads in days and turns urgent with a week or less left", () => {
+  const now = Date.parse("2026-11-30T06:00:00Z");
+  expect(closesIn("2026-12-14T21:00:00Z", now)).toEqual({ label: "Closes in 14d", soon: false });
+  expect(closesIn("2026-12-05T21:00:00Z", now)).toEqual({ label: "Closes in 5d", soon: true });
+  expect(closesIn("2026-11-30T21:00:00Z", now)).toEqual({ label: "Closes today", soon: true });
+  expect(closesIn("2026-11-29T21:00:00Z", now)).toBeNull();
+  expect(closesIn(null, now)).toBeNull();
+});
+
+test("the band has no look-alike search bar, and the three lanes keep every section in the page", () => {
+  const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+  expect(home).not.toContain('"search_bar"');
+  expect(home).not.toContain("Updated Hourly");
+  for (const l of ["contractors", "suppliers", "private"]) expect(home).toContain(`<div hidden={lane !== "${l}"}>`);
+  expect(home).toContain('useState<HomeLane>("contractors")');
 });

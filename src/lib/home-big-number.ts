@@ -4,8 +4,9 @@
  * PURE. The number is the same count the bid search prints (contractMap.totals.totalOpen); when it
  * is missing the headline simply has no number. Never a made-up figure.
  */
-export const BIG_NUMBER_REST = "government jobs open for bids.";
-export const BIG_NUMBER_NO_COUNT = "Government jobs open for bids, in every state.";
+// Owner 2026-11-30 ("yes"): "contracts", not "jobs". "Jobs" read as employment to a job seeker.
+export const BIG_NUMBER_REST = "government contracts open for bids.";
+export const BIG_NUMBER_NO_COUNT = "Government contracts open for bids, in every state.";
 export const BIG_NUMBER_SUB = "City, county, school, state and federal work. Search it by your trade and state.";
 /**
  * Owner 2026-11-30 ("yes"): a person looking for a guard job paid for a year, reading "government

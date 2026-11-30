@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { bidIsServiceJob } from "./outreach";
-import { bigNumber, closesIn, dueShort, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_ROWS } from "./home-big-number";
+import { bigNumber, closesIn, dueShort, BIG_NUMBER_NO_COUNT, BIG_NUMBER_REST, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_ROWS } from "./home-big-number";
 
 test("the big number is the real count with commas, and nothing when the count is missing", () => {
   expect(bigNumber(12345)).toBe("12,345");
@@ -45,7 +45,7 @@ test("the search sits directly under the band and before the supplier report, wi
 
 test("the hidden search title under the band names the search, not the count again", () => {
   const finder = readFileSync(new URL("../components/HomeContractFinder.tsx", import.meta.url), "utf8");
-  expect(finder).toContain("{underBand\n              ? c.eyebrow");
+  expect(finder).toContain("{underBand\n              ? c.searchTitle");
 });
 
 test("a job that is only the design phase is not shown as hands-on work", () => {
@@ -78,4 +78,14 @@ test("the band has no look-alike search bar, and the three lanes keep every sect
   expect(home).not.toContain("Updated Hourly");
   for (const l of ["contractors", "suppliers", "private"]) expect(home).toContain(`<div hidden={lane !== "${l}"}>`);
   expect(home).toContain('useState<HomeLane>("contractors")');
+});
+
+test("the headline says contracts, never jobs, and the contractor lane has its one offer", () => {
+  expect(BIG_NUMBER_REST).toBe("government contracts open for bids.");
+  expect(BIG_NUMBER_REST + BIG_NUMBER_NO_COUNT).not.toMatch(/\bjobs\b/i);
+  const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+  expect(home).toContain("<HomeContractorCard />");
+  expect(home).toContain("{YEARLY_NO_REFUND}");
+  const finder = readFileSync(new URL("../components/HomeContractFinder.tsx", import.meta.url), "utf8");
+  expect(finder).toContain("? c.searchTitle");
 });

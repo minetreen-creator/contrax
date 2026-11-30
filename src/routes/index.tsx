@@ -28,7 +28,7 @@ import {
 } from "~/lib/contract-map";
 import { getEverydaySample, type EverydaySampleBid } from "~/lib/sample-bids";
 import { BIG_NUMBER_CTA, BIG_NUMBER_NO_COUNT, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_PROOF, BIG_NUMBER_REST, BIG_NUMBER_ROWS, BIG_NUMBER_SUB, NOT_A_JOB_BOARD, bigNumber, closesIn, dueShort } from "~/lib/home-big-number";
-import { YEARLY_ALSO_TEXT } from "~/lib/unlock-plan-choice";
+import { YEARLY_ALSO_TEXT, YEARLY_NO_REFUND } from "~/lib/unlock-plan-choice";
 import { MAX_PROOF, maxProofStillCurrent } from "~/lib/max-proof";
 
 // ── Server Functions ──────────────────────────────────────────────────────────
@@ -248,6 +248,7 @@ function Home() {
         }}
       />
       <div hidden={lane !== "contractors"}>
+        <HomeContractorCard />
       <section aria-label="More for contractors" className="border-b border-white/10 bg-[#07162e] px-4 pb-8 text-center text-sm text-slate-300 sm:px-8">
         <a href="/contractors" className="font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300">
           Bid Prep, Starter at $19 a month and everything else for contractors →
@@ -562,6 +563,39 @@ export const HOME_LANE_PILLS = [
   { key: "private", label: "Post a private project" },
 ] as const;
 export type HomeLane = (typeof HOME_LANE_PILLS)[number]["key"];
+
+/** The contractor lane's one offer (owner 2026-11-30, "yes"): the price, what the 6 AM email holds, and the terms. */
+export const CONTRACTOR_EMAIL_POINTS = [
+  "Every new government bid in your trade and states, at 6 AM Eastern",
+  "The official notice and bid documents for every bid on Contrax",
+  "City, county, school, state and federal work in one email",
+] as const;
+
+function HomeContractorCard() {
+  return (
+    <section aria-labelledby="home-contractor-card-title" className="bg-[#07162e] px-4 pb-6 sm:px-8">
+      <div className="mx-auto grid max-w-3xl gap-5 rounded-2xl border border-white/15 bg-white p-5 text-left text-slate-900 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
+        <div>
+          <h2 id="home-contractor-card-title" className="text-lg font-extrabold">Starter: $19 a month, or $90 a year</h2>
+          <p className="mt-1 text-sm text-slate-600">In your inbox every morning:</p>
+          <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+            {CONTRACTOR_EMAIL_POINTS.map((line) => (
+              <li key={line} className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span><span>{line}</span></li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-slate-500">For businesses that bid on contracts. It is not a job board. Cancel a monthly plan anytime. {YEARLY_NO_REFUND}</p>
+        </div>
+        <a
+          href="/upgrade?plan=starter"
+          onClick={() => trackEvent("home_lane_starter_click", "card")}
+          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-400 px-5 py-3 text-center font-bold text-slate-950 hover:bg-amber-300"
+        >
+          Start Starter →
+        </a>
+      </div>
+    </section>
+  );
+}
 
 function HomeLanePills({ lane, onPick }: { lane: HomeLane; onPick: (l: HomeLane) => void }) {
   return (

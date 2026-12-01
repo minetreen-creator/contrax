@@ -69,7 +69,7 @@ function Upgrade() {
         </a>
         {bid && plan === "starter" && (
           <p className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-center text-sm text-amber-900">
-            Starter opens the official notice for the bid you were looking at, and every other one. $19 a month, cancel anytime.
+            Starter opens the official notice for the bid you were looking at, and every other one. $19 a month.
           </p>
         )}
         {from === "free" && !signedIn && (
@@ -82,9 +82,9 @@ function Upgrade() {
         </h1>
         <p className="mt-3 text-center text-slate-600">
           {!signedIn && plan === "starter" && checkout !== "cancelled"
-            ? "Starter is $19 a month, and you can cancel anytime."
+            ? "Starter is $19 a month."
             : !signedIn
-            ? "Starter is $19 a month, or $90 a year, and you can cancel anytime."
+            ? "Starter is $19 a month, or $90 a year."
             : plan && checkout !== "cancelled" ? "Continue with your selected plan, or explore Contrax first." : status?.active
             ? `Your trial ends in ${status.daysLeft} day${status.daysLeft === 1 ? "" : "s"}${
                 endsLabel ? ` (${endsLabel})` : ""

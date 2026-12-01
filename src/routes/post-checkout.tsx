@@ -504,7 +504,7 @@ function PostCheckoutPage() {
                   <span className="font-semibold">
                     {new Date(monthlyNextChargeAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" })}
                   </span>
-                  . We email you a reminder three days before each charge, and you can cancel anytime in{" "}
+                  . We email you a reminder three days before each charge, and you can cancel in{" "}
                   <a href="/settings" className="font-semibold underline">Settings</a>. We emailed you this too.
                 </p>
               )}

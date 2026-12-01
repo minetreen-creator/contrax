@@ -447,7 +447,7 @@ function AutopsyPage() {
                       </button>
                     </div>
                     <p className="mt-3 text-xs text-slate-400">
-                      Starter is $19 a month, or $90 a year. Cancel anytime.
+                      Starter is $19 a month, or $90 a year.
                     </p>
                   </div>
                 </>

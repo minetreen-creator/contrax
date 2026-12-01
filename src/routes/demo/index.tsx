@@ -103,7 +103,7 @@ const faqs = [
   },
   {
     q: "Is there a free trial?",
-    a: "Instead of a free trial, Starter is $19 a month, and you can cancel anytime. Creating an account and searching on free Basic costs nothing.",
+    a: "Instead of a free trial, Starter is $19 a month. Creating an account and searching on free Basic costs nothing.",
   },
   {
     q: "What happens after I sign up?",
@@ -304,7 +304,7 @@ function DemoPage() {
             Start for $19
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100/80">
-            Starter is $19 a month, and you can cancel anytime. Set up your profile in
+            Starter is $19 a month. Set up your profile in
             minutes and start seeing set-aside opportunities matched to your certifications.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">

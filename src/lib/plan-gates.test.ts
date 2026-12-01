@@ -111,7 +111,7 @@ describe("plan gates: the gating map (owner 2026-09-26)", () => {
     expect(RADAR_PRO_PLAN_LABEL).toBe("Radar Pro");
     expect(RADAR_PRO_PRICE_USD).toBe(79);
     // Owner 2026-11-09: no trial exists, so the note no longer promises one.
-    expect(RADAR_PRO_PRICE_NOTE).toBe("$79/mo · Cancel anytime");
+    expect(RADAR_PRO_PRICE_NOTE).toBe("$79/mo");
     // The CTA reuses the EXISTING upgrade surface (no new door invented).
     expect(RADAR_PRO_HREF).toBe("/upgrade");
   });
@@ -119,7 +119,7 @@ describe("plan gates: the gating map (owner 2026-09-26)", () => {
   test("Bid Scout is its OWN $99/mo product, not a ladder tier", () => {
     expect(BID_SCOUT_PRODUCT_LABEL).toBe("Bid Scout");
     expect(BID_SCOUT_PRICE_USD_MONTHLY).toBe(99);
-    expect(BID_SCOUT_PRICE_NOTE).toBe("$99/mo · Cancel anytime");
+    expect(BID_SCOUT_PRICE_NOTE).toBe("$99/mo");
     // The ONE purchase path that exists: the intake page.
     expect(BID_SCOUT_HREF).toBe("/bid-scout");
   });
@@ -179,7 +179,7 @@ describe("plan gates: the attempt prompt copy", () => {
       body:
         "AI Executive Briefs and bid scoring are Radar Pro features on the Professional plan. Upgrade to unlock them for every opportunity you're tracking.",
       ctaLabel: "Upgrade to Radar Pro →",
-      priceNote: "$79/mo · Cancel anytime",
+      priceNote: "$79/mo",
       href: "/upgrade",
       checkout: true,
       checkoutPlan: "professional",
@@ -192,7 +192,7 @@ describe("plan gates: the attempt prompt copy", () => {
       body:
         "Proposal drafting and pipeline CSV export come with every paid Contrax plan, starting with Starter.",
       ctaLabel: "See plans →",
-      priceNote: "Starter: $19 a month · Cancel anytime",
+      priceNote: "Starter: $19 a month",
       href: "/pricing",
       checkout: false,
       checkoutPlan: "starter",

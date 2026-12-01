@@ -66,8 +66,8 @@ export function passContinueTrialEnd(passEndsAt: Date | string | null | undefine
 /** Under Stripe's button when a pass buyer switches on the monthly plan. */
 export function passContinueSubmitMessage(firstChargeOn: string | null): string {
   return firstChargeOn
-    ? `No charge today. Your pass runs to ${firstChargeOn}; on that day Starter continues at $${STARTER_PASS_CONTINUE_PRICE} a month. Cancel anytime with one click and you are not charged.`
-    : `Starter continues at $${STARTER_PASS_CONTINUE_PRICE} a month from today. Cancel anytime with one click.`;
+    ? `No charge today. Your pass runs to ${firstChargeOn}; on that day Starter continues at $${STARTER_PASS_CONTINUE_PRICE} a month. Cancel with one click and you are not charged.`
+    : `Starter continues at $${STARTER_PASS_CONTINUE_PRICE} a month from today. Cancel with one click.`;
 }
 
 /** The offer shown right after a pass is bought and in the buyer's emails. */
@@ -90,7 +90,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** What the Stripe page shows as the product line. */
 export const STARTER_PASS_PRODUCT_NAME = "Contrax Starter";
 export const STARTER_PASS_PRODUCT_DESCRIPTION =
-  "New government bids in your trade and states, emailed every morning at 6 AM. $19 a month, charged each month until you cancel. Cancel anytime in Settings.";
+  "New government bids in your trade and states, emailed every morning at 6 AM. $19 a month, charged each month until you cancel. Cancel in Settings.";
 
 /** Shown under Stripe's pay button on every plan checkout (owner item 3). */
 export const CHECKOUT_SUBMIT_MESSAGE =
@@ -103,7 +103,7 @@ export const CHECKOUT_SUBMIT_MESSAGE =
  * at $19/month. There is no trial. "We'll ask before charging $19/month" read as a charge that would
  * come unless they said no, so it is gone.
  */
-export const STARTER_PASS_NOTE = "$19 a month. Renews each month until you cancel, and you can cancel anytime in Settings.";
+export const STARTER_PASS_NOTE = "$19 a month. Renews each month until you cancel, and you can cancel in Settings.";
 /**
  * The price next to what the alternatives cost (owner 2026-11-17: "anchor the $9 price against ...
  * paying thousands for legacy platforms"). Both figures are the entry prices on /compare, each taken
@@ -112,10 +112,10 @@ export const STARTER_PASS_NOTE = "$19 a month. Renews each month until you cance
 export const STARTER_PASS_ANCHOR = "Other bid tools cost $500 to $1,900 a year. This is $19 a month, and one job found pays for it many times over.";
 /** What happens on day 30, in full. */
 export const STARTER_DAY30_LINE =
-  "Your card is charged $19 today and $19 each month after that. Three days before each charge we email you a reminder, and you can cancel anytime in Settings: your account then goes back to free Basic at the end of the month you paid for.";
+  "Your card is charged $19 today and $19 each month after that. Three days before each charge we email you a reminder, and you can cancel in Settings: your account then goes back to free Basic at the end of the month you paid for.";
 /** Under Stripe's pay button on the $5 pass checkout. */
 export const STARTER_PASS_SUBMIT_MESSAGE =
-  "$19 today and $19 each month after that, until you cancel. Cancel anytime in Settings and you are not charged again. Payments are not refunded. Pick your trade and states on the next screen; your first bid email arrives the next morning at 6 AM.";
+  "$19 today and $19 each month after that, until you cancel. Cancel in Settings and you are not charged again. Payments are not refunded. Pick your trade and states on the next screen; your first bid email arrives the next morning at 6 AM.";
 
 export type StarterCheckoutKind = "pass" | "subscription" | "subscription_full_price";
 
@@ -231,7 +231,7 @@ export function passReminderEmail(
   const examples = recap?.examples.slice(0, 3) ?? [];
   const exampleLine = (b: PassRecap["examples"][number]) =>
     [b.title, b.agency, shortDue(b.dueDate) ? `due ${shortDue(b.dueDate)}` : null].filter(Boolean).join(" · ");
-  const keep = "Want to keep the 6 AM bid emails coming? Starter is $9 a month, and you can cancel anytime with one click.";
+  const keep = "Want to keep the 6 AM bid emails coming? Starter is $9 a month, and you can cancel with one click.";
 
   const lines = [
     ...(intro ? [intro] : []),
@@ -338,7 +338,7 @@ export function starterMonthlyConfirmationEmail(nextChargeAt: Date): { subject: 
   const price = dollars(STARTER_PASS_AMOUNT);
   const subject = `Your Contrax Starter plan: ${price} a month, next charge ${day}`;
   const paid = `You paid ${price} today. Starter renews at ${price} each month until you cancel, and the next charge is on ${day}.`;
-  const cancel = `You can cancel anytime in Settings (Manage subscription). If you cancel, you are not charged again and you keep Starter until the end of the month you paid for.`;
+  const cancel = `You can cancel in Settings (Manage subscription). If you cancel, you are not charged again and you keep Starter until the end of the month you paid for.`;
   const remind = `We email you a reminder ${RENEWAL_REMIND_DAYS} days before each charge.`;
   const lines = [
     "Thanks for starting Contrax Starter.",

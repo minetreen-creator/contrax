@@ -26,7 +26,7 @@ export const STARTER_FULL_PRICE = STARTER_MONTHLY_CENTS / 100;
 
 /** Short line under the Starter price. */
 /** Owner 2026-10-30: the $5 is now a 30-day pass with no automatic renewal (starter-pass.ts). */
-export const STARTER_FIRST_MONTH_NOTE = "$19 a month. Renews each month until you cancel, and you can cancel anytime in Settings.";
+export const STARTER_FIRST_MONTH_NOTE = "$19 a month. Renews each month until you cancel, and you can cancel in Settings.";
 
 /**
  * Monthly Starter subscriptions only: not yearly (already 2 months free), not

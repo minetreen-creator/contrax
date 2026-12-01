@@ -118,7 +118,7 @@ describe("homepage", () => {
     expect(finder).toContain('trackEvent("home_results_pass_click"');
     // Design pass (owner 2026-11-02, "do all but 4"): the trust line sits under
     // the search button on every screen size, and the badge and glow are gone.
-    expect(finder).toContain('checks: ["Real government bids", "No card to search", "Cancel anytime"],');
+    expect(finder).toContain('checks: ["Real government bids", "No card to search"],');
     expect(finder).not.toContain("blur-3xl");
     expect(finder).not.toContain("c.badge");
     const { QUICK_TRADES } = await import("../components/HomeContractFinder");

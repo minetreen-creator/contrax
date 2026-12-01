@@ -1024,7 +1024,7 @@ function NoticeLock({ bidId, signedIn, isNew = false, pass, onUnlock }: { bidId:
       <ul className="mt-2 space-y-1 text-sm text-slate-200">
         <li>✓ Open this notice and its documents today</li>
         <li>✓ Every new bid in your trade, emailed at 6 AM</li>
-        <li>{pass ? `✓ $${STARTER_FIRST_MONTH_PRICE} a month. Cancel anytime.` : `✓ Starter is $${STARTER_PASS_CONTINUE_PRICE}/month. Cancel anytime.`}</li>
+        <li>{pass ? `✓ $${STARTER_FIRST_MONTH_PRICE} a month.` : `✓ Starter is $${STARTER_PASS_CONTINUE_PRICE}/month.`}</li>
       </ul>
       <a
         href={bidStarterHref(bidId, signedIn)}

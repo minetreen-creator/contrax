@@ -2133,7 +2133,7 @@ function RadarLanding() {
             </h2>
             <p className="mt-3 text-slate-300">
               {scan.signupRequired
-                ? "You've used your free preview. Starter gives you unlimited Radar searches, every state and trade, and the daily bid email: $19 a month, or $90 a year. Cancel anytime."
+                ? "You've used your free preview. Starter gives you unlimited Radar searches, every state and trade, and the daily bid email: $19 a month, or $90 a year."
                 : "You've used the two Radar searches included with your free Basic account. Choose a paid plan for continued Radar access."}
             </p>
             <a href={scan.signupRequired ? radarSignupHref({ trade, state, cert, sizePref }, { cta: true, free: true }) : "/upgrade"}
@@ -2478,7 +2478,7 @@ function RadarLanding() {
                     <span className="block text-base font-bold">{pitch.headline}</span>
                     <span className="mt-1 block text-sm text-amber-100">{pitch.detail}</span>
                     <span className="mt-3 inline-block rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950">
-                      ${STARTER_FIRST_MONTH_PRICE} a month, cancel anytime →
+                      ${STARTER_FIRST_MONTH_PRICE} a month →
                     </span>
                     <CheckoutTrust tone="dark" className="mt-2" />
                   </a>

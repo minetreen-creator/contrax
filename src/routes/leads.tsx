@@ -200,7 +200,6 @@ function Plan({ signedIn }: { signedIn: boolean }) {
           <li>✓ Every state, every weekday</li>
           <li>✓ Unlimited spreadsheet downloads</li>
           <li>✓ API key included</li>
-          <li>✓ Cancel anytime</li>
         </ul>
         <button
           onClick={buy}

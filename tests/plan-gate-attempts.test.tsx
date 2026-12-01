@@ -114,7 +114,7 @@ describe("attempt-only prompts: nothing renders on view", () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain("Radar Pro feature");
     expect(html).toContain("Upgrade to Radar Pro →");
-    expect(html).toContain("$79/mo · Cancel anytime");
+    expect(html).toContain("$79/mo");
     expect(html).toContain("Maybe later");
     // The drafting/export prompt links to the paid plans (Bid Scout retired 2026-11-07).
     const b = gatePrompt("bid_scout");
@@ -499,7 +499,7 @@ describe("F1: a gated DRAFTING attempt on /dashboard opens the Bid Scout prompt"
     );
     expect(html).toContain("Included with every paid plan");
     expect(html).toContain("Proposal drafting and pipeline CSV export come with every paid Contrax plan");
-    expect(html).toContain("Starter: $19 a month · Cancel anytime");
+    expect(html).toContain("Starter: $19 a month");
     expect(html).toContain('href="/pricing"');
     expect(html).toContain("Maybe later");
     // THE DEFECT: the raw sentinel must not reach the user. Non-vacuous — the
@@ -640,7 +640,7 @@ describe("F3: no surface still sells proposal drafting on Professional", () => {
     // Owner 2026-11-01 ("do B"): the 7-day trial copy (#456) is replaced by
     // the $5 Starter line at both sites, and the badge no longer promises a trial.
     expect(
-      count(signup, "Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month, and you can cancel anytime."),
+      count(signup, "Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month."),
     ).toBe(2);
     expect(signup).toContain("🔒 Free account • No credit card");
     expect(signup).not.toContain("🔒 7-day trial starts today • No credit card");
@@ -718,7 +718,7 @@ describe("(g1) the /awards incumbent reveal shows the ratified Radar Pro gate", 
     );
     expect(html).toContain("Radar Pro feature");
     expect(html).toContain("Upgrade to Radar Pro →");
-    expect(html).toContain("$79/mo · Cancel anytime");
+    expect(html).toContain("$79/mo");
     expect(html).not.toContain("Upgrade to Professional");
     expect(html).not.toContain("past contract awardees and pricing history");
     expect(html).not.toContain("GATE_REQUIRED");
@@ -745,7 +745,7 @@ describe("(g4) the AI-brief locked preview shows the ratified Radar Pro offer", 
   test("the locked copy names the Radar Pro feature + its price note — the legacy Professional pitch is gone", () => {
     for (const src of [card, allowance]) {
       expect(src).toContain("Radar Pro feature");
-      expect(src).toContain("$79/mo · Cancel anytime");
+      expect(src).toContain("$79/mo");
       // The legacy locked-preview sentences are gone from every locked-brief source.
       expect(src).not.toContain("Understand this RFP in minutes");
       expect(src).not.toContain("Upgrade to Professional to reveal");

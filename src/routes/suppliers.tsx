@@ -61,7 +61,7 @@ export const Route = createFileRoute("/suppliers")({
 
 function SuppliersPage() {
   const samples = Route.useLoaderData();
-  const features = PLAN_COPY.agency.features.filter((f) => !/^Or \$/.test(f) && f !== "Cancel anytime");
+  const features = PLAN_COPY.agency.features.filter((f) => !/^Or \$/.test(f));
   return (
     <>
       <SiteHeader />

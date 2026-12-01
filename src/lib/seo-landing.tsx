@@ -659,7 +659,7 @@ export function SeoLanding(props: {
               🔍 See open bids now →
             </a>
             <p className="mt-2 text-xs font-medium text-blue-200/60">
-              No card to search · $19 a month to open every notice · Cancel anytime
+              No card to search · $19 a month to open every notice
             </p>
           </div>
         </div>
@@ -1035,7 +1035,7 @@ export function RegionView({ data }: { data: RegionData }) {
           🔍 See open {name} bids →
         </a>
         <p className="mt-2 text-xs text-blue-200/60">
-          No card to search · $19 a month to open every notice · Cancel anytime
+          No card to search · $19 a month to open every notice
         </p>
       </div>
     </div>
@@ -1238,7 +1238,7 @@ export function DailyEmailOffer({ tradeLabel, stateName, count }: { tradeLabel: 
         }}
         className="mt-4 inline-block rounded-xl bg-amber-400 px-6 py-3 text-base font-bold text-slate-950 hover:bg-amber-300"
       >
-        Start for ${STARTER_FIRST_MONTH_PRICE} a month · cancel anytime →
+        Start for ${STARTER_FIRST_MONTH_PRICE} a month →
       </a>
       <YearlyOption
         where="landing_trade_year"

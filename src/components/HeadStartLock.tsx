@@ -24,7 +24,7 @@ export function HeadStartLock({ compact = false }: { until?: string; compact?: b
         <span aria-hidden="true">🔒</span> New bid
       </p>
       <p className="mt-1">
-        Starter members can open the official solicitation and start on it today. $19 a month, cancel anytime.
+        Starter members can open the official solicitation and start on it today. $19 a month.
       </p>
       <a
         href="/pricing?source=head_start"

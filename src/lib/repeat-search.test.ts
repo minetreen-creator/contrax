@@ -36,7 +36,7 @@ describe("a visitor who keeps running the same search", () => {
     const o = repeatSearchOffer(5, "hvac", "Colorado")!;
     expect(o.headline).toBe("You've checked hvac bids in Colorado 5 times this week.");
     expect(o.detail).toContain("every morning at 6 AM");
-    expect(o.detail).toContain("$19 a month, cancel anytime");
+    expect(o.detail).toContain("$19 a month");
     expect(repeatSearchOffer(3, "janitorial", null)!.headline).toBe("You've checked janitorial bids 3 times this week.");
     expect(repeatSearchOffer(4, "", "Texas")).toBeNull();
     // Starter really is a morning email at 6 AM (src/lib/starter-pass.ts).

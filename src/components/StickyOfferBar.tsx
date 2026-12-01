@@ -39,7 +39,7 @@ export function StickyOfferBar({ text, source }: { text: string; source: string 
       <div className="mx-auto flex max-w-5xl items-center gap-3">
         <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
           📧 {text}
-          <span className="hidden font-normal text-slate-400 sm:inline"> · ${STARTER_FIRST_MONTH_PRICE} a month, cancel anytime</span>
+          <span className="hidden font-normal text-slate-400 sm:inline"> · ${STARTER_FIRST_MONTH_PRICE} a month</span>
         </p>
         <a
           href={`/upgrade?plan=starter&source=${encodeURIComponent(source)}`}

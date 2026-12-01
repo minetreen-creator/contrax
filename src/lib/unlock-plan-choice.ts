@@ -18,7 +18,7 @@ export const YEARLY_PER_MONTH_LOWER = `that is ${YEARLY_PER_MONTH_PRICE} a month
 export type UnlockInterval = "month" | "year";
 
 export const UNLOCK_PLANS: readonly { interval: UnlockInterval; label: string; price: string; detail: string }[] = [
-  { interval: "month", label: "Monthly", price: `$${STARTER_FIRST_MONTH_PRICE} a month`, detail: `Renews each month until you cancel. Cancel anytime in Settings. ${MONTHLY_NO_REFUND}` },
+  { interval: "month", label: "Monthly", price: `$${STARTER_FIRST_MONTH_PRICE} a month`, detail: `Renews each month until you cancel. Cancel in Settings. ${MONTHLY_NO_REFUND}` },
   { interval: "year", label: "Yearly", price: `$${STARTER_ANNUAL_PRICE} a year`, detail: `${YEARLY_PER_MONTH}. Renews each year until you cancel. ${YEARLY_NO_REFUND}` },
 ];
 

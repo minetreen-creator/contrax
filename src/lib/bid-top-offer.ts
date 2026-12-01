@@ -10,7 +10,7 @@ export function bidTopLockLine(hasContact: boolean): string {
     : "The official notice and the bid documents are for Starter members.";
 }
 export const BID_TOP_BUTTON_LEAD = "Open this bid:";
-export const BID_TOP_ALSO = "You also get every new bid in your trade by email at 6 AM. Cancel anytime.";
+export const BID_TOP_ALSO = "You also get every new bid in your trade by email at 6 AM.";
 
 /** The paperwork pack on a bid page: the visitor reading one bid is the one who needs the forms. */
 export const BID_PAGE_PACK_LEAD = "Bidding this yourself? Get your paperwork ready";

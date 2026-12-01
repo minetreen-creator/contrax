@@ -29,7 +29,7 @@ describe("Starter for a new buyer: $19 a month since 2026-11-29 ($9 from 2026-11
     expect(STARTER_PASS_CONTINUE_CENTS).toBe(900);
     expect(STARTER_PASS_NOTE).toContain("$19 a month. Renews each month until you cancel");
     expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("$19 today and $19 each month after that, until you cancel");
-    expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("Cancel anytime in Settings");
+    expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("Cancel in Settings");
   });
 
   test("the checkout is a monthly subscription, marked so the one-time pass rules never touch it", () => {
@@ -167,7 +167,7 @@ describe("price test: $19 a month for a new buyer, $90 a year, $9 kept for those
   });
   test("pages show $19 a month and the pass holder's emails still say $9", () => {
     expect(read("./starter-offer.ts")).toContain("export const STARTER_FIRST_MONTH_PRICE = 19;");
-    expect(read("./home-big-number.ts")).toContain("Starter is $19 a month, cancel anytime.");
+    expect(read("./home-big-number.ts")).toContain("Starter is $19 a month.");
     expect(read("./starter-pass.ts")).toContain("Keep my bid emails ($9/month)");
     expect(read("../routes/pricing/index.tsx")).toContain("price: 19,");
     expect(read("../routes/upgrade.tsx")).toContain('{ id: "starter", name: "Starter", price: 19, yearly: 90 }');

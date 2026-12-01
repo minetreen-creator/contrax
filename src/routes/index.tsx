@@ -599,7 +599,7 @@ function HomeContractorCard() {
               <li key={line} className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span><span>{line}</span></li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">For businesses that bid on contracts. It is not a job board. Cancel a monthly plan anytime. {YEARLY_NO_REFUND}</p>
+          <p className="mt-3 text-xs text-slate-500">For businesses that bid on contracts. It is not a job board. Cancel a monthly plan anytime. Monthly payments are not refunded. {YEARLY_NO_REFUND}</p>
         </div>
         <a
           href="/upgrade?plan=starter"

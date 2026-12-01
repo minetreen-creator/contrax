@@ -69,7 +69,7 @@ describe("trialEmailContent", () => {
     const r = trialEmailContent("reminder", recap());
     expect(r.subject).toBe("Your Contrax trial ends soon");
     // Owner 2026-11-22: Starter is $19 a month.
-    expect(r.html).toContain("$19 a month, and you can cancel anytime");
+    expect(r.html).toContain("$19 a month");
     expect(r.html).not.toContain("Nothing renews");
     expect(trialEmailContent("ended", recap()).subject).toContain("trial ended");
   });

@@ -19,7 +19,7 @@ describe("one offer story", () => {
   // and that the buyer can cancel; nowhere may still promise "nothing renews" for a new purchase.
   test("the Starter note is the same everywhere and says it renews until cancelled", () => {
     expect(STARTER_FIRST_MONTH_NOTE).toBe(STARTER_PASS_NOTE);
-    expect(STARTER_PASS_NOTE).toBe("$19 a month. Renews each month until you cancel, and you can cancel anytime in Settings.");
+    expect(STARTER_PASS_NOTE).toBe("$19 a month. Renews each month until you cancel, and you can cancel in Settings.");
     expect(STARTER_PASS_PRODUCT_DESCRIPTION).toContain("charged each month until you cancel");
     expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("$19 today and $19 each month after that, until you cancel");
     for (const f of [
@@ -48,12 +48,12 @@ describe("one offer story", () => {
 
   test("no visible trial promise is left", () => {
     for (const f of ["src/lib/ai-brief-allowance.ts", "src/components/RfpSummaryCard.tsx", "src/routes/from-the-ceo.tsx"]) {
-      expect(read(f)).not.toContain("7-day Professional trial · Cancel anytime");
+      expect(read(f)).not.toContain("7-day Professional trial");
       expect(read(f)).not.toContain("our new 7-day trial");
     }
     expect(read("src/components/CEOPosts.tsx")).toContain("Past update: the 7-day trial (ended November 1, 2026)");
-    expect(read("src/lib/plan-gates.ts")).toContain('"$79/mo · Cancel anytime"');
-    expect(read("src/lib/pipeline-contacts.ts")).toContain('"Starter: $19 a month · Cancel anytime"');
+    expect(read("src/lib/plan-gates.ts")).toContain('"$79/mo"');
+    expect(read("src/lib/pipeline-contacts.ts")).toContain('"Starter: $19 a month"');
   });
 
   test("free Basic shows the real search limit, and a free signup never says 'Cancel anytime'", () => {

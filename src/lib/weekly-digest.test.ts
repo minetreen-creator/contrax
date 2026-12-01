@@ -108,7 +108,7 @@ describe("weekly digest — email", () => {
     const html = bidDigestHtml([bid], 1, { unsubscribeUrl: url });
     expect(html).toContain("this past week");
     expect(html).toContain("<strong>Starter</strong> sends every new");
-    expect(html).toContain("$19 a month, cancel anytime.");
+    expect(html).toContain("$19 a month.");
     expect(html).toContain("Get Starter: $19 a month");
     expect(WEEKLY_PASS_URL).toBe("https://www.contrax.company/upgrade?plan=starter&source=weekly_email");
     expect(html).toContain(WEEKLY_PASS_URL);

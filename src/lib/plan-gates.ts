@@ -39,7 +39,7 @@ export const RADAR_PRO_PLAN_LABEL = "Radar Pro";
 /** Mirrors EXPECTED_UNIT_AMOUNTS.professional (7900) in src/lib/stripe.ts. */
 export const RADAR_PRO_PRICE_USD = 79;
 export const RADAR_PRO_PRICE_NOTE =
-  "$79/mo · Cancel anytime";
+  "$79/mo";
 /** Where the Radar Pro CTA goes (existing upgrade surface — untouched). */
 export const RADAR_PRO_HREF = "/upgrade";
 
@@ -47,14 +47,14 @@ export const RADAR_PRO_HREF = "/upgrade";
 export const BID_SCOUT_PRODUCT_LABEL = "Bid Scout";
 /** Mirrors BID_SCOUT_PRICE_USD (9_900) in src/lib/bid-scout.ts. */
 export const BID_SCOUT_PRICE_USD_MONTHLY = 99;
-export const BID_SCOUT_PRICE_NOTE = "$99/mo · Cancel anytime";
+export const BID_SCOUT_PRICE_NOTE = "$99/mo";
 /** The ONE purchase path that exists for Bid Scout (intake form → checkout). */
 export const BID_SCOUT_HREF = "/bid-scout";
 
 /** Where the paid-plan prompt for drafting/export goes (owner 2026-11-07). */
 export const PAID_PLAN_HREF = "/pricing";
 /** Mirrors STARTER_FIRST_MONTH_NOTE in src/lib/starter-offer.ts (the $5 first 30 days). */
-export const PAID_PLAN_PRICE_NOTE = "Starter: $19 a month · Cancel anytime";
+export const PAID_PLAN_PRICE_NOTE = "Starter: $19 a month";
 
 /** Every gated action, keyed to the product that owns it. */
 export type GateAction = "ai_brief" | "score" | "incumbent" | "draft" | "export";

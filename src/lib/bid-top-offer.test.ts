@@ -8,7 +8,7 @@ const page = readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), 
 test("the first screen of a locked bid says what is locked and shows one full-width button", () => {
   expect(bidTopLockLine(true)).toContain("contracting officer's contact");
   expect(bidTopLockLine(false)).not.toContain("contact");
-  expect(BID_TOP_ALSO).toContain("Cancel anytime");
+  expect(BID_TOP_ALSO).not.toContain("Cancel anytime");
   expect(page).toContain("{bidTopLockLine(!!bid.has_contact)}");
   expect(page).toContain("{BID_TOP_BUTTON_LEAD}");
   expect(page).toContain("{BID_TOP_ALSO}");

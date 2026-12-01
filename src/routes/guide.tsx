@@ -521,7 +521,7 @@ function GuidePage() {
                 </a>
               </div>
               <p className="mt-4 text-sm text-slate-400">
-                Plans are billed monthly. Cancel anytime.
+                Plans are billed monthly.
               </p>
             </div>
           </div>

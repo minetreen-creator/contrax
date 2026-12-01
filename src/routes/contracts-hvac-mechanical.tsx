@@ -433,7 +433,7 @@ function ContractsHvacMechanical() {
             </a>
           </div>
           <p className="mt-3 text-xs font-medium text-blue-200/60">
-            No credit card · Cancel anytime
+            No credit card
           </p>
         </section>
 

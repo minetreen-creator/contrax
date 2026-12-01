@@ -37,7 +37,7 @@ describe("one-tap guest $19 checkout", () => {
     });
     expect(m.subject).toBe("Contrax Starter is one click away");
     expect(m.text).toContain("new janitorial bids in LA every morning at 6 AM. It's $19 a month");
-    expect(m.text).toContain("you can cancel anytime");
+    expect(m.text).not.toContain("cancel anytime");
     expect(m.text).toContain("nothing was charged");
   });
 });

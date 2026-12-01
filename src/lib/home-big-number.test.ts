@@ -28,7 +28,7 @@ test("the band sits above everything else on the homepage, with the page's one h
   // Rows come from the same real open bids as the rest of the page, never typed in.
   expect(home).toContain("sample.slice(0, BIG_NUMBER_ROWS)");
   expect(BIG_NUMBER_ROWS).toBe(3);
-  expect(BIG_NUMBER_PRICE_NOTE).toBe("Starter is $19 a month, cancel anytime.");
+  expect(BIG_NUMBER_PRICE_NOTE).toBe("Starter is $19 a month.");
 });
 
 test("the search sits directly under the band and before the supplier report, without repeating the count or the examples", () => {

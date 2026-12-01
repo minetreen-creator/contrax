@@ -136,7 +136,7 @@ export function TrialExpiredScreen() {
           View plans →
         </a>
         <p className="mt-4 text-xs text-slate-400">
-          Plans start at $19/mo — no setup fees, cancel anytime.
+          Plans start at $19/mo — no setup fees.
         </p>
       </div>
     </div>

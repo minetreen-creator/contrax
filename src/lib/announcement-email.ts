@@ -116,18 +116,18 @@ export function federalUpgradeEmail(unsubscribeUrl: string): { subject: string; 
   return { subject: SUBJECT, html, text };
 }
 
-const PASS_SUBJECT = "Contrax Starter: $19 a month, cancel anytime";
+const PASS_SUBJECT = "Contrax Starter: $19 a month";
 const PASS_URL = "https://www.contrax.company/pricing?utm_source=email&utm_campaign=starter_pass";
 
 const PASS_HIGHLIGHTS = [
   "📬 New government bids in your trade and states, emailed every morning at 6 AM",
   "💵 $19 a month",
-  "🔒 Renews each month until you cancel. Cancel anytime in Settings.",
+  "🔒 Renews each month until you cancel. Cancel in Settings.",
 ];
 
 const PASS_PARAGRAPHS = [
   "You signed up for Contrax, so here's the easiest way to try Starter: $19 a month.",
-  "It renews at $19 each month until you cancel. We email you a reminder three days before each charge, and you can cancel anytime in Settings: your account then goes back to Basic, and you keep your login.",
+  "It renews at $19 each month until you cancel. We email you a reminder three days before each charge, and you can cancel in Settings: your account then goes back to Basic, and you keep your login.",
   "🔨 Pick your trade and states right after checkout, and your first bid email arrives the next morning at 6 AM.",
 ];
 
@@ -184,7 +184,7 @@ const YEAR_HIGHLIGHTS = [
 ];
 const YEAR_PARAGRAPHS = [
   "You have a free Contrax account. It lets you search, but it does not open the official notice, the documents or the contact for a bid. Starter does.",
-  "A year of Starter is $90, one payment. It renews each year until you cancel, and you can cancel anytime in Settings: you then keep Starter to the end of the year you paid for.",
+  "A year of Starter is $90, one payment. It renews each year until you cancel, and you can cancel in Settings: you then keep Starter to the end of the year you paid for.",
   "Sign in with the account you already have, and the yearly plan is selected for you.",
 ];
 

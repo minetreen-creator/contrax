@@ -1447,8 +1447,8 @@ function SignupPage() {
               right under the headline and the trial details follow it. */}
           <p className="mt-4 text-sm text-gray-500">
             {save_bid
-              ? "Your free account keeps 1 saved bid, with no credit card. When you want every bid and the daily bid email, Starter is $19 a month, and you can cancel anytime."
-              : "Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month, and you can cancel anytime."}
+              ? "Your free account keeps 1 saved bid, with no credit card. When you want every bid and the daily bid email, Starter is $19 a month."
+              : "Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month."}
           </p>
 
           {/* Social proof — live tracked-solicitation count (mirrors the homepage counter) */}
@@ -1687,7 +1687,7 @@ function SignupPage() {
               <span aria-hidden="true" className="text-gray-300">·</span>
               <span>Takes under 30 seconds</span>
               <span aria-hidden="true" className="text-gray-300">·</span>
-              <span>{selectedPlan === "basic" ? "Free forever" : "Cancel anytime"}</span>
+              <span>{selectedPlan === "basic" ? "Free forever" : "Renews monthly"}</span>
             </p>}
           </form>
           {/* Plan selector — selectable cards. Cold arrivals default to Starter
@@ -1697,7 +1697,7 @@ function SignupPage() {
           {!save_bid && <div className="mt-6 border-t border-gray-100 pt-5">
             <p className="text-sm font-semibold text-slate-900">Select your plan</p>
             <p className="mt-0.5 text-xs text-gray-500">
-              Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month, and you can cancel anytime.
+              Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month.
             </p>
             <div className="mt-2.5 space-y-2" role="radiogroup" aria-label="Plan">
               {PLAN_OPTIONS.filter((opt) => freeAllowed || opt.slug !== "basic").map((opt) => {

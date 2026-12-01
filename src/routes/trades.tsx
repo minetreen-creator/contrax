@@ -463,7 +463,7 @@ function RevealList({
           See them all with Starter: $19 a month, or $90 a year →
         </a>
         <p className="mt-3 text-xs leading-relaxed text-slate-400">
-          Starter is $19 a month, or $90 a year. Cancel anytime.
+          Starter is $19 a month, or $90 a year.
           AI match scoring is on Professional. Proposal drafting comes with every paid plan.
         </p>
       </div>

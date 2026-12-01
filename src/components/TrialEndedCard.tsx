@@ -57,7 +57,7 @@ export function TrialEndedCard() {
         >
           Keep my bids coming with Starter →
         </a>
-        <p className="mt-2 text-xs text-slate-600">Starter renews each month until you cancel. You see the price before you pay, and you can cancel anytime in Settings.</p>
+        <p className="mt-2 text-xs text-slate-600">Starter renews each month until you cancel. You see the price before you pay, and you can cancel in Settings.</p>
       </div>
     </div>
   );

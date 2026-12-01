@@ -73,7 +73,7 @@ export const HERO_COPY = {
     titleFallback: "Your next government customer",
     titleFallbackTail: "starts here.",
     sub: "Federal, state, city, county and school bids in all 50 states, matched to your trade.",
-    checks: ["Real government bids", "No card to search", "Cancel anytime"],
+    checks: ["Real government bids", "No card to search"],
     veteran: "Built with veteran-owned businesses in mind. Open to every small business.",
     local: "Explore city & county bids →",
     xray: "Who's winning near you? Look up a competitor →",
@@ -550,7 +550,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                       {result.answers.state ? ` in ${STATE_NAMES[result.answers.state] ?? result.answers.state}` : ""} are waiting.
                     </h3>
                     <p className="mt-2 text-sm text-slate-200">
-                      Open every official notice, and get each new bid in your trade at 6 AM. $19 a month, cancel anytime.
+                      Open every official notice, and get each new bid in your trade at 6 AM. $19 a month.
                     </p>
                     <a
                       href="/upgrade?plan=starter"

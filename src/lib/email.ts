@@ -635,7 +635,7 @@ export function radarMatchAlertHtml(
             See all my matches →
           </a>
           <p style="margin:16px 0 0;color:#6b7280;font-size:13px;line-height:1.5;">
-            Free match alerts arrive once a week. <strong>Starter</strong> sends every new matching bid at 6 AM Eastern, every morning, with the official notices and documents. $19 a month, cancel anytime.
+            Free match alerts arrive once a week. <strong>Starter</strong> sends every new matching bid at 6 AM Eastern, every morning, with the official notices and documents. $19 a month.
             <a href="${RADAR_ALERT_PASS_URL}" style="color:#2563eb;font-weight:600;">Get Starter: $19 a month →</a>
           </p>
         </td>
@@ -1158,7 +1158,7 @@ export function bidDigestHtml(
         <td style="padding:0 32px 24px;text-align:center;">
           <p style="margin:0;color:#374151;font-size:14px;line-height:1.6;">
             ${weekly.headStartCount ? `<strong>+ ${weekly.headStartCount} newer ${weekly.matchLabel ? "matching " : ""}bid${weekly.headStartCount === 1 ? " was" : "s were"} posted in the last ${HEAD_START_DAYS} days.</strong> Starter members already have ${weekly.headStartCount === 1 ? "it" : "them"}; free accounts see new bids after a ${HEAD_START_DAYS}-day head start.<br>` : ""}
-            You get this once a week on a free account. <strong>Starter</strong> sends every new bid ${weekly.matchLabel ? `for ${escapeHtml(weekly.matchLabel)} ` : ""}at 6 AM Eastern, every morning. $19 a month, cancel anytime.
+            You get this once a week on a free account. <strong>Starter</strong> sends every new bid ${weekly.matchLabel ? `for ${escapeHtml(weekly.matchLabel)} ` : ""}at 6 AM Eastern, every morning. $19 a month.
             <a href="${WEEKLY_PASS_URL}" style="color:#2563eb;font-weight:600;text-decoration:none;">Get Starter: $19 a month →</a>
           </p>
         </td>

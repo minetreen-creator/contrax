@@ -15,23 +15,17 @@
  * address is one that site publishes at its own domain, a do-not-contact address is never queued,
  * and no address is printed. Queues drafts; the weekday Outreach Send job sends them.
  *
- * Dry run unless APPLY=true. WANTED = drafts per run (default 20).
+ * Dry run unless APPLY=true. WANTED = drafts per run (default 30).
  */
 import { sql } from "~/db";
 import { STATE_NAMES } from "~/lib/contract-map";
-import { bidPrepSource, PREP_HOLDER_MAX_TOTAL, PREP_HOLDER_MIN_TOTAL, PREP_OUTREACH_MIN_DAYS, PREP_OUTREACH_NOT, PREP_OUTREACH_TRADES } from "~/lib/bid-prep";
+import { bidPrepSource, PREP_HOLDER_MAX_TOTAL, PREP_HOLDER_MIN_TOTAL, PREP_OUTREACH_MIN_DAYS, PREP_OUTREACH_NOT, PREP_OUTREACH_TRADES, notAFit } from "~/lib/bid-prep";
 import { ensureFederalTradeTables } from "~/lib/federal-trade-data.server";
 import { emailFitsSite } from "~/lib/outreach";
 import { ensureOutreach, isNewAddress, queuePrepOffer } from "~/lib/outreach.server";
 import { siteHost } from "~/lib/prospect-finder";
 import { niceName } from "~/lib/sam-registrants";
 import { siteEmails } from "./prospect-finder";
-
-/**
- * The federal record files some companies under a trade they do not work in (a trucking firm that
- * hauled mulch once is a "landscaping" holder). A name that says another line of work is left out.
- */
-export const PREP_OUTREACH_NOT_A_FIT = /\b(trucking|hauling|logistics|freight|materials?|supply|supplies|consult(ing|ants?)|staffing|construction|engineering|technolog(y|ies)|solutions|medical|health|potential)\b/i;
 
 /** Holders looked at per trade, smallest first: the smaller the company, the more the offer is worth to it. */
 const MAX_HOLDERS = 400;
@@ -41,7 +35,7 @@ interface OpenBid { id: number; title: string; source: string; due: string }
 
 async function main() {
   const apply = process.env.APPLY === "true";
-  const wanted = Math.min(Math.max(Number(process.env.WANTED) || 20, 1), 60);
+  const wanted = Math.min(Math.max(Number(process.env.WANTED) || 30, 1), 120);
   await ensureFederalTradeTables();
   await ensureOutreach();
   const s = sql();
@@ -88,7 +82,7 @@ async function main() {
     let here = 0;
     for (const h of holders) {
       if (here >= perTrade || queued >= wanted) break;
-      if (PREP_OUTREACH_NOT_A_FIT.test(h.name)) { skipped.notAFit++; continue; }
+      if (notAFit(h.name, slug)) { skipped.notAFit++; continue; }
       const bid = bidFor.get(h.pop_state);
       const place = STATE_NAMES[h.pop_state];
       if (!bid || !place) { skipped.noBid++; continue; }

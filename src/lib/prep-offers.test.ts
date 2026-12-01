@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BID_PREP_PRICE, memberPrepOffer, PREP_OUTREACH_MIN_DAYS, BID_PREP_MIN_DAYS, PREP_OUTREACH_TRADES, prepOutreachBody, prepOutreachSubject } from "./bid-prep";
+import { notAFit, BID_PREP_PRICE, memberPrepOffer, PREP_OUTREACH_MIN_DAYS, BID_PREP_MIN_DAYS, PREP_OUTREACH_TRADES, prepOutreachBody, prepOutreachSubject } from "./bid-prep";
 import { outreachEmail } from "./outreach";
 
 describe("Bid Prep offers sent to people (owner 2026-12-01)", () => {
@@ -29,7 +29,8 @@ describe("Bid Prep offers sent to people (owner 2026-12-01)", () => {
   });
   test("a stranger is only offered a bid with more room than the Bid Prep minimum", () => {
     expect(PREP_OUTREACH_MIN_DAYS).toBeGreaterThan(BID_PREP_MIN_DAYS);
-    expect(Object.keys(PREP_OUTREACH_TRADES)).toEqual(["janitorial", "landscaping", "security-guard"]);
+    expect(Object.keys(PREP_OUTREACH_TRADES).slice(0, 3)).toEqual(["janitorial", "landscaping", "security-guard"]);
+    expect(Object.keys(PREP_OUTREACH_TRADES)).toContain("construction");
   });
   test("the outreach system writes the bidprep kind", () => {
     const m = outreachEmail({ kind: "bidprep", business: "Acme Cleaning", bidId: 7, bidTitle: "City-Wide Janitorial Services", buyer: null, due: "2026-12-18", tradeLabel: "janitorial", postalAddress: "1 Main St", unsubscribeUrl: "https://www.contrax.company/api/outreach/unsubscribe?t=x", contactId: 3, place: "Kansas" });
@@ -50,5 +51,16 @@ describe("Bid Prep in the first screen of a bid page (owner 2026-12-01)", () => 
     const c = readFileSync("src/components/BidPrepOffer.tsx", "utf8");
     expect(c).toContain('trackEvent("bid_prep_top_click"');
     expect(c).toContain('window.location.hash === "#bid-prep"');
+  });
+});
+
+describe("a holder's name is checked against the trade it is written to about", () => {
+  test("a trucking firm is not a landscaper, but it is a trucker", () => {
+    expect(notAFit("WHITE GLOVE TRUCKING LLC", "landscaping")).toBe(true);
+    expect(notAFit("WHITE GLOVE TRUCKING LLC", "trucking")).toBe(false);
+    expect(notAFit("ACME CONSTRUCTION INC", "construction")).toBe(false);
+    expect(notAFit("ACME CONSTRUCTION INC", "janitorial")).toBe(true);
+    expect(notAFit("CARDINAL RECRUITING LLC", "construction")).toBe(true);
+    expect(notAFit("MIDWEST MOWING, INC.", "landscaping")).toBe(false);
   });
 });

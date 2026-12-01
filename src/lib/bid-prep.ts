@@ -253,13 +253,21 @@ export const PREP_OUTREACH_TRADES: Readonly<Record<string, { label: string; titl
   janitorial: { label: "janitorial", title: "janitorial|custodial" },
   landscaping: { label: "landscaping", title: "mowing|landscap|grounds maintenance|tree (trimming|removal)" },
   "security-guard": { label: "security guard", title: "security guard|unarmed (security|guard)|armed security|security officer" },
+  // Owner 2026-12-01 ("we need to reach out to more contract holders"): the trades below price a job
+  // from drawings or a site visit, and the buyer still sets the price. What we prepare is the same:
+  // the checklist and the forms.
+  hvac: { label: "heating and cooling", title: "hvac|boiler|chiller|air condition|heating" },
+  electrical: { label: "electrical", title: "electrical|lighting|generator" },
+  "waste-hauling": { label: "waste hauling", title: "solid waste|refuse|dumpster|debris|recycling|garbage" },
+  trucking: { label: "trucking", title: "hauling|trucking|freight|snow removal" },
+  construction: { label: "construction", title: "renovation|roof|paving|resurfacing|sidewalk|remodel|demolition|construction of" },
 };
 /** Titles that are not a bid to prepare. */
 export const PREP_OUTREACH_NOT = "addendum|award|cancel|notice of intent|software|information security|cyber";
 /** A bid offered to a stranger needs more room than BID_PREP_MIN_DAYS: the email is sent a day or more after it is queued. */
 export const PREP_OUTREACH_MIN_DAYS = 11;
 /** Holders with this much in public contracts: big enough to bid again, small enough to have no bid department. */
-export const PREP_HOLDER_MIN_TOTAL = 100_000;
+export const PREP_HOLDER_MIN_TOTAL = 25_000;
 export const PREP_HOLDER_MAX_TOTAL = 15_000_000;
 
 export function prepOutreachSubject(tradeLabel: string, place: string, due: string): string {
@@ -281,3 +289,24 @@ export function prepOutreachBody(a: { business: string; tradeLabel: string; plac
     "I'm Nathaniel, and I run Contrax, a small company that tracks government bids for contractors.",
   ];
 }
+
+/**
+ * The federal record files some companies under a trade they do not work in (a trucking firm that
+ * hauled mulch once is a "landscaping" holder). A name that says another line of work is left out.
+ */
+export const PREP_OUTREACH_NOT_A_FIT = /\b(trucking|hauling|logistics|freight|materials?|supply|supplies|consult(ing|ants?)|staffing|construction|engineering|technolog(y|ies)|solutions|medical|health|potential|recruiting|homes)\b/i;
+/** Words that are the trade itself, and so are not a sign of another line of work. */
+const OWN_WORDS: Readonly<Record<string, RegExp>> = {
+  trucking: /trucking|hauling|logistics|freight/i,
+  "waste-hauling": /hauling/i,
+  construction: /construction|engineering|homes|materials?/i,
+  hvac: /engineering|solutions/i,
+  electrical: /engineering|solutions|construction/i,
+};
+/** PURE: does this holder's name say it works in something other than `slug`? */
+export function notAFit(name: string, slug: string): boolean {
+  const own = OWN_WORDS[slug];
+  const rest = own ? name.replace(new RegExp(own.source, "gi"), " ") : name;
+  return PREP_OUTREACH_NOT_A_FIT.test(rest);
+}
+

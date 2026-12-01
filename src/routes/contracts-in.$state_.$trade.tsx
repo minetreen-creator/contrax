@@ -9,6 +9,8 @@ import {
   RegionTradeView,
   SeoLanding,
   seoHead,
+  REGION_BIDS_ANCHOR,
+  listCtaLabel,
 } from "~/lib/seo-landing";
 import { LandingSearch } from "~/components/LandingSearch";
 import { radarHrefFor, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
@@ -75,6 +77,7 @@ function ContractsInStateTrade() {
           : `${data.count > 0 ? `${data.count.toLocaleString("en-US")} open now` : "New bids post every week"} from cities, counties, school districts, the state and federal agencies in ${name}. New ones every weekday morning.`
       }
       radarHref={radarHref}
+      listCta={data.count > 0 && !endingFirst ? { href: `#${REGION_BIDS_ANCHOR}`, label: listCtaLabel(data.count) } : null}
       signupState={data.code}
       radarLabel={`Search ${label.toLowerCase()} contracts in ${name} with Contract Radar`}
       honesty={

@@ -628,6 +628,12 @@ export function SeoLanding(props: {
   signupSource?: "seo_page" | "local_page";
   /** Two-letter state the page is about, carried to signup. */
   signupState?: string | null;
+  /**
+   * When the page lists its own bids, the main button goes to that list instead of away to the
+   * search (owner 2026-12-01: of 21 Facebook visitors who landed on a state page, about one went
+   * on to read a bid; twelve tapped this button and were sent to the search and its lock).
+   */
+  listCta?: { href: string; label: string } | null;
 }) {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -652,11 +658,11 @@ export function SeoLanding(props: {
               on 2026-11-01, so the old trial button was a dead promise). */}
           <div className="mt-5 sm:mt-8">
             <a
-              href={props.radarHref}
-              onClick={() => trackEvent("hero_cta_click", "radar_primary")}
+              href={props.listCta?.href ?? props.radarHref}
+              onClick={() => trackEvent("hero_cta_click", props.listCta ? "list_primary" : "radar_primary")}
               className="inline-block rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 px-8 py-4 text-center text-base font-extrabold text-slate-950 shadow-xl shadow-amber-500/25 transition-all hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] sm:text-lg"
             >
-              🔍 See open bids now →
+              {props.listCta?.label ?? "🔍 See open bids now →"}
             </a>
             <p className="mt-2 text-xs font-medium text-blue-200/60">
               No card to search · $19 a month to open every notice
@@ -1139,6 +1145,14 @@ function RelatedTradeLink({ data }: { data: RegionTradeData }) {
   );
 }
 
+/** The id of the bid list on a state-and-trade page, for the main button to jump to. */
+export const REGION_BIDS_ANCHOR = "open-bids";
+
+/** The main button's wording when the page lists its own bids. PURE. */
+export function listCtaLabel(count: number): string {
+  return `👇 See the ${count.toLocaleString("en-US")} open bid${count === 1 ? "" : "s"}`;
+}
+
 export function RegionTradeView({ data, radarHref }: { data: RegionTradeData; radarHref: string }) {
   const name = data.name ?? "this state";
   const label = data.trade?.label ?? "Matching";
@@ -1185,7 +1199,7 @@ export function RegionTradeView({ data, radarHref }: { data: RegionTradeData; ra
     );
   }
   return (
-    <section>
+    <section id={REGION_BIDS_ANCHOR} className="scroll-mt-20">
       <h2 className="text-2xl font-bold text-slate-900">
         {data.count.toLocaleString("en-US")} open {label.toLowerCase()} solicitation{data.count === 1 ? "" : "s"} in {name}
       </h2>

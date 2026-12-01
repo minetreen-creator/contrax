@@ -65,6 +65,7 @@ export async function recordNoticeOpen(userId: number, bidId: number): Promise<"
     }
     const added = (await sql()`INSERT INTO bid_notice_opens (user_id, bid_id) VALUES (${userId}, ${bidId}) ON CONFLICT DO NOTHING RETURNING opened_at`) as unknown[];
     if (!added.length) return "seen";
+    await offerPrepToMember(userId, bidId);
     const [today] = (await sql()`SELECT COUNT(*)::int AS n FROM bid_notice_opens WHERE user_id = ${userId} AND opened_at > NOW() - INTERVAL '24 hours'`) as { n: number }[];
     if ((today?.n ?? 0) > 1) return "new";
     const row = await memberAndBid(userId, bidId);
@@ -73,5 +74,41 @@ export async function recordNoticeOpen(userId: number, bidId: number): Promise<"
   } catch (e) {
     console.error("[member-bid] notice open failed (non-fatal):", (e as Error).message);
     return "failed";
+  }
+}
+
+/**
+ * A paying member just opened the official notice of a bid we can prepare: email them the Bid Prep
+ * offer for that bid (owner 2026-12-01). At most one every MEMBER_PREP_OFFER_DAYS days per member,
+ * claimed in bid_prep_offer_emails before sending so two opens cannot both send. Never throws, and
+ * never logs who the member is.
+ */
+export async function offerPrepToMember(userId: number, bidId: number): Promise<boolean> {
+  try {
+    if (!process.env.RESEND_API_KEY) return false;
+    const { bidPrepOffered, bidPrepSource, memberPrepOffer, MEMBER_PREP_OFFER_DAYS } = await import("~/lib/bid-prep");
+    const [row] = (await sql()`
+      SELECT u.email, u.is_admin, (u.subscription_status = 'active' OR u.starter_pass_ends_at > NOW()) AS paying,
+             b.title, b.agency, b.source, b.due_date
+      FROM users u JOIN bids b ON b.id = ${bidId} WHERE u.id = ${userId}`) as {
+      email: string | null; is_admin: boolean | null; paying: boolean | null; title: string | null; agency: string | null; source: string | null; due_date: string | Date | null;
+    }[];
+    if (!row || row.is_admin || !row.paying || !row.email || !row.title || !row.due_date) return false;
+    if (!bidPrepSource(row.source) || !bidPrepOffered(row.due_date)) return false;
+    await sql()`CREATE TABLE IF NOT EXISTS bid_prep_offer_emails (
+      id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL, bid_id INTEGER NOT NULL, sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+    const claimed = (await sql()`
+      INSERT INTO bid_prep_offer_emails (user_id, bid_id)
+      SELECT ${userId}, ${bidId}
+      WHERE NOT EXISTS (SELECT 1 FROM bid_prep_offer_emails WHERE user_id = ${userId} AND sent_at > NOW() - make_interval(days => ${MEMBER_PREP_OFFER_DAYS}))
+        AND NOT EXISTS (SELECT 1 FROM outreach_suppressions s WHERE s.email = LOWER(${row.email}))
+      RETURNING id`.catch(() => [])) as unknown[];
+    if (!claimed.length) return false;
+    const mail = memberPrepOffer({ title: row.title, agency: row.agency, due: row.due_date, bidId });
+    await new Resend(process.env.RESEND_API_KEY).emails.send({ from: "Nathaniel at Contrax <hello@contrax.company>", to: row.email, subject: mail.subject, text: mail.text });
+    return true;
+  } catch (e) {
+    console.error("[member-bid] prep offer failed (non-fatal):", (e as Error).message);
+    return false;
   }
 }

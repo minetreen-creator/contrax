@@ -6,6 +6,7 @@ import { TRADEMARK_LINE } from "~/lib/trademark";
 import { WARM_SUBJECT, warmLeadLines } from "~/lib/warm-leads";
 import { supplierPitchBody, unpackSupplierPitch } from "~/lib/supplier-outreach";
 import { SPONSOR_PITCH_SUBJECT, sponsorPitchBody } from "~/lib/sponsor";
+import { prepOutreachBody, prepOutreachSubject } from "~/lib/bid-prep";
 /**
  * Daily bid outreach (owner 2026-10-23: "I need something that brings in leads
  * and traffic"). Each weekday morning a job finds fresh open bids, looks up
@@ -253,7 +254,7 @@ export function outreachRoomToday(sentToday: number, cap: number = DAILY_OUTREAC
 }
 
 /** "pack" (owner 2026-11-14): a construction first email that offers a free Bid Pack, not the $5 pass. */
-export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor";
+export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor" | "bidprep";
 
 /**
  * Holder emails (owner 2026-11-16: "we need to reach agencies" = bigger contractors, "go with the
@@ -480,6 +481,12 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
       "",
       "Good luck with the contract.",
     ];
+  } else if (i.kind === "bidprep") {
+    // Owner 2026-12-01: one open bid, offered with Bid Prep, to a company that already holds a
+    // public contract in the trade. bidId = the bid, place = its state. The agency is not named.
+    const place = (i.place ?? "").trim() || "your state";
+    subject = prepOutreachSubject(i.tradeLabel, place, i.due);
+    body = prepOutreachBody({ business: i.business, tradeLabel: i.tradeLabel, place, title: i.bidTitle, due: i.due, bidUrl: link(`/bid/${i.bidId}`, i.kind, i.contactId) });
   } else if (i.kind === "sponsor") {
     // Owner 2026-11-30: the sitewide sponsor spot, offered to local businesses. place = the region.
     subject = SPONSOR_PITCH_SUBJECT;

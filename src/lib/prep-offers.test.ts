@@ -64,3 +64,13 @@ describe("a holder's name is checked against the trade it is written to about", 
     expect(notAFit("MIDWEST MOWING, INC.", "landscaping")).toBe(false);
   });
 });
+
+describe("a state-and-trade page sends its main button to its own bids (owner 2026-12-01)", () => {
+  test("the button jumps to the list when the page has bids", () => {
+    const page = readFileSync("src/routes/contracts-in.$state_.$trade.tsx", "utf8");
+    expect(page).toContain("listCta={data.count > 0 && !endingFirst ?");
+    const lib = readFileSync("src/lib/seo-landing.tsx", "utf8");
+    expect(lib).toContain("href={props.listCta?.href ?? props.radarHref}");
+    expect(lib).toContain('<section id={REGION_BIDS_ANCHOR}');
+  });
+});

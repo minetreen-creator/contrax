@@ -27,6 +27,12 @@ import { siteHost } from "~/lib/prospect-finder";
 import { niceName } from "~/lib/sam-registrants";
 import { siteEmails } from "./prospect-finder";
 
+/**
+ * The federal record files some companies under a trade they do not work in (a trucking firm that
+ * hauled mulch once is a "landscaping" holder). A name that says another line of work is left out.
+ */
+export const PREP_OUTREACH_NOT_A_FIT = /\b(trucking|hauling|logistics|freight|materials?|supply|supplies|consult(ing|ants?)|staffing|construction|engineering|technolog(y|ies)|solutions|medical|health|potential)\b/i;
+
 /** Holders looked at per trade, smallest first: the smaller the company, the more the offer is worth to it. */
 const MAX_HOLDERS = 400;
 
@@ -45,7 +51,7 @@ async function main() {
   let share = Math.ceil(wanted / trades.length);
   const seenHosts = new Set<string>();
   let queued = 0;
-  const skipped = { noBid: 0, noAddress: 0, written: 0 };
+  const skipped = { noBid: 0, noAddress: 0, written: 0, notAFit: 0 };
 
   for (const [n, [slug, trade]] of trades.entries()) {
     if (queued >= wanted) break;
@@ -82,6 +88,7 @@ async function main() {
     let here = 0;
     for (const h of holders) {
       if (here >= perTrade || queued >= wanted) break;
+      if (PREP_OUTREACH_NOT_A_FIT.test(h.name)) { skipped.notAFit++; continue; }
       const bid = bidFor.get(h.pop_state);
       const place = STATE_NAMES[h.pop_state];
       if (!bid || !place) { skipped.noBid++; continue; }
@@ -105,7 +112,7 @@ async function main() {
     }
     if (here < perTrade) share += Math.ceil((perTrade - here) / Math.max(1, trades.length - n - 1));
   }
-  console.log(`Skipped, no open bid in its state: ${skipped.noBid}. No address published on its site: ${skipped.noAddress}. Already written to, or do not contact: ${skipped.written}.`);
+  console.log(`Skipped, name says another line of work: ${skipped.notAFit}. No open bid in its state: ${skipped.noBid}. No address published on its site: ${skipped.noAddress}. Already written to, or do not contact: ${skipped.written}.`);
   console.log(`Bid Prep emails ${apply ? "queued" : "that would be queued"}: ${queued}. The weekday Outreach Send job sends them.`);
 }
 

@@ -241,7 +241,7 @@ export function memberPrepOffer(a: { title: string; agency: string | null; due: 
       `You opened the official notice for "${title}"${agency ? ` (${agency})` : ""}. It is due ${shortDue(a.due)}.`,
       `If you want to bid and would rather not do the paperwork, we prepare it for a flat ${BID_PREP_PRICE}. We read the bid documents, build the checklist of everything the agency requires, and get the forms ready for your pricing and signature, in ${BID_PREP_DELIVERY}.`,
       `${BID_PREP_NO_PROMISE} If we miss the deadline after you have sent your details, you get the ${BID_PREP_PRICE} back.`,
-      `The button is on the bid page: https://www.contrax.company/bid/${a.bidId}?utm_source=email&utm_medium=member&utm_campaign=member_prep_offer`,
+      `The button is on the bid page: https://www.contrax.company/bid/${a.bidId}?utm_source=email&utm_medium=member&utm_campaign=member_prep_offer#bid-prep`,
       "Nathaniel Minetree\nFounder, Contrax",
       `You get this at most once every ${MEMBER_PREP_OFFER_DAYS} days, and only for a bid you opened. Reply "stop" and we will not send it again.`,
     ].join("\n\n"),

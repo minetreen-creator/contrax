@@ -1,7 +1,7 @@
 name: Bid Prep Outreach
 
-# Owner 2026-12-01 (the "bid desk" test): each weekday, queue up to 20 emails to companies that
-# already hold a public janitorial, landscaping or security contract, each about one open bid in
+# Owner 2026-12-01 (the "bid desk" test): each weekday, queue up to 30 emails to companies that
+# already hold a public contract in a trade we prepare bids for, each about one open bid in
 # their own state with the flat-price Bid Prep offer (src/jobs/prep-outreach.ts). Queues drafts
 # only; the weekday Outreach Send job sends them. Run by hand without apply for a dry run.
 
@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       wanted:
-        description: "How many to queue (1 to 60)"
+        description: "How many to queue (1 to 120)"
         type: string
-        default: "20"
+        default: "30"
       apply:
         description: "Queue the drafts (leave off for a dry run)"
         type: boolean
@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 45
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      WANTED: ${{ inputs.wanted || '20' }}
+      WANTED: ${{ inputs.wanted || '30' }}
       APPLY: ${{ (github.event_name == 'schedule' || inputs.apply) && 'true' || 'false' }}
     steps:
       - name: Checkout repository

@@ -486,7 +486,7 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
     // public contract in the trade. bidId = the bid, place = its state. The agency is not named.
     const place = (i.place ?? "").trim() || "your state";
     subject = prepOutreachSubject(i.tradeLabel, place, i.due);
-    body = prepOutreachBody({ business: i.business, tradeLabel: i.tradeLabel, place, title: i.bidTitle, due: i.due, bidUrl: link(`/bid/${i.bidId}`, i.kind, i.contactId) });
+    body = prepOutreachBody({ business: i.business, tradeLabel: i.tradeLabel, place, title: i.bidTitle, due: i.due, bidUrl: `${link(`/bid/${i.bidId}`, i.kind, i.contactId)}#bid-prep` });
   } else if (i.kind === "sponsor") {
     // Owner 2026-11-30: the sitewide sponsor spot, offered to local businesses. place = the region.
     subject = SPONSOR_PITCH_SUBJECT;

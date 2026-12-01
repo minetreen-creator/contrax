@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { dueDayText } from "~/lib/deadline-label";
 import { UnlockBidSheet } from "~/components/UnlockBidSheet";
 import { noteNoticeOpen } from "~/lib/notice-open";
-import { BidPrepOffer } from "~/components/BidPrepOffer";
+import { BidPrepOffer, BidPrepTopLine } from "~/components/BidPrepOffer";
 import { bidPrepSource } from "~/lib/bid-prep";
 import { openBidsHrefForState } from "~/lib/open-bids-list";
 import { rememberCheckoutBid } from "~/lib/checkout-resume";
@@ -678,6 +678,8 @@ function BidDetailPage() {
                     <p className="mt-1 text-xs text-slate-300">{BID_TOP_ALSO}</p>
                   </div>
                 )}
+                {/* Owner 2026-12-01: the done-for-you offer in the first screen, for members and visitors alike. */}
+                <BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok ? bid.due_date : null} />
               </div>
               {/* Owner 2026-11-02 (design critique): the job is free to read; only
                   the official notice and its documents are for members. */}

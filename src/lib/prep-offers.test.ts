@@ -41,3 +41,14 @@ describe("Bid Prep offers sent to people (owner 2026-12-01)", () => {
     expect(job).not.toMatch(/console\.log\([^)]*\$\{email\}/);
   });
 });
+
+describe("Bid Prep in the first screen of a bid page (owner 2026-12-01)", () => {
+  test("the line sits right under the unlock box and opens the offer below", () => {
+    const page = readFileSync("src/routes/bid.$bidId.tsx", "utf8");
+    expect(page.indexOf("<BidPrepTopLine")).toBeGreaterThan(page.indexOf("{BID_TOP_ALSO}"));
+    expect(page.indexOf("<BidPrepTopLine")).toBeLessThan(page.indexOf('aria-label="What the job is"'));
+    const c = readFileSync("src/components/BidPrepOffer.tsx", "utf8");
+    expect(c).toContain('trackEvent("bid_prep_top_click"');
+    expect(c).toContain('window.location.hash === "#bid-prep"');
+  });
+});

@@ -93,14 +93,16 @@ const NO_CAPTURE = new Set([
   "wa_spokane_valley", "wa_pasco", "wa_kennewick", "wa_mount_vernon", "wa_longview", "wa_north_bend", "wa_port_orchard", "wa_burlington", "wa_washougal", "wa_ridgefield", "wa_ellensburg", "wa_west_richland", "wa_cheney", "wa_liberty_lake", "wa_pierce_county", "wa_snohomish_county", "wa_island_county", "wa_douglas_county", "wa_adams_county", "wa_asotin_county", "id_twin_falls", "id_lewiston", "id_eagle", "wy_laramie", "wy_campbell_county", "wy_albany_county", "wy_green_river", "wy_torrington", "wy_carbon_county", "wy_goshen_county",
   // Dayton area, 2026-11-30.
   "oh_huber_heights", "oh_vandalia", "oh_englewood", "oh_tipp_city", "oh_springboro", "oh_clayton", "oh_middletown",
+  // More New Jersey towns, 2026-11-30.
+  "nj_englewood", "nj_south_orange", "nj_bridgeton", "nj_stafford_township", "nj_holmdel", "nj_hazlet", "nj_aberdeen", "nj_rockaway_township", "nj_morris_township", "nj_berkeley_heights", "nj_new_providence", "nj_kenilworth",
   "nm_rio_rancho", "nm_roswell", "nm_clovis", "nm_alamogordo", "nm_gallup", "nm_otero_county", "nm_mckinley_county",
 ]);
 
 describe("county CivicEngage boards", () => {
   test("327 boards with unique sources and id prefixes", () => {
-    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(849);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(849);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(849);
+    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(861);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(861);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(861);
   });
 
   for (const cfg of COUNTY_CIVICENGAGE_CONFIGS.filter((c) => !NO_CAPTURE.has(c.source))) {

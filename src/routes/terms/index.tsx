@@ -46,7 +46,7 @@ function TermsPage() {
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
         <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">Terms of Service</h1>
-        <p className="mt-2 text-sm text-slate-500">Last updated: November 30, 2026</p>
+        <p className="mt-2 text-sm text-slate-500">Last updated: December 1, 2026</p>
         <div className="mt-10 space-y-8 text-slate-700 leading-relaxed">
           <section>
             <h2 className="text-xl font-semibold text-slate-900">1. Acceptance of Terms</h2>
@@ -58,7 +58,7 @@ function TermsPage() {
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">3. Accounts and Billing</h2>
-            <p className="mt-3">You must create an account to access paid features. Starter is $19 a month: your card is charged $19 when you start and $19 each month after that until you cancel, and we email a reminder three days before each charge. A $19 Starter pass bought before November 22, 2026 was a one-time payment for 30 days; it does not renew and is not charged again. Monthly and yearly plans are billed in advance via Stripe. You may cancel a plan at any time in Settings (Manage subscription); cancellation takes effect at the end of the current billing period. No refunds for partial months. A yearly plan is charged once for 12 months and renews each year until you cancel; yearly plans are not refunded.</p>
+            <p className="mt-3">You must create an account to access paid features. Starter is $19 a month: your card is charged $19 when you start and $19 each month after that until you cancel, and we email a reminder three days before each charge. A $19 Starter pass bought before November 22, 2026 was a one-time payment for 30 days; it does not renew and is not charged again. Monthly and yearly plans are billed in advance via Stripe. You may cancel a plan at any time in Settings (Manage subscription); cancellation takes effect at the end of the current billing period. All sales are final: a monthly payment is not refunded, in full or in part. A yearly plan is charged once for 12 months and renews each year until you cancel; yearly plans are not refunded.</p>
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">4. Acceptable Use</h2>

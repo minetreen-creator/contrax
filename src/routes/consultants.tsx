@@ -58,7 +58,7 @@ const STEPS: [string, string][] = [
 function ConsultantsPage() {
   const counts = Route.useLoaderData();
   const plan = PLAN_COPY.agency;
-  const features = plan.features.filter((f) => !/^Or \$/.test(f) && f !== "Cancel anytime");
+  const features = plan.features.filter((f) => !/^Or \$/.test(f));
   return (
     <>
       <SiteHeader />

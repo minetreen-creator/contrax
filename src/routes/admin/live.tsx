@@ -10,6 +10,7 @@ import { dollars, weekGrowthLabel, type InvestorNumbers } from "~/lib/investor-n
 import { getCurrentUser } from "~/lib/auth";
 import { TRIAL_DAYS } from "~/lib/trial";
 import { AdminHeader, AdminTabs, MrrScoreboard, SectionError, SectionLoading } from "~/components/AdminShared";
+import { MoneyTrail } from "~/components/admin/MoneyTrail";
 import {
   agoLabel,
   dotOffset,
@@ -1646,6 +1647,8 @@ function LivePage() {
           {error ? <SectionError message={error} /> : !data ? <SectionLoading message="Tuning in…" /> : (
             <>
               <StatStrip today={data.today ?? null} online={data.onlineCount} />
+              {/* Owner 2026-12-01: the steps from reading a bid to paying, each one tappable. */}
+              <MoneyTrail />
 
               <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                 <div className="mc-panel">

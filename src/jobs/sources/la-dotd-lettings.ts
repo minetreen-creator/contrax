@@ -179,7 +179,7 @@ async function getHtml(url: string): Promise<string> {
   const r = await laDotdDeps.fetch(url, {
     headers: { "user-agent": UA, accept: "text/html" },
     redirect: "follow",
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(75000) /* the site can take 15 s or more to answer (2026-11-30 alarm) */,
   });
   if (!r.ok) throw new Error(`HTTP ${r.status} for ${url}`);
   return r.text();

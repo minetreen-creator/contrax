@@ -24,6 +24,7 @@ import { ensureFederalTradeTables } from "~/lib/federal-trade-data.server";
 import { emailFitsSite } from "~/lib/outreach";
 import { ensureOutreach, isNewAddress, queuePrepOffer } from "~/lib/outreach.server";
 import { siteHost } from "~/lib/prospect-finder";
+import { niceName } from "~/lib/sam-registrants";
 import { siteEmails } from "./prospect-finder";
 
 /** Holders looked at per trade, smallest first: the smaller the company, the more the offer is worth to it. */
@@ -38,14 +39,17 @@ async function main() {
   await ensureFederalTradeTables();
   await ensureOutreach();
   const s = sql();
-  const trades = Object.entries(PREP_OUTREACH_TRADES);
-  const perTrade = Math.ceil(wanted / trades.length);
+  // Thinnest trade first, so what it leaves over can go to the others.
+  const trades = Object.entries(PREP_OUTREACH_TRADES).reverse();
+  // An even share each, and whatever a thin trade leaves over goes to the next one.
+  let share = Math.ceil(wanted / trades.length);
   const seenHosts = new Set<string>();
   let queued = 0;
   const skipped = { noBid: 0, noAddress: 0, written: 0 };
 
-  for (const [slug, trade] of trades) {
+  for (const [n, [slug, trade]] of trades.entries()) {
     if (queued >= wanted) break;
+    const perTrade = n === trades.length - 1 ? wanted - queued : share;
     // One open bid per state for this trade: the soonest that still leaves room to prepare it.
     const bids = (await s`
       SELECT DISTINCT ON (normalized_state) normalized_state AS st, id, LEFT(title, 200) AS title, source, to_char(due_date, 'YYYY-MM-DD') AS due
@@ -88,16 +92,18 @@ async function main() {
       const email = emails.find((e) => emailFitsSite(e, host, h.name));
       if (!email) { skipped.noAddress++; continue; }
       if (!(await isNewAddress(email))) { skipped.written++; continue; }
+      const business = niceName(h.name);
       if (!apply) {
         here++; queued++;
-        console.log(`   would queue → ${h.name} · ${place} · bid ${bid.id}, due ${bid.due}`);
+        console.log(`   would queue → ${business} · ${place} · bid ${bid.id}, due ${bid.due}`);
         continue;
       }
-      if (await queuePrepOffer({ email, business: h.name, website: h.url, bidId: bid.id, bidTitle: bid.title, due: bid.due, tradeLabel: trade.label, place })) {
+      if (await queuePrepOffer({ email, business, website: h.url, bidId: bid.id, bidTitle: bid.title, due: bid.due, tradeLabel: trade.label, place })) {
         here++; queued++;
-        console.log(`   ✉️ ${h.name} · ${place} · bid ${bid.id}, due ${bid.due}`);
+        console.log(`   ✉️ ${business} · ${place} · bid ${bid.id}, due ${bid.due}`);
       }
     }
+    if (here < perTrade) share += Math.ceil((perTrade - here) / Math.max(1, trades.length - n - 1));
   }
   console.log(`Skipped, no open bid in its state: ${skipped.noBid}. No address published on its site: ${skipped.noAddress}. Already written to, or do not contact: ${skipped.written}.`);
   console.log(`Bid Prep emails ${apply ? "queued" : "that would be queued"}: ${queued}. The weekday Outreach Send job sends them.`);

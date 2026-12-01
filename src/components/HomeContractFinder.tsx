@@ -93,7 +93,7 @@ export const HERO_COPY = {
     titleFallback: "Su próximo cliente del gobierno",
     titleFallbackTail: "empieza aquí.",
     sub: "Licitaciones federales, estatales, municipales, de condados y escuelas en los 50 estados y Puerto Rico, según su oficio.",
-    checks: ["Licitaciones reales del gobierno", "Sin tarjeta para buscar", "Sin renovación automática"],
+    checks: ["Licitaciones reales del gobierno", "Sin tarjeta para buscar"],
     veteran: "Pensado para negocios de veteranos. Abierto a todo pequeño negocio.",
     local: "Ver licitaciones de ciudades y condados →",
     xray: "¿Quién gana contratos cerca de usted? Busque un competidor →",

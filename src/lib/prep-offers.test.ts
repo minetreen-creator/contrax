@@ -1,0 +1,43 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { BID_PREP_PRICE, memberPrepOffer, PREP_OUTREACH_MIN_DAYS, BID_PREP_MIN_DAYS, PREP_OUTREACH_TRADES, prepOutreachBody, prepOutreachSubject } from "./bid-prep";
+import { outreachEmail } from "./outreach";
+
+describe("Bid Prep offers sent to people (owner 2026-12-01)", () => {
+  test("the member email names the bid they opened, the price and the page", () => {
+    const m = memberPrepOffer({ title: "Custodial Services for the Main Courthouse", agency: "Sedgwick County", due: "2026-12-16T22:00:00Z", bidId: 42 });
+    expect(m.subject).toContain("Custodial Services for the Main Courthouse");
+    expect(m.subject).toContain(BID_PREP_PRICE);
+    expect(m.text).toContain("due December 16");
+    expect(m.text).toContain("www.contrax.company/bid/42");
+    expect(m.text).toContain("We cannot promise you will win.");
+    expect(m.text).toContain('Reply "stop"');
+  });
+  test("the member email goes only to a paying member, for a bid we prepare, at most once a week", () => {
+    const src = readFileSync("src/lib/member-bid-activity.server.ts", "utf8");
+    expect(src).toContain("!row.paying");
+    expect(src).toContain("!bidPrepSource(row.source) || !bidPrepOffered(row.due_date)");
+    expect(src).toContain("MEMBER_PREP_OFFER_DAYS");
+    expect(src).toContain("outreach_suppressions");
+  });
+  test("the email to a contract holder is about one bid and does not name the agency", () => {
+    const body = prepOutreachBody({ business: "Acme Cleaning", tradeLabel: "janitorial", place: "Kansas", title: "City-Wide Janitorial Services", due: "2026-12-18", bidUrl: "https://www.contrax.company/bid/7" }).join("\n");
+    expect(body).toContain("Acme Cleaning already holds a government janitorial contract");
+    expect(body).toContain('"City-Wide Janitorial Services" is open for bids in Kansas and closes December 18');
+    expect(body).toContain(BID_PREP_PRICE);
+    expect(prepOutreachSubject("janitorial", "Kansas", "2026-12-18")).toBe("Open janitorial bid in Kansas, due December 18: we can prepare it");
+  });
+  test("a stranger is only offered a bid with more room than the Bid Prep minimum", () => {
+    expect(PREP_OUTREACH_MIN_DAYS).toBeGreaterThan(BID_PREP_MIN_DAYS);
+    expect(Object.keys(PREP_OUTREACH_TRADES)).toEqual(["janitorial", "landscaping", "security-guard"]);
+  });
+  test("the outreach system writes the bidprep kind", () => {
+    const m = outreachEmail({ kind: "bidprep", business: "Acme Cleaning", bidId: 7, bidTitle: "City-Wide Janitorial Services", buyer: null, due: "2026-12-18", tradeLabel: "janitorial", postalAddress: "1 Main St", unsubscribeUrl: "https://www.contrax.company/api/outreach/unsubscribe?t=x", contactId: 3, place: "Kansas" });
+    expect(m.subject).toBe("Open janitorial bid in Kansas, due December 18: we can prepare it");
+    expect(m.text).toContain("/bid/7?utm_source=email");
+    expect(m.text).toContain("unsubscribe");
+    const job = readFileSync("src/jobs/prep-outreach.ts", "utf8");
+    expect(job).toContain("source NOT LIKE 'sam%'");
+    expect(job).not.toMatch(/console\.log\([^)]*\$\{email\}/);
+  });
+});

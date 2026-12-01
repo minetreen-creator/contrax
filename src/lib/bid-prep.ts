@@ -218,3 +218,66 @@ export function prepBuyerConfirmation(o: BidPrepOrder, sessionId?: string): { su
     ].join("\n\n"),
   };
 }
+
+// ── Offers that go to people, not pages (owner 2026-12-01: the "bid desk" test) ──────────────────
+
+/** A member is offered Bid Prep by email at most this often. */
+export const MEMBER_PREP_OFFER_DAYS = 7;
+
+const shortDue = (due: string | Date): string =>
+  new Date(due).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
+
+/**
+ * The email a paying member gets when they open the official notice of a bid we can prepare
+ * (state or local, at least BID_PREP_MIN_DAYS left). It names the bid they were just looking at.
+ */
+export function memberPrepOffer(a: { title: string; agency: string | null; due: string | Date; bidId: number }): { subject: string; text: string } {
+  const title = a.title.trim().slice(0, 120);
+  const agency = (a.agency ?? "").trim();
+  return {
+    subject: `Bidding on "${title.slice(0, 70)}"? We can prepare it for ${BID_PREP_PRICE}`,
+    text: [
+      "Hi,",
+      `You opened the official notice for "${title}"${agency ? ` (${agency})` : ""}. It is due ${shortDue(a.due)}.`,
+      `If you want to bid and would rather not do the paperwork, we prepare it for a flat ${BID_PREP_PRICE}. We read the bid documents, build the checklist of everything the agency requires, and get the forms ready for your pricing and signature, in ${BID_PREP_DELIVERY}.`,
+      `${BID_PREP_NO_PROMISE} If we miss the deadline after you have sent your details, you get the ${BID_PREP_PRICE} back.`,
+      `The button is on the bid page: https://www.contrax.company/bid/${a.bidId}?utm_source=email&utm_medium=member&utm_campaign=member_prep_offer`,
+      "Nathaniel Minetree\nFounder, Contrax",
+      `You get this at most once every ${MEMBER_PREP_OFFER_DAYS} days, and only for a bid you opened. Reply "stop" and we will not send it again.`,
+    ].join("\n\n"),
+  };
+}
+
+/** Trades whose bids are mostly paperwork, which is what Bid Prep does well. slug → what a title must say. */
+export const PREP_OUTREACH_TRADES: Readonly<Record<string, { label: string; title: string }>> = {
+  janitorial: { label: "janitorial", title: "janitorial|custodial" },
+  landscaping: { label: "landscaping", title: "mowing|landscap|grounds maintenance|tree (trimming|removal)" },
+  "security-guard": { label: "security guard", title: "security guard|unarmed (security|guard)|armed security|security officer" },
+};
+/** Titles that are not a bid to prepare. */
+export const PREP_OUTREACH_NOT = "addendum|award|cancel|notice of intent|software|information security|cyber";
+/** A bid offered to a stranger needs more room than BID_PREP_MIN_DAYS: the email is sent a day or more after it is queued. */
+export const PREP_OUTREACH_MIN_DAYS = 11;
+/** Holders with this much in public contracts: big enough to bid again, small enough to have no bid department. */
+export const PREP_HOLDER_MIN_TOTAL = 100_000;
+export const PREP_HOLDER_MAX_TOTAL = 15_000_000;
+
+export function prepOutreachSubject(tradeLabel: string, place: string, due: string): string {
+  return `Open ${tradeLabel} bid in ${place}, due ${shortDue(`${due}T12:00:00Z`)}: we can prepare it`;
+}
+
+/** The email to a company that already holds a public contract in the trade. `bidUrl` is the Contrax bid page. */
+export function prepOutreachBody(a: { business: string; tradeLabel: string; place: string; title: string; due: string; bidUrl: string }): string[] {
+  return [
+    "Hi,",
+    "",
+    `${a.business} already holds a government ${a.tradeLabel} contract, so this one may be worth a look: "${a.title.trim().slice(0, 120)}" is open for bids in ${a.place} and closes ${shortDue(`${a.due}T12:00:00Z`)}.`,
+    "",
+    `If you would like to bid and do not have time for the paperwork, we prepare it for a flat ${BID_PREP_PRICE}. We read the bid documents, build the checklist of everything required, and get the forms ready for your pricing and signature, in ${BID_PREP_DELIVERY}. ${BID_PREP_NO_PROMISE}`,
+    "",
+    "The bid, with the button to order:",
+    a.bidUrl,
+    "",
+    "I'm Nathaniel, and I run Contrax, a small company that tracks government bids for contractors.",
+  ];
+}

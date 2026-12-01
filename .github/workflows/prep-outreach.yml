@@ -1,0 +1,50 @@
+name: Bid Prep Outreach
+
+# Owner 2026-12-01 (the "bid desk" test): each weekday, queue up to 20 emails to companies that
+# already hold a public janitorial, landscaping or security contract, each about one open bid in
+# their own state with the flat-price Bid Prep offer (src/jobs/prep-outreach.ts). Queues drafts
+# only; the weekday Outreach Send job sends them. Run by hand without apply for a dry run.
+
+on:
+  schedule:
+    - cron: "23 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      wanted:
+        description: "How many to queue (1 to 60)"
+        type: string
+        default: "20"
+      apply:
+        description: "Queue the drafts (leave off for a dry run)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: outreach-prepare
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prep-outreach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      WANTED: ${{ inputs.wanted || '20' }}
+      APPLY: ${{ (github.event_name == 'schedule' || inputs.apply) && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Bid Prep outreach
+        run: bun run prep-outreach

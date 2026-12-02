@@ -165,8 +165,28 @@ export function isAggregatorMirror(row: MirrorRow): boolean {
  */
 const NOTICE_LABEL_PREFIX = /^(itb|ifb|rfp|rfq|rfb|rfi|rfqu|invitation to bid|invitation for bids?|request for proposals?|request for quotes?)\s+/;
 
+/**
+ * Owner 2026-12-02 (Virginia and South Carolina construction): an agency leads its title with its
+ * own bid number ("160293 Annex/Highway Breezeway Demo", "IFB#161249 …", "27-0011 Courthouse
+ * Renovations") and the aggregator lists the bare title, so the job showed twice. Leading tokens
+ * that carry a digit are the number, not the name; a plain year ("2026 Street Resurfacing") stays.
+ */
+function splitLeadingNumber(title: string | null | undefined): { key: string; num: string } {
+  const full = String(title ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(NOTICE_LABEL_PREFIX, "");
+  const words = full.split(" ");
+  const num: string[] = [];
+  while (num.length < 3 && words.length > 2 && /\d/.test(words[0]) && !/^(19|20)\d\d$/.test(words[0])) num.push(words.shift() as string);
+  if (num.length === 0) return { key: full, num: "" };
+  return { key: words.join(" ").replace(NOTICE_LABEL_PREFIX, ""), num: num.join("") };
+}
+
 function mirrorTitleKey(title: string | null | undefined): string {
-  return String(title ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(NOTICE_LABEL_PREFIX, "");
+  return splitLeadingNumber(title).key;
+}
+
+/** The bid number an agency put in front of its title, "" when there is none. PURE. */
+export function leadingBidNumber(title: string | null | undefined): string {
+  return splitLeadingNumber(title).num;
 }
 
 function sameTitle(a: string, b: string): boolean {
@@ -187,15 +207,18 @@ export function collapseAggregatorMirrors<T extends MirrorRow>(rows: readonly T[
   const stateOf = (r: MirrorRow) => resolveBidState(r.location ?? null, r.agency ?? null);
   const agencyRows = rows
     .filter((r) => !isAggregatorMirror(r))
-    .map((r) => ({ key: mirrorTitleKey(r.title), due: r.due_date ? new Date(r.due_date).getTime() : NaN, state: stateOf(r) }));
+    .map((r) => ({ key: mirrorTitleKey(r.title), num: leadingBidNumber(r.title), due: r.due_date ? new Date(r.due_date).getTime() : NaN, state: stateOf(r) }));
   const out = rows.filter((r) => {
     if (!isAggregatorMirror(r)) return true;
     const key = mirrorTitleKey(r.title);
     const due = r.due_date ? new Date(r.due_date).getTime() : NaN;
     const state = stateOf(r);
+    const num = leadingBidNumber(r.title);
     return !agencyRows.some(
       (a) =>
         sameTitle(a.key, key) &&
+        // Two different bid numbers are two jobs, however alike the names.
+        !(a.num && num && a.num !== num) &&
         !(a.state && state && a.state !== state) &&
         (!Number.isFinite(a.due) || !Number.isFinite(due) || Math.abs(a.due - due) <= MIRROR_DUE_WINDOW_MS),
     );

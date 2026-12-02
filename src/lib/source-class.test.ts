@@ -111,7 +111,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + Palm Bay, Sebastian (Bonfire), Pompano Beach (IonWave), 2026-11-14 (1373 → 1376).
     // + Long Beach Transit, NCTD, Port of Long Beach, Burbank airport (PlanetBids), 2026-11-15 (1376 → 1380).
     // + VendorLink: the shared Florida board and three agency-run copies, 2026-11-16 (1380 → 1384).
-    expect(Object.keys(SOURCE_CLASSES).length).toBe(1429);
+    // + agency_direct: solicitations a government posts with Contrax itself, 2026-12-02 (1429 → 1430).
+    expect(Object.keys(SOURCE_CLASSES).length).toBe(1430);
   });
 
   test("every registry label is classified (no collector is unclassified)", () => {

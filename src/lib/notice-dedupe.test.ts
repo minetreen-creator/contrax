@@ -286,3 +286,27 @@ describe("aggregator copies are in the same state as their original (owner 2026-
     expect(collapseAggregatorMirrors(rows).rows.length).toBe(1);
   });
 });
+
+describe("a bid number in front of the agency's title (owner 2026-12-02)", () => {
+  const due = "2026-12-14T17:00:00Z";
+  const pair = (agencyTitle: string, mirrorTitle: string) => [
+    { title: agencyTitle, agency: "Spotsylvania County", source: "va_spotsylvania", location: "Spotsylvania, VA", due_date: due },
+    { title: mirrorTitle, agency: "BidNet Direct", source: "va_bidnet", location: "Virginia", due_date: due },
+  ];
+  test("number, label and number, hash form and dashed number all match the bare copy", () => {
+    expect(collapseAggregatorMirrors(pair("160293 Annex/Highway Breezeway Demo", "Annex/Highway Breezeway Demo")).rows.length).toBe(1);
+    expect(collapseAggregatorMirrors(pair("IFB 161332 - Bridge Deck Maintenance", "Bridge Deck Maintenance")).rows.length).toBe(1);
+    expect(collapseAggregatorMirrors(pair("IFB#161249 Sidewalk Replacement Phase 2", "Sidewalk Replacement Phase 2")).rows.length).toBe(1);
+    expect(collapseAggregatorMirrors(pair("27-0011 Courthouse Renovations", "Courthouse Renovations")).rows.length).toBe(1);
+  });
+  test("the agency's own listing is the one kept", () => {
+    expect(collapseAggregatorMirrors(pair("27-0011 Courthouse Renovations", "Courthouse Renovations")).rows[0]!.source).toBe("va_spotsylvania");
+  });
+  test("two different bid numbers are two jobs", () => {
+    expect(collapseAggregatorMirrors(pair("IFB 101 Roof Repair at Fire Station", "IFB 202 Roof Repair at Fire Station")).rows.length).toBe(2);
+  });
+  test("a year is part of the name, and a different job is not absorbed", () => {
+    expect(collapseAggregatorMirrors(pair("2026 Street Resurfacing Program", "2027 Street Resurfacing Program")).rows.length).toBe(2);
+    expect(collapseAggregatorMirrors(pair("160293 Annex/Highway Breezeway Demo", "Courthouse Renovations")).rows.length).toBe(2);
+  });
+});

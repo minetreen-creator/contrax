@@ -565,7 +565,7 @@ jobs:
       # deterministic suite that no workflow names runs nowhere (runner.dedupe.test.ts
       # is still in that state).
       - name: Nationwide correctness A tests (unit, deterministic, zero network)
-        run: bun test src/lib/collector-freshness.test.ts src/jobs/sources/socrata.test.ts src/lib/notice-dedupe.test.ts src/lib/home-networks.test.ts src/lib/overview-board.test.ts
+        run: bun test src/lib/collector-freshness.test.ts src/jobs/sources/socrata.test.ts src/lib/notice-dedupe.test.ts src/lib/home-networks.test.ts src/lib/overview-board.test.ts src/lib/daily-posts.test.ts
       # Nationwide correctness FIX ⑤ (owner-locked scope, PR B1). The 51
       # state-keyword doors + the `cities` keyword source now keep the provenance
       # they already fetched (PSC / notice type / solicitation number) plus the

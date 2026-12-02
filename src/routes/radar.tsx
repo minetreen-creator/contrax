@@ -2422,6 +2422,37 @@ function RadarLanding() {
                     onUnlocked={() => runScan({ trade: trade.trim(), state, cert: cert!, sizePref: sizePref! }, { unlock: true })}
                   />
                 )}
+                {/* Owner 2026-12-02 ("yes"): the $19 offer sat under three full bid cards and had no taps in
+                    30 days; three in four Radar searchers are on a phone. It now comes before the cards. */}
+                {(locked > 0 || emailUnlocked) && (() => {
+                  const pitch = radarPassPitch({
+                    total: totalMatches,
+                    waiting,
+                    unlocked: emailUnlocked,
+                    trade: tradeLabel(track).replace(/["“”]/g, ""),
+                    stateName: state ? (STATE_NAMES[state] ?? state) : null,
+                    facts: scan.status === "done" ? (scan.passFacts ?? null) : null,
+                  });
+                  return (
+                  <a
+                    href="/upgrade?plan=starter"
+                    onClick={(e) => {
+                      // Pay first, account after (CEO 2026-10-22): straight to Stripe.
+                      e.preventDefault();
+                      trackEvent("radar_anon_pass_offer_click", `${trade}|${state}|${emailUnlocked ? "unlocked" : "locked"}`);
+                      void redirectToCheckout("starter");
+                    }}
+                    className="block rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-4 text-amber-50 hover:bg-amber-500/25"
+                  >
+                    <span className="block text-base font-bold">{pitch.headline}</span>
+                    <span className="mt-1 block text-sm text-amber-100">{pitch.detail}</span>
+                    <span className="mt-3 inline-block rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950">
+                      ${STARTER_FIRST_MONTH_PRICE} a month →
+                    </span>
+                    <CheckoutTrust tone="dark" className="mt-2" />
+                  </a>
+                  );
+                })()}
                 {/* Bid Prep (owner 2026-11-17, "we should push the bid prep offer"): said once, above the results. */}
                 {scan.matches.length > 0 ? (
                   <a
@@ -2455,35 +2486,6 @@ function RadarLanding() {
                 {/* Owner 2026-11-09 (about 3% of searchers clicked buy): the offer names their own
                     results and stays after an email unlock, when they have seen the whole list. */}
                 {emailUnlocked && <ConfirmEmailNudge />}
-                {(locked > 0 || emailUnlocked) && (() => {
-                  const pitch = radarPassPitch({
-                    total: totalMatches,
-                    waiting,
-                    unlocked: emailUnlocked,
-                    trade: tradeLabel(track).replace(/["“”]/g, ""),
-                    stateName: state ? (STATE_NAMES[state] ?? state) : null,
-                    facts: scan.status === "done" ? (scan.passFacts ?? null) : null,
-                  });
-                  return (
-                  <a
-                    href="/upgrade?plan=starter"
-                    onClick={(e) => {
-                      // Pay first, account after (CEO 2026-10-22): straight to Stripe.
-                      e.preventDefault();
-                      trackEvent("radar_anon_pass_offer_click", `${trade}|${state}|${emailUnlocked ? "unlocked" : "locked"}`);
-                      void redirectToCheckout("starter");
-                    }}
-                    className="block rounded-xl border border-amber-400/60 bg-amber-500/15 px-4 py-4 text-amber-50 hover:bg-amber-500/25"
-                  >
-                    <span className="block text-base font-bold">{pitch.headline}</span>
-                    <span className="mt-1 block text-sm text-amber-100">{pitch.detail}</span>
-                    <span className="mt-3 inline-block rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950">
-                      ${STARTER_FIRST_MONTH_PRICE} a month →
-                    </span>
-                    <CheckoutTrust tone="dark" className="mt-2" />
-                  </a>
-                  );
-                })()}
                 {locked > 0 && <LockedMatchPreview locked={waiting} />}
                 {/* Email unlock (owner 2026-10-23): of 28 visitors sent from
                     here to the full signup page in 30 days, 2 signed up. An

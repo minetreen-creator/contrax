@@ -12,6 +12,7 @@ import { TRIAL_DAYS } from "~/lib/trial";
 import { AdminHeader, AdminTabs, MrrScoreboard, SectionError, SectionLoading } from "~/components/AdminShared";
 import { MoneyTrail } from "~/components/admin/MoneyTrail";
 import { OverviewBoard } from "~/components/admin/OverviewBoard";
+import { DailyPosts } from "~/components/admin/DailyPosts";
 import { EmailResults } from "~/components/admin/EmailResults";
 import {
   agoLabel,
@@ -1651,6 +1652,8 @@ function LivePage() {
               <StatStrip today={data.today ?? null} online={data.onlineCount} />
               {/* Owner 2026-12-02: the overview board (tiles, charts, sources, newest readers). */}
               <OverviewBoard />
+              {/* Owner 2026-12-02: five ready-to-paste posts each weekday. */}
+              <DailyPosts />
               {/* Owner 2026-12-01: the steps from reading a bid to paying, each one tappable. */}
               <MoneyTrail />
               <EmailResults />

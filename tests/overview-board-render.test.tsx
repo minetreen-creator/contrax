@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BoardView } from "./OverviewBoard";
+import { BoardView } from "~/components/admin/OverviewBoard";
 import { boardDayKeys, type BoardData } from "~/lib/overview-board";
 
 const now = Date.UTC(2026, 11, 2, 16, 0);

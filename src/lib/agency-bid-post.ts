@@ -4,6 +4,7 @@
  * posts a solicitation; it is stored and the owner is told. NOTHING is published from here: each
  * post is checked first (a real government, a real solicitation), then listed like any other bid.
  * Bids are still submitted the agency's own way; Contrax does not receive sealed bids.
+ * The offer also sits on the homepage, under the search (src/routes/index.tsx).
  */
 import { STATE_NAMES } from "./contract-map";
 

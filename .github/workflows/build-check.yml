@@ -565,7 +565,7 @@ jobs:
       # deterministic suite that no workflow names runs nowhere (runner.dedupe.test.ts
       # is still in that state).
       - name: Nationwide correctness A tests (unit, deterministic, zero network)
-        run: bun test src/lib/collector-freshness.test.ts src/jobs/sources/socrata.test.ts src/lib/notice-dedupe.test.ts src/lib/home-networks.test.ts
+        run: bun test src/lib/collector-freshness.test.ts src/jobs/sources/socrata.test.ts src/lib/notice-dedupe.test.ts src/lib/home-networks.test.ts src/lib/overview-board.test.ts
       # Nationwide correctness FIX ⑤ (owner-locked scope, PR B1). The 51
       # state-keyword doors + the `cities` keyword source now keep the provenance
       # they already fetched (PSC / notice type / solicitation number) plus the
@@ -678,7 +678,7 @@ jobs:
       # stores + literals + committed source text + in-process react-dom/server
       # renders (no DATABASE_URL, no network, no clock).
       - name: Plan gates + attempt-only prompt tests (unit, deterministic, zero network)
-        run: bun test src/lib/plan-gates.test.ts tests/plan-gate-attempts.test.tsx
+        run: bun test src/lib/plan-gates.test.ts tests/plan-gate-attempts.test.tsx tests/overview-board-render.test.tsx
       - name: Contractor Operations subscription access test
         run: bun test src/lib/contractor-operations-billing.test.ts
       # Funnel UX — post-signup -> Radar first run (owner rework 2026-09-26, PR-A).

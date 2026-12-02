@@ -411,6 +411,16 @@ export const COUNTY_CIVICENGAGE_CONFIGS: readonly CivicEngageBoardConfig[] = [
   board("nc_carolina_beach", "www.carolinabeach.gov", "Town of Carolina Beach", "Carolina Beach, NC", "carolinabeachnccivic"),
   board("nc_emerald_isle", "www.emeraldisle-nc.org", "Town of Emerald Isle", "Emerald Isle, NC", "emeraldislenccivic"),
   board("nc_lincolnton", "www.lincolntonnc.org", "City of Lincolnton", "Lincolnton, NC", "lincolntonnccivic"),
+  // More North Carolina boards (owner 2026-12-01: visitors keep searching NC janitorial). Confirmed that day; robots allowed.
+  board("nc_davidson", "www.townofdavidson.org", "Town of Davidson", "Davidson, NC", "ncdavidsoncivic"),
+  board("nc_stanly_county", "www.stanlycountync.gov", "Stanly County", "Stanly County, NC", "ncstanlycountycivic"),
+  board("nc_richmond_county", "www.richmondnc.com", "Richmond County", "Richmond County, NC", "ncrichmondcountycivic"),
+  board("nc_scotland_county", "www.scotlandcounty.org", "Scotland County", "Scotland County, NC", "ncscotlandcountycivic"),
+  board("nc_halifax_county", "www.halifaxnc.com", "Halifax County", "Halifax County, NC", "nchalifaxcountycivic"),
+  board("nc_southern_pines", "www.southernpines.net", "Town of Southern Pines", "Southern Pines, NC", "ncsouthernpinescivic"),
+  board("nc_morehead_city", "www.moreheadcitync.org", "Town of Morehead City", "Morehead City, NC", "ncmoreheadcitycivic"),
+  board("nc_brevard", "www.cityofbrevard.com", "City of Brevard", "Brevard, NC", "ncbrevardcivic"),
+  board("nc_clayton", "www.townofclaytonnc.org", "Town of Clayton", "Clayton, NC", "ncclaytoncivic"),
   // FL, OH, MI, WA, CO, OR, AL, TN, IN (owner 2026-11-05: "We need that for janitorial across the country").
   board("fl_hialeah", "www.hialeahfl.gov", "City of Hialeah", "Hialeah, FL", "hialeahflcivic"),
   board("fl_hollywood", "www.hollywoodfl.org", "City of Hollywood", "Hollywood, FL", "hollywoodflcivic"),

@@ -95,14 +95,16 @@ const NO_CAPTURE = new Set([
   "oh_huber_heights", "oh_vandalia", "oh_englewood", "oh_tipp_city", "oh_springboro", "oh_clayton", "oh_middletown",
   // More New Jersey towns, 2026-11-30.
   "nj_englewood", "nj_south_orange", "nj_bridgeton", "nj_stafford_township", "nj_holmdel", "nj_hazlet", "nj_aberdeen", "nj_rockaway_township", "nj_morris_township", "nj_berkeley_heights", "nj_new_providence", "nj_kenilworth",
+  // More North Carolina boards, 2026-12-01.
+  "nc_davidson", "nc_stanly_county", "nc_richmond_county", "nc_scotland_county", "nc_halifax_county", "nc_southern_pines", "nc_morehead_city", "nc_brevard", "nc_clayton",
   "nm_rio_rancho", "nm_roswell", "nm_clovis", "nm_alamogordo", "nm_gallup", "nm_otero_county", "nm_mckinley_county",
 ]);
 
 describe("county CivicEngage boards", () => {
   test("327 boards with unique sources and id prefixes", () => {
-    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(861);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(861);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(861);
+    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(870);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(870);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(870);
   });
 
   for (const cfg of COUNTY_CIVICENGAGE_CONFIGS.filter((c) => !NO_CAPTURE.has(c.source))) {

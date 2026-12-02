@@ -3085,11 +3085,12 @@ export function RadarCard({
           {!match.source_url && !match.head_start_until && (
             <a
               href={`/bid/${match.id}`}
+              onClick={() => trackEvent("radar_card_unlock_click", String(match.id))}
               className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-amber-400 hover:text-amber-300"
             >
               {/* Owner 2026-11-02: the lock names its price. The bid page shows
                   the job and the $9 button that carries this bid to checkout. */}
-              🔒 Official notice + bid documents: ${STARTER_FIRST_MONTH_PRICE} a month <span aria-hidden="true">→</span>
+              🔒 Unlock this government contract: ${STARTER_FIRST_MONTH_PRICE}/month <span aria-hidden="true">→</span>
             </a>
           )}
         </div>

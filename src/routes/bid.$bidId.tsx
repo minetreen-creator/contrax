@@ -22,7 +22,7 @@ import { deriveWinnerPrice } from "~/lib/winner-price";
 import type { FPDSIntel } from "~/lib/fpds";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { YEARLY_ALSO_PICK } from "~/lib/unlock-plan-choice";
-import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, BID_TOP_BUTTON_LEAD, bidTopLockLine } from "~/lib/bid-top-offer";
+import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, BID_TOP_BUTTON_LEAD, BID_TOP_HEADLINE, bidTopLockLine, bidTopTerms } from "~/lib/bid-top-offer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { STARTER_PASS_CONTINUE_PRICE } from "~/lib/starter-pass";
 import { useCallback, useEffect, useState } from "react";
@@ -658,7 +658,8 @@ function BidDetailPage() {
                     what else comes with it, in the first screen (it was one thin line). */}
                 {lockShown && (
                   <div className="mt-4 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3">
-                    <p className="text-sm text-amber-100">🔒 {bidTopLockLine(!!bid.has_contact)}</p>
+                    <p className="text-base font-extrabold text-white">🔒 {BID_TOP_HEADLINE}</p>
+                    <p className="mt-1 text-sm text-amber-100">{bidTopLockLine(!!bid.has_contact)}</p>
                     <a
                       href={bidStarterHref(bid.id, signedIn)}
                       onClick={(e) => {
@@ -666,14 +667,12 @@ function BidDetailPage() {
                         trackEvent("bid_top_starter_click", locked ? "new" : "members");
                         unlock();
                       }}
-                      className="mt-2 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-3 text-center text-base font-bold text-slate-950 hover:bg-amber-300"
+                      className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-3 text-center text-base font-bold text-slate-950 hover:bg-amber-300"
                     >
                       <span>{BID_TOP_BUTTON_LEAD}</span>
-                      <span>
-                        {pass ? `$${STARTER_FIRST_MONTH_PRICE} a month` : `Starter, $${STARTER_PASS_CONTINUE_PRICE}/month`}
-                      </span>
                       <span aria-hidden="true">→</span>
                     </a>
+                    <p className="mt-2 text-center text-sm font-semibold text-white">{bidTopTerms(pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE)}</p>
                     <p className="mt-2 text-sm font-semibold text-amber-200">{YEARLY_ALSO_PICK}</p>
                     <p className="mt-1 text-xs text-slate-300">{BID_TOP_ALSO}</p>
                   </div>

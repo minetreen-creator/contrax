@@ -4,12 +4,22 @@
  * sentence saying what is locked, a full-width button with the price, and what else comes with it.
  * PURE wording, shared with the test.
  */
+/**
+ * Owner 2026-12-02 (wording test): the purchase is tied to the contract on the page. A headline, what
+ * unlocking shows, the button, and the terms under it. Contact is named only when the bid has one.
+ * Compare taps per bid reader before and after this date (it was about 1 in 25).
+ */
+export const BID_TOP_HEADLINE = "Unlock This Government Contract";
 export function bidTopLockLine(hasContact: boolean): string {
   return hasContact
-    ? "The official notice, the bid documents and the contracting officer's contact are for Starter members."
-    : "The official notice and the bid documents are for Starter members.";
+    ? "See the official solicitation, agency contact information, bid documents, and complete opportunity details."
+    : "See the official solicitation, bid documents, and complete opportunity details.";
 }
-export const BID_TOP_BUTTON_LEAD = "Open this bid:";
+export const BID_TOP_BUTTON_LEAD = "Unlock This Government Contract";
+/** "$19/month · No annual commitment". PURE. */
+export function bidTopTerms(monthlyPrice: number | string): string {
+  return `$${monthlyPrice}/month · No annual commitment`;
+}
 export const BID_TOP_ALSO = "You also get every new bid in your trade by email at 6 AM.";
 
 /** The paperwork pack on a bid page: the visitor reading one bid is the one who needs the forms. */

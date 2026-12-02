@@ -94,7 +94,8 @@ describe("radar results", () => {
     expect(radar).toContain("{isAnonymous && scan.matches.length > 0 && locked === 0 && (\n              <SaveMatchesCard");
     expect(radar).toContain("(scan.sections?.related ?? []).length > 0 && (");
     expect(radar).not.toContain("full incumbent intel");
-    expect(radar).toContain("🔒 Official notice + bid documents: ${STARTER_FIRST_MONTH_PRICE} a month");
+    expect(radar).toContain("🔒 Unlock this government contract: ${STARTER_FIRST_MONTH_PRICE}/month");
+    expect(radar).toContain('trackEvent("radar_card_unlock_click"');
     expect(radar).not.toContain("Official notice for members: details");
     expect(radar).not.toContain('reasons.push("Estimated value not listed');
   });

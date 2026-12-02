@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { agencyPostNotice, agencyPostReceipt, cleanAgencyPost, looksGovernmentEmail, AGENCY_POST_POINTS } from "./agency-bid-post";
 
 const good = {
@@ -55,5 +56,11 @@ describe("agency posting", () => {
     const all = AGENCY_POST_POINTS.join(" ");
     expect(all).toContain("Contrax does not receive or open bids");
     expect(all).not.toMatch(/sealed|e-?bid submission|guarantee/i);
+  });
+  test("the homepage carries the offer under every lane", () => {
+    const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+    expect(home).toContain("Government agency? Post your bids free");
+    expect(home).toContain("href={AGENCY_POST_PATH}");
+    expect(home.indexOf("home-agency-title")).toBeGreaterThan(home.indexOf('<div hidden={lane !== "private"}>'));
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE } from "~/lib/sponsor";
+import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { publishedPrivateBids } from "~/lib/private-bids";
 import { POST_PROJECT_PATH } from "~/lib/private-bid-post";
 import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
@@ -292,6 +293,20 @@ function Home() {
           </section>
         )}
       </div>
+      {/* Owner 2026-12-02 ("it should be on the homepage"): the free posting offer for governments,
+          under every lane, since an agency buyer can arrive on any of them. */}
+      <section aria-labelledby="home-agency-title" className="border-t border-slate-200 bg-white px-4 py-8 sm:px-8">
+        <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border border-slate-200 bg-[#f5f7fa] p-6 text-slate-900 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-700">For towns, counties and school districts</p>
+            <h2 id="home-agency-title" className="mt-1 text-lg font-extrabold">Government agency? Post your bids free</h2>
+            <p className="mt-1 text-sm text-slate-600">We list your solicitation and email it to contractors in that trade and state. No fee, no contract.</p>
+          </div>
+          <a href={AGENCY_POST_PATH} onClick={() => trackEvent("agency_post_open_click", "home")} className="shrink-0 rounded-xl bg-slate-900 px-5 py-3 text-center text-sm font-bold text-white hover:bg-slate-800">
+            Post a bid free →
+          </a>
+        </div>
+      </section>
       <Footer />
     </div>
   );

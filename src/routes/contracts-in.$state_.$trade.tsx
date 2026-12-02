@@ -1,4 +1,5 @@
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
+import { ReturnVisitLine } from "~/components/ReturnVisitLine";
 import { createFileRoute } from "@tanstack/react-router";
 import { OpenToAllBids } from "~/components/OpenToAllBids";
 import {
@@ -100,6 +101,8 @@ function ContractsInStateTrade() {
         </p>
       )}
       {endingFirst && federalFacts}
+      {/* Owner 2026-12-01 ("sales line, yes"): a direct offer from the third visit to this list. */}
+      {data.count > 0 && <ReturnVisitLine label={`${name} ${label.toLowerCase()}`} />}
       <RegionTradeView data={data} radarHref={radarHref} />
       {/* Owner 2026-11-18 ("yes"): most Facebook visitors land here, not on the homepage. */}
       <PrivateBidsBlock variant="page" stateCode={data.code} />

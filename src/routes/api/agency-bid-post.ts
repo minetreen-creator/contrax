@@ -13,11 +13,8 @@ async function handler({ request }: { request: Request }) {
     const em = await checkEmailLimit(p.email, "agency_post_email", 10, 60 * 60);
     if (!em.allowed) return rateLimitedResponse(em);
     const { sql } = await import("~/db");
-    await sql()`CREATE TABLE IF NOT EXISTS agency_bid_posts (
-      id SERIAL PRIMARY KEY, agency TEXT NOT NULL, contact_name TEXT NOT NULL, contact_role TEXT NOT NULL DEFAULT '',
-      email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', title TEXT NOT NULL, solicitation_number TEXT NOT NULL DEFAULT '',
-      city TEXT NOT NULL DEFAULT '', state TEXT NOT NULL, deadline DATE NOT NULL, documents_url TEXT NOT NULL DEFAULT '',
-      details TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', bid_id INTEGER, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+    const { ensureAgencyPostTable } = await import("~/lib/agency-bid-post.server");
+    await ensureAgencyPostTable();
     await sql()`INSERT INTO agency_bid_posts (agency, contact_name, contact_role, email, phone, title, solicitation_number, city, state, deadline, documents_url, details)
       VALUES (${p.agency}, ${p.name}, ${p.role}, ${p.email}, ${p.phone}, ${p.title}, ${p.number}, ${p.city}, ${p.state}, ${p.deadline}, ${p.documents}, ${p.details})`;
     // The post is saved either way; the email is how the owner hears about it.

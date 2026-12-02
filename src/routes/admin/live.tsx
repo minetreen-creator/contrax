@@ -13,6 +13,7 @@ import { AdminHeader, AdminTabs, MrrScoreboard, SectionError, SectionLoading } f
 import { MoneyTrail } from "~/components/admin/MoneyTrail";
 import { OverviewBoard } from "~/components/admin/OverviewBoard";
 import { DailyPosts } from "~/components/admin/DailyPosts";
+import { AgencyPosts } from "~/components/admin/AgencyPosts";
 import { EmailResults } from "~/components/admin/EmailResults";
 import {
   agoLabel,
@@ -1651,6 +1652,8 @@ function LivePage() {
             <>
               <StatStrip today={data.today ?? null} online={data.onlineCount} />
               {/* Owner 2026-12-02: the overview board (tiles, charts, sources, newest readers). */}
+              {/* Owner 2026-12-02: agency posts waiting for a Publish or Reject; hidden when there are none. */}
+              <AgencyPosts />
               <OverviewBoard />
               {/* Owner 2026-12-02: five ready-to-paste posts each weekday. */}
               <DailyPosts />

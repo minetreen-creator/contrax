@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isCharterHomeIp } from "~/lib/home-networks";
 import { sql } from "~/db";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
@@ -368,7 +369,7 @@ function isBotVisitorRow(v: {
   if (any((ip) => ip.startsWith("66.249.") || ip.startsWith("66.102.") || ip.startsWith("74.125.") || ip.startsWith("40.77.") || ip.startsWith("157.55.") || ip.startsWith("207.46."))) return true;
   if (any((ip) => ip.startsWith("66.220.") || ip.startsWith("31.13.") || ip.startsWith("173.252.") || ip.startsWith("104.189.") || ip.startsWith("69.171.") || ip.startsWith("157.240."))) return true;
   if (
-    any((ip) => ip.startsWith("52.") || ip.startsWith("54.") || ip.startsWith("35.") || ip.startsWith("44.") || ip.startsWith("34.")) &&
+    any((ip) => ip.startsWith("52.") || ip.startsWith("54.") || (ip.startsWith("35.") && !isCharterHomeIp(ip)) || ip.startsWith("44.") || ip.startsWith("34.")) &&
     ref.includes("facebook")
   ) {
     return true;

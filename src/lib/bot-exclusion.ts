@@ -1,3 +1,4 @@
+import { charterHomeIpSql } from "./home-networks";
 import { BLOCKED_USER_AGENT_SQL, EMAIL_SCANNER_SQL, HIDDEN_AD_CLICK_SQL } from "./blocked-user-agents";
 
 /**
@@ -57,7 +58,7 @@ export const BOT_EXCLUSION_SQL = `
     -- Meta/AWS link-preview fetchers — BUT only when the referrer is a Facebook
     -- host, so we don't over-exclude real humans on AWS residential IPs.
     OR (
-      ( ip LIKE '52.%' OR ip LIKE '54.%' OR ip LIKE '35.%' OR ip LIKE '44.%' OR ip LIKE '34.%' )
+      ( ip LIKE '52.%' OR ip LIKE '54.%' OR (ip LIKE '35.%' AND NOT ${charterHomeIpSql("ip")}) OR ip LIKE '44.%' OR ip LIKE '34.%' )
       AND LOWER(COALESCE(referrer,'')) LIKE '%facebook%'
     )
     -- Search-engine bot user-agents.

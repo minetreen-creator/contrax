@@ -1,4 +1,5 @@
 import { ADMIN_EMAILS } from "~/lib/admin";
+import { charterHomeIpSql } from "./home-networks";
 
 /**
  * QA/test-account exclusion predicates for the admin dashboard.
@@ -64,7 +65,7 @@ export const visitorsBotExclusionSQL = () => `
     -- Meta/AWS link-preview fetchers — BUT only when the referrer is a Facebook
     -- host, so we don't over-exclude real humans on AWS residential IPs.
     OR (
-      ( first_ip LIKE '52.%' OR first_ip LIKE '54.%' OR first_ip LIKE '35.%' OR first_ip LIKE '44.%' OR first_ip LIKE '34.%' )
+      ( first_ip LIKE '52.%' OR first_ip LIKE '54.%' OR (first_ip LIKE '35.%' AND NOT ${charterHomeIpSql("first_ip")}) OR first_ip LIKE '44.%' OR first_ip LIKE '34.%' )
       AND LOWER(COALESCE(last_action,'')) LIKE '%facebook%'
     )
     -- Self-evident QA probe / manual-exit visitor ids (no stored IP on beacon).

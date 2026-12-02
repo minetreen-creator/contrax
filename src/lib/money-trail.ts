@@ -24,9 +24,9 @@ export interface TrailStep {
 
 export const TRAIL_STEPS: readonly { key: TrailStepKey; label: string; hint: string }[] = [
   { key: "read", label: "Read a bid", hint: "People who opened a bid page" },
-  { key: "unlock", label: "Tapped $19", hint: "Taps on a Starter button" },
-  { key: "prep", label: "Tapped $199", hint: "Taps on the Bid Prep offer" },
-  { key: "checkout", label: "Reached checkout", hint: "Stripe page opened" },
+  { key: "unlock", label: "Tapped $19", hint: "People who tapped a Starter button" },
+  { key: "prep", label: "Tapped $199", hint: "People who tapped the Bid Prep offer" },
+  { key: "checkout", label: "Reached checkout", hint: "People who opened the Stripe page" },
   { key: "paid", label: "Paid", hint: "Completed purchases" },
 ];
 

@@ -49,7 +49,11 @@ async function handler({ request }: { request: Request }) {
       const where = db.unsafe(events[def.key]);
       // A purchase is written by the Stripe webhook, which has no browser to judge: no robot filter there.
       const filter = def.key === "paid" ? db.unsafe("TRUE") : clean;
-      const [c] = (await db`SELECT COUNT(*)::int AS n FROM funnel_events WHERE created_at >= ${since} AND ${where} AND ${filter}`) as { n: number }[];
+      // People, not events: one visitor who taps twice, or whose checkout writes two rows, is one
+      // (owner's screen 2026-12-01 showed "3 reached checkout" for a single visitor). Purchases are counted each.
+      const [c] = (def.key === "paid"
+        ? await db`SELECT COUNT(*)::int AS n FROM funnel_events WHERE created_at >= ${since} AND ${where} AND ${filter}`
+        : await db`SELECT COUNT(DISTINCT COALESCE(visitor_id, ip, id::text))::int AS n FROM funnel_events WHERE created_at >= ${since} AND ${where} AND ${filter}`) as { n: number }[];
       const rows = (await db`
         SELECT created_at AS at, city, region, path, label, source, event_name
         FROM funnel_events WHERE created_at >= ${since} AND ${where} AND ${filter}

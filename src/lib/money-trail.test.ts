@@ -31,5 +31,6 @@ describe("Mission Control money trail (owner 2026-12-01)", () => {
     expect(api).not.toMatch(/user_email\b(?!')/);
     expect(api).not.toContain("visitorId:");
     expect(readFileSync("src/routes/admin/live.tsx", "utf8")).toContain("<MoneyTrail />");
+    expect(api).toContain("COUNT(DISTINCT COALESCE(visitor_id, ip, id::text))");
   });
 });

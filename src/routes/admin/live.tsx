@@ -11,6 +11,7 @@ import { getCurrentUser } from "~/lib/auth";
 import { TRIAL_DAYS } from "~/lib/trial";
 import { AdminHeader, AdminTabs, MrrScoreboard, SectionError, SectionLoading } from "~/components/AdminShared";
 import { MoneyTrail } from "~/components/admin/MoneyTrail";
+import { OverviewBoard } from "~/components/admin/OverviewBoard";
 import { EmailResults } from "~/components/admin/EmailResults";
 import {
   agoLabel,
@@ -1648,6 +1649,8 @@ function LivePage() {
           {error ? <SectionError message={error} /> : !data ? <SectionLoading message="Tuning in…" /> : (
             <>
               <StatStrip today={data.today ?? null} online={data.onlineCount} />
+              {/* Owner 2026-12-02: the overview board (tiles, charts, sources, newest readers). */}
+              <OverviewBoard />
               {/* Owner 2026-12-01: the steps from reading a bid to paying, each one tappable. */}
               <MoneyTrail />
               <EmailResults />

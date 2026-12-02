@@ -9,7 +9,7 @@ const banner = readFileSync(new URL("../components/AppInstallBanner.tsx", import
 
 test("a locked bid shows the $9 line in the first screen, opening the same confirm step", () => {
   expect(page).toContain('trackEvent("bid_top_starter_click", locked ? "new" : "members");');
-  expect(page).toContain("{pass ? `$${STARTER_FIRST_MONTH_PRICE} a month` : `Starter, $${STARTER_PASS_CONTINUE_PRICE}/month`}");
+  expect(page).toContain("{bidTopTerms(pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE)}");
   // One sheet for the page; every $5 button calls the same unlock.
   expect(page.match(/<UnlockBidSheet /g)?.length).toBe(1);
   expect(page).toContain("<NoticeLock bidId={bid.id} signedIn={signedIn} isNew={locked} pass={pass} onUnlock={unlock} />");

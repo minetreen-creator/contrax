@@ -1,12 +1,16 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { bidTopLockLine, BID_TOP_ALSO, BID_PAGE_PACK_DETAIL } from "./bid-top-offer";
+import { bidTopLockLine, bidTopTerms, BID_TOP_ALSO, BID_TOP_HEADLINE, BID_PAGE_PACK_DETAIL } from "./bid-top-offer";
 import { BID_PACK_FILES } from "./bid-pack";
 
 const page = readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8");
 
 test("the first screen of a locked bid says what is locked and shows one full-width button", () => {
-  expect(bidTopLockLine(true)).toContain("contracting officer's contact");
+  expect(BID_TOP_HEADLINE).toBe("Unlock This Government Contract");
+  expect(bidTopLockLine(true)).toContain("agency contact information");
+  expect(bidTopTerms(19)).toBe("$19/month · No annual commitment");
+  expect(page).toContain("{BID_TOP_HEADLINE}");
+  expect(page).toContain("{bidTopTerms(pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE)}");
   expect(bidTopLockLine(false)).not.toContain("contact");
   expect(BID_TOP_ALSO).not.toContain("Cancel anytime");
   expect(page).toContain("{bidTopLockLine(!!bid.has_contact)}");

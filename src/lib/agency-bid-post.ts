@@ -129,3 +129,47 @@ export function agencyPostReceipt(p: AgencyPost): { subject: string; text: strin
     ].join("\n"),
   };
 }
+
+/** `bids.source` for a solicitation an agency posted with Contrax itself (registered in ./source-class). */
+export const AGENCY_DIRECT_SOURCE = "agency_direct";
+
+/** One stored post, as Mission Control lists it. */
+export interface StoredAgencyPost {
+  id: number;
+  agency: string;
+  contact_name: string;
+  contact_role: string;
+  email: string;
+  phone: string;
+  title: string;
+  solicitation_number: string;
+  city: string;
+  state: string;
+  deadline: string;
+  documents_url: string;
+  details: string;
+  status: "pending" | "published" | "rejected";
+  bid_id: number | null;
+  created_at: string;
+}
+
+/** The email the agency gets when its post goes live. Links are bare, as in every email we send by hand. PURE. */
+export function agencyPostLiveNotice(p: Pick<StoredAgencyPost, "contact_name" | "title" | "agency">, bidId: number): { subject: string; text: string } {
+  return {
+    subject: `Your solicitation is live on Contrax: ${p.title}`,
+    text: [
+      `Hello ${p.contact_name},`,
+      "",
+      `"${p.title}" for ${p.agency} is now listed:`,
+      "",
+      `www.contrax.company/bid/${bidId}`,
+      "",
+      "Contractors in that trade and state will see it in search and in tomorrow morning's bid email. Feel free to link to it from your purchasing page.",
+      "",
+      "If you issue an addendum, change the due date or cancel the solicitation, reply to this email and we will update the listing.",
+      "",
+      "Nathaniel Minetree",
+      "Contrax",
+    ].join("\n"),
+  };
+}

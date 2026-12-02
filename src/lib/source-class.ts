@@ -171,6 +171,11 @@ function stateNameKeywordDoors(): Record<string, SourceClassRecord> {
  * 79 entries: 73 registry labels + `sam_gov_regional` + 5 legacy/internal.
  */
 export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
+  // Solicitations a government posts with Contrax itself (owner 2026-12-02; src/lib/agency-bid-post.ts).
+  // Local buyers in any state: the state comes from each post, so there is no scopeState. It carries no
+  // recordType because it is many buyers, not one, and so has no single /agency page of its own
+  // (local-agencies.test.ts pairs each one-buyer local source with a page).
+  agency_direct: { class: "local" },
   nc_evp: { class: "state", scopeState: "NC", searchScope: "state-portal", recordType: "opportunity" },
   az_app: { class: "state", scopeState: "AZ", searchScope: "state-portal", recordType: "opportunity" },
   md_emma: { class: "state", scopeState: "MD", searchScope: "state-portal", recordType: "opportunity" },

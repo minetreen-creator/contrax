@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { agencyPostNotice, agencyPostReceipt, cleanAgencyPost, looksGovernmentEmail, AGENCY_POST_POINTS } from "./agency-bid-post";
+import { resolveSourceClass } from "./source-class";
+import { bidPrepSource } from "./bid-prep";
+import { agencyPostLiveNotice, agencyPostNotice, agencyPostReceipt, AGENCY_DIRECT_SOURCE, cleanAgencyPost, looksGovernmentEmail, AGENCY_POST_POINTS } from "./agency-bid-post";
 
 const good = {
   agency: "Town of Example",
@@ -65,5 +67,21 @@ describe("agency posting", () => {
     expect(home.indexOf("home-agency-title")).toBeLessThan(home.indexOf("<HomeLanePills"));
     expect(home.indexOf("home-agency-title")).toBeGreaterThan(home.indexOf("<HomeContractFinder"));
     expect(home.match(/home-agency-title/g)?.length).toBe(2);
+  });
+  test("a published post is a local bid like any other, and Bid Prep can be offered on it", () => {
+    expect(resolveSourceClass(AGENCY_DIRECT_SOURCE)).toBe("local");
+    expect(bidPrepSource(AGENCY_DIRECT_SOURCE)).toBe(true);
+  });
+  test("the live notice gives the agency its link, bare, and how to send a change", () => {
+    const m = agencyPostLiveNotice({ contact_name: "Pat Buyer", title: "Town Hall Roof Replacement", agency: "Town of Example" }, 4242);
+    expect(m.text).toContain("www.contrax.company/bid/4242");
+    expect(m.text).not.toContain("https://");
+    expect(m.text).toContain("reply to this email");
+  });
+  test("nothing is published without the owner's button", () => {
+    const api = readFileSync(new URL("../routes/api/agency-bid-post.ts", import.meta.url), "utf8");
+    expect(api).not.toContain("publishAgencyPost");
+    const adminApi = readFileSync(new URL("../routes/api/admin/agency-posts.ts", import.meta.url), "utf8");
+    expect(adminApi).toContain("if (!user.is_admin)");
   });
 });

@@ -40,7 +40,7 @@ describe("a visitor who keeps running the same search", () => {
     expect(repeatSearchOffer(3, "janitorial", null)!.headline).toBe("You've checked janitorial bids 3 times this week.");
     expect(repeatSearchOffer(4, "", "Texas")).toBeNull();
     // Starter really is a morning email at 6 AM (src/lib/starter-pass.ts).
-    expect(readFileSync(new URL("./starter-pass.ts", import.meta.url), "utf8")).toContain("emailed every morning at 6 AM. $19 a month");
+    expect(readFileSync(new URL("./starter-pass.ts", import.meta.url), "utf8")).toContain("arrive each morning at 6 AM. $19 a month");
   });
 
   test("the search page shows it to visitors without an account and sends them to the pass checkout", () => {

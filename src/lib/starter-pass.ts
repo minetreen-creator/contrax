@@ -90,7 +90,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** What the Stripe page shows as the product line. */
 export const STARTER_PASS_PRODUCT_NAME = "Contrax Starter";
 export const STARTER_PASS_PRODUCT_DESCRIPTION =
-  "New government bids in your trade and states, emailed every morning at 6 AM. $19 a month, charged each month until you cancel. Cancel in Settings.";
+  // Owner 2026-12-02 (10 of 26 checkouts paid): the buyer tapped "Unlock This Government Contract" or
+  // "See all N", and this line described only a morning email. It now leads with what they came for.
+  "Open the official notice and bid documents for every bid on Contrax, with the agency contact where the notice gives one. New bids in your trade and states arrive each morning at 6 AM. $19 a month, charged each month until you cancel. Cancel in Settings.";
 
 /** Shown under Stripe's pay button on every plan checkout (owner item 3). */
 export const CHECKOUT_SUBMIT_MESSAGE =
@@ -115,7 +117,7 @@ export const STARTER_DAY30_LINE =
   "Your card is charged $19 today and $19 each month after that. Three days before each charge we email you a reminder, and you can cancel in Settings: your account then goes back to free Basic at the end of the month you paid for.";
 /** Under Stripe's pay button on the $5 pass checkout. */
 export const STARTER_PASS_SUBMIT_MESSAGE =
-  "$19 today and $19 each month after that, until you cancel. Cancel in Settings and you are not charged again. Payments are not refunded. Pick your trade and states on the next screen; your first bid email arrives the next morning at 6 AM.";
+  "Your access starts as soon as you pay. $19 today and $19 each month after that, until you cancel. Cancel in Settings and you are not charged again. Payments are not refunded. After paying, pick your trade and states for the 6 AM email.";
 
 export type StarterCheckoutKind = "pass" | "subscription" | "subscription_full_price";
 

@@ -1518,6 +1518,9 @@ const NAICS_CODE_PHRASES: Record<string, string[]> = {
   // bids use in their titles. Each phrase names work the code covers; none is a bare common word.
   "518210": ["cloud hosting", "cloud services", "cloud computing", "web hosting", "website hosting", "colocation", "application hosting", "managed hosting", "data storage", "offsite backup", "disaster recovery as a service"],
   "238990": ["fencing", "fence installation", "fence repair", "fence replacement", "asphalt paving", "paving", "parking lot paving", "parking lot repair", "parking lot striping", "sealcoat", "sealcoating", "pavement marking", "pavement markings", "striping", "guardrail", "playground installation", "artificial turf", "scaffolding", "sandblasting", "sign installation", "bleacher"],
+  // Owner 2026-12-03: a Newport News visitor searched 238350 in Virginia and saw 0 matches. Public
+  // bids rarely say "carpentry"; they name the work: millwork, casework, cabinets, doors, counters.
+  "238350": ["millwork", "casework", "cabinetry", "cabinet installation", "cabinet replacement", "kitchen cabinets", "countertop", "countertops", "door replacement", "door installation", "interior doors", "wood doors", "doors and frames", "doors and hardware", "trim work", "wood trim", "window trim", "handrail", "wood paneling", "shelving installation"],
   "811310": ["generator maintenance", "generator repair", "forklift repair", "forklift maintenance", "pump repair", "compressor repair", "hydraulic repair", "heavy equipment repair", "crane repair", "crane inspection", "machinery maintenance"],
 };
 

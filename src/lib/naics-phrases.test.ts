@@ -31,3 +31,12 @@ test("the three codes carry more than a handful of phrases", () => {
   expect(naicsCodeExpansion("238990")!.terms.length).toBeGreaterThanOrEqual(20);
   expect(naicsCodeExpansion("811310")!.terms.length).toBeGreaterThanOrEqual(14);
 });
+
+// Owner 2026-12-03: a Newport News visitor searched 238350 (finish carpentry) and saw 0 matches.
+test("238350 finds the work finish carpenters bid on, by the words agencies use", () => {
+  const e = naicsCodeExpansion("238350")!;
+  for (const w of ["carpentry", "millwork", "casework", "cabinetry", "door replacement", "countertops"]) expect(e.terms).toContain(w);
+  expect(isStrongTradeMatch("Library Casework and Millwork Replacement", null, null, null, e)).toBe(true);
+  expect(isStrongTradeMatch("Interior Door Replacement at City Hall", null, null, null, e)).toBe(true);
+  expect(isStrongTradeMatch("Janitorial Services", null, null, null, e)).toBe(false);
+});

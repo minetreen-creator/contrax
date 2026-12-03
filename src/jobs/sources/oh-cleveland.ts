@@ -3,12 +3,16 @@
  * lists every Invitation to Bid over $50,000 on one page of the city's own website, each as an
  * accordion item: "132-26 - Tree Maintenance", then File Number, Description, the day sealed bids are
  * opened, the department and the buyer's contact. Robots.txt allows the page; no login, no CAPTCHA.
+ * Below it, "Bids Under $50,000" lists the smaller Requests for Bid the same way: "641 - LVP Flooring
+ * Replacement at WPC", File Number and "Closing Date: December 10, 2026, 3:00 PM". Both lists are read.
  * The city's proposals on OpenGov are not read (owner closed OpenGov out).
  *
  * DATA HONESTY: the title and file number are the city's. The closing time is the page's own
  * "Sealed Bids will be opened at Noon on: WEDNESDAY, DECEMBER 23, 2026", stored as 12:00 PM Eastern;
  * the page says bids must be delivered before noon. An item with no file number or no readable
- * opening day is skipped, never guessed. No PDFs are read.
+ * opening day is skipped, never guessed. A smaller bid closes at the page's own date and time, Eastern;
+ * its number restarts each year, so its identity carries the year from the bid document's file name
+ * (or the closing year). No PDFs are read.
  */
 import { mapCategory } from "~/lib/trade-classification";
 import type { FetchResult } from "../runner";
@@ -41,6 +45,17 @@ export function clevelandOpeningDay(s: string): { y: number; mo: number; d: numb
   return { y, mo, d };
 }
 
+/** "December 10, 2026, 3:00 PM" → its parts (24-hour), or null. PURE. */
+export function clevelandClosing(s: string): { y: number; mo: number; d: number; h: number; mi: number } | null {
+  const day = clevelandOpeningDay(s);
+  const t = /(\d{1,2}):(\d{2})\s*([AP])\.?M/i.exec(s);
+  if (!day || !t) return null;
+  const h = (Number(t[1]) % 12) + (t[3].toUpperCase() === "P" ? 12 : 0);
+  const mi = Number(t[2]);
+  if (h > 23 || mi > 59) return null;
+  return { ...day, h, mi };
+}
+
 /** The city writes the description in capitals ("FOR THE DIVISION OF WATER ..."); this reads it in title case. PURE. */
 function sentence(s: string): string {
   if (s !== s.toUpperCase()) return s;
@@ -67,12 +82,42 @@ export function parseClevelandBids(html: string, now: number = Date.now()): Clev
     if (!/File Number/i.test(item)) continue; // other accordions on the page (forms, instructions)
     const anchor = /<h3[^>]*\bid="([^"]+)"/.exec(item)?.[1] ?? "";
     const heading = text(/<span class="ms-2 h3">([\s\S]*?)<\/span>/.exec(item)?.[1] ?? "");
-    const number = field(item, "File Number").replace(/\s+/g, "") || (/^(\d{1,4}-\d{2})\b/.exec(heading)?.[1] ?? "");
-    const title = heading.replace(/^\d{1,4}-\d{2}\s*[-–:]\s*/, "").trim();
-    if (!/^\d{1,4}-\d{2}$/.test(number) || !title) { skip(heading.slice(0, 60) || "?", "missing_fields"); continue; }
+    const number = field(item, "File Number").replace(/\s+/g, "") || (/^(\d{1,4}(?:-\d{2})?)\b/.exec(heading)?.[1] ?? "");
+    const title = heading.replace(/^\d{1,4}(?:-\d{2})?\s*[-–:]\s*/, "").trim();
+    const small = /^\d{2,4}$/.test(number); // "Bids Under $50,000": a plain number and a "Closing Date"
+    if ((!small && !/^\d{1,4}-\d{2}$/.test(number)) || !title) { skip(heading.slice(0, 60) || "?", "missing_fields"); continue; }
+    if (/cancel/i.test(heading)) { skip(number, "cancelled"); continue; }
+    if (small) {
+      const c = clevelandClosing(field(item, "Closing Date"));
+      const iso = c ? zonedIso("America/New_York", c.y, c.mo, c.d, c.h, c.mi) : null;
+      if (!c || !iso) { skip(number, "bad_date"); continue; }
+      const year = /\/(\d{4})\/\d+RFB\1\.pdf/i.exec(item)?.[1] ?? String(c.y);
+      const key = `rfb-${year}-${number}`;
+      if (seen.has(key)) { skip(number, "duplicate"); continue; }
+      seen.add(key);
+      if (Date.parse(iso) <= now) { skip(number, "closed"); continue; }
+      const when = new Date(Date.UTC(c.y, c.mo - 1, c.d)).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+      const time = `${((c.h + 11) % 12) + 1}:${String(c.mi).padStart(2, "0")} ${c.h >= 12 ? "PM" : "AM"}`;
+      r.rows.push({
+        external_id: `ohcleveland-${key}`,
+        title,
+        agency: "City of Cleveland",
+        location: "Cleveland, OH",
+        description: `City of Cleveland Request for Bid ${number} (under $50,000): ${title}. Closes ${when} at ${time} Eastern. The bid document is on the Division of Purchases and Supplies page.`,
+        category: mapCategory("", title, ""),
+        due_date: iso,
+        estimated_value: "",
+        source_url: anchor ? `${CLEVELAND_URL}#${anchor}` : CLEVELAND_URL,
+        set_aside: null,
+        naics_code: null,
+        psc: null,
+        solicitation_number: `RFB ${number}`,
+        notice_type: null,
+      });
+      continue;
+    }
     if (seen.has(number)) { skip(number, "duplicate"); continue; }
     seen.add(number);
-    if (/cancel/i.test(heading)) { skip(number, "cancelled"); continue; }
     const day = clevelandOpeningDay(field(item, "Sealed Bids will be opened at Noon on"));
     const iso = day ? zonedIso("America/New_York", day.y, day.mo, day.d, 12, 0) : null;
     if (!day || !iso) { skip(number, "bad_date"); continue; }

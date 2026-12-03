@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { clevelandOpeningDay, parseClevelandBids } from "./oh-cleveland";
+import { clevelandClosing, clevelandOpeningDay, parseClevelandBids } from "./oh-cleveland";
 
 // Two items exactly as the live page gave them on 2026-12-03, a closed one, and the page's other accordion.
 const item = (id: string, heading: string, body: string) =>
@@ -18,6 +18,9 @@ const OLD = item("67-24-water-main", "67-24 - 2024 C Water Main Renewal Re-Bid",
 const NODATE = item("140-26-x", "140-26 - Street Sweeping", `<p><strong>File Number:</strong> 140-26<br><strong>Description:</strong> FOR STREETS.</p>`);
 const FORMS = item("forms", "Vendor Forms", `<p><a class="pdf-link" href="/w9.pdf">W-9</a></p>`);
 const PAGE = `<h2 class="line-title" id="invitations-to-bid-over-50000">Invitations to Bid over $50,000</h2><div class="accordion-group">${FORMS}${TREE}${VALVE}${OLD}${NODATE}${TREE}</div>`;
+const rfb = (n: string, title: string, closing: string) =>
+  item(`${n}-x`, `${n} - ${title}`, `<p><strong>File Number:</strong> ${n}<br><strong>Closing Date:</strong> ${closing}<br><strong>Requestor/Buyer:</strong> Jules Gilliam<br><strong>Contact Email:</strong> <a href="mailto:x@clevelandohio.gov">x@clevelandohio.gov</a></p><p><a class="pdf-link" href="/sites/clevelandohio/files/fin/dps/bid/2026/${n}RFB2026.pdf">Bid Document</a></p>`);
+const SMALL = `<h2 class="line-title" id="bids-under-50000">Bids Under $50,000</h2><div class="accordion-group">${rfb("641", "LVP Flooring Replacement at WPC", "December 10, 2026, 3:00 PM")}${rfb("661", "Trailer", "December 7, 2026, 3:00 PM")}${rfb("639", "Biohazard Waste Pickup", "November 30, 2026, 3:00 PM")}${rfb("600", "Mulch", "TBD")}</div>`;
 const NOW = Date.parse("2026-12-03T16:00:00Z");
 
 describe("City of Cleveland invitations to bid", () => {
@@ -52,5 +55,19 @@ describe("City of Cleveland invitations to bid", () => {
 
   test("a page without the list is a failure, not zero bids", () => {
     expect(() => parseClevelandBids("<html><body>Maintenance</body></html>", NOW)).toThrow();
+  });
+
+  test("bids under $50,000 are read with their own closing date and time", () => {
+    expect(clevelandClosing("December 10, 2026, 3:00 PM")).toEqual({ y: 2026, mo: 12, d: 10, h: 15, mi: 0 });
+    expect(clevelandClosing("December 10, 2026, 12:00 PM")).toMatchObject({ h: 12 });
+    expect(clevelandClosing("December 10, 2026")).toBeNull();
+    const r = parseClevelandBids(PAGE + SMALL, NOW);
+    const small = r.rows.filter((b) => b.external_id.includes("-rfb-"));
+    expect(small.map((b) => b.external_id)).toEqual(["ohcleveland-rfb-2026-641", "ohcleveland-rfb-2026-661"]);
+    expect(small[0].title).toBe("LVP Flooring Replacement at WPC");
+    expect(small[0].due_date).toBe("2026-12-10T20:00:00.000Z"); // 3:00 PM Eastern
+    expect(small[0].solicitation_number).toBe("RFB 641");
+    expect(small[0].description).toContain("Closes December 10, 2026 at 3:00 PM Eastern");
+    expect(r.skipped).toEqual({ closed: 2, bad_date: 2, duplicate: 1 });
   });
 });

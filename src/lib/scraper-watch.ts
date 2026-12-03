@@ -8,7 +8,7 @@
  * page_views / visitors / radar_search_log row; nothing is guessed. Signals
  * flag, they never block: a flagged visitor still gets the site.
  */
-import { blockedUserAgent } from "./blocked-user-agents";
+import { blockedUserAgent, isLegacyEdgeScanner } from "./blocked-user-agents";
 import { emailLinkSweep } from "./visitor-intel";
 
 export interface TrailInput {
@@ -89,6 +89,7 @@ export function scraperSignals(t: TrailInput): ScraperSignal[] {
   const out: ScraperSignal[] = [];
   const marker = automationMarker(t.userAgent);
   if (marker) out.push({ key: "automation", label: `Automated browser (${marker})` });
+  if (isLegacyEdgeScanner(t.userAgent)) out.push({ key: "email-scanner", label: "Email link scanner: its browser string says Edge 12, a 2015 browser nobody runs, the way mail security checks the links in an outreach email" });
   if (t.signedIn) return out;
   const country = String(t.country ?? "").trim().toUpperCase();
   if (country && !US_COUNTRY_CODES.has(country)) out.push({ key: "abroad", label: `Outside the US (${country}) on a US-only bid tool` });

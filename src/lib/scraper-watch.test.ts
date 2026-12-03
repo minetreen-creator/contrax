@@ -59,3 +59,17 @@ describe("isLikelyScraper", () => {
     expect(isLikelyScraper(scraperSignals({ ...base, country: "ZW", bidPagesHour: 20 }))).toBe(true);
   });
 });
+
+// Owner 2026-12-03: a Council Bluffs "person" opened one Bid Prep email link on "Chrome/125 ... Edge/12.246".
+describe("the Edge 12 email link scanner", () => {
+  const SCANNER = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.6422.60 Safari/537.36 Edge/12.246";
+  const REAL_EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0";
+  test("one page is enough to call it a scanner", () => {
+    expect(keys({ userAgent: SCANNER })).toEqual(["email-scanner"]);
+    expect(isLikelyScraper(scraperSignals({ ...base, userAgent: SCANNER }))).toBe(true);
+  });
+  test("today's Edge and other real browsers are still people", () => {
+    expect(keys({ userAgent: REAL_EDGE })).toEqual([]);
+    expect(keys({})).toEqual([]);
+  });
+});

@@ -22,7 +22,7 @@ describe("one offer story", () => {
     expect(STARTER_PASS_NOTE).toBe("$19 a month. Renews each month until you cancel, and you can cancel in Settings.");
     expect(STARTER_PASS_PRODUCT_DESCRIPTION).toContain("charged each month until you cancel");
     // Owner 2026-12-02: the Stripe page says what the buyer came for before it says what it costs.
-    expect(STARTER_PASS_PRODUCT_DESCRIPTION.startsWith("Open the official notice and bid documents for every bid on Contrax")).toBe(true);
+    expect(STARTER_PASS_PRODUCT_DESCRIPTION.startsWith("Open the official notice for every bid on Contrax, with the bid documents and agency contact that notice gives.")).toBe(true);
     expect(STARTER_PASS_SUBMIT_MESSAGE.startsWith("Your access starts as soon as you pay.")).toBe(true);
     expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("Payments are not refunded.");
     expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("$19 today and $19 each month after that, until you cancel");

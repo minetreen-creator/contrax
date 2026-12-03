@@ -1930,5 +1930,29 @@
       "url": "https://greensboro.com/news/local/business/development/article_9bc996d5-b627-5731-8129-633b06f6be5f.html"
     },
     "checked": "2026-11-07"
+  },
+  {
+    "slug": "live-casino-hotel-petersburg-va",
+    "company": "The Cordish Companies & Bruce Smith Enterprise",
+    "project": "Live! Casino & Hotel Virginia",
+    "city": "Petersburg",
+    "state": "VA",
+    "sector": "entertainment",
+    "amount": 1400000000,
+    "amountNote": "the full project, built in phases",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Hotel tower topped out Oct 8, 2026; opening scheduled for late 2027",
+    "summary": "A nearly 500,000-square-foot casino resort with a 200-room hotel at 301 Wagner Road, near Interstate 95, on the same site as the temporary Live! Casino Virginia. Contractors AnderCorp and Davis Brothers Construction Co. are building it. The developers held a Local Contractor & Vendor Fair on Oct 14, 2026.",
+    "generalContractor": {
+      "name": "AnderCorp",
+      "url": null
+    },
+    "supplierUrl": null,
+    "source": {
+      "name": "Richmond BizSense, Oct 2026",
+      "url": "https://richmondbizsense.com/2026/10/09/petersburg-casino-places-final-beam-announces-new-restaurants-for-1-4b-project"
+    },
+    "checked": "2026-12-03"
   }
 ]

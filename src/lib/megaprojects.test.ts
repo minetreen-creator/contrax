@@ -90,8 +90,11 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     const top = featuredMegaprojects(MEGAPROJECTS, 4);
     expect(top).toHaveLength(4);
     const slugs = top.map((p) => p.slug);
-    expect(slugs[0]).toBe("honda-ohio-assembly-oh");
-    expect(slugs).toContain("modot-improve-i70-kingdom-city-warrenton-mo");
+    // Owner 2026-12-03 ("add to megaprojects"): the Petersburg casino is the newest entry, so it leads.
+    expect(slugs[0]).toBe("live-casino-hotel-petersburg-va");
+    expect(slugs[1]).toBe("honda-ohio-assembly-oh");
+    // The I-70 project left the top four when the casino was added; it is still listed (checked below).
+    expect(slugs).not.toContain("modot-improve-i70-kingdom-city-warrenton-mo");
     const i70 = MEGAPROJECTS.find((p) => p.slug === "modot-improve-i70-kingdom-city-warrenton-mo")!;
     expect([i70.amount, i70.sector, i70.source.url]).toEqual([583000000, "infrastructure", "https://www.modot.org/node/99519"]);
     expect(MEGA_SECTORS.infrastructure.label).toBe("Highways & infrastructure");
@@ -103,5 +106,12 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     const h = MEGAPROJECTS.find((p) => p.slug === "honda-ohio-assembly-oh")!;
     expect([h.company, h.state, h.sector, h.amount, h.jobs]).toEqual(["Honda", "OH", "automotive", 3000000000, 2000]);
     expect(h.source.url).toBe("https://www.cnbc.com/2026/11/09/honda-to-invest-3-billion-in-new-vehicle-assembly-plant-in-ohio.html");
+  });
+
+  test("Live! Casino & Hotel Virginia in Petersburg (owner 2026-12-03) is listed with its source", () => {
+    const c = MEGAPROJECTS.find((p) => p.slug === "live-casino-hotel-petersburg-va")!;
+    expect([c.city, c.state, c.sector, c.amount, c.jobs]).toEqual(["Petersburg", "VA", "entertainment", 1400000000, null]);
+    expect(c.generalContractor?.name).toBe("AnderCorp");
+    expect(c.source.url).toBe("https://richmondbizsense.com/2026/10/09/petersburg-casino-places-final-beam-announces-new-restaurants-for-1-4b-project");
   });
 });

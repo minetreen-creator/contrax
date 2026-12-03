@@ -53,20 +53,18 @@ async function handler({ request }: { request: Request }) {
     const { sql: sqlFn } = await import("~/db");
     const { stateRadarMatches } = await import("~/lib/radar-candidates");
     const combos = DAILY_POST_LIST_STATES.flatMap((state) => DAILY_POST_LIST_TRADES.map((t) => ({ state, slug: t.slug })));
-    const lists: TradeList[] = [];
-    for (let i = 0; i < combos.length; i += 7) {
-      const part = await Promise.all(
-        combos.slice(i, i + 7).map(async (c) => {
-          const trade = SEO_TRADE_BY_SLUG[c.slug];
-          if (!trade) return null;
-          const split = await stateRadarMatches(sqlFn, { trade: trade.radarTerm, state: c.state }).catch(() => null);
-          if (!split) return null;
-          const rows = (split.local as Record<string, unknown>[]).map((r) => ({ id: Number(r.id), title: String(r.title ?? ""), state: c.state, location: r.location ? String(r.location) : null, due_date: String(r.due_date ?? ""), source: "" }));
-          return { state: c.state, tradeSlug: c.slug, count: rows.length, rows } as TradeList;
-        }),
-      );
-      for (const l of part) if (l) lists.push(l);
-    }
+    // All at once: in batches of seven the 42 scans took 29 seconds, too long for one request.
+    const scanned = await Promise.all(
+      combos.map(async (c) => {
+        const trade = SEO_TRADE_BY_SLUG[c.slug];
+        if (!trade) return null;
+        const split = await stateRadarMatches(sqlFn, { trade: trade.radarTerm, state: c.state }).catch(() => null);
+        if (!split) return null;
+        const rows = (split.local as Record<string, unknown>[]).map((r) => ({ id: Number(r.id), title: String(r.title ?? ""), state: c.state, location: r.location ? String(r.location) : null, due_date: String(r.due_date ?? ""), source: "" }));
+        return { state: c.state, tradeSlug: c.slug, count: rows.length, rows } as TradeList;
+      }),
+    );
+    const lists: TradeList[] = scanned.filter((l): l is TradeList => !!l);
     // Radar rows carry no source; a spotlight must be the agency's own state or local listing.
     const ids = [...new Set(lists.flatMap((l) => l.rows.map((r) => r.id)))].filter((n) => Number.isFinite(n));
     const src = ids.length ? ((await db`SELECT id, source FROM bids WHERE id = ANY(${ids})`) as { id: number | string; source: string }[]) : [];

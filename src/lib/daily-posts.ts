@@ -40,7 +40,7 @@ export const DAILY_POST_TRADES: readonly PostTrade[] = [
 ];
 
 /** Titles that are not one clear job to bid on: notices about a bid, or goods and studies. */
-export const DAILY_POST_NOT = "addendum|award|cancel|intent|supplies|equipment|parts|materials|products|consult|design|software|study|rfq:|job walk|pre-bid";
+export const DAILY_POST_NOT = "addendum|award|cancel|intent|supplies|supply\\b|equipment|parts|fittings|materials|products|chemicals|vehicles?\\b|uniforms|consult|design|software|study|rfq:|job walk|pre-bid|multiyear|multi-year";
 
 export interface PostCandidate {
   id: number;
@@ -140,7 +140,7 @@ export function isPostingDay(day: string): boolean {
 // is the list page's own count (Radar's default matches in the state), so the post and the page agree.
 
 export const DAILY_POST_MIN_LIST = 20;
-export const DAILY_POST_MAX_PER_TRADE = 2;
+export const DAILY_POST_MAX_PER_TRADE = 3;
 /** The state and trade lists looked at each morning: strongest Facebook states, every posting trade. */
 export const DAILY_POST_LIST_STATES = ["SC", "VA", "NC", "GA", "FL", "TX"] as const;
 export const DAILY_POST_LIST_TRADES: readonly { slug: string; audience: string; noun: string; emoji: string }[] = [
@@ -202,27 +202,35 @@ export function fancyPostText(r: ListRow, list: TradeList): string {
 }
 
 /**
- * Today's posts from the lists: biggest lists first, at most two per state and two per trade, one
- * spotlight each (soonest closing that is fit to post and was not picked in the last two weeks).
- * A list under DAILY_POST_MIN_LIST is never used. PURE.
+ * Today's posts from the lists. First each state in the owner's order (South Carolina first) gets
+ * its own biggest list, so the strongest Facebook states are always in the set; then the remaining
+ * places go to the biggest lists left. At most two per state and three per trade, one spotlight each
+ * (soonest closing that is fit to post and was not picked in the last two weeks). A list under
+ * DAILY_POST_MIN_LIST is never used. PURE.
  */
 export function pickPostsFromLists(lists: readonly TradeList[], rested: ReadonlySet<number>, now: number, count: number = DAILY_POST_COUNT): DailyPost[] {
   const out: DailyPost[] = [];
   const perState = new Map<string, number>();
   const perTrade = new Map<string, number>();
   const used = new Set<number>();
+  const taken = new Set<string>();
   const ranked = lists.filter((l) => l.count >= DAILY_POST_MIN_LIST).sort((a, b) => b.count - a.count || a.state.localeCompare(b.state) || a.tradeSlug.localeCompare(b.tradeSlug));
-  for (const l of ranked) {
-    if (out.length >= count) break;
-    if ((perState.get(l.state) ?? 0) >= DAILY_POST_MAX_PER_STATE || (perTrade.get(l.tradeSlug) ?? 0) >= DAILY_POST_MAX_PER_TRADE) continue;
+  const take = (l: TradeList): boolean => {
+    const key = `${l.state}|${l.tradeSlug}`;
+    if (out.length >= count || taken.has(key)) return false;
+    if ((perState.get(l.state) ?? 0) >= DAILY_POST_MAX_PER_STATE || (perTrade.get(l.tradeSlug) ?? 0) >= DAILY_POST_MAX_PER_TRADE) return false;
     const r = [...l.rows]
       .sort((a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime() || a.id - b.id)
       .find((x) => !rested.has(x.id) && !used.has(x.id) && spotlightOk(x, now));
-    if (!r) continue;
+    if (!r) return false;
     used.add(r.id);
+    taken.add(key);
     perState.set(l.state, (perState.get(l.state) ?? 0) + 1);
     perTrade.set(l.tradeSlug, (perTrade.get(l.tradeSlug) ?? 0) + 1);
     out.push({ bidId: r.id, trade: l.tradeSlug, state: l.state, title: postTitle(r.title), closes: postCloses(r.due_date), text: fancyPostText(r, l), listCount: l.count });
-  }
+    return true;
+  };
+  for (const state of DAILY_POST_LIST_STATES) for (const l of ranked.filter((x) => x.state === state)) if (take(l)) break;
+  for (const l of ranked) take(l);
   return out;
 }

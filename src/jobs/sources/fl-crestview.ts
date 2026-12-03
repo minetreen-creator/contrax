@@ -24,15 +24,22 @@ const UA = "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.compan
 const text = (s: string) =>
   s.replace(/<[^>]+>/g, " ").replace(/&#8211;|&ndash;/g, "–").replace(/&#8217;|&rsquo;|&#0?39;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 
-/** "RFP 26-09-15PR …" → the number and its closing day (fiscal year runs October to September). PURE. */
+const NUMBER = /\b(RFP|RFQ|ITB|Bid)\s*(?:No\.?|#)?\s*((\d{2})-(\d{2})-(\d{2})(?:\s*-?\s*[A-Z&]{1,4}\b)?)/i;
+
+/**
+ * The solicitation number and its closing day (fiscal year runs October to September). The city
+ * writes the number at the front of a title, at the end, or only on the documents, so it is found
+ * wherever it sits and `rest` is the title without it. PURE.
+ */
 export function crestviewNumber(title: string): { kind: string; number: string; y: number; mo: number; d: number; rest: string } | null {
-  const m = /^(RFP|RFQ|ITB|Bid)\s*(?:No\.?|#)?\s*((\d{2})-(\d{2})-(\d{2})(?:\s*-?\s*[A-Z&]{1,4})?)\s+(.+)$/i.exec(title);
+  const m = NUMBER.exec(title);
   if (!m) return null;
   const fy = 2000 + Number(m[3]);
   const mo = Number(m[4]);
   const d = Number(m[5]);
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-  return { kind: m[1].toUpperCase() === "BID" ? "ITB" : m[1].toUpperCase(), number: m[2].replace(/\s+/g, ""), y: mo >= 10 ? fy - 1 : fy, mo, d, rest: m[6].trim() };
+  const rest = (title.slice(0, m.index) + " " + title.slice(m.index + m[0].length)).replace(/\s+/g, " ").replace(/^[\s–:-]+|[\s–:-]+$/g, "").trim();
+  return { kind: m[1].toUpperCase() === "BID" ? "ITB" : m[1].toUpperCase(), number: m[2].replace(/\s+/g, "").toUpperCase(), y: mo >= 10 ? fy - 1 : fy, mo, d, rest };
 }
 
 export interface CrestviewParseResult extends FetchResult {
@@ -54,11 +61,15 @@ export function parseCrestviewBids(html: string, now: number = Date.now()): Cres
     const title = text(/<span class="doc-section-title">([\s\S]*?)<\/span>/.exec(section)?.[1] ?? "");
     if (!title) { skip("?", "missing_fields"); continue; }
     if (/^notice of intent|^award|cancel/i.test(title)) { skip(title.slice(0, 60), "awarded"); continue; }
-    const n = crestviewNumber(title);
-    if (!n) { skip(title.slice(0, 60), "bad_date"); continue; }
+    const docs = [...section.matchAll(/<span class="doc-name[^"]*">([\s\S]*?)<\/span>/g)].map((m) => text(m[1]));
+    // Document names write the number with spaces ("RFQ 26 02 05 PS …"); read them the same way.
+    const fromDocs = () => docs.map((d) => crestviewNumber(d.replace(/\b(\d{2}) (\d{2}) (\d{2})\b/, "$1-$2-$3"))).find((x) => x);
+    const inTitle = crestviewNumber(title);
+    const found = inTitle ?? fromDocs();
+    const n = found ? { ...found, rest: inTitle ? inTitle.rest : title } : null;
+    if (!n || !n.rest) { skip(title.slice(0, 60), "bad_date"); continue; }
     if (seen.has(n.number)) { skip(n.number, "duplicate"); continue; }
     seen.add(n.number);
-    const docs = [...section.matchAll(/<span class="doc-name[^"]*">([\s\S]*?)<\/span>/g)].map((m) => text(m[1]));
     if (docs.some((d) => /\bNOIA\b|notice of intent|bid tab|tabulation|rejection|award/i.test(d))) { skip(n.number, "awarded"); continue; }
     const iso = zonedIso("America/Chicago", n.y, n.mo, n.d, 23, 59);
     if (!iso) { skip(n.number, "bad_date"); continue; }

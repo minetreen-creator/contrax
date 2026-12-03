@@ -6,15 +6,15 @@ const section = (title: string, docs: string[]) =>
   docs.map((d) => `<li><span data-iframe="true" class="open-pdf"><span class="doc-name text-body">${d}</span></span><a href="Documents/Government/City Clerk/Bids and RFPs/${d}.pdf">open</a></li>`).join("") +
   `</ul> </div> </div>`;
 
-// The six sections the live page showed on 2026-12-02.
+// The six section titles exactly as the live page gave them on 2026-12-02: the number leads, trails, or is only on the documents.
 const PAGE =
   `<div class="doc-center-wrap"><div class="accordion" id="doc_center_0">` +
   section("RFP 26-09-15PR Athletic and Recreational Facility Concession Services", ["RFP 26 09 15 PR Bid Packet", "RFP 26 09 15 PR Concessionaire Services for City Athletic Facilities"]) +
   section("Bid No. 26-08-06 Garden Street Bid Package", ["Specifications", "Addendum 1", "Bid Tabulation"]) +
-  section("RFP 26-02-24-PMO Main Street &amp; Side-Street Sidewalk Cleaning, Staining &amp; Sealing Project", ["Exhibit A", "Addendum No. 1"]) +
-  section("RFQ 26-02-05-PS Professional Consulting Engineering Services–Continuing Services Contract", ["Addendum No. 2"]) +
+  section("Main Street &amp; Side-Street Sidewalk Cleaning, Staining &amp; Sealing Project RFP 26-02-24-PMO", ["Exhibit A", "Addendum No. 1"]) +
+  section("Professional Consulting Engineering Services-Continuing Services Contract", ["RFQ 26 02 05 PS Addendum No. 2", "Schedule Update"]) +
   section("Notice of Intent to Award ITB 26-11-20-PMO East Redstone Avenue", ["NOIA ITB 26-11-20 PMO"]) +
-  section("RFP 26-11-13-PMO RC Track Cover and Park Improvements – Brookmeade Park", ["Exhibit 1", "Notice of Intent to Award"]) +
+  section("RC Track Cover and Park Improvements &#8211; Brookmeade Park - RFP 26-11-13-PMO", ["Exhibit 1", "Notice of Intent to Award"]) +
   `</div></div>`;
 
 describe("City of Crestview's new bids page", () => {
@@ -23,6 +23,8 @@ describe("City of Crestview's new bids page", () => {
     expect(crestviewNumber("ITB 26-11-20-PMO East Redstone Avenue")).toMatchObject({ kind: "ITB", y: 2025, mo: 11, d: 20 });
     expect(crestviewNumber("Bid No. 26-08-06 Garden Street Bid Package")).toMatchObject({ kind: "ITB", number: "26-08-06", y: 2026, mo: 8, d: 6, rest: "Garden Street Bid Package" });
     expect(crestviewNumber("RFP 26-09-15PR Athletic and Recreational Facility Concession Services")).toMatchObject({ number: "26-09-15PR", y: 2026, mo: 9, d: 15 });
+    expect(crestviewNumber("Main Street & Side-Street Sidewalk Cleaning, Staining & Sealing Project RFP 26-02-24-PMO")).toMatchObject({ number: "26-02-24-PMO", rest: "Main Street & Side-Street Sidewalk Cleaning, Staining & Sealing Project" });
+    expect(crestviewNumber("RC Track Cover and Park Improvements – Brookmeade Park - RFP 26-11-13-PMO")).toMatchObject({ y: 2025, mo: 11, d: 13, rest: "RC Track Cover and Park Improvements – Brookmeade Park" });
     expect(crestviewNumber("Surplus Vehicles")).toBeNull();
     expect(crestviewNumber("RFP 26-13-40 Nonsense")).toBeNull();
   });
@@ -31,6 +33,9 @@ describe("City of Crestview's new bids page", () => {
     const r = parseCrestviewBids(PAGE, Date.parse("2026-12-02T20:00:00Z"));
     expect(r.rows).toEqual([]);
     expect(r.skipped).toEqual({ closed: 3, awarded: 3 });
+    expect(r.skipped.bad_date).toBeUndefined();
+    // The engineering contract's number is only on its documents, and is still read.
+    expect(r.skippedRows.map((s) => s.id)).toContain("26-02-05PS");
   });
 
   test("while one is still open it is listed once, with an honest description, due 11:59 PM Central", () => {

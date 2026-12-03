@@ -598,7 +598,8 @@ export type HomeLane = (typeof HOME_LANE_PILLS)[number]["key"];
 /** The contractor lane's one offer (owner 2026-11-30, "yes"): the price, what the 6 AM email holds, and the terms. */
 export const CONTRACTOR_EMAIL_POINTS = [
   "Every new government bid in your trade and states, at 6 AM Eastern",
-  "The official notice and bid documents for every bid on Contrax",
+  // Owner 2026-12-02: every bid has its official notice; documents are whatever that notice carries.
+  "The official notice for every bid on Contrax, with the documents it gives",
   "City, county, school, state and federal work in one email",
 ] as const;
 

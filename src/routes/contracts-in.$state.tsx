@@ -1,3 +1,5 @@
+import { rememberListPage } from "~/lib/checkout-resume";
+import { useEffect } from "react";
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -29,6 +31,10 @@ export const Route = createFileRoute("/contracts-in/$state")({
 });
 
 function ContractsInState() {
+  // Remembered so a buyer who pays from here comes back here (owner 2026-12-03).
+  useEffect(() => {
+    rememberListPage(window.location.pathname);
+  }, []);
   const data = Route.useLoaderData();
   const name = data.name ?? "this state";
   return (

@@ -77,3 +77,42 @@ export function clearCheckoutBid(s: Store | null = store()): void {
     /* storage blocked */
   }
 }
+
+/**
+ * Back to the list (owner 2026-12-03). A buyer came from Facebook to a state and trade list, paid in
+ * four minutes without opening a bid, and then spent 25 minutes in the dashboard, awards and
+ * compliance pages without opening one notice: only a checkout begun on a bid page sent the buyer
+ * back to where they were. A list page now leaves its own address here, and a paid checkout with no
+ * bid to open returns to it, unlocked. Only our own /contracts-in/ pages are ever stored or opened.
+ */
+const LIST_KEY = "contrax.checkoutList";
+const LIST_WINDOW_MS = 6 * 60 * 60 * 1000;
+const LIST_PATH = /^\/contracts-in\/[a-z-]{2,40}(\/[a-z0-9-]{2,60})?$/;
+
+export function rememberListPage(path: string, now: number = Date.now(), s: Store | null = store()): void {
+  if (!LIST_PATH.test(path)) return;
+  try {
+    s?.setItem(LIST_KEY, JSON.stringify({ path, at: now }));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+/** The list to reopen after a successful checkout (seen in the last six hours), else null. */
+export function checkoutListToOpen(now: number = Date.now(), s: Store | null = store()): string | null {
+  try {
+    const v = JSON.parse(s?.getItem(LIST_KEY) ?? "null") as { path?: unknown; at?: unknown } | null;
+    if (!v || typeof v.path !== "string" || !LIST_PATH.test(v.path) || typeof v.at !== "number") return null;
+    return now - v.at >= 0 && now - v.at <= LIST_WINDOW_MS ? v.path : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearCheckoutList(s: Store | null = store()): void {
+  try {
+    s?.removeItem(LIST_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}

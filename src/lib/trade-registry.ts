@@ -1340,6 +1340,20 @@ export const TRADE_ALIASES: Record<string, TradeAliasEntry> = {
     naics: ["238310"],
     exactOnly: true,
   },
+  // Owner 2026-12-03: a Newport News visitor searched 238350 and then "Finish carpentry" in
+  // Virginia and saw 0 matches both times. Public bids rarely say "carpentry"; they name the work.
+  "carpentry": {
+    label: "Carpentry",
+    synonyms: [
+      "carpentry", "finish carpentry", "trim carpentry", "carpenter", "carpenters", "woodwork",
+      "millwork", "casework", "cabinetry", "cabinet installation", "cabinet replacement",
+      "kitchen cabinets", "countertop", "countertops", "door replacement", "door installation",
+      "interior doors", "wood doors", "doors and frames", "doors and hardware", "trim work",
+      "wood trim", "handrail", "wood paneling",
+    ],
+    naics: ["238350"],
+    exactOnly: true,
+  },
   // Water wells. Phrase-only: water well drilling shares 237110 with every water
   // and sewer line job.
   "water-wells": {

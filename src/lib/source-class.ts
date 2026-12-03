@@ -1260,6 +1260,14 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
+  // City of Cleveland, Invitations to Bid over $50,000 on the city's own site (owner 2026-12-03).
+  oh_cleveland: {
+    class: "local",
+    city: "Cleveland",
+    scopeState: "OH",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
   oh_akron_bonfire: {
     class: "local",
     city: "Akron",

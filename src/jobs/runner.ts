@@ -70,6 +70,7 @@ import { PAVA_BEACON_SOURCES } from "./sources/pava-beacon";
 import { TX_BEACON_SOURCES } from "./sources/tx-beacon";
 import { REVIZE_SOURCES } from "./sources/revize-bids";
 import { CRESTVIEW_SOURCES } from "./sources/fl-crestview";
+import { CLEVELAND_SOURCES } from "./sources/oh-cleveland";
 import { FL_DIRECT_SOURCES } from "./sources/fl-direct";
 import { AR_IONWAVE_SOURCES, FL_IONWAVE_SOURCES, IA_IONWAVE_SOURCES, SC_IONWAVE_SOURCES, TX_IONWAVE_SOURCES } from "./sources/ar-ionwave";
 import { VENDORLINK_SOURCES } from "./sources/fl-vendorlink";
@@ -651,6 +652,7 @@ export const TAIL_SOURCES: SyncSource[] = [
   // Revize "Bid Postings" boards (owner 2026-11-07).
   ...REVIZE_SOURCES,
   ...CRESTVIEW_SOURCES,
+  ...CLEVELAND_SOURCES,
   // Florida read directly: FDOT lettings, Polk, Lee, Tampa construction (owner 2026-11-07: "Yes do the Florida batch").
   ...FL_DIRECT_SOURCES,
   // Arkansas IonWave boards (owner 2026-11-07).

@@ -140,10 +140,13 @@ export function isPostingDay(day: string): boolean {
 // is the list page's own count (Radar's default matches in the state), so the post and the page agree.
 
 export const DAILY_POST_MIN_LIST = 20;
-export const DAILY_POST_MAX_PER_TRADE = 3;
+// Four since Florida joined (owner 2026-12-03): its big list is construction, like the Carolinas and Virginia.
+export const DAILY_POST_MAX_PER_TRADE = 4;
 /** The state and trade lists looked at each morning: strongest Facebook states, every posting trade. */
 // Five states by four trades is twenty list scans, about ten seconds; forty-two took twenty.
-export const DAILY_POST_LIST_STATES = ["SC", "VA", "NC", "GA", "TX"] as const;
+// Owner 2026-12-03: Florida added (117 open construction bids), so six states and six posts a day.
+export const DAILY_POST_LIST_STATES = ["SC", "VA", "NC", "FL", "GA", "TX"] as const;
+export const DAILY_POST_LIST_COUNT = 6;
 export const DAILY_POST_LIST_TRADES: readonly { slug: string; audience: string; noun: string; emoji: string }[] = [
   { slug: "construction", audience: "CONSTRUCTION CONTRACTORS", noun: "construction", emoji: "🏗️" },
   { slug: "janitorial", audience: "CLEANING COMPANIES", noun: "janitorial", emoji: "🧹" },
@@ -207,7 +210,7 @@ export function fancyPostText(r: ListRow, list: TradeList): string {
  * (soonest closing that is fit to post and was not picked in the last two weeks). A list under
  * DAILY_POST_MIN_LIST is never used. PURE.
  */
-export function pickPostsFromLists(lists: readonly TradeList[], rested: ReadonlySet<number>, now: number, count: number = DAILY_POST_COUNT): DailyPost[] {
+export function pickPostsFromLists(lists: readonly TradeList[], rested: ReadonlySet<number>, now: number, count: number = DAILY_POST_LIST_COUNT): DailyPost[] {
   const out: DailyPost[] = [];
   const perState = new Map<string, number>();
   const perTrade = new Map<string, number>();

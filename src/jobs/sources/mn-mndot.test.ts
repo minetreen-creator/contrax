@@ -9,7 +9,7 @@ import { gunzipSync } from "node:zlib";
 import { deriveInsertLocationColumns } from "~/lib/location-state";
 import { SOURCE_CLASSES } from "~/lib/source-class";
 import { TAIL_SOURCES } from "../runner";
-import { mnDotDueMs, mnDotFormBody, mnDotLettingDates, mnDotTitle, parseMnDot, parseMnDotGrid } from "./mn-mndot";
+import { mnDotDueMs, mnDotFormBody, mnDotLettingDates, mnDotNoLetting, mnDotTitle, parseMnDot, parseMnDotGrid } from "./mn-mndot";
 
 const GRIDS: Record<string, string> = JSON.parse(
   gunzipSync(readFileSync(new URL("./fixtures/mn-mndot/advertised-2026-10-05.json.gz", import.meta.url))).toString("utf8"),
@@ -69,5 +69,18 @@ describe("mn_mndot — helpers", () => {
   test("registration", () => {
     expect(TAIL_SOURCES.some((s) => s.name === "mn_mndot")).toBe(true);
     expect(SOURCE_CLASSES.mn_mndot).toEqual({ class: "state", scopeState: "MN", searchScope: "state-portal", recordType: "opportunity" });
+  });
+});
+
+// Owner alert 2026-12-03: "no letting dates in the drop-down". MnDOT had no letting advertised.
+describe("mn_mndot — no letting scheduled", () => {
+  const empty = `<select name="ctl00$MainContent$drpAdForCurLetting" id="MainContent_drpAdForCurLetting"> </select>`;
+  test("an empty drop-down beside MnDOT's own note is an honest zero", () => {
+    expect(mnDotNoLetting(`<span>No Letting Scheduled...Please check back later</span>${empty}`)).toBe(true);
+  });
+  test("an empty or missing drop-down without the note is still a failure", () => {
+    expect(mnDotNoLetting(empty)).toBe(false);
+    expect(mnDotNoLetting("<html>No Letting Scheduled</html>")).toBe(false);
+    expect(mnDotNoLetting(`No Letting Scheduled<select id="MainContent_drpAdForCurLetting"><option value="12/16/2026">12/16/2026</option></select>`)).toBe(false);
   });
 });

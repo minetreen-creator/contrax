@@ -80,6 +80,15 @@ function decode(s: string): string {
     .trim();
 }
 
+
+/** True when the page itself says no letting is scheduled: the letting drop-down is there, empty,
+ *  beside MnDOT's "No Letting Scheduled" note. PURE. */
+export function mnDotNoLetting(html: string): boolean {
+  const select = /<select[^>]*drpAdForCurLetting[\s\S]*?<\/select>/i.exec(html)?.[0];
+  if (!select || /<option/i.test(select)) return false;
+  return /No Letting Scheduled/i.test(html);
+}
+
 /** The letting dates offered by the page's drop-down. */
 export function mnDotLettingDates(html: string): string[] {
   const select = /<select[^>]*drpAdForCurLetting[\s\S]*?<\/select>/i.exec(html)?.[0] ?? "";
@@ -257,7 +266,9 @@ export async function fetchMnDotBids(now: number = Date.now()): Promise<FetchRes
     if (first.status !== 200) fail(httpFailureDetail(first.status, MN_MNDOT_PAGE_URL));
     let html = await first.text();
     dates = mnDotLettingDates(html);
-    if (!dates.length) fail("page shape changed: no letting dates in the drop-down");
+    // Between lettings MnDOT leaves the drop-down empty and says so (seen 2026-12-03). That is an
+    // honest zero, not a broken page; anything else with no dates is still a failure.
+    if (!dates.length && !mnDotNoLetting(html)) fail("page shape changed: no letting dates in the drop-down");
     for (const date of dates) {
       const resp = await fetch(MN_MNDOT_PAGE_URL, {
         method: "POST",

@@ -92,7 +92,9 @@ export const STARTER_PASS_PRODUCT_NAME = "Contrax Starter";
 export const STARTER_PASS_PRODUCT_DESCRIPTION =
   // Owner 2026-12-02 (10 of 26 checkouts paid): the buyer tapped "Unlock This Government Contract" or
   // "See all N", and this line described only a morning email. It now leads with what they came for.
-  "Open the official notice and bid documents for every bid on Contrax, with the agency contact where the notice gives one. New bids in your trade and states arrive each morning at 6 AM. $19 a month, charged each month until you cancel. Cancel in Settings.";
+  // Every open bid has an official link (checked 2026-12-02: 33,390 of 33,390). What the link holds is the
+  // agency's: some notices carry attachments and a contact and some do not, so the line promises the notice.
+  "Open the official notice for every bid on Contrax, with the bid documents and agency contact that notice gives. New bids in your trade and states arrive each morning at 6 AM. $19 a month, charged each month until you cancel. Cancel in Settings.";
 
 /** Shown under Stripe's pay button on every plan checkout (owner item 3). */
 export const CHECKOUT_SUBMIT_MESSAGE =

@@ -817,7 +817,7 @@ export const COUNTY_CIVICENGAGE_CONFIGS: readonly CivicEngageBoardConfig[] = [
   board("co_fort_morgan", "www.cityoffortmorgan.com", "City of Fort Morgan", "Fort Morgan, CO", "cofortmorgancivic"),
   board("ct_west_haven", "www.cityofwesthaven.com", "City of West Haven", "West Haven, CT", "ctwesthavencivic"),
   board("fl_alachua", "www.cityofalachua.com", "City of Alachua", "Alachua, FL", "flalachuacivic"),
-  board("fl_crestview", "www.cityofcrestview.org", "City of Crestview", "Crestview, FL", "flcrestviewcivic"),
+  // fl_crestview left CivicPlus for Revize on 2026-12-02; it is read by ./fl-crestview.ts now.
   board("fl_hallandale_beach", "www.hallandalebeachfl.gov", "City of Hallandale Beach", "Hallandale Beach, FL", "flhallandalebeachcivic"),
   board("fl_indian_harbour_beach", "www.indianharbourbeach.gov", "City of Indian Harbour Beach", "Indian Harbour Beach, FL", "flindianharbourbeachcivic"),
   board("fl_lake_wales", "www.lakewalesfl.gov", "City of Lake Wales", "Lake Wales, FL", "fllakewalescivic"),

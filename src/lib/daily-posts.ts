@@ -190,7 +190,8 @@ export function fancyPostText(r: ListRow, list: TradeList): string {
     "",
     `This is 1 of ${list.count} open ${t.noun} bids in ${stateName} right now.`,
     "",
-    `✅ No time for the paperwork? We prepare the bid for you: ${BID_PREP_PRICE}.`,
+    // Owner 2026-12-03: a group member read "$199" as the job's budget. Say plainly what it buys.
+    `✅ Bid paperwork done for you: ${BID_PREP_PRICE}. You set your own price for the job.`,
     "",
     `👉 This bid: www.contrax.company/bid/${r.id}`,
     `👉 All ${list.count}: www.contrax.company${listPath(list.state, list.tradeSlug)}`,

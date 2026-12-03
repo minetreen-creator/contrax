@@ -67,7 +67,7 @@ describe("posts from the big lists (owner 2026-12-03)", () => {
     expect(text).toContain("📍 Orangeburg, SC");
     expect(text).toContain("⏰ Bids due Dec 14");
     expect(text).toContain("This is 1 of 134 open construction bids in South Carolina right now.");
-    expect(text).toContain("We prepare the bid for you: $199.");
+    expect(text).toContain("Bid paperwork done for you: $199. You set your own price for the job.");
     expect(text).toContain("👉 This bid: www.contrax.company/bid/2574238");
     expect(text).toContain("👉 All 134: www.contrax.company/contracts-in/south-carolina/construction");
     expect(text).toContain("Not a job listing.");

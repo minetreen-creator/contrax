@@ -37,7 +37,7 @@ export function DailyPosts() {
     <div className="mc-panel mt-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="mc-title !mb-0">Today's posts: copy, then paste into a trade group</h2>
-        <span className="text-xs text-slate-500">One real bid each · new set every weekday</span>
+        <span className="text-xs text-slate-500">One real bid each, from lists with 20 or more · new set every weekday</span>
       </div>
       {failed ? (
         <p className="text-sm text-slate-400">Today's posts could not load. Reload the page to try again.</p>
@@ -46,14 +46,15 @@ export function DailyPosts() {
       ) : data.weekend ? (
         <p className="text-sm text-slate-400">No posts on weekends. A new set is ready Monday.</p>
       ) : data.posts.length === 0 ? (
-        <p className="text-sm text-slate-400">No bid fits the rules today (one clear job, state or local, closing 10 or more days out).</p>
+        <p className="text-sm text-slate-400">No bid fits the rules today (a list with 20 or more bids, one clear job, state or local, closing 10 or more days out).</p>
       ) : (
         <ol className="space-y-3">
           {data.posts.map((p, i) => (
             <li key={p.bidId} className="rounded-lg border border-slate-700/60 bg-slate-900/50 p-3">
               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span>
-                  <span className="font-semibold text-slate-200">{i + 1}. {p.trade.replace("-", " ")} · {p.state}</span> · closes {p.closes} ·{" "}
+                  <span className="font-semibold text-slate-200">{i + 1}. {p.trade.replace("-", " ")} · {p.state}</span>
+                  {p.listCount ? <span className="text-teal-300"> · {p.listCount} bids on this list</span> : null} · closes {p.closes} ·{" "}
                   <a href={`/bid/${p.bidId}`} target="_blank" rel="noreferrer" className="text-teal-300 hover:underline">see the bid</a>
                 </span>
                 <button

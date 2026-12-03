@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isPostingDay, pickDailyPosts, postPlace, postText, postTitle, postTradeOf, DAILY_POST_TRADES, type PostCandidate } from "./daily-posts";
+import { fancyPostText, listPath, pickPostsFromLists, spotlightOk, DAILY_POST_MIN_LIST, type ListRow, type TradeList, isPostingDay, pickDailyPosts, postPlace, postText, postTitle, postTradeOf, DAILY_POST_TRADES, type PostCandidate } from "./daily-posts";
 
 const c = (id: number, title: string, state: string, location: string | null = null, due = "2026-12-15T19:00:00Z"): PostCandidate => ({ id, title, state, location, due_date: due });
 
@@ -51,5 +51,51 @@ describe("today's posts", () => {
     expect(isPostingDay("2026-12-02")).toBe(true);
     expect(isPostingDay("2026-12-05")).toBe(false);
     expect(isPostingDay("2026-12-06")).toBe(false);
+  });
+});
+
+describe("posts from the big lists (owner 2026-12-03)", () => {
+  const now = Date.parse("2026-12-03T12:00:00Z");
+  const row = (id: number, title: string, state: string, due: string, source = "sc_octc", location: string | null = null): ListRow => ({ id, title, state, location, due_date: due, source });
+  const list = (state: string, tradeSlug: string, count: number, rows: ListRow[]): TradeList => ({ state, tradeSlug, count, rows });
+
+  test("the fancy post names the audience, the job, where, when, how many more, Bid Prep and both links", () => {
+    const l = list("SC", "construction", 134, []);
+    const text = fancyPostText(row(2574238, "OCTC - Building K Roof Replacement", "SC", "2026-12-14T19:00:00Z", "sc_octc", "Orangeburg, SC"), l);
+    expect(text.split("\n")[0]).toBe("🏗️ CONSTRUCTION CONTRACTORS · SOUTH CAROLINA");
+    expect(text).toContain('📋 "OCTC - Building K Roof Replacement"');
+    expect(text).toContain("📍 Orangeburg, SC");
+    expect(text).toContain("⏰ Bids due Dec 14");
+    expect(text).toContain("This is 1 of 134 open construction bids in South Carolina right now.");
+    expect(text).toContain("We prepare the bid for you: $199.");
+    expect(text).toContain("👉 This bid: www.contrax.company/bid/2574238");
+    expect(text).toContain("👉 All 134: www.contrax.company/contracts-in/south-carolina/construction");
+    expect(text).toContain("Not a job listing.");
+    expect(text).not.toContain("https://");
+    expect(listPath("NC", "security-guard")).toBe("/contracts-in/north-carolina/security-guard");
+  });
+
+  test("a list with few bids is never posted, however good its bid", () => {
+    const small = list("SC", "security-guard", DAILY_POST_MIN_LIST - 1, [row(1, "Unarmed Security Guard Services for County", "SC", "2026-12-20T19:00:00Z")]);
+    expect(pickPostsFromLists([small], new Set(), now)).toEqual([]);
+  });
+
+  test("biggest lists first, two per state and two per trade at most, and the count rides with the post", () => {
+    const mk = (state: string, trade: string, count: number, base: number) =>
+      list(state, trade, count, [row(base, `County Facility Renovation Project ${base}`, state, "2026-12-18T19:00:00Z"), row(base + 1, `School Addition and Site Work ${base}`, state, "2026-12-22T19:00:00Z")]);
+    const posts = pickPostsFromLists([mk("VA", "construction", 249, 10), mk("GA", "construction", 235, 20), mk("SC", "construction", 134, 30), mk("VA", "hvac", 60, 40), mk("VA", "electrical", 55, 50), mk("SC", "janitorial", 40, 60), mk("NC", "landscaping", 30, 70)], new Set(), now);
+    expect(posts.map((p) => `${p.state}:${p.trade}`)).toEqual(["VA:construction", "GA:construction", "VA:hvac", "SC:janitorial", "NC:landscaping"]);
+    expect(posts[0].listCount).toBe(249);
+    expect(posts.every((p) => (p.listCount ?? 0) >= DAILY_POST_MIN_LIST)).toBe(true);
+  });
+
+  test("the spotlight is the agency's own listing, state or local, closing 10 to 35 days out, and not a rested bid", () => {
+    expect(spotlightOk(row(1, "County Facility Renovation Project", "SC", "2026-12-18T19:00:00Z", "sam_gov"), now)).toBe(false);
+    expect(spotlightOk(row(1, "County Facility Renovation Project", "SC", "2026-12-18T19:00:00Z", "sc_bidnet"), now)).toBe(false);
+    expect(spotlightOk(row(1, "County Facility Renovation Project", "SC", "2026-12-08T19:00:00Z"), now)).toBe(false);
+    expect(spotlightOk(row(1, "County Facility Renovation Project", "SC", "2027-02-18T19:00:00Z"), now)).toBe(false);
+    expect(spotlightOk(row(1, "Roof Replacement Addendum 2", "SC", "2026-12-18T19:00:00Z"), now)).toBe(false);
+    const l = list("SC", "construction", 134, [row(5, "County Facility Renovation Project", "SC", "2026-12-18T19:00:00Z"), row(6, "School Addition and Site Work Package", "SC", "2026-12-22T19:00:00Z")]);
+    expect(pickPostsFromLists([l], new Set([5]), now).map((p) => p.bidId)).toEqual([6]);
   });
 });

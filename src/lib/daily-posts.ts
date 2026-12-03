@@ -56,6 +56,8 @@ export interface DailyPost {
   title: string;
   closes: string;
   text: string;
+  /** Open bids on the state and trade list this post belongs to, when it was picked from one. */
+  listCount?: number;
 }
 
 /** The trade a title belongs to, first match wins; null when none. PURE. */
@@ -128,4 +130,99 @@ export function isPostingDay(day: string): boolean {
   const [y, m, d] = day.split("-").map(Number);
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   return dow >= 1 && dow <= 5;
+}
+
+// ─── Posts from the big lists (owner 2026-12-03) ─────────────────────────────────────────────────
+// "These 5 bids are from low numbers, if i post a bid for security and they want options, they are
+// low numbers. Also, make those posts fancy." A reader who taps a post and wants more now lands in a
+// state and trade that has plenty: each post is the spotlight of a list with at least
+// DAILY_POST_MIN_LIST open bids, says how many, and links to both the bid and the list. The count
+// is the list page's own count (Radar's default matches in the state), so the post and the page agree.
+
+export const DAILY_POST_MIN_LIST = 20;
+export const DAILY_POST_MAX_PER_TRADE = 2;
+/** The state and trade lists looked at each morning: strongest Facebook states, every posting trade. */
+export const DAILY_POST_LIST_STATES = ["SC", "VA", "NC", "GA", "FL", "TX"] as const;
+export const DAILY_POST_LIST_TRADES: readonly { slug: string; audience: string; noun: string; emoji: string }[] = [
+  { slug: "construction", audience: "CONSTRUCTION CONTRACTORS", noun: "construction", emoji: "🏗️" },
+  { slug: "janitorial", audience: "CLEANING COMPANIES", noun: "janitorial", emoji: "🧹" },
+  { slug: "landscaping", audience: "LANDSCAPERS", noun: "landscaping", emoji: "🌳" },
+  { slug: "hvac", audience: "HVAC & PLUMBING COMPANIES", noun: "HVAC and plumbing", emoji: "🔧" },
+  { slug: "electrical", audience: "ELECTRICIANS", noun: "electrical", emoji: "⚡" },
+  { slug: "trucking", audience: "TRUCKING & HAULING COMPANIES", noun: "trucking and hauling", emoji: "🚛" },
+  { slug: "security-guard", audience: "SECURITY COMPANIES", noun: "security guard", emoji: "🛡️" },
+];
+
+export interface ListRow extends PostCandidate {
+  source: string;
+}
+export interface TradeList {
+  state: string;
+  tradeSlug: string;
+  /** Open bids on the list page right now. */
+  count: number;
+  rows: ListRow[];
+}
+
+/** "/contracts-in/south-carolina/construction" for a state code and trade slug. PURE. */
+export function listPath(state: string, tradeSlug: string): string {
+  return `/contracts-in/${(STATE_NAMES[state] ?? state).toLowerCase().replace(/\s+/g, "-")}/${tradeSlug}`;
+}
+
+/** A row fit to spotlight: state or local, the agency's own listing, one clear job, closing 10 to 35 days out. PURE. */
+export function spotlightOk(r: ListRow, now: number): boolean {
+  if (/^sam|bidnet/i.test(r.source)) return false;
+  const days = (new Date(r.due_date).getTime() - now) / 86_400_000;
+  if (!(days >= DAILY_POST_MIN_DAYS && days <= DAILY_POST_MAX_DAYS)) return false;
+  if (new RegExp(DAILY_POST_NOT, "i").test(r.title)) return false;
+  const t = postTitle(r.title);
+  return t.length >= 18 && t.length <= 80;
+}
+
+/** The fancy post: who it is for, the job, where and when, how many more, Bid Prep, both links. PURE. */
+export function fancyPostText(r: ListRow, list: TradeList): string {
+  const t = DAILY_POST_LIST_TRADES.find((x) => x.slug === list.tradeSlug) ?? DAILY_POST_LIST_TRADES[0];
+  const stateName = STATE_NAMES[list.state] ?? list.state;
+  return [
+    `${t.emoji} ${t.audience} · ${stateName.toUpperCase()}`,
+    "",
+    `📋 "${postTitle(r.title)}"`,
+    `📍 ${postPlace(r.location, list.state)}`,
+    `⏰ Bids due ${postCloses(r.due_date)}`,
+    "",
+    `This is 1 of ${list.count} open ${t.noun} bids in ${stateName} right now.`,
+    "",
+    `✅ No time for the paperwork? We prepare the bid for you: ${BID_PREP_PRICE}.`,
+    "",
+    `👉 This bid: www.contrax.company/bid/${r.id}`,
+    `👉 All ${list.count}: www.contrax.company${listPath(list.state, list.tradeSlug)}`,
+    "",
+    "A government contract for a business to bid on. Not a job listing.",
+  ].join("\n");
+}
+
+/**
+ * Today's posts from the lists: biggest lists first, at most two per state and two per trade, one
+ * spotlight each (soonest closing that is fit to post and was not picked in the last two weeks).
+ * A list under DAILY_POST_MIN_LIST is never used. PURE.
+ */
+export function pickPostsFromLists(lists: readonly TradeList[], rested: ReadonlySet<number>, now: number, count: number = DAILY_POST_COUNT): DailyPost[] {
+  const out: DailyPost[] = [];
+  const perState = new Map<string, number>();
+  const perTrade = new Map<string, number>();
+  const used = new Set<number>();
+  const ranked = lists.filter((l) => l.count >= DAILY_POST_MIN_LIST).sort((a, b) => b.count - a.count || a.state.localeCompare(b.state) || a.tradeSlug.localeCompare(b.tradeSlug));
+  for (const l of ranked) {
+    if (out.length >= count) break;
+    if ((perState.get(l.state) ?? 0) >= DAILY_POST_MAX_PER_STATE || (perTrade.get(l.tradeSlug) ?? 0) >= DAILY_POST_MAX_PER_TRADE) continue;
+    const r = [...l.rows]
+      .sort((a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime() || a.id - b.id)
+      .find((x) => !rested.has(x.id) && !used.has(x.id) && spotlightOk(x, now));
+    if (!r) continue;
+    used.add(r.id);
+    perState.set(l.state, (perState.get(l.state) ?? 0) + 1);
+    perTrade.set(l.tradeSlug, (perTrade.get(l.tradeSlug) ?? 0) + 1);
+    out.push({ bidId: r.id, trade: l.tradeSlug, state: l.state, title: postTitle(r.title), closes: postCloses(r.due_date), text: fancyPostText(r, l), listCount: l.count });
+  }
+  return out;
 }

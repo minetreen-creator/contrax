@@ -143,6 +143,7 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "md_stadium_authority_bonfire", slug: "maryland-stadium-authority", name: "Maryland Stadium Authority" },
   { source: "co_boulder_county_bonfire", slug: "boulder-county-co", name: "Boulder County, Colorado" },
   { source: "oh_akron_bonfire", slug: "city-of-akron-oh", name: "City of Akron, Ohio" },
+  { source: "oh_cleveland", slug: "city-of-cleveland-oh", name: "City of Cleveland, Ohio" },
   { source: "oh_cincinnati_bonfire", slug: "city-of-cincinnati-oh", name: "City of Cincinnati, Ohio" },
   { source: "oh_westerville_bonfire", slug: "city-of-westerville-oh", name: "City of Westerville, Ohio" },
   { source: "tx_galveston_county_bonfire", slug: "galveston-county-tx", name: "Galveston County, Texas" },

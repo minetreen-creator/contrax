@@ -1291,6 +1291,7 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   md_stadium_authority_bonfire: "MD",
   co_boulder_county_bonfire: "CO",
   oh_akron_bonfire: "OH",
+  oh_cleveland: "OH", // City of Cleveland invitations to bid (owner 2026-12-03)
   oh_cincinnati_bonfire: "OH",
   oh_westerville_bonfire: "OH",
   tx_galveston_county_bonfire: "TX",

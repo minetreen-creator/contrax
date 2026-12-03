@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL, blockedUserAgent } from "./blocked-user-agents";
+import { BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL, blockedUserAgent, isLegacyEdgeScanner } from "./blocked-user-agents";
 import { BOT_EXCLUSION_SQL } from "./bot-exclusion";
 import { automationMarker } from "./scraper-watch";
 
@@ -104,5 +104,15 @@ describe("stale desktop browser scraper (owner 2026-11-05)", () => {
     expect(BLOCKED_USER_AGENT_SQL).toContain("Chrome/1(1[89]|2[01])\\.0\\.0\\.0 Safari/537\\.36( Edg/1(1[89]|2[01])\\.0\\.0\\.0)?$");
     expect(BLOCKED_USER_AGENT_SQL).toContain("Gecko/20100101 Firefox/12[01]\\.0$");
     expect(BOT_EXCLUSION_SQL).toContain(BLOCKED_USER_AGENT_SQL);
+  });
+});
+
+describe("Edge 12 email link scanner (owner 2026-12-03)", () => {
+  test("is left out of visitor counts by its browser string, and is not a blocked signature", () => {
+    const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.6422.60 Safari/537.36 Edge/12.246";
+    expect(isLegacyEdgeScanner(ua)).toBe(true);
+    expect(isLegacyEdgeScanner(ua.replace("Edge/12.246", "Edg/141.0.0.0"))).toBe(false);
+    expect(BOT_EXCLUSION_SQL).toContain("LIKE '%Safari/537.36 Edge/12.%'");
+    expect(blockedUserAgent(ua)).toBeNull();
   });
 });

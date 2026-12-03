@@ -68,4 +68,15 @@ export const HIDDEN_AD_CLICK_SQL = `(COALESCE(user_agent,'') LIKE '%Android 10; 
  * no purchase. They made "email visitors look at pricing and never buy" look true. Real clicks keep
  * the word "outreach" and still count.
  */
-export const EMAIL_SCANNER_SQL = `(COALESCE(medium,'') = 'bhgefbdu')`;
+export const EMAIL_SCANNER_SQL = `(COALESCE(medium,'') = 'bhgefbdu' OR COALESCE(user_agent,'') LIKE '%Safari/537.36 Edge/12.%')`;
+
+/**
+ * A second scanner (owner 2026-12-03, "yes"): minutes after a Bid Prep email batch, a Google Cloud
+ * address in Council Bluffs, IA opened one bid link with "Chrome/125 ... Edge/12.246" in its browser
+ * string. Edge 12 is the 2015 browser, whose own string named Chrome 42; no browser sends Edge/12
+ * today, with any Chrome number. Counted as a scanner, never blocked: blocking a mail filter can get
+ * the email itself flagged. PURE.
+ */
+export function isLegacyEdgeScanner(userAgent: string | null | undefined): boolean {
+  return /Safari\/537\.36 Edge\/12\./.test(String(userAgent ?? ""));
+}

@@ -26,7 +26,7 @@ export const PLAN_COPY = {
     description: "The new bids in your trade and states, in your inbox each morning, the day they post.",
     features: [
       "Everything in Basic",
-      "Open the official notice and bid documents for every bid",
+      "Open the official notice for every bid, with the documents it gives",
       "New bids the day they post",
       "A 6 AM email of new bids in your trade and states",
       "Bid matches for every state and trade you work in",

@@ -33,3 +33,36 @@ describe("resuming a started checkout", () => {
     expect(bar).toContain('redirectToCheckout("starter")');
   });
 });
+
+describe("back to the list after paying (owner 2026-12-03)", () => {
+  const mem = () => {
+    const m = new Map<string, string>();
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  };
+  test("a list page is remembered for six hours and then forgotten", async () => {
+    const { rememberListPage, checkoutListToOpen, clearCheckoutList } = await import("./checkout-resume");
+    const s = mem();
+    rememberListPage("/contracts-in/california/construction", 1_000, s);
+    expect(checkoutListToOpen(1_000 + 60_000, s)).toBe("/contracts-in/california/construction");
+    expect(checkoutListToOpen(1_000 + 7 * 3_600_000, s)).toBeNull();
+    clearCheckoutList(s);
+    expect(checkoutListToOpen(2_000, s)).toBeNull();
+  });
+  test("only our own list pages are stored or opened", async () => {
+    const { rememberListPage, checkoutListToOpen } = await import("./checkout-resume");
+    const s = mem();
+    for (const bad of ["https://evil.example/contracts-in/x", "//evil.example", "/contracts-in/../admin", "/upgrade", "/contracts-in/texas/hvac?next=//x"]) {
+      rememberListPage(bad, 1_000, s);
+      expect(checkoutListToOpen(1_500, s)).toBeNull();
+    }
+    s.setItem("contrax.checkoutList", JSON.stringify({ path: "https://evil.example", at: 1_000 }));
+    expect(checkoutListToOpen(1_500, s)).toBeNull();
+    rememberListPage("/contracts-in/south-carolina", 1_000, s);
+    expect(checkoutListToOpen(1_500, s)).toBe("/contracts-in/south-carolina");
+  });
+  test("the paid page prefers the bid, then the list, then the dashboard", () => {
+    const page = require("node:fs").readFileSync(new URL("../routes/post-checkout.tsx", import.meta.url), "utf8") as string;
+    expect(page.indexOf("if (bidToOpen)")).toBeLessThan(page.indexOf("checkoutListToOpen()"));
+    expect(page.indexOf("checkoutListToOpen()")).toBeLessThan(page.indexOf("navigate({ to: getRedirectTarget(result.plan) })"));
+  });
+});

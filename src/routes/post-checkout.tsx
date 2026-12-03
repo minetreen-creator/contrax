@@ -17,7 +17,7 @@ import type Stripe from "stripe";
 import { setCookie } from "@tanstack/react-start/server";
 import { useEffect, useState, useCallback } from "react";
 import { hashPassword } from "~/lib/password";
-import { checkoutBidToOpen, clearCheckoutBid, clearCheckoutStarted } from "~/lib/checkout-resume";
+import { checkoutBidToOpen, clearCheckoutBid, clearCheckoutStarted, checkoutListToOpen, clearCheckoutList } from "~/lib/checkout-resume";
 import { REPORT_DELIVERY, REPORT_PRICE } from "~/lib/pipeline-report";
 import { trackEvent } from "~/lib/track";
 import { PASS_CONTINUE_BUTTON, PASS_CONTINUE_OFFER_BODY, PASS_CONTINUE_OFFER_HEAD } from "~/lib/starter-pass";
@@ -395,6 +395,13 @@ function PostCheckoutPage() {
           if (bidToOpen) {
             clearCheckoutBid();
             navigate({ to: "/bid/$bidId", params: { bidId: String(bidToOpen) }, search: { source: "checkout" } as never });
+            return;
+          }
+          // Came from a state or trade list? Go back to it, unlocked (owner 2026-12-03).
+          const listToOpen = checkoutListToOpen();
+          if (listToOpen) {
+            clearCheckoutList();
+            window.location.assign(`${listToOpen}?source=checkout`);
             return;
           }
           navigate({ to: getRedirectTarget(result.plan) });

@@ -142,15 +142,13 @@ export function isPostingDay(day: string): boolean {
 export const DAILY_POST_MIN_LIST = 20;
 export const DAILY_POST_MAX_PER_TRADE = 3;
 /** The state and trade lists looked at each morning: strongest Facebook states, every posting trade. */
-export const DAILY_POST_LIST_STATES = ["SC", "VA", "NC", "GA", "FL", "TX"] as const;
+// Five states by four trades is twenty list scans, about ten seconds; forty-two took twenty.
+export const DAILY_POST_LIST_STATES = ["SC", "VA", "NC", "GA", "TX"] as const;
 export const DAILY_POST_LIST_TRADES: readonly { slug: string; audience: string; noun: string; emoji: string }[] = [
   { slug: "construction", audience: "CONSTRUCTION CONTRACTORS", noun: "construction", emoji: "🏗️" },
   { slug: "janitorial", audience: "CLEANING COMPANIES", noun: "janitorial", emoji: "🧹" },
   { slug: "landscaping", audience: "LANDSCAPERS", noun: "landscaping", emoji: "🌳" },
   { slug: "hvac", audience: "HVAC & PLUMBING COMPANIES", noun: "HVAC and plumbing", emoji: "🔧" },
-  { slug: "electrical", audience: "ELECTRICIANS", noun: "electrical", emoji: "⚡" },
-  { slug: "trucking", audience: "TRUCKING & HAULING COMPANIES", noun: "trucking and hauling", emoji: "🚛" },
-  { slug: "security-guard", audience: "SECURITY COMPANIES", noun: "security guard", emoji: "🛡️" },
 ];
 
 export interface ListRow extends PostCandidate {

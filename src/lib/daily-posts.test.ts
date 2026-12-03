@@ -83,9 +83,9 @@ describe("posts from the big lists (owner 2026-12-03)", () => {
   test("each priority state gets its biggest list first, South Carolina leading; then the biggest lists left", () => {
     const mk = (state: string, trade: string, count: number, base: number) =>
       list(state, trade, count, [row(base, `County Facility Renovation Project ${base}`, state, "2026-12-18T19:00:00Z"), row(base + 1, `School Addition and Site Work ${base}`, state, "2026-12-22T19:00:00Z")]);
-    const lists = [mk("TX", "construction", 349, 10), mk("VA", "construction", 229, 20), mk("SC", "construction", 122, 30), mk("TX", "hvac", 60, 40), mk("VA", "landscaping", 36, 50), mk("GA", "hvac", 30, 60), mk("NC", "construction", 80, 70), mk("SC", "hvac", 15, 80)];
+    const lists = [mk("FL", "construction", 117, 80), mk("TX", "construction", 349, 10), mk("VA", "construction", 229, 20), mk("SC", "construction", 122, 30), mk("TX", "hvac", 60, 40), mk("VA", "landscaping", 36, 50), mk("GA", "hvac", 30, 60), mk("NC", "construction", 80, 70), mk("SC", "hvac", 15, 80)];
     const posts = pickPostsFromLists(lists, new Set(), now);
-    expect(posts.map((p) => `${p.state}:${p.trade}`)).toEqual(["SC:construction", "VA:construction", "NC:construction", "GA:hvac", "TX:hvac"]);
+    expect(posts.map((p) => `${p.state}:${p.trade}`)).toEqual(["SC:construction", "VA:construction", "NC:construction", "FL:construction", "GA:hvac", "TX:hvac"]);
     expect(posts[0].listCount).toBe(122);
     expect(posts.every((p) => (p.listCount ?? 0) >= DAILY_POST_MIN_LIST)).toBe(true);
     // Texas construction lost its place to the three-per-trade cap; South Carolina's thin HVAC list is never used.

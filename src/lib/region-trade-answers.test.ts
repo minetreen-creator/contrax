@@ -19,11 +19,17 @@ describe("regionTradeAnswers (owner 2026-12-04)", () => {
   });
   test("names the soonest deadline and real buyers, never a bid service", () => {
     const all = regionTradeAnswers(base);
-    expect(all[1].a).toBe('The soonest deadline is Dec 9: "Custodial services for City Hall" from City of Dayton.');
-    expect(all[2].a).toBe("Agencies with open janitorial bids in Ohio include City of Dayton and Franklin County.");
+    expect(all[1].q).toBe("What is an example of a janitorial bid open in Ohio?");
+    expect(all[1].a).toBe('"Custodial services for City Hall" from City of Dayton, due Dec 9, is one of the 23 open now.');
+    expect(JSON.stringify(all)).not.toMatch(/soonest/i);
+    expect(all[2].a).toBe("Buyers with open janitorial bids in Ohio include City of Dayton and Franklin County.");
     expect(JSON.stringify(all)).not.toMatch(/bidnet/i);
     const viaService = regionTradeAnswers({ ...base, soonest: { title: "Mowing", agency: "Ohio Purchasing Group (BidNet Direct)", due: "Dec 9" } });
-    expect(viaService[1].a).toBe('The soonest deadline is Dec 9: "Mowing".');
+    expect(viaService[1].a).toBe('"Mowing", due Dec 9, is one of the 23 open now.');
+    // A free visitor sees the kind of buyer, not its name; mid-sentence it starts with a small letter.
+    const masked = regionTradeAnswers({ ...base, soonest: { title: "Mowing", agency: "An Ohio county government", due: "Dec 9" }, agencies: ["An Ohio county government", "An Ohio city or town"] });
+    expect(masked[1].a).toBe('"Mowing" from an Ohio county government, due Dec 9, is one of the 23 open now.');
+    expect(masked[2].a).toBe("Buyers with open janitorial bids in Ohio include an Ohio county government and an Ohio city or town.");
   });
   test("one bid reads in the singular; a single buyer gets no buyers question", () => {
     const one = regionTradeAnswers({ ...base, count: 1, agencies: ["City of Dayton"] });

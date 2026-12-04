@@ -52,6 +52,7 @@ async function handler({ request }: { request: Request }) {
     // The same matches each state and trade page lists, so a post's "1 of N" is the page's N.
     const { sql: sqlFn } = await import("~/db");
     const { stateRadarMatches } = await import("~/lib/radar-candidates");
+    const { filterBidsToState, mapSeoBid } = await import("~/lib/seo-landing");
     const combos = DAILY_POST_LIST_STATES.flatMap((state) => DAILY_POST_LIST_TRADES.map((t) => ({ state, slug: t.slug })));
     // All at once: in batches of seven the 42 scans took 29 seconds, too long for one request.
     const scanned = await Promise.all(
@@ -60,7 +61,11 @@ async function handler({ request }: { request: Request }) {
         if (!trade) return null;
         const split = await stateRadarMatches(sqlFn, { trade: trade.radarTerm, state: c.state }).catch(() => null);
         if (!split) return null;
-        const rows = (split.local as Record<string, unknown>[]).map((r) => ({ id: Number(r.id), title: String(r.title ?? ""), state: c.state, location: r.location ? String(r.location) : null, due_date: String(r.due_date ?? ""), source: "" }));
+        // The list page shows a job posted on two boards once (seo-landing.tsx filterBidsToState), and
+        // its count is that list's length. The post must say the same number (owner rule; on
+        // 2026-12-04 Ohio construction read 97 here and 86 on the page).
+        const shown = new Set(filterBidsToState((split.local as Record<string, unknown>[]).map((r) => mapSeoBid(r)), c.state).map((b) => b.id));
+        const rows = (split.local as Record<string, unknown>[]).filter((r) => shown.has(Number(r.id))).map((r) => ({ id: Number(r.id), title: String(r.title ?? ""), state: c.state, location: r.location ? String(r.location) : null, due_date: String(r.due_date ?? ""), source: "" }));
         return { state: c.state, tradeSlug: c.slug, count: rows.length, rows } as TradeList;
       }),
     );

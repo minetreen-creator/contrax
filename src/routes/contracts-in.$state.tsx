@@ -1,6 +1,7 @@
 import { rememberListPage } from "~/lib/checkout-resume";
 import { useEffect } from "react";
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
+import { PlannedBids } from "~/components/PlannedBids";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   AllRegionLinks,
@@ -56,6 +57,8 @@ function ContractsInState() {
     >
       <RegionView data={data} />
       {/* Owner 2026-11-18 ("yes"): most Facebook visitors land here, not on the homepage. */}
+      {/* Owner 2026-12-04: bids agencies have announced but not opened yet (members). */}
+      {data.code && <PlannedBids stateCode={data.code} stateName={name} />}
       <PrivateBidsBlock variant="page" stateCode={data.code} />
       {/* Owner 2026-11-17: a plain list of every open bid in the state, so each bid page is linked from here. */}
       {openBidsHrefForState(data.name) && (

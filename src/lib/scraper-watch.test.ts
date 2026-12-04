@@ -73,3 +73,15 @@ describe("the Edge 12 email link scanner", () => {
     expect(keys({})).toEqual([]);
   });
 });
+
+describe("one-page Linux desktop Chrome crawler (owner 2026-12-04)", () => {
+  const LINUX = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+  test("one page and gone is labeled a likely crawler; a second page or a sign-in clears it", () => {
+    const one = scraperSignals({ ...base, userAgent: LINUX, hitTimesHour: [0] });
+    expect(one.map((s) => s.key)).toEqual(["crawler"]);
+    expect(isLikelyScraper(one)).toBe(true);
+    expect(scraperSignals({ ...base, userAgent: LINUX, hitTimesHour: [0, 90_000] })).toEqual([]);
+    expect(scraperSignals({ ...base, userAgent: LINUX, hitTimesHour: [0], signedIn: true })).toEqual([]);
+    expect(scraperSignals({ ...base, hitTimesHour: [0] })).toEqual([]);
+  });
+});

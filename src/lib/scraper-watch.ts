@@ -8,7 +8,7 @@
  * page_views / visitors / radar_search_log row; nothing is guessed. Signals
  * flag, they never block: a flagged visitor still gets the site.
  */
-import { blockedUserAgent, isLegacyEdgeScanner } from "./blocked-user-agents";
+import { blockedUserAgent, isLegacyEdgeScanner, isLinuxDesktopChrome } from "./blocked-user-agents";
 import { emailLinkSweep } from "./visitor-intel";
 
 export interface TrailInput {
@@ -27,7 +27,7 @@ export interface TrailInput {
 }
 
 export interface ScraperSignal {
-  key: "abroad" | "automation" | "fast" | "bid-sweep" | "search-burst" | "ip-fanout" | "email-scanner";
+  key: "abroad" | "automation" | "fast" | "bid-sweep" | "search-burst" | "ip-fanout" | "email-scanner" | "crawler";
   label: string;
 }
 
@@ -91,6 +91,8 @@ export function scraperSignals(t: TrailInput): ScraperSignal[] {
   if (marker) out.push({ key: "automation", label: `Automated browser (${marker})` });
   if (isLegacyEdgeScanner(t.userAgent)) out.push({ key: "email-scanner", label: "Email link scanner: its browser string says Edge 12, a 2015 browser nobody runs, the way mail security checks the links in an outreach email" });
   if (t.signedIn) return out;
+  // Owner 2026-12-04: the one-page Linux desktop Chrome crawler (see blocked-user-agents.ts).
+  if (isLinuxDesktopChrome(t.userAgent) && t.hitTimesHour.length <= 1) out.push({ key: "crawler", label: "Likely a crawler: desktop Chrome on Linux, one page and gone, the pattern of a tool that changes address every visit" });
   const country = String(t.country ?? "").trim().toUpperCase();
   if (country && !US_COUNTRY_CODES.has(country)) out.push({ key: "abroad", label: `Outside the US (${country}) on a US-only bid tool` });
   const gap = medianGapSeconds(t.hitTimesHour);
@@ -114,7 +116,7 @@ export function scraperSignals(t: TrailInput): ScraperSignal[] {
 
 /** Likely bot: an automated browser alone, or any two other signals. */
 export function isLikelyScraper(signals: ScraperSignal[]): boolean {
-  return signals.some((s) => s.key === "automation" || s.key === "email-scanner") || signals.length >= 2;
+  return signals.some((s) => s.key === "automation" || s.key === "email-scanner" || s.key === "crawler") || signals.length >= 2;
 }
 
 export interface TrackedVisitor {

@@ -80,3 +80,19 @@ export const EMAIL_SCANNER_SQL = `(COALESCE(medium,'') = 'bhgefbdu' OR COALESCE(
 export function isLegacyEdgeScanner(userAgent: string | null | undefined): boolean {
   return /Safari\/537\.36 Edge\/12\./.test(String(userAgent ?? ""));
 }
+
+/**
+ * One-page "from Google" crawler (owner 2026-12-04, "yes"). A read-only check (7 days): 15 visits on
+ * desktop Chrome for Linux, from 15 different addresses in 3 regions, each exactly one page (13 of
+ * them a single bid page), 14 naming Google as where they came from, none signed in, 1 to 4 a day.
+ * Each was counted as a person. Counted out, never blocked: the addresses change every visit, and if
+ * it is a search engine's own checker a block could hurt the listings. The Chrome number is left
+ * open because it moves every month. A real Linux visitor's later pages have our own site as the
+ * referrer, so they still count. PURE.
+ */
+export function isLinuxDesktopChrome(userAgent: string | null | undefined): boolean {
+  return /^Mozilla\/5\.0 \(X11; Linux x86_64\) AppleWebKit\/537\.36 \(KHTML, like Gecko\) Chrome\/\d+\.0\.0\.0 Safari\/537\.36$/.test(String(userAgent ?? ""));
+}
+
+/** The same visits as a SQL predicate on `user_agent` and `referrer` (for BOT_EXCLUSION_SQL). */
+export const LINUX_SEARCH_CRAWLER_SQL = `(COALESCE(user_agent,'') ~ '^Mozilla/5\\.0 \\(X11; Linux x86_64\\) AppleWebKit/537\\.36 \\(KHTML, like Gecko\\) Chrome/[0-9]+\\.0\\.0\\.0 Safari/537\\.36$' AND COALESCE(referrer,'') ~* '^https?://([a-z0-9-]+\\.)*google\\.[a-z.]+(/|$)')`;

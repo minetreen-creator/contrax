@@ -228,6 +228,27 @@ const shortDue = (due: string | Date): string =>
   new Date(due).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
 
 /**
+ * A hand-picked Bid Prep offer (owner 2026-12-04: "yes" to one email per paying member naming one
+ * open bid in their trade and state). Same promise wording as the bid page; sent by
+ * src/jobs/prep-offer-picks.ts and counted against the same once-every-MEMBER_PREP_OFFER_DAYS rule.
+ */
+export function memberPrepPick(a: { title: string; due: string | Date; bidId: number }): { subject: string; text: string } {
+  const title = a.title.trim().slice(0, 120);
+  return {
+    subject: "I can do the paperwork on this one for you",
+    text: [
+      "Hi, it's Nathaniel from Contrax.",
+      `This bid is open in your area right now: "${title}", due ${shortDue(a.due)}.`,
+      `If you want to go after it, I'll prepare the bid paperwork for you for a flat ${BID_PREP_PRICE}. You set your own price for the job and send it in. ${BID_PREP_NO_PROMISE} If we miss the deadline after you have sent your details, you get the ${BID_PREP_PRICE} back.`,
+      `The bid and the button are here: https://www.contrax.company/bid/${a.bidId}?utm_source=email&utm_medium=member&utm_campaign=member_prep_pick#bid-prep`,
+      "Or just reply to this email and I'll get started.",
+      "Nathaniel Minetree\nFounder, Contrax",
+      'Reply "stop" and we will not send these again.',
+    ].join("\n\n"),
+  };
+}
+
+/**
  * The email a paying member gets when they open the official notice of a bid we can prepare
  * (state or local, at least BID_PREP_MIN_DAYS left). It names the bid they were just looking at.
  */

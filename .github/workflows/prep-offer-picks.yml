@@ -1,0 +1,49 @@
+name: Prep Offer Picks
+
+# Owner 2026-12-04: one Bid Prep email per paying member, naming one open bid in their trade and
+# state (src/jobs/prep-offer-picks.ts). Run by hand. Leave "send" unticked for a dry run. The log
+# is public and prints counts only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      picks:
+        description: "industry:STATE:bidId, comma-separated"
+        type: string
+        required: true
+      send:
+        description: "Actually send (unticked = dry run)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: prep-offer-picks
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  picks:
+    name: Prep offer picks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      SEND: ${{ inputs.send && 'true' || 'false' }}
+      PICKS: ${{ inputs.picks }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Prep offer picks
+        run: bun run prep-offer-picks

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { notAFit, BID_PREP_PRICE, memberPrepOffer, PREP_OUTREACH_MIN_DAYS, BID_PREP_MIN_DAYS, PREP_OUTREACH_TRADES, prepOutreachBody, prepOutreachSubject } from "./bid-prep";
+import { notAFit, BID_PREP_PRICE, memberPrepOffer, memberPrepPick, PREP_OUTREACH_MIN_DAYS, BID_PREP_MIN_DAYS, PREP_OUTREACH_TRADES, prepOutreachBody, prepOutreachSubject } from "./bid-prep";
 import { outreachEmail } from "./outreach";
 
 describe("Bid Prep offers sent to people (owner 2026-12-01)", () => {
@@ -72,5 +72,17 @@ describe("a state-and-trade page sends its main button to its own bids (owner 20
     const lib = readFileSync("src/lib/seo-landing.tsx", "utf8");
     expect(lib).toContain("href={props.listCta?.href ?? props.radarHref}");
     expect(lib).toContain('<section id={REGION_BIDS_ANCHOR}');
+  });
+});
+
+describe("memberPrepPick (owner 2026-12-04)", () => {
+  test("names the bid, the price and the refund promise as the bid page words it", () => {
+    const m = memberPrepPick({ title: "Courthouse Mowing", due: "2026-12-15T22:00:00Z", bidId: 7 });
+    expect(m.subject).toBe("I can do the paperwork on this one for you");
+    expect(m.text).toContain('"Courthouse Mowing", due December 15');
+    expect(m.text).toContain(BID_PREP_PRICE);
+    expect(m.text).toContain("after you have sent your details");
+    expect(m.text).toContain("www.contrax.company/bid/7");
+    expect(m.text).not.toContain("BidNet");
   });
 });

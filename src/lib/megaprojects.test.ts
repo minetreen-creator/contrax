@@ -147,6 +147,15 @@ describe("lockMegaproject (owner 2026-12-04: the contractor and the sign-up link
       expect(text.includes(p.generalContractor.name)).toBe(false);
     }
   });
+  test("a summary sentence that names the contractor is dropped whole, partners included", () => {
+    const casino = MEGAPROJECTS.find((p) => p.slug === "live-casino-hotel-petersburg-va")!;
+    const l = lockMegaproject(casino);
+    expect(l.summary).not.toContain("the general contractor");
+    expect(l.summary).not.toContain("Davis Brothers");
+    expect(l.summary.length).toBeGreaterThan(40);
+    expect(l.summary).not.toContain("are building it");
+    expect(l.summary).toContain("Local Contractor & Vendor Fair");
+  });
   test("a project with no announced contractor stays honest about it", () => {
     const none = MEGAPROJECTS.find((p) => !p.generalContractor)!;
     expect(lockMegaproject(none).contractorNamed).toBe(false);

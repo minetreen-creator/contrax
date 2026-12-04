@@ -91,9 +91,14 @@ export function lockMegaproject(p: Megaproject): Megaproject {
     if (!t || !name) return t;
     return t.split(name).join("the general contractor");
   };
+  // In the summary a sentence that names the contractor usually names its partners too ("AnderCorp
+  // and Davis Brothers are building it"), so the whole sentence goes, not only the one name.
+  const summary = name
+    ? p.summary.split(/(?<=[.!?])\s+(?=[A-Z0-9"])/).filter((sentence) => !sentence.includes(name)).join(" ").trim()
+    : p.summary;
   return {
     ...p,
-    summary: hide(p.summary) ?? p.summary,
+    summary: summary || `${p.company}'s ${p.project.toLowerCase()} in ${p.city}, ${p.state}.`,
     status: hide(p.status) ?? p.status,
     amountNote: hide(p.amountNote),
     jobsNote: hide(p.jobsNote),

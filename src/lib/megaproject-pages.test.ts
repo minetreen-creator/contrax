@@ -4,7 +4,7 @@ import { STATE_CODE_TO_NAME } from "./location-state";
 import { megaStateFromSlug, megaStateHref, megaprojectDescription, megaprojectHref, megaprojectTitle, type Megaproject } from "./megaprojects";
 
 // Owner 2026-11-08: every megaproject and state gets a server-rendered, indexable page.
-const all = JSON.parse(readFileSync(new URL("../../public/data/megaprojects.json", import.meta.url), "utf8")) as Megaproject[];
+const all = JSON.parse(readFileSync(new URL("../data/megaprojects.json", import.meta.url), "utf8")) as Megaproject[];
 
 describe("megaproject pages", () => {
   test("project URL and title read like the search", () => {

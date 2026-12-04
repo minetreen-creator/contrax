@@ -32,6 +32,12 @@ export interface Megaproject {
   supplierUrl: { label: string; url: string } | null;
   source: { name: string; url: string };
   checked: string;
+  /** Set on the copy a free visitor gets (lockMegaproject): who is building it and where to sign up are for members. */
+  accessLocked?: boolean;
+  /** On a locked copy: whether the source names a general contractor. */
+  contractorNamed?: boolean;
+  /** On a locked copy: whether there is a supplier or subcontractor sign-up link. */
+  signupLinked?: boolean;
 }
 
 export const MEGA_SECTORS: Record<MegaSector, { label: string; icon: string }> = {
@@ -63,12 +69,41 @@ export const LOCAL_WORK = [
 ];
 
 /**
- * The list itself lives in public/data/megaprojects.json (served as
- * /data/megaprojects.json and loaded by the page): kept out of the server
- * bundle, which has a hard 12 MB ceiling. Edit that file to add a project;
- * megaprojects.test.ts checks every entry.
+ * The list itself lives in src/data/megaprojects.json and is read on the server only
+ * (megaprojects-pages.ts). Edit that file to add a project; megaprojects.test.ts checks every entry.
+ * It is no longer a public file (owner 2026-12-04, "yes"): the general contractor and the sign-up
+ * link are what a member pays for, so they must not be downloadable by everyone.
  */
-export const MEGAPROJECTS_URL = "/data/megaprojects.json";
+
+/** Where a free visitor goes to get the member view. */
+export const MEGA_UNLOCK_HREF = "/upgrade?plan=starter&from=megaprojects";
+export const MEGA_LOCKED_LINE = "Who is building it and where to sign up as a subcontractor or supplier: for Contrax Starter members.";
+
+/**
+ * The copy a visitor without a paid plan gets (owner 2026-12-04: the project, the money and the
+ * place stay public; the general contractor and the sign-up link are the paid part). The
+ * contractor's name is also taken out of the summary and status, where some entries repeat it.
+ * The news source stays: these facts come from public reporting and the page says so. PURE.
+ */
+export function lockMegaproject(p: Megaproject): Megaproject {
+  const name = p.generalContractor?.name?.trim() ?? "";
+  const hide = (t: string | null): string | null => {
+    if (!t || !name) return t;
+    return t.split(name).join("the general contractor");
+  };
+  return {
+    ...p,
+    summary: hide(p.summary) ?? p.summary,
+    status: hide(p.status) ?? p.status,
+    amountNote: hide(p.amountNote),
+    jobsNote: hide(p.jobsNote),
+    generalContractor: null,
+    supplierUrl: null,
+    accessLocked: true,
+    contractorNamed: !!p.generalContractor,
+    signupLinked: !!p.supplierUrl,
+  };
+}
 
 /** $1.5 billion, $600 million, $225 million. */
 export function megaMoney(n: number | null): string | null {

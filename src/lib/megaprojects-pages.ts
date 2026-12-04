@@ -5,14 +5,33 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { STATE_CODE_TO_NAME } from "~/lib/location-state";
-import { megaStateFromSlug, megaprojectsIn, sortMegaprojects, type Megaproject } from "~/lib/megaprojects";
+import { lockMegaproject, megaStateFromSlug, megaprojectsIn, sortMegaprojects, type Megaproject } from "~/lib/megaprojects";
 
 async function allMegaprojects(): Promise<Megaproject[]> {
-  const mod = await import("../../public/data/megaprojects.json");
+  const mod = await import("../data/megaprojects.json");
   return sortMegaprojects((mod.default ?? mod) as unknown as Megaproject[]);
 }
 
-export const getMegaprojectList = createServerFn({ method: "GET" }).handler(async (): Promise<Megaproject[]> => allMegaprojects());
+/**
+ * Whether this visitor has a paid plan (the same rule as a bid's official notice). Fails closed:
+ * on any lookup error the visitor gets the locked copy, never the member one.
+ */
+async function viewerIsMember(): Promise<boolean> {
+  try {
+    const { getCurrentUser } = await import("~/lib/auth");
+    const { hasPaidBidAccess } = await import("~/lib/head-start.server");
+    return await hasPaidBidAccess(await getCurrentUser());
+  } catch {
+    return false;
+  }
+}
+
+/** The list as this visitor may see it: whole for a member, locked for everyone else (owner 2026-12-04). */
+async function forViewer(list: Megaproject[]): Promise<Megaproject[]> {
+  return (await viewerIsMember()) ? list : list.map(lockMegaproject);
+}
+
+export const getMegaprojectList = createServerFn({ method: "GET" }).handler(async (): Promise<Megaproject[]> => forViewer(await allMegaprojects()));
 
 export interface MegaprojectPageData {
   project: Megaproject | null;
@@ -26,7 +45,8 @@ export const getMegaprojectPage = createServerFn({ method: "GET" })
     const all = await allMegaprojects();
     const project = all.find((p) => p.slug === slug) ?? null;
     const sameState = project ? megaprojectsIn(all, project.state).filter((p) => p.slug !== project.slug) : [];
-    return { project, sameState };
+    const [shown, ...others] = await forViewer(project ? [project, ...sameState] : []);
+    return { project: shown ?? null, sameState: others };
   });
 
 export interface MegaprojectStateData {
@@ -39,7 +59,7 @@ export const getMegaprojectState = createServerFn({ method: "GET" })
   .handler(async ({ data: slug }): Promise<MegaprojectStateData> => {
     const stateCode = megaStateFromSlug(slug, STATE_CODE_TO_NAME);
     if (!stateCode) return { stateCode: null, projects: [] };
-    return { stateCode, projects: megaprojectsIn(await allMegaprojects(), stateCode) };
+    return { stateCode, projects: await forViewer(megaprojectsIn(await allMegaprojects(), stateCode)) };
   });
 
 /** Every indexable megaproject page, for the sitemap: the list, each state with a project, each project. */

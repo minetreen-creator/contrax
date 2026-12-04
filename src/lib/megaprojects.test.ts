@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { featuredMegaprojects, MEGA_SECTORS, megaMoney, megaStateCounts, megaTotals, sortMegaprojects, type Megaproject } from "./megaprojects";
 import { US_STATES } from "./states";
 
@@ -47,8 +47,8 @@ describe("megaprojects helpers", () => {
   });
 });
 
-// The list the page loads (public/data/megaprojects.json).
-const MEGAPROJECTS: Megaproject[] = JSON.parse(readFileSync(new URL("../../public/data/megaprojects.json", import.meta.url), "utf8"));
+// The list the page loads (src/data/megaprojects.json).
+const MEGAPROJECTS: Megaproject[] = JSON.parse(readFileSync(new URL("../data/megaprojects.json", import.meta.url), "utf8"));
 
 describe("megaprojects data", () => {
   test("no duplicates (owner 2026-10-25): one card per company + site", () => {
@@ -124,3 +124,35 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     expect(MEGA_SECTORS.housing.label).toBe("Housing & mixed-use");
   });
 });
+
+describe("lockMegaproject (owner 2026-12-04: the contractor and the sign-up link are for members)", () => {
+  const { lockMegaproject } = require("./megaprojects");
+  const withGc = MEGAPROJECTS.find((p) => p.generalContractor && p.supplierUrl) ?? MEGAPROJECTS.find((p) => p.generalContractor)!;
+  test("a free visitor's copy has no contractor and no sign-up link, and says they exist", () => {
+    const l = lockMegaproject(withGc);
+    expect(l.generalContractor).toBeNull();
+    expect(l.supplierUrl).toBeNull();
+    expect(l.accessLocked).toBe(true);
+    expect(l.contractorNamed).toBe(true);
+    expect(l.signupLinked).toBe(!!withGc.supplierUrl);
+    // The project, the money, the place and the news source stay public.
+    expect([l.company, l.project, l.city, l.state, l.amount]).toEqual([withGc.company, withGc.project, withGc.city, withGc.state, withGc.amount]);
+    expect(l.source).toEqual(withGc.source);
+  });
+  test("no locked entry repeats its contractor's name anywhere in its text", () => {
+    for (const p of MEGAPROJECTS) {
+      if (!p.generalContractor) continue;
+      const l = lockMegaproject(p);
+      const text = [l.summary, l.status, l.amountNote, l.jobsNote].join(" ");
+      expect(text.includes(p.generalContractor.name)).toBe(false);
+    }
+  });
+  test("a project with no announced contractor stays honest about it", () => {
+    const none = MEGAPROJECTS.find((p) => !p.generalContractor)!;
+    expect(lockMegaproject(none).contractorNamed).toBe(false);
+  });
+  test("the list is not a public file any more", () => {
+    expect(existsSync(new URL("../../public/data/megaprojects.json", import.meta.url))).toBe(false);
+  });
+});
+

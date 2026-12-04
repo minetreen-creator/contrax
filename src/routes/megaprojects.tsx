@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { BidAlertCapture } from "~/components/BidAlertCapture";
 import { LOCAL_WORK, megaMoney, megaStateCounts, megaStateHref, megaTotals } from "~/lib/megaprojects";
+import { MegaSponsorSlot } from "~/components/MegaSponsorSlot";
 import { getMegaprojectList } from "~/lib/megaprojects-pages";
 import { MegaprojectCard } from "~/components/MegaprojectCard";
 import { STATE_CODE_TO_NAME } from "~/lib/location-state";
@@ -83,6 +84,11 @@ function MegaprojectsPage() {
               </option>
             ))}
           </select>
+        </div>
+
+        {/* Owner 2026-12-04: the open sponsor spot, where subcontractors read about big builds. */}
+        <div className="mb-4">
+          <MegaSponsorSlot where="megaprojects_list" />
         </div>
 
         {shown.length === 0 ? (

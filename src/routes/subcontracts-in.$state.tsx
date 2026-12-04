@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { BidAlertCapture } from "~/components/BidAlertCapture";
-import { MEGAPROJECTS_URL, megaStateHref, type Megaproject } from "~/lib/megaprojects";
+import { megaStateHref, type Megaproject } from "~/lib/megaprojects";
+import { getMegaprojectList } from "~/lib/megaprojects-pages";
 import { STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { getStateSubcontracts, type StateSubcontractsData } from "~/lib/subcontracts/state-data";
 import { moneyText, PRIMES_SHOWN, searchPrimes, titleCase, WINNER_DAYS, WINNERS_SHOWN } from "~/lib/subcontracts/state-page";
@@ -276,8 +277,7 @@ function useMegaCount(state: string): number {
   useEffect(() => {
     if (!state) return;
     let alive = true;
-    fetch(MEGAPROJECTS_URL)
-      .then((r) => (r.ok ? r.json() : []))
+    getMegaprojectList()
       .then((d: Megaproject[]) => alive && setN(Array.isArray(d) ? d.filter((p) => p.state === state).length : 0))
       .catch(() => {});
     return () => {

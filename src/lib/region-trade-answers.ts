@@ -3,7 +3,7 @@
  * In the 14 days before, ChatGPT sent 167 visitors, as many as two weeks of Facebook posts, and
  * Google sent 11. An assistant quotes a page that answers the question it was asked in a sentence,
  * with a number and a date. Every answer here is the page's own data: the in-state count, the first
- * bid in the list (soonest deadline first) and the agencies on the bids shown. Nothing is estimated.
+ * bid in the list and the buyers on the bids shown. Nothing is estimated.
  * The same pairs are printed as FAQPage structured data. PURE.
  */
 import { STARTER_ANNUAL_PRICE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
@@ -42,6 +42,14 @@ export function answerAgencies(agencies: readonly (string | null | undefined)[],
   return out;
 }
 
+/**
+ * A free visitor sees the kind of buyer, not its name ("An Ohio county government", public-bid.ts).
+ * Inside a sentence that label starts with a small letter; a real name is left as written. PURE.
+ */
+export function inSentence(agency: string): string {
+  return /^An? [A-Z]/.test(agency) ? agency[0].toLowerCase() + agency.slice(1) : agency;
+}
+
 function list(items: readonly string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
@@ -57,19 +65,21 @@ export function regionTradeAnswers(d: RegionTradeAnswerInput): QA[] {
       q: `How many ${trade} bids are open in ${d.name} right now?`,
       a: `${n} ${trade} ${d.count === 1 ? "bid is" : "bids are"} open in ${d.name}${on}. The count covers cities, counties, school districts, the state and federal agencies, and it is updated through the day.`,
     });
+    // The list leads with bids that still leave a week to prepare (biddable-first.ts), so its first
+    // bid is an example, not necessarily the very next deadline. It is never called "the soonest".
     const s = d.soonest;
-    const buyer = s?.agency && !NOT_A_BUYER.test(s.agency) ? ` from ${s.agency.trim()}` : "";
+    const buyer = s?.agency && !NOT_A_BUYER.test(s.agency) ? ` from ${inSentence(s.agency.trim())}` : "";
     if (s?.title && s.due) {
       out.push({
-        q: `When is the next ${trade} bid due in ${d.name}?`,
-        a: `The soonest deadline is ${s.due}: "${s.title.trim().slice(0, 140)}"${buyer}.`,
+        q: `What is an example of a ${trade} bid open in ${d.name}?`,
+        a: `"${s.title.trim().slice(0, 140)}"${buyer}, due ${s.due}, is one of the ${n} open now.`,
       });
     }
     const buyers = answerAgencies(d.agencies);
     if (buyers.length >= 2) {
       out.push({
         q: `Who is buying ${trade} work in ${d.name}?`,
-        a: `Agencies with open ${trade} bids in ${d.name} include ${list(buyers)}.`,
+        a: `Buyers with open ${trade} bids in ${d.name} include ${list(buyers.map(inSentence))}.`,
       });
     }
   } else if (d.nationwideCount > 0) {

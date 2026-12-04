@@ -136,26 +136,33 @@ export function agencyDisplay(agency: string | null | undefined): string | null 
   if (g) {
     const place = g[1] === "Empire State" ? "New York" : g[1].replace(/ & DC$/, " or DC");
     // "An Ohio", "An Idaho", but "A Utah" (said "yoo-tah").
-    return `${/^[AEIO]/.test(place) ? "An" : "A"} ${place} public agency (posted on BidNet Direct)`;
+    // Owner 2026-12-04 ("Remove it"): the bid service is no longer named in public. The label says
+    // what is known, a public agency in that state, and nothing about where the listing was read.
+    return `${/^[AEIO]/.test(place) ? "An" : "A"} ${place} public agency`;
   }
   const words = a.split(/\s+/);
   const codeLike = words.length <= 3 && /\d/.test(words[0]!) && /^[0-9A-Z]{4,8}$/.test(words[0]!) && words.slice(1).every((w) => /^[A-Z]{1,5}$/.test(w));
   return codeLike ? "Federal agency" : a;
 }
 
-/** The buyer inside a sentence: "…, for an Ohio public agency (posted on BidNet Direct)". PURE. */
+/** True for the label agencyDisplay gives a purchasing-group row: "An Ohio public agency". PURE. */
+export function isGroupBuyerLabel(label: string | null | undefined): boolean {
+  return /^An? .+ public agency$/.test(String(label ?? ""));
+}
+
+/** The buyer inside a sentence: "…, for an Ohio public agency". PURE. */
 /**
- * The agency line on a small bid card (owner 2026-11-11). The BidNet wording is too long for one
- * line ("AN OHIO PUBLIC AGENCY (POSTE…") and repeats the state the card already shows. PURE.
+ * The agency line on a small bid card (owner 2026-11-11). "An Ohio public agency" repeats the state
+ * the card already shows, so the card says "Public agency". PURE.
  */
 export function agencyCardLabel(agency: string | null | undefined): string | null {
   const d = agencyDisplay(agency);
-  return d && / public agency \(posted on BidNet Direct\)$/.test(d) ? "Posted on BidNet Direct" : d;
+  return d && isGroupBuyerLabel(d) ? "Public agency" : d;
 }
 
 export function agencyInSentence(agency: string | null | undefined): string | null {
   const d = agencyDisplay(agency);
-  return d ? d.replace(/^(An?) (?=.+ public agency \(posted on BidNet Direct\)$)/, (_, a: string) => `${a.toLowerCase()} `) : d;
+  return d && isGroupBuyerLabel(d) ? d[0].toLowerCase() + d.slice(1) : d;
 }
 
 /**

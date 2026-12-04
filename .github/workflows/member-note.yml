@@ -1,0 +1,56 @@
+name: Member Note
+
+# Owner 2026-12-04: one short personal note to one paying member (src/jobs/member-note.ts). Run by
+# hand. The member is named by the md5 of their lowercased email so no address appears in this
+# public log. Leave "send" unticked for a dry run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      member:
+        description: "md5 of the member's lowercased email"
+        type: string
+        required: true
+      note:
+        description: "Which note"
+        type: choice
+        options:
+          - federal-help
+        default: federal-help
+      send:
+        description: "Actually send (unticked = dry run)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: member-note
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  note:
+    name: Member note
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      MEMBER: ${{ inputs.member }}
+      NOTE: ${{ inputs.note }}
+      SEND: ${{ inputs.send && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Member note
+        run: bun run member-note

@@ -1,4 +1,4 @@
-import { MEGA_SECTORS, megaMoney, megaprojectHref, type Megaproject } from "~/lib/megaprojects";
+import { MEGA_LOCKED_LINE, MEGA_SECTORS, MEGA_UNLOCK_HREF, megaMoney, megaprojectHref, type Megaproject } from "~/lib/megaprojects";
 import { STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { trackEvent } from "~/lib/track";
 
@@ -44,6 +44,15 @@ export function MegaprojectCard({ p, linkTitle = true }: { p: Megaproject; linkT
       <p className="mt-3 text-slate-700">{p.summary}</p>
       <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-slate-800">
         <p className="font-bold">How to get on the sub list</p>
+        {p.accessLocked && (p.contractorNamed || p.signupLinked) ? (
+          // Owner 2026-12-04: the general contractor and the sign-up link are the paid part.
+          <p className="mt-1">
+            🔒 {MEGA_LOCKED_LINE}{" "}
+            <a href={MEGA_UNLOCK_HREF} onClick={() => trackEvent("megaprojects_unlock_click", p.slug)} className="font-semibold text-blue-700 underline">
+              See them with Starter →
+            </a>
+          </p>
+        ) : (
         <p className="mt-1">
           {p.generalContractor ? (
             <>
@@ -66,6 +75,7 @@ export function MegaprojectCard({ p, linkTitle = true }: { p: Megaproject; linkT
             </a>
           ) : null}
         </p>
+        )}
       </div>
       <p className="mt-3 text-xs text-slate-500">
         Source:{" "}

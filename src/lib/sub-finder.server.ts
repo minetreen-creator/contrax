@@ -64,7 +64,7 @@ export async function ensureSubFinderTables(): Promise<void> {
   await sql()`ALTER TABLE trade_package_responses ADD COLUMN IF NOT EXISTS license_state TEXT`;
 }
 
-/** What the package is for: a bid (public record) or a megaproject (public/data/megaprojects.json). */
+/** What the package is for: a bid (public record) or a megaproject (src/data/megaprojects.json). */
 export async function packageContext(q: { bid?: number | null; mega?: string | null }) {
   if (q.bid) {
     const rows = (await sql()`
@@ -74,7 +74,7 @@ export async function packageContext(q: { bid?: number | null; mega?: string | n
     if (b) return { kind: "bid" as const, id: b.id, title: b.title, agency: b.agency, location: b.location ?? "", state: b.state, due: b.due_date ? new Date(b.due_date).toISOString().slice(0, 10) : null, href: `/bid/${b.id}` };
   }
   if (q.mega) {
-    const { default: list } = (await import("../../public/data/megaprojects.json")) as { default: { slug: string; company: string; project: string; city: string; state: string }[] };
+    const { default: list } = (await import("../data/megaprojects.json")) as { default: { slug: string; company: string; project: string; city: string; state: string }[] };
     const m = list.find((x) => x.slug === q.mega);
     if (m) return { kind: "mega" as const, slug: m.slug, title: `${m.company}: ${m.project}`, agency: m.company, location: `${m.city}, ${m.state}`, state: m.state, due: null, href: `/megaprojects/${m.slug}` };
   }

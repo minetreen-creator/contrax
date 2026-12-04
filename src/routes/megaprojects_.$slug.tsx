@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { BidAlertCapture } from "~/components/BidAlertCapture";
 import { MegaprojectCard } from "~/components/MegaprojectCard";
-import { LOCAL_WORK, megaMoney, megaStateHref, megaprojectDescription, megaprojectHref, megaprojectTitle } from "~/lib/megaprojects";
+import { LOCAL_WORK, MEGA_UNLOCK_HREF, megaMoney, megaStateHref, megaprojectDescription, megaprojectHref, megaprojectTitle } from "~/lib/megaprojects";
+import { MegaSponsorSlot } from "~/components/MegaSponsorSlot";
 import { getMegaprojectPage } from "~/lib/megaprojects-pages";
 import { STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { stateLandingPath } from "~/lib/bid-seo";
@@ -11,7 +12,7 @@ import { seoHead } from "~/lib/seo-landing";
 /**
  * /megaprojects/{slug} — one private megaproject, server-rendered and indexable (owner
  * 2026-11-08: "Subcontracting Opportunities: [Project Name] in [State]"). Only the sourced
- * facts from public/data/megaprojects.json; nothing is estimated.
+ * facts from src/data/megaprojects.json; nothing is estimated.
  */
 export const Route = createFileRoute("/megaprojects_/$slug")({
   loader: ({ params }) => getMegaprojectPage({ data: { slug: params.slug } }),
@@ -74,7 +75,7 @@ function MegaprojectPage() {
           <div className="mt-6 flex flex-wrap gap-6">
             {money ? <Stat big={money} label="announced investment" /> : null}
             {p.jobs ? <Stat big={p.jobs.toLocaleString("en-US")} label="promised jobs" /> : null}
-            <Stat big={p.generalContractor?.name ?? "Not announced"} label="general contractor" />
+            <Stat big={p.accessLocked && p.contractorNamed ? "🔒 Members" : (p.generalContractor?.name ?? "Not announced")} label="general contractor" />
           </div>
         </div>
       </section>
@@ -83,6 +84,9 @@ function MegaprojectPage() {
         <ul>
           <MegaprojectCard p={p} linkTitle={false} />
         </ul>
+
+        {/* Owner 2026-12-04 ("we can sell the sponsor spot"): where a business that sells to contractors sees the offer. */}
+        <MegaSponsorSlot where="megaproject" />
 
         {/* Sub Finder (owner 2026-11-09): contractors working this project find subs and collect quotes. */}
         <a
@@ -99,7 +103,14 @@ function MegaprojectPage() {
           </h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
             <li>
-              {p.generalContractor ? (
+              {p.accessLocked && p.contractorNamed ? (
+                <>
+                  <b>Contact the general contractor.</b> On a build this size the general contractor hires the subs. 🔒 Its name is for Contrax Starter members.{" "}
+                  <a href={MEGA_UNLOCK_HREF} className="font-semibold text-blue-700 underline">
+                    See who is building it →
+                  </a>
+                </>
+              ) : p.generalContractor ? (
                 <>
                   <b>Contact {p.generalContractor.name}.</b> On a build this size the general contractor hires the subs. Register on their subcontractor or supplier portal.
                 </>
@@ -109,6 +120,14 @@ function MegaprojectPage() {
                 </>
               )}
             </li>
+            {p.accessLocked && p.signupLinked ? (
+              <li>
+                <b>Register as a supplier or subcontractor.</b> 🔒 The sign-up link is for Contrax Starter members.{" "}
+                <a href={MEGA_UNLOCK_HREF} className="font-semibold text-blue-700 underline">
+                  Get the link →
+                </a>
+              </li>
+            ) : null}
             {p.supplierUrl ? (
               <li>
                 <b>Register as a supplier:</b>{" "}

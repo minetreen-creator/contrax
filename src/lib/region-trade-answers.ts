@@ -1,0 +1,103 @@
+/**
+ * Plain questions and answers at the top of /contracts-in/{state}/{trade} (owner 2026-12-04, "1,2").
+ * In the 14 days before, ChatGPT sent 167 visitors, as many as two weeks of Facebook posts, and
+ * Google sent 11. An assistant quotes a page that answers the question it was asked in a sentence,
+ * with a number and a date. Every answer here is the page's own data: the in-state count, the first
+ * bid in the list (soonest deadline first) and the agencies on the bids shown. Nothing is estimated.
+ * The same pairs are printed as FAQPage structured data. PURE.
+ */
+import { STARTER_ANNUAL_PRICE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+
+export interface RegionTradeAnswerInput {
+  label: string;
+  name: string;
+  count: number;
+  nationwideCount: number;
+  /** "December 4, 2026" in Eastern time; "" when unknown. */
+  asOf: string;
+  /** The first bid in the list, already formatted for display. */
+  soonest?: { title: string; agency: string | null; due: string | null } | null;
+  /** Buying agencies on the bids shown, in list order. */
+  agencies: readonly string[];
+}
+
+export interface QA { q: string; a: string }
+
+/** A bid service's own label is not the buyer; it is never named in an answer. */
+const NOT_A_BUYER = /bidnet|purchasing group|periscope|demandstar|bonfire|opengov|federal agency/i;
+
+/** Distinct real buyers, in order, at most `max`. PURE. */
+export function answerAgencies(agencies: readonly (string | null | undefined)[], max = 4): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of agencies) {
+    const a = String(raw ?? "").replace(/\s+/g, " ").trim();
+    if (!a || a.length > 70 || NOT_A_BUYER.test(a)) continue;
+    const key = a.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(a);
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+function list(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+export function regionTradeAnswers(d: RegionTradeAnswerInput): QA[] {
+  const trade = /^(HVAC|IT)\b/.test(d.label) ? d.label : d.label.toLowerCase();
+  const on = d.asOf ? ` as of ${d.asOf}` : "";
+  const n = d.count.toLocaleString("en-US");
+  const out: QA[] = [];
+  if (d.count > 0) {
+    out.push({
+      q: `How many ${trade} bids are open in ${d.name} right now?`,
+      a: `${n} ${trade} ${d.count === 1 ? "bid is" : "bids are"} open in ${d.name}${on}. The count covers cities, counties, school districts, the state and federal agencies, and it is updated through the day.`,
+    });
+    const s = d.soonest;
+    const buyer = s?.agency && !NOT_A_BUYER.test(s.agency) ? ` from ${s.agency.trim()}` : "";
+    if (s?.title && s.due) {
+      out.push({
+        q: `When is the next ${trade} bid due in ${d.name}?`,
+        a: `The soonest deadline is ${s.due}: "${s.title.trim().slice(0, 140)}"${buyer}.`,
+      });
+    }
+    const buyers = answerAgencies(d.agencies);
+    if (buyers.length >= 2) {
+      out.push({
+        q: `Who is buying ${trade} work in ${d.name}?`,
+        a: `Agencies with open ${trade} bids in ${d.name} include ${list(buyers)}.`,
+      });
+    }
+  } else if (d.nationwideCount > 0) {
+    out.push({
+      q: `Are any ${trade} bids open in ${d.name} right now?`,
+      a: `None are posted in ${d.name}${on}. ${d.nationwideCount.toLocaleString("en-US")} nationwide ${trade} ${d.nationwideCount === 1 ? "bid names" : "bids name"} no single state, so a business in ${d.name} can bid on ${d.nationwideCount === 1 ? "it" : "them"}.`,
+    });
+  }
+  if (out.length === 0) return out;
+  out.push({
+    q: `How do I bid on ${trade} work in ${d.name}?`,
+    a: `Each bid is sent to the agency that posted it, by the deadline and in the form its official notice sets. Contrax lists the open bids; Starter ($${STARTER_FIRST_MONTH_PRICE} a month or $${STARTER_ANNUAL_PRICE} a year) opens the official notice, the documents and the contact for every one.`,
+  });
+  return out;
+}
+
+/** schema.org FAQPage for the same pairs. PURE. */
+export function faqLd(pairs: readonly QA[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: pairs.map((p) => ({ "@type": "Question", name: p.q, acceptedAnswer: { "@type": "Answer", text: p.a } })),
+  };
+}
+
+/** "December 4, 2026" in Eastern time; "" when the time is missing or unreadable. PURE. */
+export function answerDay(iso: string | null | undefined): string {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+}

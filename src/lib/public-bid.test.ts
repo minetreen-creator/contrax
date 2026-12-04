@@ -18,7 +18,7 @@ describe("what a bid shows without a pass (owner 2026-11-18: no more freebies)",
     expect(publicAgency("Gotriangle", "North Carolina")).toBe("A North Carolina public agency");
     expect(publicAgency("City of Corona", null)).toBe("A city or town");
     expect(publicAgency("", "Ohio")).toBeNull();
-    expect(publicAgency("Utah Purchasing Group (BidNet Direct)", "Utah")).toBe("A Utah public agency (posted on BidNet Direct)");
+    expect(publicAgency("Utah Purchasing Group (BidNet Direct)", "Utah")).toBe("A Utah public agency");
     expect(agencyKind("The Citadel")).toBe("public");
   });
   test("the agency's own numbers come out of the title, and the job stays readable", () => {

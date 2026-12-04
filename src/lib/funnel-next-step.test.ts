@@ -48,7 +48,7 @@ test("bid page: the email offer comes right after the bid, before the scanner an
 
 // Owner 2026-11-11: on a card the BidNet wording was cut off ("AN OHIO PUBLIC AGENCY (POSTE…").
 test("a bid card's agency line fits: BidNet bids say where they were posted, others name the agency", () => {
-  expect(agencyCardLabel("Ohio Purchasing Group (BidNet Direct)")).toBe("Posted on BidNet Direct");
+  expect(agencyCardLabel("Ohio Purchasing Group (BidNet Direct)")).toBe("Public agency");
   expect(agencyCardLabel("City of Hampton")).toBe("City of Hampton");
   expect(agencyCardLabel("")).toBeNull();
 });

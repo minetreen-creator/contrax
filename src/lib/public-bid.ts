@@ -8,7 +8,7 @@
  *
  * This runs on the server: the page data a browser receives is readable. PURE.
  */
-import { agencyDisplay, stripAgencyNumbers } from "./bid-job-summary";
+import { agencyDisplay, stripAgencyNumbers, isGroupBuyerLabel } from "./bid-job-summary";
 import { STATE_NAMES } from "./contract-map";
 
 export type AgencyKind = "college" | "school" | "county" | "city" | "federal" | "state" | "public";
@@ -40,7 +40,7 @@ export function publicAgency(agency: string | null | undefined, stateName: strin
   if (!a) return null;
   const shown = agencyDisplay(a);
   // Already a description, not a name (BidNet purchasing groups, federal office codes).
-  if (shown && (/ public agency \(posted on BidNet Direct\)$/.test(shown) || shown === "Federal agency")) return shown === "Federal agency" ? "A federal agency" : shown;
+  if (shown && (isGroupBuyerLabel(shown) || shown === "Federal agency")) return shown === "Federal agency" ? "A federal agency" : shown;
   const kind = agencyKind(a, source);
   if (kind === "federal") return "A federal agency";
   const st = String(stateName ?? "").trim();

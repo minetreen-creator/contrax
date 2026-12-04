@@ -36,15 +36,15 @@ test("llms.txt points at the pages assistants send people to", () => {
 test("a bid page's title and description do not name a BidNet group as the buyer", () => {
   const bid = { id: 1, title: "Roof Repairs and Replacement", agency: "Ohio Purchasing Group (BidNet Direct)", location: "Ohio", set_aside: null, due_date: "2026-11-18T23:59:00Z", description: null };
   expect(bidSeoTitle(bid)).toBe("Roof Repairs and Replacement — Ohio public agency (due Nov 18, 2026) | Contrax");
-  expect(bidSeoDescription(bid)).toContain("An Ohio public agency (posted on BidNet Direct)");
+  expect(bidSeoDescription(bid)).toContain("An Ohio public agency");
   expect(bidSeoDescription(bid)).not.toContain("Purchasing Group");
   // A real buyer is unchanged.
   expect(bidSeoTitle({ ...bid, agency: "City of Hudson" })).toBe("Roof Repairs and Replacement — City of Hudson (due Nov 18, 2026) | Contrax");
 });
 
 test("the buyer reads right inside a sentence", () => {
-  expect(agencyInSentence("Ohio Purchasing Group (BidNet Direct)")).toBe("an Ohio public agency (posted on BidNet Direct)");
-  expect(agencyInSentence("Texas Purchasing Group (BidNet Direct)")).toBe("a Texas public agency (posted on BidNet Direct)");
+  expect(agencyInSentence("Ohio Purchasing Group (BidNet Direct)")).toBe("an Ohio public agency");
+  expect(agencyInSentence("Texas Purchasing Group (BidNet Direct)")).toBe("a Texas public agency");
   expect(agencyInSentence("City of Hudson")).toBe("City of Hudson");
   expect(agencyInSentence("Ashtabula County")).toBe("Ashtabula County");
   expect(readFileSync("src/routes/bid.$bidId.tsx", "utf8")).toContain(", for ${agencyInSentence(bid.agency)}");

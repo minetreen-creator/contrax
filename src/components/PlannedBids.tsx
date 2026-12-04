@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getPlannedBids } from "~/lib/planned-bids.server";
+import { getPlannedBids } from "~/lib/planned-bids-read";
 import { PLANNED_HEADING, PLANNED_NOTE, PLANNED_UNLOCK_HREF, type PlannedBidsView } from "~/lib/planned-bids";
 import { trackEvent } from "~/lib/track";
 

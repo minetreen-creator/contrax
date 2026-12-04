@@ -9,7 +9,7 @@
  * or when the notice ends, so it is never called a deadline. Members only (no freebies): a visitor
  * without a paid plan sees how many there are and nothing else.
  *
- * PURE and client-safe. The fetch is src/jobs/planned-bids.ts; the read is planned-bids.server.ts.
+ * PURE and client-safe. The fetch is src/jobs/planned-bids.ts; the read is planned-bids-read.ts.
  */
 
 export const PLANNED_SOURCE = "va_eva_fpr";

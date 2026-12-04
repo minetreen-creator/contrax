@@ -43,6 +43,7 @@
     "managed-report-data": "bun run src/jobs/managed-report-data.ts",
     "trade-coverage": "bun run src/jobs/trade-coverage.ts",
     "prep-offer-picks": "bun run src/jobs/prep-offer-picks.ts",
+    "planned-bids": "bun run src/jobs/planned-bids.ts",
     "find-bids": "bun run src/jobs/find-bids.ts",
     "signals-probe": "bun run src/jobs/signals-probe.ts",
     "account-set-trade": "bun run src/jobs/account-set-trade.ts",

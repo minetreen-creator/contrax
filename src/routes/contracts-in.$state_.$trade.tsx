@@ -17,6 +17,7 @@ import {
   listCtaLabel,
 } from "~/lib/seo-landing";
 import { LandingSearch } from "~/components/LandingSearch";
+import { PlannedBids } from "~/components/PlannedBids";
 import { radarHrefFor, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { FederalTradeFacts } from "~/components/FederalTradeFacts";
 import { ENDING_FIRST_TRADES } from "~/lib/ending-pages";
@@ -113,6 +114,8 @@ function ContractsInStateTrade() {
       <RegionTradeView data={data} radarHref={radarHref} />
       {/* Owner 2026-12-04 ("1,2"): the questions people ask an AI assistant, answered from this page. */}
       <RegionTradeAnswers data={data} />
+      {/* Owner 2026-12-04: bids agencies have announced but not opened yet (members). */}
+      {data.code && <PlannedBids stateCode={data.code} stateName={name} />}
       {/* Owner 2026-11-18 ("yes"): most Facebook visitors land here, not on the homepage. */}
       <PrivateBidsBlock variant="page" stateCode={data.code} />
       {data.code && (

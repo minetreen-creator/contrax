@@ -17,6 +17,7 @@ on:
           - starter-pass
           - federal-coverage
           - starter-year
+          - starter-year-switch
         default: starter-pass
       send:
         description: "Actually send (unticked = dry run, count only)"

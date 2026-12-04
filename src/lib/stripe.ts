@@ -740,6 +740,36 @@ export async function createCheckoutSession(
   }
 }
 
+/**
+ * Ends the plan subscription a buyer was already paying for once their new one is recorded, so
+ * nobody is charged for two plans (owner 2026-12-04: the $90 year for people paying by the month).
+ * Never throws: a failure is logged for the owner and the purchase still stands.
+ */
+async function endReplacedSubscription(
+  priorSubscriptionId: string | null,
+  newSubscriptionId: string | null,
+  userId: number,
+): Promise<void> {
+  const { shouldEndReplacedSubscription } = await import("~/lib/replaced-subscription");
+  if (!shouldEndReplacedSubscription({ priorSubscriptionId, newSubscriptionId, priorStatus: "active" })) return;
+  try {
+    const prior = await getStripe().subscriptions.retrieve(priorSubscriptionId as string);
+    if (!shouldEndReplacedSubscription({
+      priorSubscriptionId,
+      newSubscriptionId,
+      priorStatus: prior.status,
+      priorProduct: prior.metadata?.product ?? null,
+    })) {
+      console.log(`[replaced-subscription] user=${userId}: earlier plan is ${prior.status}; nothing to end`);
+      return;
+    }
+    await getStripe().subscriptions.cancel(prior.id);
+    console.log(`[replaced-subscription] user=${userId}: earlier plan ended after a new one was paid for`);
+  } catch (err) {
+    console.error(`[replaced-subscription] user=${userId}: could NOT end the earlier plan; it may still bill:`, (err as Error).message);
+  }
+}
+
 // ── Webhook Handler ────────────────────────────────────────────────────────────
 
 const SESSION_TTL_DAYS = 30;
@@ -959,6 +989,12 @@ export async function handleStripeWebhook(
     }
 
     if (userId != null) {
+      // The plan this account was already paying for, read before it is overwritten below
+      // (owner 2026-12-04, replaced-subscription.ts).
+      const [before] = (await db`
+        SELECT stripe_subscription_id FROM users WHERE id = ${userId} LIMIT 1
+      `) as { stripe_subscription_id: string | null }[];
+      const priorSubscriptionId = before?.stripe_subscription_id ?? null;
       // Update existing user with Stripe info; payment ends the trial for good
       await db`
         UPDATE users
@@ -969,6 +1005,13 @@ export async function handleStripeWebhook(
             trial_started_at = NULL
         WHERE id = ${userId}
       `;
+      // After the new subscription is stored, so the "deleted" event for the old one can no longer
+      // be attributed to this account.
+      // Only a plan-tier purchase replaces a plan; no other product's checkout reaches this point,
+      // and this keeps it that way if one ever does.
+      if (planTier && ["starter", "professional", "agency"].includes(planTier)) {
+        await endReplacedSubscription(priorSubscriptionId, stripeSubscriptionId, userId);
+      }
     } else {
       // Create new user with a secure random password
       const passwordHash = await hashPassword(

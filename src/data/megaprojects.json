@@ -1975,5 +1975,26 @@
       "url": "https://www.yahoo.com/news/articles/420-million-development-1-400-110000857.html"
     },
     "checked": "2026-12-04"
+  },
+  {
+    "slug": "richmond-airport-capital-program-va",
+    "company": "Richmond International Airport (RIC)",
+    "project": "Five-Year Capital Improvements",
+    "city": "Richmond",
+    "state": "VA",
+    "sector": "infrastructure",
+    "amount": 880000000,
+    "amountNote": "nearly $880 million in capital projects over the next five years",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Hiring a construction manager for the security checkpoint (expected complete by 2029); parking guidance work could begin in spring 2027",
+    "summary": "A consolidated security checkpoint estimated at $253 million, replacing the two existing checkpoints with one screening area and 14 lanes. Also planned: a parking guidance system, an enclosed two-level link between the terminal and the rental car garage, and a small public park. Paid for with airport revenue, state and federal money. The airport is in Henrico County.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "WRIC 8News, Dec 2026",
+      "url": "https://www.wric.com/news/local-news/henrico-county/ric-plans-880-million-improvements/"
+    },
+    "checked": "2026-12-04"
   }
 ]

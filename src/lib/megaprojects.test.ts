@@ -92,9 +92,11 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     const slugs = top.map((p) => p.slug);
     // Owner 2026-12-04 ("add this to megaprojects"): Andover Commons is the newest entry, so it leads,
     // ahead of the Petersburg casino added the day before.
-    expect(slugs[0]).toBe("andover-commons-lexington-ky");
-    expect(slugs[1]).toBe("live-casino-hotel-petersburg-va");
-    expect(slugs[2]).toBe("honda-ohio-assembly-oh");
+    // Owner 2026-12-04 (WRIC link): the Richmond airport program, checked the same day and larger, leads.
+    expect(slugs[0]).toBe("richmond-airport-capital-program-va");
+    expect(slugs[1]).toBe("andover-commons-lexington-ky");
+    expect(slugs[2]).toBe("live-casino-hotel-petersburg-va");
+    expect(slugs[3]).toBe("honda-ohio-assembly-oh");
     // The I-70 project left the top four when the casino was added; it is still listed (checked below).
     expect(slugs).not.toContain("modot-improve-i70-kingdom-city-warrenton-mo");
     const i70 = MEGAPROJECTS.find((p) => p.slug === "modot-improve-i70-kingdom-city-warrenton-mo")!;

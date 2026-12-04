@@ -105,3 +105,33 @@ describe("starter-year announcement (owner 2026-11-29)", () => {
     expect(page).toContain('useState<"month" | "year">(startInterval ?? "month")');
   });
 });
+
+describe("starter-year-switch: the $90 year for people paying by the month (owner 2026-12-04)", () => {
+  const { starterYearSwitchFits, starterYearSwitchEmail, ANNOUNCEMENTS: A } = require("./announcement-email");
+  const now = new Date("2026-12-04T18:00:00Z").getTime();
+  const inDays = (d: number) => new Date(now + d * 86400000).toISOString();
+  const monthly = { email: "a@x.com", plan_tier: "starter", subscription_status: "active", subscription_current_period_end: inDays(20) };
+  test("fits a monthly Starter customer and a live pass holder", () => {
+    expect(starterYearSwitchFits(monthly, now)).toBe(true);
+    expect(starterYearSwitchFits({ email: "p@x.com", plan_tier: "starter", subscription_status: null, starter_pass_ends_at: inDays(9) }, now)).toBe(true);
+  });
+  test("skips the yearly customer, an unknown plan length, other plans, admins, free accounts and a recent Bid Prep offer", () => {
+    expect(starterYearSwitchFits({ ...monthly, subscription_current_period_end: inDays(340) }, now)).toBe(false);
+    expect(starterYearSwitchFits({ ...monthly, subscription_current_period_end: null }, now)).toBe(false);
+    expect(starterYearSwitchFits({ ...monthly, plan_tier: "professional" }, now)).toBe(false);
+    expect(starterYearSwitchFits({ ...monthly, plan_tier: "demo" }, now)).toBe(false);
+    expect(starterYearSwitchFits({ ...monthly, is_admin: true }, now)).toBe(false);
+    expect(starterYearSwitchFits({ ...monthly, recently_offered: true }, now)).toBe(false);
+    expect(starterYearSwitchFits({ email: "f@x.com", plan_tier: "basic", subscription_status: null }, now)).toBe(false);
+    expect(starterYearSwitchFits({ email: "e@x.com", plan_tier: "starter", subscription_status: "canceled", starter_pass_ends_at: inDays(-2) }, now)).toBe(false);
+  });
+  test("the email states the price, that the monthly plan ends by itself, and the no-refund rule", () => {
+    const m = starterYearSwitchEmail("https://www.contrax.company/u/x");
+    expect(m.subject).toBe("Pay once for the year: $90");
+    expect(m.text).toContain("never charged for both");
+    expect(m.text).toContain("Yearly plans are not refunded.");
+    expect(m.text).toContain("www.contrax.company/upgrade?plan=starter&interval=year");
+    expect(m.html).toContain("utm_campaign=starter_year_switch");
+    expect(A["starter-year-switch"].key).toBe("starter-year-switch-2026-12");
+  });
+});

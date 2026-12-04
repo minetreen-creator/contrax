@@ -1,4 +1,5 @@
 import { TRADEMARK_LINE } from "~/lib/trademark";
+import { YEARLY_NO_REFUND } from "~/lib/unlock-plan-choice";
 /**
  * One-time product announcements to every signed-up account (owner 2026-10-19:
  * "send email to all signed up accounts about the upgrade"). Each announcement
@@ -18,7 +19,7 @@ export const STARTER_PASS_ANNOUNCEMENT_KEY = "starter-pass-2026-10";
 export const STARTER_YEAR_ANNOUNCEMENT_KEY = "starter-year-2026-11";
 export const STARTER_YEAR_RECENT_DAYS = 30;
 
-export type AnnouncementName = "federal-coverage" | "starter-pass" | "starter-year";
+export type AnnouncementName = "federal-coverage" | "starter-pass" | "starter-year" | "starter-year-switch";
 
 export interface AnnouncementUserRow {
   email: string | null;
@@ -26,6 +27,11 @@ export interface AnnouncementUserRow {
   subscription_status?: string | null;
   starter_pass_bought_at?: string | Date | null;
   created_at?: string | Date | null;
+  plan_tier?: string | null;
+  subscription_current_period_end?: string | Date | null;
+  starter_pass_ends_at?: string | Date | null;
+  /** True when this account got a Bid Prep offer email in the last few days (send-announcement.ts). */
+  recently_offered?: boolean | null;
 }
 
 /** Statuses of an account that is already paying (or about to be billed): a $5 offer would only confuse it. */
@@ -177,6 +183,7 @@ export function starterYearOfferFits(u: AnnouncementUserRow, now: number = Date.
 const YEAR_SUBJECT = "Contrax for a year: $90";
 const YEAR_URL = "https://www.contrax.company/upgrade?plan=starter&interval=year&utm_source=email&utm_campaign=starter_year";
 const YEAR_LINK_TEXT = "www.contrax.company/upgrade?plan=starter&interval=year";
+const YEAR_SWITCH_URL = "https://www.contrax.company/upgrade?plan=starter&interval=year&utm_source=email&utm_campaign=starter_year_switch";
 const YEAR_HIGHLIGHTS = [
   "📂 Open the official notice and the bid documents on every bid",
   "📬 New bids in your trade and states, emailed every morning at 6 AM",
@@ -223,6 +230,79 @@ export function starterYearEmail(unsubscribeUrl: string): { subject: string; htm
   return { subject: YEAR_SUBJECT, html, text };
 }
 
+/** Log key for the $90 year offered to people already paying by the month (owner 2026-12-04, "1"). */
+export const STARTER_YEAR_SWITCH_ANNOUNCEMENT_KEY = "starter-year-switch-2026-12";
+/** A monthly plan's paid period ends within this many days; a yearly plan's ends far later. */
+export const MONTHLY_PERIOD_MAX_DAYS = 40;
+
+/**
+ * A Starter customer paying by the month, or holding a 30-day pass: the people the $90 year is a
+ * real saving for. Someone already on the yearly plan (paid period ends far out) is skipped, as are
+ * admins, demo accounts, higher plans, and anyone who got a Bid Prep offer in the last few days
+ * (owner: nobody gets two asks in two days). PURE.
+ */
+export function starterYearSwitchFits(u: AnnouncementUserRow, now: number = Date.now()): boolean {
+  if (u.is_admin || u.recently_offered) return false;
+  if (String(u.plan_tier ?? "").trim().toLowerCase() !== "starter") return false;
+  const day = 24 * 60 * 60 * 1000;
+  const passEnds = u.starter_pass_ends_at ? new Date(u.starter_pass_ends_at).getTime() : NaN;
+  const passLive = Number.isFinite(passEnds) && passEnds > now;
+  const status = String(u.subscription_status ?? "").trim().toLowerCase();
+  if (status !== "active") return passLive;
+  const periodEnds = u.subscription_current_period_end ? new Date(u.subscription_current_period_end).getTime() : NaN;
+  // No stored period end: the plan length is unknown, so it is not offered (never guess).
+  if (!Number.isFinite(periodEnds)) return passLive;
+  return periodEnds - now <= MONTHLY_PERIOD_MAX_DAYS * day;
+}
+
+const SWITCH_SUBJECT = "Pay once for the year: $90";
+const SWITCH_HIGHLIGHTS = [
+  "💵 A full year of Contrax Starter for $90, one payment",
+  "📅 That is $7.50 a month",
+  "✅ Your monthly plan ends by itself when you pay for the year. You are never charged for both.",
+];
+const SWITCH_PARAGRAPHS = [
+  "You are on Contrax Starter by the month. Thank you for being a customer.",
+  "If you plan to keep using Contrax, the year costs less: $90 once, in place of a charge every month. Everything you have now stays the same.",
+  `It renews each year until you cancel, and you can cancel in Settings. ${YEARLY_NO_REFUND}`,
+  "Sign in with the account you already have, and the yearly plan is selected for you.",
+];
+
+export function starterYearSwitchEmail(unsubscribeUrl: string): { subject: string; html: string; text: string } {
+  const p = (t: string) => `<p style="margin:0 0 16px;color:#4b5563;font-size:15px;line-height:1.6;">${escapeHtml(t)}</p>`;
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(SWITCH_SUBJECT)}</title></head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f4f4f5;"><tr><td align="center" style="padding:32px 16px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
+      <tr><td style="background:#102342;padding:24px 32px;color:#ffffff;"><h1 style="margin:0;font-size:22px;">Contrax</h1></td></tr>
+      <tr><td style="padding:28px 32px;">
+        <h2 style="margin:0 0 16px;color:#111827;font-size:20px;line-height:1.3;">Pay once for the year: $90</h2>
+        <ul style="margin:0 0 16px;padding-left:20px;color:#111827;font-size:15px;line-height:1.7;font-weight:600;">${SWITCH_HIGHLIGHTS.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
+        ${SWITCH_PARAGRAPHS.map(p).join("\n        ")}
+        <p style="margin:0 0 20px;"><a href="${YEAR_SWITCH_URL}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;">Get the year for $90 →</a></p>
+        <p style="margin:0;color:#4b5563;font-size:15px;line-height:1.6;">Nathaniel Minetree<br>Owner and CEO, Contrax LLC</p>
+      </td></tr>
+      <tr><td style="padding:16px 32px 24px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.5;">
+        You're getting this one-time offer because you are a Contrax customer. Questions? Reply to this email.
+        ${escapeHtml(TRADEMARK_LINE)}
+        <a href="${escapeHtml(unsubscribeUrl)}" style="color:#6b7280;">Unsubscribe from Contrax updates and the weekly bid email</a>.
+      </td></tr>
+    </table>
+  </td></tr></table>
+</body></html>`;
+  const text = [
+    "Pay once for the year: $90",
+    SWITCH_HIGHLIGHTS.join("\n"),
+    ...SWITCH_PARAGRAPHS,
+    `Get the year for $90: ${YEAR_LINK_TEXT}`,
+    "Nathaniel Minetree\nOwner and CEO, Contrax LLC",
+    `You're getting this one-time offer because you are a Contrax customer. Unsubscribe: ${unsubscribeUrl}`,
+    TRADEMARK_LINE,
+  ].join("\n\n");
+  return { subject: SWITCH_SUBJECT, html, text };
+}
+
 export const ANNOUNCEMENTS: Record<
   AnnouncementName,
   { key: string; fits: (u: AnnouncementUserRow) => boolean; email: (unsubscribeUrl: string) => { subject: string; html: string; text: string } }
@@ -230,4 +310,5 @@ export const ANNOUNCEMENTS: Record<
   "federal-coverage": { key: ANNOUNCEMENT_KEY, fits: () => true, email: federalUpgradeEmail },
   "starter-pass": { key: STARTER_PASS_ANNOUNCEMENT_KEY, fits: starterPassOfferFits, email: starterPassEmail },
   "starter-year": { key: STARTER_YEAR_ANNOUNCEMENT_KEY, fits: (u) => starterYearOfferFits(u), email: starterYearEmail },
+  "starter-year-switch": { key: STARTER_YEAR_SWITCH_ANNOUNCEMENT_KEY, fits: (u) => starterYearSwitchFits(u), email: starterYearSwitchEmail },
 };

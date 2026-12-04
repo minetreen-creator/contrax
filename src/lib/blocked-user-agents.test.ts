@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL, blockedUserAgent, isLegacyEdgeScanner } from "./blocked-user-agents";
+import { BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL, blockedUserAgent, isLegacyEdgeScanner, isLinuxDesktopChrome, LINUX_SEARCH_CRAWLER_SQL } from "./blocked-user-agents";
 import { BOT_EXCLUSION_SQL } from "./bot-exclusion";
 import { automationMarker } from "./scraper-watch";
 
@@ -113,6 +113,24 @@ describe("Edge 12 email link scanner (owner 2026-12-03)", () => {
     expect(isLegacyEdgeScanner(ua)).toBe(true);
     expect(isLegacyEdgeScanner(ua.replace("Edge/12.246", "Edg/141.0.0.0"))).toBe(false);
     expect(BOT_EXCLUSION_SQL).toContain("LIKE '%Safari/537.36 Edge/12.%'");
+    expect(blockedUserAgent(ua)).toBeNull();
+  });
+});
+
+describe("one-page Linux desktop Chrome crawler (owner 2026-12-04)", () => {
+  const ua = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+  test("matches the bare Linux desktop Chrome string at any Chrome number, and nothing else", () => {
+    expect(isLinuxDesktopChrome(ua)).toBe(true);
+    expect(isLinuxDesktopChrome(ua.replace("158", "161"))).toBe(true);
+    expect(isLinuxDesktopChrome(ua.replace("X11; Linux x86_64", "Windows NT 10.0; Win64; x64"))).toBe(false);
+    expect(isLinuxDesktopChrome(ua.replace("X11; Linux x86_64", "Linux; Android 10; K").replace("Safari", "Mobile Safari"))).toBe(false);
+    expect(isLinuxDesktopChrome(ua + " Edg/158.0.0.0")).toBe(false);
+    expect(isLinuxDesktopChrome(null)).toBe(false);
+  });
+  test("is counted out only with a Google referrer, and is never blocked", () => {
+    expect(LINUX_SEARCH_CRAWLER_SQL).toContain("user_agent");
+    expect(LINUX_SEARCH_CRAWLER_SQL).toContain("referrer");
+    expect(LINUX_SEARCH_CRAWLER_SQL).toContain("google");
     expect(blockedUserAgent(ua)).toBeNull();
   });
 });

@@ -17,6 +17,7 @@ import { AskChatGpt } from "~/components/AskChatGpt";
 import { publicAgency, publicPlace, publicTitle, scrubAgencyName } from "~/lib/public-bid";
 import { agencyCardLabel, jobSummary, publicJobText, valueLabel } from "~/lib/bid-job-summary";
 import { displayTitle } from "~/lib/bid-title";
+import { answerDay, faqLd, regionTradeAnswers } from "~/lib/region-trade-answers";
 import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import {
@@ -1227,6 +1228,43 @@ export function RegionTradeView({ data, radarHref }: { data: RegionTradeData; ra
           See your best matches in Radar →
         </a>
       </p>
+    </section>
+  );
+}
+
+/**
+ * Plain questions and answers for this state and trade, in words and as FAQPage data
+ * (owner 2026-12-04, src/lib/region-trade-answers.ts). Prints nothing when there is nothing to say.
+ */
+export function RegionTradeAnswers({ data }: { data: RegionTradeData }) {
+  if (!data.name || !data.trade) return null;
+  const first = data.bids[0];
+  const pairs = regionTradeAnswers({
+    label: data.trade.label,
+    name: data.name,
+    count: data.count,
+    nationwideCount: data.nationwideCount,
+    asOf: answerDay(data.generatedAt),
+    soonest: first
+      ? { title: displayTitle(first.title) || "", agency: first.agency, due: publishedDateOnlyFor(first.due_date, first.source) ?? fmtDue(first.due_date) }
+      : null,
+    agencies: data.bids.map((b) => b.agency ?? ""),
+  });
+  if (pairs.length === 0) return null;
+  return (
+    <section className="mx-auto mt-10 max-w-3xl px-4">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(pairs)) }} />
+      <h2 className="text-xl font-bold text-slate-900">
+        {data.name} {data.trade.label.toLowerCase()} bids: quick answers
+      </h2>
+      <dl className="mt-4 space-y-4">
+        {pairs.map((p) => (
+          <div key={p.q}>
+            <dt className="text-base font-semibold text-slate-900">{p.q}</dt>
+            <dd className="mt-1 text-sm leading-6 text-slate-700">{p.a}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

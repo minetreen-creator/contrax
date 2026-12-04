@@ -1,0 +1,51 @@
+import { describe, expect, test } from "bun:test";
+import { answerAgencies, answerDay, faqLd, regionTradeAnswers } from "./region-trade-answers";
+
+const base = {
+  label: "Janitorial",
+  name: "Ohio",
+  count: 23,
+  nationwideCount: 4,
+  asOf: "December 4, 2026",
+  soonest: { title: "Custodial services for City Hall", agency: "City of Dayton", due: "Dec 9" },
+  agencies: ["City of Dayton", "Ohio Purchasing Group (BidNet Direct)", "Franklin County", "city of dayton", "Federal agency"],
+};
+
+describe("regionTradeAnswers (owner 2026-12-04)", () => {
+  test("answers the count question with the page's own number and date", () => {
+    const [first] = regionTradeAnswers(base);
+    expect(first.q).toBe("How many janitorial bids are open in Ohio right now?");
+    expect(first.a).toStartWith("23 janitorial bids are open in Ohio as of December 4, 2026.");
+  });
+  test("names the soonest deadline and real buyers, never a bid service", () => {
+    const all = regionTradeAnswers(base);
+    expect(all[1].a).toBe('The soonest deadline is Dec 9: "Custodial services for City Hall" from City of Dayton.');
+    expect(all[2].a).toBe("Agencies with open janitorial bids in Ohio include City of Dayton and Franklin County.");
+    expect(JSON.stringify(all)).not.toMatch(/bidnet/i);
+    const viaService = regionTradeAnswers({ ...base, soonest: { title: "Mowing", agency: "Ohio Purchasing Group (BidNet Direct)", due: "Dec 9" } });
+    expect(viaService[1].a).toBe('The soonest deadline is Dec 9: "Mowing".');
+  });
+  test("one bid reads in the singular; a single buyer gets no buyers question", () => {
+    const one = regionTradeAnswers({ ...base, count: 1, agencies: ["City of Dayton"] });
+    expect(one[0].a).toStartWith("1 janitorial bid is open in Ohio");
+    expect(one.some((p) => p.q.startsWith("Who is buying"))).toBe(false);
+  });
+  test("no in-state bids: says so and gives the nationwide count; nothing at all prints nothing", () => {
+    const none = regionTradeAnswers({ ...base, count: 0, soonest: null, agencies: [] });
+    expect(none[0].a).toStartWith("None are posted in Ohio as of December 4, 2026. 4 nationwide janitorial bids name no single state");
+    expect(regionTradeAnswers({ ...base, count: 0, nationwideCount: 0, soonest: null, agencies: [] })).toEqual([]);
+  });
+  test("the how-to answer states today's prices and HVAC keeps its capitals", () => {
+    const all = regionTradeAnswers({ ...base, label: "HVAC" });
+    expect(all[0].q).toBe("How many HVAC bids are open in Ohio right now?");
+    expect(all[all.length - 1].a).toContain("$19 a month or $90 a year");
+  });
+  test("helpers", () => {
+    expect(answerAgencies(["A", "a", null, "Periscope", "B", "C", "D", "E"])).toEqual(["A", "B", "C", "D"]);
+    expect(answerDay("2026-12-04T18:00:00Z")).toBe("December 4, 2026");
+    expect(answerDay(null)).toBe("");
+    const ld = faqLd([{ q: "Q?", a: "A." }]) as any;
+    expect(ld["@type"]).toBe("FAQPage");
+    expect(ld.mainEntity[0].acceptedAnswer.text).toBe("A.");
+  });
+});

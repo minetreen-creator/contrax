@@ -10,6 +10,7 @@ import {
   regionBreadcrumbLd,
   regionTradeIndexable,
   RegionTradeView,
+  RegionTradeAnswers,
   SeoLanding,
   seoHead,
   REGION_BIDS_ANCHOR,
@@ -110,6 +111,8 @@ function ContractsInStateTrade() {
       {/* Owner 2026-12-01 ("sales line, yes"): a direct offer from the third visit to this list. */}
       {data.count > 0 && <ReturnVisitLine label={`${name} ${label.toLowerCase()}`} />}
       <RegionTradeView data={data} radarHref={radarHref} />
+      {/* Owner 2026-12-04 ("1,2"): the questions people ask an AI assistant, answered from this page. */}
+      <RegionTradeAnswers data={data} />
       {/* Owner 2026-11-18 ("yes"): most Facebook visitors land here, not on the homepage. */}
       <PrivateBidsBlock variant="page" stateCode={data.code} />
       {data.code && (

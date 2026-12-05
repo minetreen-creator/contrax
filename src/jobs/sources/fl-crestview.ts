@@ -1,6 +1,7 @@
 /**
  * City of Crestview, Florida (owner 2026-12-02: "fix crestview"). The city left CivicPlus for a Revize
- * site; its bids are now one "Document Center" accordion on the City Clerk's page: each section is a
+ * site; its bids are one "Document Center" accordion, first on the City Clerk's page and since
+ * 2026-12-05 on the Finance department's (the old address still answers, without the bids): each section is a
  * solicitation ("RFP 26-09-15PR Athletic and Recreational Facility Concession Services") holding its
  * PDFs. There are no dates on the page.
  *
@@ -18,7 +19,7 @@ import type { RawBid } from "./sam-gov";
 import { zonedIso } from "./revize-bids";
 
 export const CRESTVIEW_SOURCE = "fl_crestview";
-export const CRESTVIEW_URL = "https://www.cityofcrestview.org/government/city_clerk/bids_rfps.php";
+export const CRESTVIEW_URL = "https://www.cityofcrestview.org/departments/finance/bids_rfps.php";
 const UA = "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.company)";
 
 const text = (s: string) =>

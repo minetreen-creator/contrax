@@ -9,8 +9,7 @@ import {
   OtherTradeLinks,
   RegionView,
   SeoLanding,
-  seoHead,
-} from "~/lib/seo-landing";
+  seoHead, StateAnswers } from "~/lib/seo-landing";
 import { StatePlaceLinks } from "~/lib/local-landing";
 import { PreparedForYou } from "~/components/PreparedForYou";
 import { endingMarket } from "~/lib/ending-pages";
@@ -56,6 +55,8 @@ function ContractsInState() {
       }
     >
       <RegionView data={data} />
+      {/* Owner 2026-12-06 ("yes"): quick answers an assistant can quote, from the page's own totals. */}
+      <StateAnswers data={data} />
       {/* Owner 2026-11-18 ("yes"): most Facebook visitors land here, not on the homepage. */}
       {/* Owner 2026-12-04: bids agencies have announced but not opened yet (members). */}
       {data.code && <PlannedBids stateCode={data.code} stateName={name} />}

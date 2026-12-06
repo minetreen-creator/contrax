@@ -96,6 +96,52 @@ export function regionTradeAnswers(d: RegionTradeAnswerInput): QA[] {
   return out;
 }
 
+export interface StateAnswerInput {
+  name: string;
+  count: number;
+  federalCount: number;
+  stateLocalCount: number;
+  /** Open bids due within the next 7 days. */
+  closingSoon: number;
+  /** Categories with their open counts, largest first. */
+  industries: readonly { name: string; count: number }[];
+  asOf: string;
+}
+
+/**
+ * The same kind of answers for /contracts-in/{state} (owner 2026-12-06, "yes"). Every number is the
+ * page's own aggregate; "Other" is never named as a trade. PURE.
+ */
+export function stateAnswers(d: StateAnswerInput): QA[] {
+  if (!d.name || d.count <= 0) return [];
+  const on = d.asOf ? ` as of ${d.asOf}` : "";
+  const n = (x: number) => x.toLocaleString("en-US");
+  const out: QA[] = [
+    {
+      q: `How many government bids are open in ${d.name} right now?`,
+      a: `${n(d.count)} government ${d.count === 1 ? "bid is" : "bids are"} open in ${d.name}${on}: ${n(d.stateLocalCount)} from state and local agencies and ${n(d.federalCount)} from federal agencies.`,
+    },
+  ];
+  const trades = d.industries.filter((i) => i.count > 0 && !/^(other|none|unknown)$/i.test(i.name.trim())).slice(0, 3);
+  if (trades.length >= 2) {
+    out.push({
+      q: `Which trades have the most open government bids in ${d.name}?`,
+      a: `${list(trades.map((t) => `${t.name} (${n(t.count)})`))} have the most open bids in ${d.name}${on}.`,
+    });
+  }
+  if (d.closingSoon > 0) {
+    out.push({
+      q: `How many government bids in ${d.name} are due this week?`,
+      a: `${n(d.closingSoon)} of the open bids in ${d.name} ${d.closingSoon === 1 ? "is" : "are"} due within the next 7 days${on}.`,
+    });
+  }
+  out.push({
+    q: `How do I bid on government contracts in ${d.name}?`,
+    a: `Each bid is sent to the agency that posted it, by the deadline and in the form its official notice sets. Contrax lists the open bids; Starter ($${STARTER_FIRST_MONTH_PRICE} a month or $${STARTER_ANNUAL_PRICE} a year) opens each official notice and its documents.`,
+  });
+  return out;
+}
+
 /** schema.org FAQPage for the same pairs. PURE. */
 export function faqLd(pairs: readonly QA[]): Record<string, unknown> {
   return {

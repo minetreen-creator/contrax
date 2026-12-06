@@ -41,6 +41,8 @@ import {
 import { getCurrentUser } from "~/lib/auth";
 import { applyHeadStart } from "~/lib/head-start";
 import { hasPaidBidAccess } from "~/lib/head-start.server";
+import { bidAnswers } from "~/lib/bid-answers";
+import { faqLd } from "~/lib/region-trade-answers";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
 import { watermarkText } from "~/lib/bid-watermark";
 import { publicAgency, publicTitle, scrubAgencyName } from "~/lib/public-bid";
@@ -727,6 +729,26 @@ function BidDetailPage() {
                 </div>
               )}
             </article>
+            {/* Owner 2026-12-06 ("yes"): the questions an assistant is asked about this bid, answered from
+                the page's own public data, and the same pairs as FAQPage data. */}
+            {(() => {
+              const qa = bidAnswers({ title: displayTitle(bid.title), place: bid.location || bid.state_name || null, buyer: agencyDisplay(bid.agency), due: bid.due_date, prepOk: !!bid.prep_ok });
+              if (qa.length === 0) return null;
+              return (
+                <section aria-label="Questions about this bid" className="mt-4 rounded-2xl border border-slate-700 bg-slate-900 px-5 py-4">
+                  <h2 className="text-sm font-semibold text-slate-200">Questions about this bid</h2>
+                  <dl className="mt-2 space-y-3">
+                    {qa.map((p) => (
+                      <div key={p.q}>
+                        <dt className="text-sm font-semibold text-white">{p.q}</dt>
+                        <dd className="mt-0.5 text-sm leading-relaxed text-slate-300">{p.a}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(qa)) }} />
+                </section>
+              );
+            })()}
 
             {/* Owner 2026-11-11: this sat at the very bottom of the page (the third screen on a phone);
                 152 visitors were counted as shown an email ask in a week and 4 gave one. It is now the

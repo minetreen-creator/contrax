@@ -76,8 +76,8 @@ const plans = [
 
 function Upgrade() {
   const { status, pitch, signedIn, bidContext } = Route.useLoaderData();
-  const showBid = Boolean(bidContext) && !signedIn && checkout !== "cancelled";
   const { checkout, plan, bid, interval: startInterval, from } = Route.useSearch();
+  const showBid = Boolean(bidContext) && !signedIn && checkout !== "cancelled";
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [interval, setInterval] = useState<"month" | "year">(startInterval ?? "month");
   const endsLabel =

@@ -7,6 +7,21 @@ Disallow: /
 User-agent: ElevenlabsCrawler
 Disallow: /
 
+# Owner 2026-12-06 ("yes"): in one day 97% of requests were bots and Vercel moved the site to a paid
+# CDN tier. These three are verified crawlers that obey this file and send no visitors.
+# AhrefsBot maps the site for a paid SEO tool's customers (12,000 requests that day).
+User-agent: AhrefsBot
+Disallow: /
+
+# Amazonbot collects pages for Amazon's assistant and AI (3,000 requests that day).
+User-agent: Amazonbot
+Disallow: /
+
+# meta-externalagent collects pages to train Meta's AI models (3,700 requests that day). Meta's link
+# previews (facebookexternalhit) and its AI search index (meta-webindexer) are NOT blocked.
+User-agent: meta-externalagent
+Disallow: /
+
 User-agent: *
 Allow: /
 

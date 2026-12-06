@@ -70,6 +70,8 @@ describe("posts from the big lists (owner 2026-12-03)", () => {
     expect(text).toContain("Bid paperwork done for you: $199. You set your own price for the job.");
     expect(text).toContain("👉 This bid: www.contrax.company/bid/2574238");
     expect(text).toContain("👉 All 134: www.contrax.company/contracts-in/south-carolina/construction");
+    // The list link comes before the single bid (owner 2026-12-06).
+    expect(text.indexOf("👉 All 134")).toBeLessThan(text.indexOf("👉 This bid"));
     expect(text).toContain("Not a job listing.");
     expect(text).not.toContain("https://");
     expect(listPath("NC", "security-guard")).toBe("/contracts-in/north-carolina/security-guard");

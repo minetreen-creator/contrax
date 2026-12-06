@@ -196,8 +196,10 @@ export function fancyPostText(r: ListRow, list: TradeList): string {
     // Owner 2026-12-03: a group member read "$199" as the job's budget. Say plainly what it buys.
     `✅ Bid paperwork done for you: ${BID_PREP_PRICE}. You set your own price for the job.`,
     "",
-    `👉 This bid: www.contrax.company/bid/${r.id}`,
+    // Owner 2026-12-06 ("2-5"): the list goes first. Visitors who land on a state-and-trade list go
+    // deeper 42% of the time (87 of 205); visitors who land on a single bid do 18% of the time (40 of 228).
     `👉 All ${list.count}: www.contrax.company${listPath(list.state, list.tradeSlug)}`,
+    `👉 This bid: www.contrax.company/bid/${r.id}`,
     "",
     "A government contract for a business to bid on. Not a job listing.",
   ].join("\n");

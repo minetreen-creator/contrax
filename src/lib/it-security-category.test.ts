@@ -13,7 +13,8 @@ test("IT-security work is IT Services, physical security stays Security", () => 
     "Endpoint Detection and Response Licenses",
     "Security Operations Center Services",
   ]) expect(mapCategory("", t, "")).toBe("IT Services");
-  for (const t of ["Unarmed Security Guard Services", "Security Camera Installation", "Security Patrol Services", "Event Security Staffing"]) {
+  // Cameras moved to Security Systems on 2026-12-06 (owner: "all"); see new-service-trades.test.ts.
+  for (const t of ["Unarmed Security Guard Services", "Security Patrol Services", "Event Security Staffing"]) {
     expect(mapCategory("", t, "")).toBe("Security");
   }
 });

@@ -35,7 +35,8 @@ describe("janitorial: commercial cleaning phrasings", () => {
     ["Porter Ranch Road Construction", "Construction"],
     ["Duct Cleaning Services", "Other"],
     ["Custodial Supplies", "Other"],
-    ["Facility Maintenance Services", "Other"],
+    // Its own category since 2026-12-06 (owner: "all"); the point here is that it is not janitorial.
+    ["Facility Maintenance Services", "Facilities Maintenance"],
   ];
   for (const [t, want] of notJanitorial) test(`not janitorial: ${t}`, () => expect(mapCategory("", t, "")).toBe(want));
 

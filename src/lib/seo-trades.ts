@@ -35,6 +35,12 @@ export const SEO_TRADES: readonly SeoTrade[] = [
   // 562111 trade in the registry). This gives that existing trade its own
   // pages, cross-linked from trucking via RELATED_SEO_TRADES.
   { slug: "waste-hauling", label: "Waste and trash hauling", radarTerm: "waste hauling" },
+  // Owner 2026-12-06 ("all"): recurring service work that had no page. The trade registry already
+  // understood facilities and camera searches; elevator and pest control were added that day.
+  { slug: "facilities-maintenance", label: "Facilities maintenance", radarTerm: "facilities maintenance" },
+  { slug: "elevator", label: "Elevator maintenance", radarTerm: "elevator maintenance" },
+  { slug: "pest-control", label: "Pest control", radarTerm: "pest control" },
+  { slug: "security-cameras", label: "Security cameras and access control", radarTerm: "security cameras" },
 ];
 
 /** Trades whose pages link to each other ("Also see …"). */
@@ -43,6 +49,8 @@ export const RELATED_SEO_TRADES: Readonly<Record<string, string>> = {
   "waste-hauling": "trucking",
   cybersecurity: "it-services",
   "it-services": "cybersecurity",
+  "security-guard": "security-cameras",
+  "security-cameras": "security-guard",
 };
 
 export const SEO_TRADE_BY_SLUG: Readonly<Record<string, SeoTrade>> = Object.fromEntries(

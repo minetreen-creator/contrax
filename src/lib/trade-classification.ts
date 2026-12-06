@@ -545,6 +545,22 @@ const HVAC_SERVICE_TITLE_WORDS =
 const ON_A_VEHICLE = /\b(bus(es)?|vehicles?|fleet|trucks?|cars?)\b/;
 /** Owner 2026-12-06: the trade named as the worker ("On-Call Industrial Electricians", "Plumbers For ..."). */
 const PLUMB_ELEC_TITLE_WORDS = /\b(plumbers?|electricians?)\b/;
+/**
+ * Owner 2026-12-06 ("all"): four recurring service trades get their own category, security systems
+ * are split from guard work, and snow removal files with landscaping. Title only, whole phrases;
+ * a supply or equipment buy stays out.
+ */
+const PEST_TITLE_WORDS = /\b(pest (control|management)|exterminat(ion|ing|or) services?|termite (control|treatment)|mosquito (control|abatement|spraying)|rodent control)\b/;
+/** Service only: a modernization or replacement is a construction job ("Woodbridge Station East Elevator Modernization"). */
+const ELEVATOR_TITLE_WORDS = /\b(elevators?|escalators?) (maintenance|repairs?|services?|inspections?)\b|\belevators? (and|&) escalators? (maintenance|services?)\b/;
+const WASTE_TITLE_WORDS =
+  /\b(solid waste|refuse|trash|garbage|rubbish) (collection|removal|hauling|disposal|services?|pick-?up)\b|\bwaste (collection|hauling|removal|disposal)\b|\bdumpster (services?|rentals?)\b|\broll-?off (services?|containers?)\b|\brecycling (collection|services?)\b|\bportable (toilets?|restrooms?)\b/;
+const FACILITIES_TITLE_WORDS = /\b(facilit(y|ies)|building|property) maintenance\b|\bfacilit(y|ies) (operations|support) services?\b|\bhandyman services?\b|\bgeneral maintenance services?\b/;
+const SECURITY_SYSTEMS_TITLE_WORDS =
+  /\b(security (cameras?|systems?|equipment|technology|alarms?|hardware|gates?|upgrades?)|cctv|video surveillance|surveillance (cameras?|systems?|equipment)|access control|(burglar|intrusion|intruder) alarms?|alarm monitoring|metal detectors?|intrusion detection|card (key|reader)s?)\b/;
+const GUARD_WORK_TITLE = /\b(guards?|patrol|officers?|staffing)\b/;
+const SNOW_TITLE_WORDS = /\bsnow (and|&) ice (removal|control|management)\b|\bsnow (removal|plowing|plow services)\b/;
+const SERVICE_SUPPLY_BUY = /\b(supplies|chemicals|products|equipment|parts|blades?|materials?|trucks?|vehicles?)\b/;
 /** Solar / photovoltaic installation work → Plumbing & Electrical (owner 2026-10-07). */
 const ELECTRICAL_WORDS = /\b(photovoltaic|solar (panel|array|pv|installation)|pv (removal|installation|system))\b/;
 /** Owner 2026-10-08 (Georgia): lighting, generator and fire-alarm jobs, title only. */
@@ -649,6 +665,11 @@ export function mapCategory(_typeValue: string, title: string, description: stri
   const full = (titleLc + " " + (description || "").toLowerCase()).trim();
 
   if (full.includes("landscap") || full.includes("grounds main") || LANDSCAPING_TITLE_WORDS.test(titleLc)) return "Landscaping";
+  // Owner 2026-12-06 ("all"): the service named in the title decides before any broader rule.
+  if (SNOW_TITLE_WORDS.test(titleLc) && !SERVICE_SUPPLY_BUY.test(titleLc)) return "Landscaping";
+  if (PEST_TITLE_WORDS.test(titleLc) && !SERVICE_SUPPLY_BUY.test(titleLc)) return "Pest Control";
+  if (ELEVATOR_TITLE_WORDS.test(titleLc)) return "Elevator";
+  if (WASTE_TITLE_WORDS.test(titleLc) && !/\b(trucks?|vehicles?|bags|liners|receptacles?|cans|containers? purchase)\b/.test(titleLc)) return "Waste & Recycling";
   if (isTransportationWork(titleLc, full)) return "Transportation";
   // Owner 09-21: janitorial = custodial service work only (no bare "cleaning").
   // S5: moved AHEAD of the construction/type fallbacks (D3).
@@ -678,6 +699,8 @@ export function mapCategory(_typeValue: string, title: string, description: stri
   // notice as Security. 662 open federal notices (circuit cards, screws, lodging) sat there because
   // their boilerplate mentions security or the Coast Guard. The title decides; a description counts
   // only when it names a guard service outright.
+  // Cameras, alarms and access control are a different business from guard work (owner 2026-12-06, "all").
+  if (SECURITY_SYSTEMS_TITLE_WORDS.test(titleLc) && !GUARD_WORK_TITLE.test(titleLc.replace(NOT_A_GUARD, " "))) return "Security Systems";
   if (isSecurityTitle(titleLc) || SECURITY_GUARD_PHRASE.test(full)) return "Security";
   if (full.includes("hvac") || full.includes("heating") || full.includes("cooling") || HVAC_TITLE_WORDS.test(titleLc)) return "HVAC";
   if (HVAC_SERVICE_TITLE_WORDS.test(titleLc) && !ON_A_VEHICLE.test(titleLc)) return "HVAC";
@@ -690,6 +713,7 @@ export function mapCategory(_typeValue: string, title: string, description: stri
   // Owner 2026-11-04: the Construction trade search's own title rules, so a
   // listing with no category of its own (BidNet) is filed the way Radar finds it.
   if (isConstructionTitle(titleLc) && !isConstructionNonWork(titleLc)) return "Construction";
+  if (FACILITIES_TITLE_WORDS.test(titleLc) && !SERVICE_SUPPLY_BUY.test(titleLc)) return "Facilities Maintenance";
   // Owner 2026-11-04 ("dl all 3"): a notice TYPE of "Solicitation" or "Combined
   // Synopsis/Solicitation" says nothing about the work, so it no longer files
   // canned fruit, aircraft parts or laptops as Construction. Only the title and

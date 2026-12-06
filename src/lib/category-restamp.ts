@@ -9,6 +9,8 @@ import { mapCategory } from "~/lib/trade-classification";
 /** The categories mapCategory itself writes. A stored value outside this set came from the source. */
 export const OWN_CATEGORIES: ReadonlySet<string> = new Set([
   "Other", "Construction", "IT Services", "Security", "Plumbing & Electrical", "HVAC", "Landscaping", "Transportation", "Janitorial",
+  // Added 2026-12-06.
+  "Pest Control", "Elevator", "Waste & Recycling", "Facilities Maintenance", "Security Systems",
 ]);
 
 /** The category this bid should move to, or null when it stays where it is. */

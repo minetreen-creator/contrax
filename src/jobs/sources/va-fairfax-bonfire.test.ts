@@ -64,7 +64,7 @@ const EXPECTED = [
   { id: "254550", ref: "IFB 2000004412", title: "Chemicals & Sand for Ice and Snow Removal", utc: "2026-10-08T15:00:00.000Z", cat: "Other" },
   { id: "255790", ref: "RFP 2000004461", title: "Electrical and Emergency Power Systems Installation and/or Replacement", utc: "2026-10-16T15:00:00.000Z", cat: "Plumbing & Electrical" },
   { id: "256205", ref: "IFB 2000004476", title: "Automatic Gates", utc: "2026-10-28T15:00:00.000Z", cat: "Other" },
-  { id: "256548", ref: "IFB 2000004473", title: "Snow and Ice Removal Services - Zones 3 and 4", utc: "2026-10-15T15:00:00.000Z", cat: "Other" },
+  { id: "256548", ref: "IFB 2000004473", title: "Snow and Ice Removal Services - Zones 3 and 4", utc: "2026-10-15T15:00:00.000Z", cat: "Landscaping" }, // snow removal files with landscaping (owner 2026-12-06)
   { id: "257005", ref: "CSAFY2027 - Quarter 2", title: "CSA Open Application Period FY2027- Quarter 2", utc: "2027-01-01T04:30:00.000Z", cat: "Other" },
 ];
 

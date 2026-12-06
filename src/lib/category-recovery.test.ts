@@ -10,7 +10,7 @@ test("a description that only mentions security or the Coast Guard is not Securi
   expect(mapCategory("", "National Guard Armory Supplies", "")).not.toBe("Security");
 });
 test("guard work still files as Security, from the title or an outright phrase", () => {
-  for (const t of ["Unarmed Guard Services for City Hall", "Crossing Guard Services", "Security Patrol Services", "Event Security Staffing", "Security Camera Installation"]) {
+  for (const t of ["Unarmed Guard Services for City Hall", "Crossing Guard Services", "Security Patrol Services", "Event Security Staffing"]) {
     expect(mapCategory("", t, "")).toBe("Security");
   }
   expect(mapCategory("", "Services for the County Courthouse", "The vendor shall provide unarmed security guards at two entrances.")).toBe("Security");

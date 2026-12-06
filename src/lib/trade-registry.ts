@@ -795,6 +795,43 @@ export const TRADE_ALIASES: Record<string, TradeAliasEntry> = {
     ],
     naics: ["812320", "812331", "812332"],
   },
+  // Owner 2026-12-06 ("all"): elevator and pest-control contracts are recurring service work that
+  // sat in "Other" (106 and 49 open state and local bids that day). Phrase-only, so neither stems.
+  "elevator-services": {
+    label: "Elevator Maintenance/Repair",
+    exactOnly: true,
+    synonyms: [
+      "elevator maintenance",
+      "elevator repair",
+      "elevator repairs",
+      "elevator service",
+      "elevator services",
+      "elevator modernization",
+      "elevator inspection",
+      "elevator and escalator",
+      "escalator maintenance",
+      "elevator",
+    ],
+    naics: ["238290"],
+  },
+  "pest-control": {
+    label: "Pest Control",
+    exactOnly: true,
+    synonyms: [
+      "pest control",
+      "pest control services",
+      "pest management",
+      "integrated pest management",
+      "exterminating",
+      "extermination",
+      "exterminator",
+      "termite control",
+      "termite treatment",
+      "mosquito control",
+      "rodent control",
+    ],
+    naics: ["561710"],
+  },
   "facilities-support-services": {
     label: "Facilities Support/Operations",
     synonyms: [

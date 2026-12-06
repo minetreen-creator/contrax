@@ -731,7 +731,8 @@ describe("mapCategory: road, utility and building titles (owner 2026-10-08, Geor
     expect(c("Interdisciplinary Research Building Replacement of the Fire Alarm System")).toBe("Plumbing & Electrical");
   });
   test("the new words are read from the title only, and goods stay 'Other'", () => {
-    expect(c("Snow Removal Services", "Plow parking lots and clear sidewalks. In addition, apply salt.")).toBe("Other");
+    // Snow removal files with landscaping since 2026-12-06 (owner: "all"); the point here is that it is not janitorial.
+    expect(c("Snow Removal Services", "Plow parking lots and clear sidewalks. In addition, apply salt.")).toBe("Landscaping");
     expect(c("2027 Annual Vehicle Batteries")).toBe("Other");
     expect(c("Student Laptops")).toBe("Other");
     expect(c("Legal Services")).toBe("Other");

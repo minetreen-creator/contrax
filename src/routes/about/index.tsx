@@ -338,6 +338,36 @@ function AboutPage() {
         </div>
       </section>
 
+      {/* For reporters (owner 2026-12-06, "yes"): who to quote, on what, and figures that can be cited. */}
+      <section id="press" className="bg-white py-20 sm:py-28">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-blue-600">For reporters</h2>
+          <p className="mt-4 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+            Writing about small business and government contracts?
+          </p>
+          <p className="mt-4 text-lg leading-relaxed text-gray-600">
+            Nathaniel Minetree, founder of Contrax, is available for comment on how small contractors find and bid
+            on public work, and on what federal, state and local agencies are buying.
+          </p>
+          <ul className="mt-6 space-y-3 text-lg leading-relaxed text-gray-600">
+            <li>
+              <span className="font-semibold text-gray-900">Figures you can cite:</span> Contrax reads more than 1,000
+              public procurement sources and has collected more than 140,000 bids since July 2026, from all 50 states.
+            </li>
+            <li>
+              <span className="font-semibold text-gray-900">Current counts:</span> open bids by state and by trade
+              (construction, janitorial, landscaping, electrical and more) are available on request, usually the same day.
+            </li>
+            <li>
+              <span className="font-semibold text-gray-900">Contact:</span>{" "}
+              <a href="mailto:contrax.companyllc@gmail.com?subject=Press%20question%20for%20Contrax" className="font-semibold text-blue-700 underline">
+                contrax.companyllc@gmail.com
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 py-20">
         <div className="relative mx-auto max-w-3xl px-6 text-center">

@@ -1,0 +1,30 @@
+name: Re-file open bids by category
+# Owner 2026-12-06 ("yes to all"): re-file open bids under today's category rules
+# (src/jobs/restamp-categories.ts). Run by hand. Without apply it only counts. With apply it writes
+# the category and keeps the earlier one in category_before_restamp; nothing else is touched.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write the changes (leave off for a count only)"
+        type: boolean
+        default: false
+concurrency:
+  group: restamp-categories
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  restamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - name: Re-file
+        run: bun run src/jobs/restamp-categories.ts ${{ inputs.apply && '--apply' || '' }}

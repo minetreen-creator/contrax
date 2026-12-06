@@ -10,6 +10,7 @@ import { PLAN_COPY, upgradeFeatures } from "~/lib/plan-features";
 import { formatDollars, shortDate, tradePlace, type UpgradePitch } from "~/lib/upgrade-pitch";
 import { STARTER_FIRST_MONTH_NOTE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { CheckoutTrust } from "~/components/CheckoutTrust";
+import { PRICE_AGAINST_OTHERS } from "~/lib/bid-top-offer";
 import { daysLeftLabel, type UpgradeBidContext } from "~/lib/upgrade-bid-context";
 
 const getStatus = createServerFn({ method: "GET" }).handler(async () => {
@@ -153,6 +154,7 @@ function Upgrade() {
         {!signedIn && plan === "starter" && checkout !== "cancelled" && (
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border-2 border-amber-400 bg-white p-6 text-center shadow-sm">
             <p className="text-lg font-bold text-slate-900">$19 a month. No account needed first.</p>
+            <p className="mt-1 text-sm font-semibold text-slate-800">{PRICE_AGAINST_OTHERS}</p>
             <p className="mt-1 text-sm text-slate-600">Stripe asks for your email, and your Contrax account is set up the moment you pay.</p>
             <button
               type="button"

@@ -10,6 +10,7 @@ import { PLAN_COPY, upgradeFeatures } from "~/lib/plan-features";
 import { formatDollars, shortDate, tradePlace, type UpgradePitch } from "~/lib/upgrade-pitch";
 import { STARTER_FIRST_MONTH_NOTE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { CheckoutTrust } from "~/components/CheckoutTrust";
+import { daysLeftLabel, type UpgradeBidContext } from "~/lib/upgrade-bid-context";
 
 const getStatus = createServerFn({ method: "GET" }).handler(async () => {
   const u = await getCurrentUser();
@@ -18,6 +19,28 @@ const getStatus = createServerFn({ method: "GET" }).handler(async () => {
   const [status, pitch] = await Promise.all([checkTrial(), loadUpgradePitch(u.id, u.created_at)]);
   return { status, pitch, signedIn: true };
 });
+
+// Owner 2026-12-06 ("2-5"): show the visitor the bid they were looking at. Public fields only.
+const getBidContext = createServerFn({ method: "GET" })
+  .validator((d: unknown) => ({ bid: /^\d{1,10}$/.test(String((d as any)?.bid ?? "")) ? String((d as any).bid) : "" }))
+  .handler(async ({ data }): Promise<UpgradeBidContext | null> => {
+    if (!data.bid) return null;
+    try {
+      const { sql } = await import("~/db");
+      const { upgradeBidContext } = await import("~/lib/upgrade-bid-context");
+      const rows = (await sql()`
+        SELECT title, location, normalized_state AS state, due_date, (closed_at IS NOT NULL) AS closed
+        FROM bids WHERE id = ${Number(data.bid)} LIMIT 1`) as any[];
+      const row = rows[0];
+      if (!row?.state) return null;
+      const n = (await sql()`
+        SELECT count(*)::int AS n FROM bids
+        WHERE closed_at IS NULL AND due_date >= now() AND normalized_state = ${row.state}`) as any[];
+      return upgradeBidContext(row, n[0]?.n ?? 0);
+    } catch {
+      return null;
+    }
+  });
 
 // Owner 2026-10-26: 11 Radar visitors reached /upgrade and none bought. Signed-out
 // visitors get the free trial first; each plan shows its top features, the rest folded.
@@ -36,7 +59,11 @@ export const Route = createFileRoute("/upgrade")({
     // Owner 2026-11-29 ("close it"): a closed free-signup link lands here and is told so.
     from: search.from === "free" ? ("free" as const) : undefined,
   }),
-  loader: () => getStatus(),
+  loaderDeps: ({ search }) => ({ bid: search.bid }),
+  loader: async ({ deps }) => {
+    const [base, bidContext] = await Promise.all([getStatus(), deps.bid ? getBidContext({ data: { bid: deps.bid } }) : Promise.resolve(null)]);
+    return { ...base, bidContext };
+  },
   component: Upgrade,
 });
 
@@ -48,8 +75,9 @@ const plans = [
 ] as const;
 
 function Upgrade() {
-  const { status, pitch, signedIn } = Route.useLoaderData();
+  const { status, pitch, signedIn, bidContext } = Route.useLoaderData();
   const { checkout, plan, bid, interval: startInterval, from } = Route.useSearch();
+  const showBid = Boolean(bidContext) && !signedIn && checkout !== "cancelled";
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [interval, setInterval] = useState<"month" | "year">(startInterval ?? "month");
   const endsLabel =
@@ -67,7 +95,7 @@ function Upgrade() {
         <a href={bid ? `/bid/${bid}` : signedIn ? "/dashboard" : "/radar"} className="text-sm text-slate-500">
           {bid ? "← Back to the bid" : signedIn ? "← Dashboard" : "← Back to Radar"}
         </a>
-        {bid && plan === "starter" && (
+        {bid && plan === "starter" && !showBid && (
           <p className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-center text-sm text-amber-900">
             Starter opens the official notice for the bid you were looking at, and every other one. $19 a month.
           </p>
@@ -78,8 +106,21 @@ function Upgrade() {
           </p>
         )}
         <h1 className="mt-8 text-center text-3xl font-bold text-slate-900">
-          {signedIn ? "Keep going with Contrax" : "Get every new bid in your trade"}
+          {signedIn ? "Keep going with Contrax" : showBid ? "Open this bid, and every other one" : "Get every new bid in your trade"}
         </h1>
+        {showBid && bidContext && (
+          <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm">
+            <p className="text-xs font-bold uppercase tracking-wide text-amber-700">The bid you were looking at</p>
+            <p className="mt-1 text-lg font-bold text-slate-900">{bidContext.title}</p>
+            <p className="mt-1 text-sm text-slate-700">
+              {bidContext.place} · Bids due {bidContext.closes} ({daysLeftLabel(bidContext.daysLeft)})
+            </p>
+            <p className="mt-3 text-sm text-slate-700">
+              Starter opens the official notice and its documents for this bid
+              {bidContext.moreInState > 0 ? `, plus ${bidContext.moreInState.toLocaleString("en-US")} more open in ${bidContext.stateName} right now.` : "."}
+            </p>
+          </div>
+        )}
         <p className="mt-3 text-center text-slate-600">
           {!signedIn && plan === "starter" && checkout !== "cancelled"
             ? "Starter is $19 a month."

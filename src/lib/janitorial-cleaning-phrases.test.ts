@@ -29,7 +29,8 @@ describe("janitorial: commercial cleaning phrasings", () => {
     ["Wastewater Disinfection Improvements", "Other"],
     ["Pressure Washer Purchase", "Other"],
     ["Floor Scrubber", "Other"],
-    ["Window Replacement", "Other"],
+    // A building job since the 2026-12-06 classification recovery; the point here is that it is not janitorial.
+    ["Window Replacement", "Construction"],
     ["Carpet Replacement", "Construction"],
     ["Porter Ranch Road Construction", "Construction"],
     ["Duct Cleaning Services", "Other"],

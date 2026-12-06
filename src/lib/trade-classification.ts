@@ -474,6 +474,16 @@ const RELOCATION_MOVE_CONTEXT = /\b(?:furniture|office|household|employee|person
  * would refuse, so the same notice is classified identically whichever pass
  * (or door) picked it up.
  */
+/** "Guard" that is not a guard service: the Coast Guard, the National Guard, guardrails and guard parts. */
+const NOT_A_GUARD = /\b(coast guard|national guard|air guard|army guard|color guard|honor guard|guard ?rails?|hail guards?|(mouth|shin|splash|mud|tree|blade|chain|finger|snow|gutter|corner|wall|edge|rub|kick|cattle|window) guards?)\b/g;
+/** An outright guard-service phrase; safe to read from a description. */
+export const SECURITY_GUARD_PHRASE = /\b(security guard services?|security guards?|unarmed (security|guards?)|armed (security )?guards?|guard services)\b/;
+/** Security work named in the TITLE: the word "security", or "guard" as its own word. PURE. */
+export function isSecurityTitle(title: string): boolean {
+  const t = (title || "").toLowerCase().replace(NOT_A_GUARD, " ");
+  return t.includes("security") || /\bguards?\b/.test(t);
+}
+
 /** IT-security wording (owner 2026-11-06): cyber, information/network/data security, SOC/MSSP, pen testing, firewalls. */
 export const IT_SECURITY_WORDS =
   /\b(cyber[- ]?security|cyber|information security|infosec|network security|it security|data security|cloud security|endpoint (security|protection|detection)|security operations cent(er|re)|managed security services?|mssp|managed detection|penetration test(s|ing)?|pen test(s|ing)?|vulnerability (assessments?|scan(s|ning)?|management)|firewalls?|siem|intrusion (detection|prevention)|ransomware|identity and access management|zero trust)\b/;
@@ -519,7 +529,22 @@ const MORE_CONSTRUCTION_TITLE_WORDS =
  * description that mentions mowing does not move a different job.
  */
 const LANDSCAPING_TITLE_WORDS =
-  /\b(lawn ?care|lawn (maintenance|services?)|mowing|tree (trimming|removal|services?|care|maintenance)|vegetation (management|control|removal|maintenance)|brush (removal|clearing|cutting)|debrushing|right[- ]of[- ]way maintenance|tree (replacement|planting))\b/;
+  /\b(lawn ?care|lawn (maintenance|services?)|mowing|tree (trimming|pruning|removal|services?|care|maintenance)|weed control services?|vegetation (management|control|removal|maintenance)|brush (removal|clearing|cutting)|debrushing|right[- ]of[- ]way maintenance|tree (replacement|planting))\b/;
+/**
+ * Owner 2026-12-06 (classification recovery): building-trade jobs that sat in "Other". Title only,
+ * whole phrases, taken from open titles read that day ("4001 N. Liberty Street Roof Replacement",
+ * "LVP Flooring Replacement at WPC", "12 Channel Street Window Replacement", "On-Call Concrete
+ * Patching", "Pavement Markings"). A supply buy or a design contract still stays out
+ * (isConstructionNonWork).
+ */
+const RECOVERED_CONSTRUCTION_TITLE_WORDS =
+  /\b(roof (replacements?|repairs?|recover|recondition(ing)?|restoration|coating|resecure)|flooring (replacement|upgrades?|installation)|floor replacement|carpet replacement|(windows?|doors?|windows? (and|&) doors?) replacement|painting (services|project|contract)|(interior|exterior) painting|concrete (patching|maintenance|slab|finishes|flatwork)|pavement markings?|(road|street|bridge) reconstruction|sewer mains?|garage repairs?)\b/;
+/** Owner 2026-12-06: air-conditioning and refrigeration service named in the title, not on a bus or vehicle. */
+const HVAC_SERVICE_TITLE_WORDS =
+  /\b(air condition(er|ers|ing) (unit )?(replacements?|repairs?|services?|maintenance|inspections?)|refrigeration (maintenance|repairs?|services?)|crac units?|hvac)\b/;
+const ON_A_VEHICLE = /\b(bus(es)?|vehicles?|fleet|trucks?|cars?)\b/;
+/** Owner 2026-12-06: the trade named as the worker ("On-Call Industrial Electricians", "Plumbers For ..."). */
+const PLUMB_ELEC_TITLE_WORDS = /\b(plumbers?|electricians?)\b/;
 /** Solar / photovoltaic installation work → Plumbing & Electrical (owner 2026-10-07). */
 const ELECTRICAL_WORDS = /\b(photovoltaic|solar (panel|array|pv|installation)|pv (removal|installation|system))\b/;
 /** Owner 2026-10-08 (Georgia): lighting, generator and fire-alarm jobs, title only. */
@@ -641,6 +666,7 @@ export function mapCategory(_typeValue: string, title: string, description: stri
     !ELECTRICAL_TITLE_WORDS.test(titleLc) &&
     !HVAC_TITLE_WORDS.test(titleLc)
   ) return "Construction";
+  if (RECOVERED_CONSTRUCTION_TITLE_WORDS.test(titleLc) && !isConstructionNonWork(titleLc) && !HVAC_TITLE_WORDS.test(titleLc)) return "Construction";
   // Owner 2026-10-06: the old `includes("it ")` test matched "submit", "credit",
   // "permit" and "unit", so VDOT snow-removal notices ("how to submit via …
   // Services") were labeled IT Services. Require real IT wording.
@@ -648,8 +674,14 @@ export function mapCategory(_typeValue: string, title: string, description: stri
   // "Hail Guard" (an HVAC coil part, ca_bidnet 2026-10-22) is not a guard service,
   // and "guard" must be its own word: "Vanguard Academy - Employee Benefits
   // Insurance" (ut_bonfire 2026-11-06) was filed under Security.
-  if (full.includes("security") || /\bguard\s/.test(full.replace(/\bhail guards?\b/g, " "))) return "Security";
+  // Owner 2026-12-06 ("yes to all"): the word "security" somewhere in a description no longer files a
+  // notice as Security. 662 open federal notices (circuit cards, screws, lodging) sat there because
+  // their boilerplate mentions security or the Coast Guard. The title decides; a description counts
+  // only when it names a guard service outright.
+  if (isSecurityTitle(titleLc) || SECURITY_GUARD_PHRASE.test(full)) return "Security";
   if (full.includes("hvac") || full.includes("heating") || full.includes("cooling") || HVAC_TITLE_WORDS.test(titleLc)) return "HVAC";
+  if (HVAC_SERVICE_TITLE_WORDS.test(titleLc) && !ON_A_VEHICLE.test(titleLc)) return "HVAC";
+  if (PLUMB_ELEC_TITLE_WORDS.test(titleLc)) return "Plumbing & Electrical";
   if (full.includes("electrical") || full.includes("plumbing") || ELECTRICAL_WORDS.test(full) || ELECTRICAL_TITLE_WORDS.test(titleLc)) return "Plumbing & Electrical";
 
   // Federal construction (Y…) and real-property repair (Z…) codes in the title

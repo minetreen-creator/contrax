@@ -9,6 +9,7 @@
  * unlocking shows, the button, and the terms under it. Contact is named only when the bid has one.
  * Compare taps per bid reader before and after this date (it was about 1 in 25).
  */
+import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 export const BID_TOP_HEADLINE = "Unlock This Government Contract";
 export function bidTopLockLine(hasContact: boolean): string {
   return hasContact
@@ -25,3 +26,11 @@ export const BID_TOP_ALSO = "You also get every new bid in your trade by email a
 /** The paperwork pack on a bid page: the visitor reading one bid is the one who needs the forms. */
 export const BID_PAGE_PACK_LEAD = "Bidding this yourself? Get your paperwork ready";
 export const BID_PAGE_PACK_DETAIL = "Capability statement, bid cover letter, bid day checklist and three more Word files. One payment, nothing renews.";
+
+/**
+ * Owner 2026-12-06 ("Yes"): five visitors reached the payment page in a week and none paid; they
+ * compare $19 with free because nobody tells them what the others charge. Prices read that day:
+ * Periscope S2G from $109 a month (national $274), BidPrime $99 to $199, BidSparq $249,
+ * ConstructionBids.ai $59, Bid Banana $49.99. "Most", never "all": two of them have a limited $0 plan.
+ */
+export const PRICE_AGAINST_OTHERS = `Every state, every trade, $${STARTER_FIRST_MONTH_PRICE} a month. Most bid services charge $50 to $275.`;

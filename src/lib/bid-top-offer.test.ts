@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { bidTopLockLine, bidTopTerms, BID_TOP_ALSO, BID_TOP_HEADLINE, BID_PAGE_PACK_DETAIL } from "./bid-top-offer";
+import { bidTopLockLine, bidTopTerms, BID_TOP_ALSO, BID_TOP_HEADLINE, PRICE_AGAINST_OTHERS, BID_PAGE_PACK_DETAIL } from "./bid-top-offer";
 import { BID_PACK_FILES } from "./bid-pack";
 
 const page = readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8");
@@ -29,4 +29,9 @@ test("the paperwork pack is offered on the bid page, with the real price and fil
   // "three more" must stay true: three files are named and the pack holds six.
   expect(BID_PACK_FILES.length).toBe(6);
   expect(BID_PAGE_PACK_DETAIL).toContain("three more Word files");
+});
+
+test("the price line says most, never all, and carries today's price", () => {
+  expect(PRICE_AGAINST_OTHERS).toBe("Every state, every trade, $19 a month. Most bid services charge $50 to $275.");
+  expect(PRICE_AGAINST_OTHERS.toLowerCase()).not.toContain("cheapest");
 });

@@ -71,7 +71,7 @@ describe("association weekly bid list", () => {
 
   test("samples only ever go to the owner", () => {
     const job = readFileSync("src/jobs/association-digest.ts", "utf8");
-    expect(job).toContain('const OWNER_EMAIL = "minetreen@gmail.com"');
+    expect(job).toContain('const OWNER_EMAIL = "contrax.companyllc@gmail.com"');
     expect(job).toContain("to: OWNER_EMAIL");
     expect(job.match(/\bto:/g)).toHaveLength(1);
   });

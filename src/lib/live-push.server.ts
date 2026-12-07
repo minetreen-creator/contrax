@@ -61,7 +61,7 @@ async function getVapid(): Promise<{ publicKey: string; privateKey: string }> {
     const [row] = (await sql()`SELECT public_key, private_key FROM push_vapid WHERE id = 1`) as { public_key: string; private_key: string }[];
     vapid = { publicKey: row.public_key, privateKey: row.private_key };
   }
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:minetreen@gmail.com", vapid.publicKey, vapid.privateKey);
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:contrax.companyllc@gmail.com", vapid.publicKey, vapid.privateKey);
   return vapid;
 }
 

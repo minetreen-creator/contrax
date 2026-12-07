@@ -33,7 +33,7 @@ import {
 import { siteHost } from "./prospect-finder";
 
 export const OUTREACH_FROM = "Nathaniel Minetree (Contrax) <hello@contrax.company>";
-export const OUTREACH_REPLY_TO = "minetreen@gmail.com";
+export const OUTREACH_REPLY_TO = "contrax.companyllc@gmail.com";
 
 export async function ensureOutreach(): Promise<void> {
   const db = sql();

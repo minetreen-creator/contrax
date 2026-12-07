@@ -13,7 +13,7 @@ import {
 
 /** See src/lib/association-partner.ts (owner 2026-11-05). */
 const BASE_URL = process.env.PROD_URL || "https://www.contrax.company";
-const OWNER_EMAIL = "minetreen@gmail.com";
+const OWNER_EMAIL = "contrax.companyllc@gmail.com";
 
 let ready = false;
 export async function ensurePartnerTable(): Promise<void> {

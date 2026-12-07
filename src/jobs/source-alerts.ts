@@ -91,7 +91,7 @@ export function deadSourceEmail(dead: readonly DeadSource[]): {
   return { subject, text, push };
 }
 
-const OWNER_EMAIL = "minetreen@gmail.com";
+const OWNER_EMAIL = "contrax.companyllc@gmail.com";
 
 /**
  * After a sync: for each source that failed this run, read its last three

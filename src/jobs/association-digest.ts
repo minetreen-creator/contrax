@@ -9,7 +9,7 @@ import { LOW_CONTENT_SQL } from "~/lib/low-content";
 import { AWARD_EXCLUSION_SQL } from "~/lib/source-class";
 import { ASSOCIATIONS, associationFor, buildSections, renderDigest, type DigestBid } from "~/lib/association-digest";
 
-const OWNER_EMAIL = "minetreen@gmail.com";
+const OWNER_EMAIL = "contrax.companyllc@gmail.com";
 const only = (process.env.ASSOCIATION ?? "").trim();
 const targets = only ? [associationFor(only)].filter((a) => a != null) : [...ASSOCIATIONS];
 if (only && targets.length === 0) throw new Error(`Unknown association "${only}". Known: ${ASSOCIATIONS.map((a) => a.key).join(", ")}`);

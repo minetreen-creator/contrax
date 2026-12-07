@@ -10,7 +10,7 @@ import { Resend } from "resend";
 import { sql } from "~/db";
 import { renewalOwnerAlert, renewalWorthAlert } from "~/lib/renewal-alert";
 
-const OWNER_EMAIL = "minetreen@gmail.com";
+const OWNER_EMAIL = "contrax.companyllc@gmail.com";
 
 function idOf(v: unknown): string | null {
   if (typeof v === "string" && v) return v;

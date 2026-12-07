@@ -10,7 +10,7 @@ import { getStripe } from "~/lib/stripe";
 import { SUB_LIST_DESCRIPTION, SUB_LIST_NAME, SUB_LIST_PRICE_CENTS, SUB_LIST_PRODUCT } from "~/lib/sub-list";
 
 const BASE_URL = process.env.PROD_URL || "https://www.contrax.company";
-const OWNER_EMAIL = "minetreen@gmail.com";
+const OWNER_EMAIL = "contrax.companyllc@gmail.com";
 
 export async function ensureSubListOrders(): Promise<void> {
   await sql()`CREATE TABLE IF NOT EXISTS sub_list_orders (

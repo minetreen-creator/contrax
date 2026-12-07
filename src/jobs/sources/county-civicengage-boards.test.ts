@@ -100,13 +100,15 @@ const NO_CAPTURE = new Set([
   // Thin-state boards, 2026-12-06.
   "nd_jamestown", "sd_aberdeen", "sd_brookings", "sd_watertown", "sd_pierre", "sd_lawrence_county", "sd_madison", "wy_lander", "wy_rawlins", "wy_sublette_county", "ok_ardmore", "ok_jenks", "ok_durant", "ok_ada", "ok_chickasha", "ok_woodward", "ok_glenpool", "ok_piedmont", "ok_grady_county", "ok_logan_county", "ok_collinsville", "ok_coweta", "ok_skiatook", "al_pelham", "al_mountain_brook", "al_daphne", "al_albertville", "al_coffee_county", "nm_los_lunas", "nm_taos", "nm_belen", "nm_roosevelt_county", "nm_corrales",
   "nm_rio_rancho", "nm_roswell", "nm_clovis", "nm_alamogordo", "nm_gallup", "nm_otero_county", "nm_mckinley_county",
+  // More South Carolina boards, 2026-12-07.
+  "sc_north_myrtle_beach", "sc_georgetown_county", "sc_lexington", "sc_bluffton", "sc_hardeeville", "sc_port_royal", "sc_fountain_inn",
 ]);
 
 describe("county CivicEngage boards", () => {
   test("327 boards with unique sources and id prefixes", () => {
-    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(902);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(902);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(902);
+    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(909);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(909);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(909);
   });
 
   for (const cfg of COUNTY_CIVICENGAGE_CONFIGS.filter((c) => !NO_CAPTURE.has(c.source))) {

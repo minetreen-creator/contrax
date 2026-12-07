@@ -220,7 +220,7 @@ export const Route = createFileRoute("/opportunities/$setaside/$naics")({
         { property: "og:image:alt", content: title },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:site_name", content: "Contrax" },
+        { property: "og:site_name", content: "Contrax Government Bids" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },

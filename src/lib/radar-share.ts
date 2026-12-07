@@ -139,7 +139,7 @@ export function shareHtml(i: ShareCardInput): string {
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${esc(SHARE_BASE_URL + target)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Contrax">
+<meta property="og:site_name" content="Contrax Government Bids">
 <meta property="og:url" content="${esc(pageUrl)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">

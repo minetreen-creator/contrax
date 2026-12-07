@@ -144,7 +144,7 @@ export const Route = createFileRoute("/healthcare-contracting")({
       },
       { property: "og:image", content: "https://www.contrax.company/logo-square.png" },
       { property: "og:image:type", content: "image/png" },
-      { property: "og:site_name", content: "Contrax" },
+      { property: "og:site_name", content: "Contrax Government Bids" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Healthcare Government Contracting Opportunities | Contrax" },
     ],

@@ -32,7 +32,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:image:type", content: "image/png" },
         { property: "og:image:width", content: "1200" },
         { property: "og:image:height", content: "630" },
-        { property: "og:site_name", content: "Contrax" },
+        { property: "og:site_name", content: "Contrax Government Bids" },
         { property: "article:published_time", content: `${post.date}T00:00:00Z` },
         // Twitter Card
         { name: "twitter:card", content: "summary_large_image" },

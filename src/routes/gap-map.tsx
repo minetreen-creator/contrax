@@ -55,7 +55,7 @@ export const Route = createFileRoute("/gap-map")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:image", content: `${PROD_URL}/logo-square.png` },
-      { property: "og:site_name", content: "Contrax" },
+      { property: "og:site_name", content: "Contrax Government Bids" },
     ],
     links: [{ rel: "canonical", href: `${PROD_URL}/gap-map` }],
   }),

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/blog/")({
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:site_name", content: "Contrax" },
+      { property: "og:site_name", content: "Contrax Government Bids" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },

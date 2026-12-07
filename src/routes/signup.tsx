@@ -477,7 +477,7 @@ export const Route = createFileRoute("/signup")({
       { property: "og:image:alt", content: "Contrax — government contract bidding platform" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:site_name", content: "Contrax" },
+      { property: "og:site_name", content: "Contrax Government Bids" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Create your Contrax account | Contrax" },

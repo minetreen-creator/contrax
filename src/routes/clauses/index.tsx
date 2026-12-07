@@ -85,7 +85,7 @@ export const Route = createFileRoute("/clauses/")({
         { property: "og:url", content: url },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:site_name", content: "Contrax" },
+        { property: "og:site_name", content: "Contrax Government Bids" },
         { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },

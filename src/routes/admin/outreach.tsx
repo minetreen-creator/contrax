@@ -110,7 +110,7 @@ function OutreachPage() {
         <p className="text-sm text-slate-600">
           Each weekday morning Contrax finds fresh open bids, looks up local businesses in that trade, and queues an "Open bid near you" email to the address
           each business publishes on its website. Four days later it queues one follow-up with the Bid Scout offer. Nothing is sent until you click
-          <strong> Send selected</strong>. Replies go to minetreen@gmail.com; if someone replies "stop", add them under Do not contact.
+          <strong> Send selected</strong>. Replies go to contrax.companyllc@gmail.com; if someone replies "stop", add them under Do not contact.
         </p>
         {error && <SectionError message={error} />}
         {notice && <div className="rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">{notice}</div>}

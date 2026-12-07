@@ -3,6 +3,7 @@
  * (owner 2026-12-06, "2-5": 13 of 187 visitors who saw the upgrade page tapped a buy button).
  * Only what the public bid page already shows: title, place and deadline. Never the buyer.
  */
+import { bidPrepOffered, bidPrepSource } from "~/lib/bid-prep";
 import { postCloses, postPlace, postTitle } from "~/lib/daily-posts";
 
 export interface UpgradeBidRow {
@@ -11,6 +12,8 @@ export interface UpgradeBidRow {
   state: string | null;
   due_date: string | Date | null;
   closed: boolean;
+  /** Only to decide whether the done-for-you offer exists on this bid. Never sent to the page. */
+  source?: string | null;
 }
 
 export interface UpgradeBidContext {
@@ -22,6 +25,8 @@ export interface UpgradeBidContext {
   stateName: string;
   /** Other open bids in the same state. */
   moreInState: number;
+  /** Bid Prep is sold on this bid's own page (state or local, enough days left). */
+  prepOk: boolean;
 }
 
 const DAY_MS = 86_400_000;
@@ -40,6 +45,7 @@ export function upgradeBidContext(row: UpgradeBidRow | null | undefined, openInS
     daysLeft: Math.max(1, Math.ceil((due - now) / DAY_MS)),
     stateName: postPlace(null, row.state),
     moreInState: Math.max(0, Math.floor(openInState) - 1),
+    prepOk: bidPrepSource(row.source) && bidPrepOffered(new Date(due), new Date(now)),
   };
 }
 

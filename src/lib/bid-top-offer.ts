@@ -10,11 +10,16 @@
  * Compare taps per bid reader before and after this date (it was about 1 in 25).
  */
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
-export const BID_TOP_HEADLINE = "Unlock This Government Contract";
+/**
+ * Owner 2026-12-06 ("1 through 3"): the box says what the buyer ends up able to do (send this bid),
+ * not what we hold. The step-by-step guide is real: src/lib/first-bid-steps.ts, shown to members.
+ * Compare taps per bid reader before and after this date.
+ */
+export const BID_TOP_HEADLINE = "Get What You Need to Bid on This Contract";
 export function bidTopLockLine(hasContact: boolean): string {
   return hasContact
-    ? "See the official solicitation, agency contact information, bid documents, and complete opportunity details."
-    : "See the official solicitation, bid documents, and complete opportunity details.";
+    ? "The official solicitation, the bid documents, the agency contact information, and a step-by-step guide to submitting your bid."
+    : "The official solicitation, the bid documents, and a step-by-step guide to submitting your bid.";
 }
 export const BID_TOP_BUTTON_LEAD = "Unlock This Government Contract";
 /** "$19/month · No annual commitment". PURE. */

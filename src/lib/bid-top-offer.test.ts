@@ -6,7 +6,8 @@ import { BID_PACK_FILES } from "./bid-pack";
 const page = readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8");
 
 test("the first screen of a locked bid says what is locked and shows one full-width button", () => {
-  expect(BID_TOP_HEADLINE).toBe("Unlock This Government Contract");
+  expect(BID_TOP_HEADLINE).toBe("Get What You Need to Bid on This Contract");
+  expect(bidTopLockLine(false)).toContain("step-by-step guide to submitting your bid");
   expect(bidTopLockLine(true)).toContain("agency contact information");
   expect(bidTopTerms(19)).toBe("$19/month · No annual commitment");
   expect(page).toContain("{BID_TOP_HEADLINE}");

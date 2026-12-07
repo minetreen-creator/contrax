@@ -41,6 +41,7 @@ import {
 import { getCurrentUser } from "~/lib/auth";
 import { applyHeadStart } from "~/lib/head-start";
 import { hasPaidBidAccess } from "~/lib/head-start.server";
+import { FIRST_BID_HEADING, FIRST_BID_NOTE, firstBidSteps } from "~/lib/first-bid-steps";
 import { bidAnswers } from "~/lib/bid-answers";
 import { faqLd } from "~/lib/region-trade-answers";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
@@ -713,6 +714,8 @@ function BidDetailPage() {
                   </a>
                 </div>
               )}
+              {/* Owner 2026-12-06 ("1 through 3"): the steps to send this bid, for the member who opened it. */}
+              {sourceUrl && <FirstBidSteps federal={!bid.prep_ok} />}
               {bid.has_contact && contact !== undefined && <BidContactPanel contact={contact} bidId={bid.id} pass={pass} onUnlock={unlock} />}
               {price?.hasRecord && (
                 <div className="px-5 pb-4">
@@ -1069,3 +1072,19 @@ function NoticeLock({ bidId, signedIn, isNew = false, pass, onUnlock }: { bidId:
   );
 }
 
+/** The steps to submit a bid, in order (src/lib/first-bid-steps.ts). Rendered only where the notice link is. */
+function FirstBidSteps({ federal }: { federal: boolean }) {
+  return (
+    <section aria-label={FIRST_BID_HEADING} className="mx-5 mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4">
+      <h2 className="text-sm font-bold text-white">{FIRST_BID_HEADING}</h2>
+      <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm text-slate-300">
+        {firstBidSteps(federal).map((s) => (
+          <li key={s.title}>
+            <span className="font-semibold text-white">{s.title}.</span> {s.detail}
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-slate-400">{FIRST_BID_NOTE}</p>
+    </section>
+  );
+}

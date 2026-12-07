@@ -25,6 +25,12 @@ describe("the bid shown back on the upgrade page", () => {
     expect(upgradeBidContext(row, 0, now)!.moreInState).toBe(0);
     expect(upgradeBidContext({ ...row, title: "A".repeat(200) }, 5, now)!.title.length).toBeLessThanOrEqual(110);
   });
+  test("the done-for-you offer only where the bid page sells it", () => {
+    expect(upgradeBidContext({ ...row, source: "ga_jones_county" }, 10, now)!.prepOk).toBe(true);
+    expect(upgradeBidContext({ ...row, source: "sam.gov" }, 10, now)!.prepOk).toBe(false);
+    expect(upgradeBidContext(row, 10, now)!.prepOk).toBe(false);
+    expect(upgradeBidContext({ ...row, source: "ga_jones_county", due_date: "2026-12-09T20:30:00Z" }, 10, now)!.prepOk).toBe(false);
+  });
   test("day label", () => {
     expect(daysLeftLabel(1)).toBe("1 day left");
     expect(daysLeftLabel(16)).toBe("16 days left");

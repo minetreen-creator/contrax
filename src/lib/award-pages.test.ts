@@ -87,11 +87,11 @@ describe("award pages (owner 2026-11-24)", () => {
   });
 
   test("the site title carries the full address (owner 2026-11-25)", () => {
-    const title = "Contrax (contrax.company): Government Bids for Contractors";
+    const title = "Contrax Government Bids (contrax.company) for Contractors";
     expect(readFileSync("src/routes/__root.tsx", "utf8")).toContain(`const SITE_TITLE = "${title}";`);
     const home = readFileSync("src/routes/index.tsx", "utf8");
     expect(home).toContain(`const PAGE_TITLE = "${title}";`);
-    expect(home).toContain('alternateName: ["contrax.company", "Contrax LLC"]');
+    expect(home).toContain('alternateName: ["Contrax Government Bids", "contrax.company", "Contrax LLC"]');
     expect(title.length).toBeLessThanOrEqual(60);
   });
 });

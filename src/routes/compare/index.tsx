@@ -31,7 +31,7 @@ export const Route = createFileRoute("/compare/")({
       { property: "og:image:alt", content: "Contrax government contract software comparison" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:site_name", content: "Contrax" },
+      { property: "og:site_name", content: "Contrax Government Bids" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Government Contract Software Comparison | Contrax" },
       { name: "twitter:description", content: "Compare pricing, coverage, proposal drafting, and collaboration across government contracting tools." },

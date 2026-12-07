@@ -70,7 +70,7 @@ export const Route = createFileRoute("/learn/government-contracting")({
       { property: "og:title", content: `${COURSE_TITLE}: free course for veteran-owned contractors` },
       { property: "og:description", content: DESC },
       { property: "og:image", content: `${PROD_URL}/logo-square.png` },
-      { property: "og:site_name", content: "Contrax" },
+      { property: "og:site_name", content: "Contrax Government Bids" },
     ],
     links: [{ rel: "canonical", href: `${PROD_URL}/learn/government-contracting` }],
   }),

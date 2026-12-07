@@ -426,6 +426,11 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // is a block we respect (owner rule: "403 = stop"). The reader stays; remove this line if the city
   // allows it again.
   "ne_fremont",
+  // City of Republic, MO (2026-12-07): the city left CivicPlus for a Revize site. www.republicmo.gov/bids.aspx
+  // now redirects to republicmo.com, which has no bid list of its own: "Bid Opportunities" links straight
+  // to the city's DemandStar page, a JavaScript app. Nothing is left on the city's site to read, so the
+  // daily read stops. No DemandStar reader is built without the owner's word; remove this line if one is.
+  "mo_republic",
 ]);
 
 /** The registry without the paused sources: what a sync actually reads. PURE. */

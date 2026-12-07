@@ -11,6 +11,8 @@ import { formatDollars, shortDate, tradePlace, type UpgradePitch } from "~/lib/u
 import { STARTER_FIRST_MONTH_NOTE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { CheckoutTrust } from "~/components/CheckoutTrust";
 import { PRICE_AGAINST_OTHERS } from "~/lib/bid-top-offer";
+import { BID_PREP_PRICE } from "~/lib/bid-prep";
+import { trackEvent } from "~/lib/track";
 import { daysLeftLabel, type UpgradeBidContext } from "~/lib/upgrade-bid-context";
 
 const getStatus = createServerFn({ method: "GET" }).handler(async () => {
@@ -30,7 +32,7 @@ const getBidContext = createServerFn({ method: "GET" })
       const { sql } = await import("~/db");
       const { upgradeBidContext } = await import("~/lib/upgrade-bid-context");
       const rows = (await sql()`
-        SELECT title, location, normalized_state AS state, due_date, (closed_at IS NOT NULL) AS closed
+        SELECT title, location, normalized_state AS state, due_date, (closed_at IS NOT NULL) AS closed, source
         FROM bids WHERE id = ${Number(data.bid)} LIMIT 1`) as any[];
       const row = rows[0];
       if (!row?.state) return null;
@@ -107,7 +109,7 @@ function Upgrade() {
           </p>
         )}
         <h1 className="mt-8 text-center text-3xl font-bold text-slate-900">
-          {signedIn ? "Keep going with Contrax" : showBid ? "Open this bid, and every other one" : "Get every new bid in your trade"}
+          {signedIn ? "Keep going with Contrax" : showBid ? "Get what you need to bid on this contract" : "Get every new bid in your trade"}
         </h1>
         {showBid && bidContext && (
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm">
@@ -117,9 +119,19 @@ function Upgrade() {
               {bidContext.place} · Bids due {bidContext.closes} ({daysLeftLabel(bidContext.daysLeft)})
             </p>
             <p className="mt-3 text-sm text-slate-700">
-              Starter opens the official notice and its documents for this bid
+              Starter opens the official notice and its documents for this bid, with a step-by-step guide to submitting it
               {bidContext.moreInState > 0 ? `, plus ${bidContext.moreInState.toLocaleString("en-US")} more open in ${bidContext.stateName} right now.` : "."}
             </p>
+            {/* Owner 2026-12-06 ("1 through 3"): the done-for-you offer beside the price, only where the bid page sells it. */}
+            {bidContext.prepOk && bid && (
+              <a
+                href={`/bid/${bid}#bid-prep`}
+                onClick={() => trackEvent("upgrade_bid_prep_click", String(bid))}
+                className="mt-3 block rounded-lg border border-emerald-600 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
+              >
+                Want it done for you? We prepare this bid's paperwork, {BID_PREP_PRICE} one time →
+              </a>
+            )}
           </div>
         )}
         <p className="mt-3 text-center text-slate-600">

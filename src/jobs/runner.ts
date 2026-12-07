@@ -422,6 +422,10 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // is a block we respect and never work around. The page also changed (bids are grouped under RFP /
   // ITB / RFQ headings), so the reader needs rewriting before this line is removed.
   "nc_gastonia",
+  // City of Fremont, NE (2026-12-07): www.fremontne.gov answered HTTP 403 on four syncs in a row, so it
+  // is a block we respect (owner rule: "403 = stop"). The reader stays; remove this line if the city
+  // allows it again.
+  "ne_fremont",
 ]);
 
 /** The registry without the paused sources: what a sync actually reads. PURE. */

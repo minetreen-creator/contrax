@@ -11,6 +11,10 @@ on:
         description: "How many drafts to queue (1 to 60)"
         type: string
         default: "25"
+      list:
+        description: "Which list: central or hampton-roads"
+        type: string
+        default: "central"
       apply:
         description: "Queue the drafts (leave off for a dry run)"
         type: boolean
@@ -31,6 +35,7 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       WANTED: ${{ inputs.wanted }}
+      LIST: ${{ inputs.list }}
       APPLY: ${{ inputs.apply && 'true' || 'false' }}
     steps:
       - name: Checkout repository

@@ -15,10 +15,15 @@ import { extractEmails, siteHost } from "~/lib/prospect-finder";
 import { CURRENT_SPONSOR } from "~/lib/sponsor";
 import { CONTACT_PATHS, nameOnSite } from "./partner-leads";
 import { fetchPage, siteEmails } from "./prospect-finder";
-import { SPONSOR_LEADS } from "./sponsor-leads";
+import { SPONSOR_LEADS as CENTRAL_LEADS } from "./sponsor-leads";
+import { HAMPTON_ROADS_SPONSOR_LEADS } from "./sponsor-leads-hampton-roads";
 
 const WANTED = Math.min(Math.max(Number(process.env.WANTED) || 25, 1), 60);
-const REGION = "Central Virginia";
+// LIST picks the list. The email says where the sender is: only the Central Virginia list may say
+// "here in Central Virginia"; any other Virginia list says "here in Virginia", which is true of both.
+const HAMPTON_ROADS = process.env.LIST === "hampton-roads";
+const SPONSOR_LEADS = HAMPTON_ROADS ? HAMPTON_ROADS_SPONSOR_LEADS : CENTRAL_LEADS;
+const REGION = HAMPTON_ROADS ? "Virginia" : "Central Virginia";
 
 /** The address a business publishes for itself, at its own domain. Never a guessed address. */
 async function publishedEmail(website: string, host: string, name: string): Promise<{ email?: string; loaded: boolean }> {

@@ -601,6 +601,7 @@ export const CONTRACTOR_EMAIL_POINTS = [
   // Owner 2026-12-02: every bid has its official notice; documents are whatever that notice carries.
   "The official notice for every bid on Contrax, with the documents it gives",
   "City, county, school, state and federal work in one email",
+  "A step-by-step guide to submitting each bid you open",
 ] as const;
 
 function HomeContractorCard() {
@@ -615,7 +616,7 @@ function HomeContractorCard() {
               <li key={line} className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span><span>{line}</span></li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">For businesses that bid on contracts. It is not a job board. Cancel a monthly plan anytime. Monthly payments are not refunded. {YEARLY_NO_REFUND}</p>
+          <p className="mt-3 text-xs text-slate-500">For businesses that bid on contracts. It is not a job board. Monthly payments are not refunded. {YEARLY_NO_REFUND}</p>
         </div>
         <a
           href="/upgrade?plan=starter"
@@ -963,7 +964,7 @@ export function Footer() {
           <AskChatGpt where="home_footer" />
         </div>
         <div className="flex flex-col gap-4 border-t border-[#dde3ec] pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#24334f]">
-          <span>&copy; {new Date().getFullYear()} Contrax LLC</span>
+          <span>Contrax Government Bids &middot; &copy; {new Date().getFullYear()} Contrax LLC</span>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-1">
             {FOOTER_LEGAL_LINKS.map((link) => (
               <a key={link.href} href={link.href} className={linkClass}>{link.label}</a>

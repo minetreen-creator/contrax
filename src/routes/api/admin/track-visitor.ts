@@ -6,6 +6,8 @@ import { cameFromLabel, isLikelyScraper, medianGapSeconds, scraperSignals, type 
 import { ensureTrackedVisitorsTable } from "~/lib/scraper-watch.server";
 import { clearIpBlockCache, ensureBlockedIpsTable, isIpBlocked } from "~/lib/ip-block.server";
 import { getClientIp } from "~/lib/request-ip";
+import { cloudSignalLabel } from "~/lib/cloud-networks";
+import { cloudNetworkFor } from "~/lib/cloud-networks.server";
 import { hasPaidBidAccess } from "~/lib/head-start.server";
 
 /**
@@ -172,6 +174,9 @@ async function GET({ request }: { request: Request }) {
       signedIn: !!agg?.signed_in,
       sameIpVisitors,
     });
+    // An address on a cloud provider's rented servers is a signal, never a block or a count change.
+    const cloud = await cloudNetworkFor(ip).catch(() => null);
+    if (cloud) signals.push({ key: "cloud-server", label: cloudSignalLabel(cloud) });
     const iso = (x: string | null | undefined) => (x ? new Date(x).toISOString() : null);
     const trail: VisitorTrail = {
       vid,

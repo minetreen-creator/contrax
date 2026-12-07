@@ -85,3 +85,11 @@ describe("one-page Linux desktop Chrome crawler (owner 2026-12-04)", () => {
     expect(scraperSignals({ ...base, hitTimesHour: [0] })).toEqual([]);
   });
 });
+
+describe("cloud-server signal", () => {
+  test("is one signal: it does not by itself call the visitor a scraper", () => {
+    const one = [{ key: "cloud-server" as const, label: "Address belongs to Amazon cloud servers" }];
+    expect(isLikelyScraper(one)).toBe(false);
+    expect(isLikelyScraper([...one, { key: "fast" as const, label: "x" }])).toBe(true);
+  });
+});

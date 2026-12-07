@@ -27,7 +27,7 @@ export interface TrailInput {
 }
 
 export interface ScraperSignal {
-  key: "abroad" | "automation" | "fast" | "bid-sweep" | "search-burst" | "ip-fanout" | "email-scanner" | "crawler";
+  key: "abroad" | "automation" | "fast" | "bid-sweep" | "search-burst" | "ip-fanout" | "email-scanner" | "crawler" | "cloud-server";
   label: string;
 }
 

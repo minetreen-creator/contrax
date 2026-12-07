@@ -610,7 +610,7 @@ function HomeContractorCard() {
       <div className="mx-auto grid max-w-3xl gap-5 rounded-2xl border border-white/15 bg-white p-5 text-left text-slate-900 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
         <div>
           <h2 id="home-contractor-card-title" className="text-lg font-extrabold">Starter: $19 a month, or $90 a year</h2>
-          <p className="mt-1 text-sm text-slate-600">In your inbox every morning:</p>
+          <p className="mt-1 text-sm text-slate-600">What Starter gives you:</p>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
             {CONTRACTOR_EMAIL_POINTS.map((line) => (
               <li key={line} className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span><span>{line}</span></li>

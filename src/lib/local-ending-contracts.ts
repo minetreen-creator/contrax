@@ -144,6 +144,33 @@ export const LOCAL_ENDING_SOURCES: readonly LocalEndingSource[] = [
     where: "status = 'Open'",
     map: (r) => ({ number: tidy(r.number, 60), department: "", vendor: tidy(r.supplier, 140), description: tidy(r.description), endDate: day(r.end_date), amount: money(r.amount), buyer: null }),
   },
+  {
+    key: "washington_dc",
+    jurisdiction: "District of Columbia",
+    state: "DC",
+    kind: "arcgis",
+    endpoint: "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Government_Operations/MapServer/37",
+    page: "https://opendata.dc.gov/datasets/DCGIS::contracts-from-pass/about",
+    endField: "ENDDATE",
+    select: "CONTRACTNUMBER,TITLE,DESCRIPTION,AGENCY_NAME,SUPPLIER,CONTRACTAMOUNT,ENDDATE,COMMODITYDESCRIPTION,CONTRACTINGOFFICER,CONTRACTINGOFFICEREMAIL",
+    // One row per version and commodity line; the live version is the published one.
+    where: "CONTRACTSTATUS = 'Published'",
+    map: (r) => {
+      const email = tidy(r.CONTRACTINGOFFICEREMAIL, 120).toLowerCase();
+      const title = tidy(r.TITLE) || tidy(r.DESCRIPTION);
+      const commodity = tidy(r.COMMODITYDESCRIPTION, 80);
+      return {
+        number: tidy(r.CONTRACTNUMBER, 60),
+        department: tidy(r.AGENCY_NAME, 100),
+        vendor: tidy(r.SUPPLIER, 140),
+        // The commodity line says what kind of work it is when the title does not.
+        description: tidy(commodity && !title.toLowerCase().includes(commodity.toLowerCase()) ? `${title} (${commodity})` : title),
+        endDate: day(r.ENDDATE),
+        amount: money(r.CONTRACTAMOUNT),
+        buyer: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? { name: tidy(r.CONTRACTINGOFFICER, 80), email } : null,
+      };
+    },
+  },
 ];
 
 /** The address that asks one source for contracts ending between two days (YYYY-MM-DD). PURE. */

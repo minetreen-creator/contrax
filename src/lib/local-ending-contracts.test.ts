@@ -73,7 +73,7 @@ test("Cook County, Austin and San Francisco read back from their real shapes, on
   const sf = src("san_francisco_ca");
   expect(new URL(localEndingUrl(sf, "2026-12-08", "2027-06-08")).searchParams.get("$where")).toContain("AND project_team_constituent = 'Prime Contractor'");
   expect(localEndingRows(sf, [{ contract_no: "1000034723", contract_title: "PW VL Pave Renov No.74 & Swr", department: "DPW Public Works", prime_contractor: "ESQUIVEL GRADING & PAVING INC", agreed_amt: "666155", term_end_date: "2026-12-08T00:00:00.000" }])[0]).toMatchObject({ vendor: "ESQUIVEL GRADING & PAVING INC", state: "CA", amount: 666155 });
-  expect(LOCAL_ENDING_SOURCES.map((s) => s.state).sort()).toEqual(["CA", "IL", "IL", "MD", "MI", "TX", "VA"]);
+  expect(LOCAL_ENDING_SOURCES.map((s) => s.state).sort()).toEqual(["CA", "DC", "IL", "IL", "MD", "MI", "TX", "VA"]);
 });
 
 test("supplies and uniform rental are not janitorial work (rows seen on the live page)", () => {
@@ -116,4 +116,16 @@ test("Detroit is an ArcGIS layer: its own query shape, rows inside attributes, d
   expect(rows.length).toBe(1);
   expect(rows[0]).toMatchObject({ jurisdiction: "City of Detroit", state: "MI", vendor: "JFM CONSULTING GROUP INC", amount: 50000, endDate: "2027-04-12", number: "6007824" });
   expect(localEndingRows(det, { error: { message: "bad" } })).toEqual([]);
+});
+
+test("DC reads its published contract rows once each, with the commodity line and the contracting officer", () => {
+  const dc = src("washington_dc");
+  expect(new URL(localEndingUrl(dc, "2026-12-08", "2027-06-08")).searchParams.get("where")).toContain("AND CONTRACTSTATUS = 'Published'");
+  const row = { AGENCY_NAME: "Department of Public Works", CONTRACTAMOUNT: 1000000, ENDDATE: 1796706000000, CONTRACTNUMBER: "CW131490", TITLE: "NAPA - Parts, Services, and Integrated Business Solutions", DESCRIPTION: " ", SUPPLIER: "Genuine Parts", CONTRACTINGOFFICER: "A Officer", CONTRACTINGOFFICEREMAIL: "A.Officer@dc.gov" };
+  const rows = localEndingRows(dc, { features: [
+    { attributes: { ...row, COMMODITYDESCRIPTION: "Maintenance and Repair, Engine Services" } },
+    { attributes: { ...row, COMMODITYDESCRIPTION: "Maintenance and Repair, Emission System" } },
+  ] });
+  expect(rows.length).toBe(1);
+  expect(rows[0]).toMatchObject({ jurisdiction: "District of Columbia", state: "DC", department: "Department of Public Works", vendor: "Genuine Parts", amount: 1000000, endDate: "2026-12-08", description: "NAPA - Parts, Services, and Integrated Business Solutions (Maintenance and Repair, Engine Services)", buyer: { name: "A Officer", email: "a.officer@dc.gov" } });
 });

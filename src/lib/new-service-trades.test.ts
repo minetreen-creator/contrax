@@ -52,3 +52,20 @@ test("road and water jobs named by the work stay Construction when re-filed (own
     expect([t, restampMove("Construction", t, "")]).toEqual([t, "Other"]);
   }
 });
+
+test("a bank's custody contract and a sanitation district's sewer job are not cleaning work (owner 2026-12-08)", async () => {
+  const { isJanitorialWork, isFinancialCustody } = await import("./trade-classification");
+  const { isStrongTradeMatch } = await import("./trade-registry");
+  const jan = expandTrade("janitorial");
+  for (const t of ["Securities Safekeeping & Custodial Services", "Clifton Sanitation District - 2026 Sewer Rehabilitation Project"]) {
+    expect([t, isJanitorialWork(t.toLowerCase(), t.toLowerCase())]).toEqual([t, false]);
+    expect([t, isStrongTradeMatch(t, null, null, null, jan)]).toEqual([t, false]);
+    expect([t, mapCategory("", t, "")]).not.toEqual([t, "Janitorial"]);
+  }
+  expect(isFinancialCustody("Investment Custodial Services for the Retirement Fund")).toBe(true);
+  // Real cleaning work, including for a sanitation buyer, still counts.
+  for (const t of ["Custodial Services", "Citywide Custodial Services", "Janitorial Services for the Sanitation District Offices", "Restroom Sanitation Services"]) {
+    expect([t, isJanitorialWork(t.toLowerCase(), t.toLowerCase())]).toEqual([t, true]);
+    expect([t, isStrongTradeMatch(t, null, null, null, jan)]).toEqual([t, true]);
+  }
+});

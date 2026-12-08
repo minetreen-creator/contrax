@@ -49,8 +49,11 @@ import {
   isHvacNonWork,
   isConstructionNonWork,
   isConstructionTitle,
+  isFinancialCustody,
+  isJanitorialService,
   isProductBuy,
   isSpecialtyCleaningOnly,
+  withoutSanitationBuyer,
 } from "~/lib/trade-classification";
 
 /** The Construction trade's search (its general-building NAICS code is the
@@ -1822,6 +1825,9 @@ function strongTitleVeto(titleText: string, expansion: TradeExpansion): boolean 
   if (expansion.naicsCodes.includes("238220") && isHvacNonWork(titleText)) return true;
   if (!expansion.naicsCodes.includes("561720")) return false;
   if (isSpecialtyCleaningOnly(titleText)) return true;
+  // Owner 2026-12-08: a bank's custody contract, or a title whose only cleaning word is the buyer's name.
+  if (isFinancialCustody(titleText)) return true;
+  if (isJanitorialService(titleText.toLowerCase()) && !isJanitorialService(withoutSanitationBuyer(titleText))) return true;
   return isProductBuy(titleText) && !hasExplicitJanitorialServicePhrase(titleText);
 }
 

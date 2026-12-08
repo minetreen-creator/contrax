@@ -379,7 +379,25 @@ export function isDumpTruckLike(text: string): boolean {
  * (non-custodial) cleaning job. `title` drives the product veto; `full` carries
  * the service/specialty signal.
  */
+/**
+ * Owner 2026-12-08 (seen on the Colorado janitorial page): two titles that use a cleaning word for
+ * something else. "Securities Safekeeping & Custodial Services" is a bank holding investments, and
+ * "Clifton Sanitation District - 2026 Sewer Rehabilitation Project" is sewer construction for a
+ * buyer whose name has "sanitation" in it.
+ */
+const FINANCIAL_CUSTODY = /\b(securit(y|ies)|safekeeping|investments?|escrow|trust (services|accounts?)|bank(ing)?|depositor(y|ies)|brokerage|portfolio)\b/;
+export function isFinancialCustody(title: string): boolean {
+  const t = (title || "").toLowerCase();
+  return /\bcustod(y|ial|ian)\b/.test(t) && FINANCIAL_CUSTODY.test(t) && !/\bjanitor|\bhousekeep|\bcleaning\b/.test(t);
+}
+/** The text with a buyer's own name taken out ("… Sanitation District", "Dept. of Sanitation"), so only the work is read. */
+export function withoutSanitationBuyer(text: string): string {
+  return (text || "").toLowerCase().replace(/\bsanitation (district|department|dept\.?|division|authority|commission|bureau|board)\b|\b(department|dept\.?|division|bureau) of sanitation\b/g, " ");
+}
+
 export function isJanitorialWork(title: string, full: string): boolean {
+  if (isFinancialCustody(title)) return false;
+  full = withoutSanitationBuyer(full);
   // Product veto — but a title that spells out a janitorial SERVICE phrase is a
   // service contract even when it also buys consumables ("Janitorial and
   // Custodial Services, supplies included" stays janitorial).

@@ -10,6 +10,7 @@ import { WinnersListOffer } from "~/components/WinnersListOffer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeMaxProof } from "~/components/HomeMaxProof";
+import { HOME_SUBS_HEADING, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
 import { createServerFn } from "@tanstack/react-start";
 import { readFile } from "node:fs/promises";
 import { ArrowRight } from "lucide-react";
@@ -146,10 +147,16 @@ const PAGE_TITLE = "Contrax Government Bids (contrax.company) for Contractors";
 const PAGE_DESCRIPTION =
   "For suppliers, equipment rental, staffing and bonding firms: a weekly report of the public construction jobs opening in your state, federal awards and who won them. Contractors can search open government bids by trade and state.";
 
+/** The Subs Wanted board on the homepage (owner 2026-12-08): the soonest-closing subcontract work and the open count. */
+const getHomeSubsBoard = createServerFn({ method: "GET" }).handler(async (): Promise<{ jobs: SubWork[]; total: number }> => {
+  const { subWorkJobs } = await import("~/lib/subs-board.server");
+  return subWorkJobs({ limit: 3 });
+});
+
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [landing, sample, supplierSamples] = await Promise.all([getLandingData(), getEverydaySample(), getSupplierSamples()]);
-    return { ...landing, sample, supplierSamples };
+    const [landing, sample, supplierSamples, subsBoard] = await Promise.all([getLandingData(), getEverydaySample(), getSupplierSamples(), getHomeSubsBoard()]);
+    return { ...landing, sample, supplierSamples, subsBoard };
   },
   component: Home,
   head: () => ({
@@ -203,7 +210,7 @@ function Home() {
   const hasPrivateBids = publishedPrivateBids().length > 0;
 
   const { contractMap } = Route.useLoaderData();
-  const { sample, supplierSamples } = Route.useLoaderData();
+  const { sample, supplierSamples, subsBoard } = Route.useLoaderData();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -265,6 +272,7 @@ function Home() {
       />
       <div hidden={lane !== "contractors"}>
         <HomeContractorCard />
+        <HomeSubsWanted jobs={subsBoard.jobs} total={subsBoard.total} />
       <section aria-label="More for contractors" className="border-b border-white/10 bg-[#07162e] px-4 pb-8 text-center text-sm text-slate-300 sm:px-8">
         <a href="/contractors" className="font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300">
           Bid Prep, Starter at $19 a month and everything else for contractors →
@@ -386,6 +394,44 @@ export function ContractorSections({
  * to a free listing at once, and one drew a contractor's inquiry within hours. Shows only published
  * requests (~/lib/private-bids); nothing renders when there are none.
  */
+/** The Subs Wanted board on the homepage: three open jobs and a link to the whole board. Hidden when the board is empty. */
+function HomeSubsWanted({ jobs, total }: { jobs: SubWork[]; total: number }) {
+  if (!jobs.length) return null;
+  return (
+    <section aria-labelledby="home-subs-wanted-title" className="bg-[#07162e] px-4 pb-8 text-white sm:px-8">
+      <div className="mx-auto max-w-[1120px] rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-7">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="home-subs-wanted-title" className="text-2xl font-bold">{HOME_SUBS_HEADING}</h2>
+          <p className="text-sm font-semibold text-amber-400">{total} open now</p>
+        </div>
+        <p className="mt-1 text-sm text-slate-300">{SUB_WORK_INTRO}</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          {jobs.map((j) => (
+            <li key={j.id}>
+              <a
+                href={`/bid/${j.id}`}
+                onClick={() => trackEvent("home_subs_wanted", "job")}
+                className="flex h-full flex-col rounded-xl border border-white/15 bg-[#0a1f44] p-4 text-sm hover:border-amber-400"
+              >
+                <span className="text-xs font-semibold uppercase tracking-wide text-amber-400">{j.trade}{j.place ? ` · ${j.place}` : ""}</span>
+                <span className="mt-1 font-bold text-white">{j.title}</span>
+                {j.due && <span className="mt-auto pt-3 text-xs text-slate-300">Quotes due {subWorkDueText(j.due)}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a
+          href="/subs-wanted"
+          onClick={() => trackEvent("home_subs_wanted", "board")}
+          className="mt-5 inline-block rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300"
+        >
+          See the whole Subs Wanted board →
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function HomePrivateBids() {
   return <PrivateBidsBlock variant="home" />;
 }

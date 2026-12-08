@@ -65,6 +65,7 @@
  * state/local until it is independently validated and added to this table.
  */
 import { US_STATES } from "./states";
+import { BOARD_ONLY_SOURCES } from "./board-only-sources";
 
 /** The four provenance classes (R8). */
 export type SourceClass = "federal" | "state" | "local" | "internal";
@@ -9548,6 +9549,8 @@ export function sourceBadgeLabel(source: string | null | undefined): string {
  */
 export const AWARD_EXCLUSION_SQL = `LOWER(COALESCE(source, '')) NOT IN (${[
   ...AWARD_TYPE_SOURCES,
+  // Subcontract listings live on the Subs Wanted board, not in the bid lists (src/lib/subs-board.ts).
+  ...BOARD_ONLY_SOURCES,
 ]
   .map((s) => `'${s}'`)
   .join(", ")})`;

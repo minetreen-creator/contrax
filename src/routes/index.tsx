@@ -915,7 +915,6 @@ const FOOTER_GROUPS = [
       { href: "/radar", label: "Search bids" },
       { href: "/local-bids", label: "City & County Bids" },
       { href: "/tampa-contractors", label: "Tampa: bids and subs" },
-      { href: "/private-bids", label: "Private bid requests" },
     ],
   },
   {

@@ -323,3 +323,21 @@ describe("federal notices in a construction focus run (owner 2026-11-04)", () =>
     expect(bidIsServiceJob("RFQ - Renovate Ewell Hall")).toBe(true);
   });
 });
+
+import { outreachEmail as rebidEmailForTest, rebidBody } from "./outreach";
+
+describe("the ending-contract note (owner 2026-12-08)", () => {
+  const mail = rebidEmailForTest({ kind: "rebid", business: "Atkins Electric", bidId: 0, bidTitle: "City of Richmond electrical services contract ends February 9", buyer: "/contracts-in/virginia/electrical|The City of Richmond's citywide electrical services contract ends on February 9, 2027. The city can renew it or put the work back out for bids, so it is worth watching now.", due: "2027-02-09", tradeLabel: "electrical", place: "Virginia", postalAddress: "100 Main St, Richmond VA 23219", unsubscribeUrl: "https://x/u", contactId: 9 });
+  test("it states the facts, never promises a new bid, and links the trade's list", () => {
+    expect(mail.subject).toBe("City of Richmond electrical services contract ends February 9");
+    expect(mail.text).toContain("The city can renew it or put the work back out for bids");
+    expect(mail.text).not.toMatch(/coming up for rebid|will be rebid|every open bid/i);
+    expect(mail.text).toContain("https://www.contrax.company/contracts-in/virginia/electrical?utm_source=email");
+    expect(mail.text).toContain("free, with no card");
+  });
+  test("it carries the mailing address and the unsubscribe link like every outreach email", () => {
+    expect(mail.text).toContain("100 Main St, Richmond VA 23219");
+    expect(mail.text).toContain("Unsubscribe: https://x/u");
+    expect(rebidBody({ sentence: "S.", tradeLabel: "electrical", place: "Virginia", listUrl: "L", endingUrl: "E" }).length).toBeGreaterThan(6);
+  });
+});

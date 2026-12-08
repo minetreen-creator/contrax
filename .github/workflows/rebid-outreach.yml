@@ -1,0 +1,43 @@
+name: Rebid Outreach
+
+# Owner 2026-12-08: a small test. Local companies are told about one city contract in their trade
+# that is ending (src/jobs/rebid-outreach.ts). SENDS NOTHING itself: it queues drafts, and the
+# Outreach Send job sends what is waiting. Run by hand; without apply it only prints the names.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Queue the drafts (leave off for a dry run)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: outreach-prepare
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rebid:
+    name: Queue ending-contract emails
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      APPLY: ${{ inputs.apply && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Rebid outreach
+        run: bun run rebid-outreach

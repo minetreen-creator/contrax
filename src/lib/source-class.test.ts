@@ -113,7 +113,7 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + VendorLink: the shared Florida board and three agency-run copies, 2026-11-16 (1380 → 1384).
     // + agency_direct: solicitations a government posts with Contrax itself, 2026-12-02 (1429 → 1430).
     // + oh_cleveland: City of Cleveland invitations to bid, 2026-12-03 (1430 → 1431).
-    expect(Object.keys(SOURCE_CLASSES).length).toBe(1485);
+    expect(Object.keys(SOURCE_CLASSES).length).toBe(1486);
   });
 
   test("every registry label is classified (no collector is unclassified)", () => {
@@ -251,9 +251,9 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
   test("the derived federal set is the policy's 66 labels", () => {
     // 66 + the two USPS mail-route trade passes (owner 2026-10-16) + the five
     // Virginia IT passes (owner 2026-10-23).
-    expect(FEDERAL_LABELS.size).toBe(75);
+    expect(FEDERAL_LABELS.size).toBe(76);
     // cert-matching derives FEDERAL_SOURCE_LABELS from FEDERAL_TRADE + FEDERAL
-    expect(FEDERAL_SOURCE_LABELS.size).toBe(75);
+    expect(FEDERAL_SOURCE_LABELS.size).toBe(76);
     for (const label of FEDERAL_LABELS) expect(FEDERAL_SOURCE_LABELS.has(label)).toBe(true);
     // …and the 53 SAM-derived "state" collectors are inside it (owner ruling f)
     for (const label of [...DOORS, "cities", "va_evirginia"]) {
@@ -383,7 +383,7 @@ describe("the certificate rule-3 defect — BEFORE and AFTER (owner ruling f)", 
     // NULL row it would have to drop one by one.
     // 68 federal (incl. the two USPS mail-route passes, 2026-10-16) + 5 internal
     // + the five Virginia IT passes (2026-10-23).
-    expect(NON_STATE_LOCAL_SOURCES.size).toBe(80);
+    expect(NON_STATE_LOCAL_SOURCES.size).toBe(81);
     for (const label of FEDERAL_SOURCE_LABELS) expect(NON_STATE_LOCAL_SOURCES.has(label)).toBe(true);
     for (const label of INTERNAL_SOURCE_LABELS) expect(NON_STATE_LOCAL_SOURCES.has(label)).toBe(true);
     expect(NON_STATE_LOCAL_SOURCES.has("pennbid")).toBe(false);

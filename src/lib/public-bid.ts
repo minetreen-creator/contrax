@@ -38,6 +38,8 @@ export function agencyKind(agency: string | null | undefined, source?: string | 
 export function publicAgency(agency: string | null | undefined, stateName: string | null | undefined, source?: string | null): string | null {
   const a = String(agency ?? "").trim();
   if (!a) return null;
+  // Subcontract listings: the buyer is a company holding the contract, not an agency.
+  if (source === "sba_subnet") return "A prime contractor";
   const shown = agencyDisplay(a);
   // Already a description, not a name (BidNet purchasing groups, federal office codes).
   if (shown && (isGroupBuyerLabel(shown) || shown === "Federal agency")) return shown === "Federal agency" ? "A federal agency" : shown;

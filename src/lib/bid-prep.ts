@@ -43,7 +43,7 @@ export const BID_PREP_YOUR_PART = `${BID_PREP_YOU_PROVIDE.join(". ")}. ${BID_PRE
  */
 export function bidPrepSource(source: unknown): boolean {
   const s = String(source ?? "").toLowerCase();
-  return s !== "" && !s.startsWith("sam");
+  return s !== "" && !s.startsWith("sam") && s !== "sba_subnet";
 }
 
 /** Offered only on an open bid with at least BID_PREP_MIN_DAYS left. */

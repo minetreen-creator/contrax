@@ -11,10 +11,29 @@ export interface BidStep {
 }
 
 export const FIRST_BID_HEADING = "How to submit this bid, step by step";
+export const SUBCONTRACT_NOTE = "The company's own listing decides every detail. Where it says something different from these steps, follow the listing.";
 export const FIRST_BID_NOTE = "The agency's official notice decides every detail. Where it says something different from these steps, follow the notice.";
 
+export const SUBCONTRACT_TITLE_PREFIX = "Subcontract: ";
+/** A listing where a company holding the contract wants a subcontractor (title carries the prefix). */
+export const isSubcontractTitle = (title: unknown): boolean => String(title ?? "").startsWith(SUBCONTRACT_TITLE_PREFIX);
+
+/** Steps for subcontract work: the quote goes to the company holding the contract, not to an agency. */
+export function subcontractSteps(): BidStep[] {
+  return [
+    { title: "Know who you are bidding to", detail: "This is subcontract work. A company that already holds the contract is looking for help with part of it, and your quote goes to that company, not to a government agency." },
+    { title: "Open the official listing and read the whole description", detail: "It names the work, the place, the start date and the closing date, and lists any files the company attached." },
+    { title: "Check that you fit", detail: "The listing says which kinds of business the company wants (small business, woman-owned, veteran-owned and so on) and the NAICS code for the work." },
+    { title: "Contact the person named in the listing", detail: "Ask for the plans, the scope and the quote form before you price anything. Ask in writing so you have a record." },
+    { title: "Send a clear written quote before the closing date", detail: "Price exactly the scope they describe, list what is included and what is not, and attach your license, insurance certificate and past work on similar jobs." },
+    { title: "Follow up", detail: "Companies collect several quotes. A short follow-up a few days later is normal, and asking who won helps you price the next one." },
+    { title: "Get it in writing before you start", detail: "If you are picked, the company sends a subcontract agreement. Read the payment terms and the insurance requirements before signing." },
+  ];
+}
+
 /** `federal` is a bid from the federal system (SAM.gov); everything else is a state or local buyer. */
-export function firstBidSteps(federal: boolean): BidStep[] {
+export function firstBidSteps(federal: boolean, subcontract = false): BidStep[] {
+  if (subcontract) return subcontractSteps();
   if (federal) {
     return [
       { title: "Check your SAM.gov registration first", detail: "A federal agency can only award to a business with an active registration at SAM.gov. Registering is free and can take weeks, so start today if you have not." },

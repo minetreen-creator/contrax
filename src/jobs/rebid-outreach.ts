@@ -62,7 +62,6 @@ const LEADS: [string, string, keyof typeof CONTRACTS][] = [
   ["Enviroscape", "https://www.enviroscape.com/", "utilities"],
   ["J.E. Liesfeld Contractor", "https://www.liesfeld.com/", "utilities"],
   ["Shoosmith Bros", "https://www.shoosmith.com/", "utilities"],
-  ["Colony Construction", "https://www.colonyconstruction.com/", "utilities"],
   ["Perkinson Construction", "https://www.perkinsonconstruction.com/", "utilities"],
 ];
 

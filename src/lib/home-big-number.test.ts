@@ -87,7 +87,8 @@ test("the headline says contracts, never jobs, and the contractor lane has its o
   expect(BIG_NUMBER_REST + BIG_NUMBER_NO_COUNT).not.toMatch(/\bjobs\b/i);
   const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
   expect(home).toContain("<HomeContractorCard />");
-  expect(home).toContain("{YEARLY_NO_REFUND}");
+  // Owner 2026-12-08: one short line for both plans.
+  expect(home).toContain("Payments are non-refundable.");
   const finder = readFileSync(new URL("../components/HomeContractFinder.tsx", import.meta.url), "utf8");
   expect(finder).toContain("? c.searchTitle");
 });

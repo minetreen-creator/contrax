@@ -28,7 +28,7 @@ import {
 } from "~/lib/contract-map";
 import { getEverydaySample, type EverydaySampleBid } from "~/lib/sample-bids";
 import { BIG_NUMBER_CTA, BIG_NUMBER_NO_COUNT, BIG_NUMBER_PRICE_NOTE, BIG_NUMBER_PROOF, BIG_NUMBER_REST, BIG_NUMBER_ROWS, BIG_NUMBER_SUB, NOT_A_JOB_BOARD, bigNumber, closesIn, dueShort } from "~/lib/home-big-number";
-import { YEARLY_ALSO_TEXT, YEARLY_NO_REFUND } from "~/lib/unlock-plan-choice";
+import { YEARLY_ALSO_TEXT } from "~/lib/unlock-plan-choice";
 import { MAX_PROOF, maxProofStillCurrent } from "~/lib/max-proof";
 
 // ── Server Functions ──────────────────────────────────────────────────────────
@@ -651,7 +651,7 @@ function HomeContractorCard() {
               <li key={line} className="flex gap-2"><span aria-hidden className="text-emerald-600">✓</span><span>{line}</span></li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">For businesses that bid on contracts. It is not a job board. Monthly payments are not refunded. {YEARLY_NO_REFUND}</p>
+          <p className="mt-3 text-xs text-slate-500">For businesses that bid on contracts. It is not a job board. Payments are non-refundable.</p>
         </div>
         <a
           href="/upgrade?plan=starter"

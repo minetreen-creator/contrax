@@ -765,7 +765,10 @@
     "jobsNote": "both plants",
     "status": "Under construction; Stellantis was reported in February 2026 to be exploring an exit from the joint venture",
     "summary": "Two lithium-ion battery cell plants for Stellantis vehicles and energy storage.",
-    "generalContractor": null,
+    "generalContractor": {
+      "name": "Commercial Contracting Corporation",
+      "url": "https://constructionreviewonline.com/samsung-sdi-wins-1billion-ess-batteries-supply-deal-to-u-s-energy-firm-from-its-indiana-plant/2/"
+    },
     "supplierUrl": null,
     "source": {
       "name": "Stellantis and Samsung SDI, Oct 2023",
@@ -1194,7 +1197,10 @@
     "jobsNote": "more than",
     "status": "Limited operations began in early 2026; a second fab is planned",
     "summary": "A foundry fab for advanced 2nm-class chips northeast of Austin.",
-    "generalContractor": null,
+    "generalContractor": {
+      "name": "Yates Construction",
+      "url": "https://constructiondive.com/news/samsung-picks-builder-yates-construction-17b-chip-plant-taylor-texas/625884"
+    },
     "supplierUrl": null,
     "source": {
       "name": "Austin American-Statesman, 2026",
@@ -1281,7 +1287,10 @@
     "jobsNote": "at least, on site by 2031",
     "status": "Opened March 2025; expansion announced",
     "summary": "EV and hybrid assembly plant in Bryan County, near Savannah.",
-    "generalContractor": null,
+    "generalContractor": {
+      "name": "Hyundai Engineering of America",
+      "url": "https://constructionreviewonline.com/plans-underway-for-construction-of-us-5-5bn-hyundai-ev-plant-in-georgia/2/"
+    },
     "supplierUrl": null,
     "source": {
       "name": "Georgia Dept. of Economic Development",

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BOARD_ONLY_SOURCES, subWorkDueText, subWorkFromRow, subWorkTradePatterns } from "./subs-board";
+import { BOARD_ONLY_SOURCES, subWorkDueText, subWorkFromRow, subWorkPublicText, subWorkTradePatterns } from "./subs-board";
 
 const row = {
   id: "77",
@@ -19,7 +19,9 @@ test("a board card shows the work, the place and the closing day, and never the 
   expect(j.trade).toBe("HVAC");
   expect(j.stateCode).toBe("RI");
   expect(j.place).toBe("Rhode Island");
-  expect(j.summary).toBe("the company needs pump #2 replaced with new valves.");
+  expect(j.summary).toBe("Kind of work: Plumbing, Heating, and Air-Conditioning Contractors.");
+  expect(subWorkPublicText(row.description)).not.toContain("pump #2");
+  expect(subWorkPublicText(row.description)).toContain("not to a government agency");
   expect(JSON.stringify(j)).not.toContain("Acme");
   expect(subWorkDueText(j.due)).toBe("Dec 22, 2026");
 });
@@ -28,7 +30,7 @@ test("an uncategorized listing still gets a label, and a long description is cut
   const j = subWorkFromRow({ id: 1, title: "Subcontract: Linen Services", category: "Other", description: "x ".repeat(400), location: "Nowhere" });
   expect(j.trade).toBe("Subcontract work");
   expect(j.stateCode).toBeNull();
-  expect(j.summary.length).toBeLessThanOrEqual(220);
+  expect(j.summary).toBe("");
 });
 
 test("trade filters match the listing's category or title", () => {

@@ -34,18 +34,26 @@ export interface SubWorkRow {
   due_date?: string | Date | null;
 }
 
-/** The reader's own opening sentences, which the board already says once for the whole section. */
-const LEAD = /^Subcontracting work\.[^.]*\.\s*(Kind of work:[^.]*\.\s*)?/;
+/** The reader's own opening sentences: what the listing is, and the kind of work. */
+const LEAD = /^Subcontracting work\.[^.]*\.\s*(?:Kind of work:\s*([^.]*)\.\s*)?/;
+
+/**
+ * The part of a subcontract listing's description a non-member may read: the reader's own opening
+ * sentences only. The company's own wording often names the company, so it is members-only.
+ */
+export function subWorkPublicText(description: string | null | undefined): string | null {
+  const m = LEAD.exec(String(description ?? ""));
+  return m ? m[0].trim() : null;
+}
 
 export function subWorkFromRow(r: SubWorkRow): SubWork {
   const agency = r.agency ? String(r.agency) : null;
   const location = r.location ? String(r.location) : null;
   const raw = String(r.title ?? "").replace(SUB_WORK_PREFIX, "");
   const code = resolveBidState(location, null) ?? null;
-  let summary = String(r.description ?? "").replace(LEAD, "").replace(/\s+/g, " ").trim();
-  // The company's name never shows on the free board.
-  if (agency && agency.length > 3) summary = summary.split(agency).join("the company");
-  if (summary.length > 220) summary = `${summary.slice(0, 217).replace(/\s+\S*$/, "")}…`;
+  // Only the kind of work shows on the free board: the company's own wording can name the company.
+  const kind = LEAD.exec(String(r.description ?? ""))?.[1]?.trim();
+  const summary = kind ? `Kind of work: ${kind}.` : "";
   const due = r.due_date ? new Date(r.due_date) : null;
   return {
     id: Number(r.id),

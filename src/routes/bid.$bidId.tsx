@@ -43,6 +43,7 @@ import { applyHeadStart } from "~/lib/head-start";
 import { hasPaidBidAccess } from "~/lib/head-start.server";
 import { FIRST_BID_HEADING, FIRST_BID_NOTE, SUBCONTRACT_NOTE, firstBidSteps, isSubcontractTitle } from "~/lib/first-bid-steps";
 import { bidAnswers } from "~/lib/bid-answers";
+import { BOARD_ONLY_SOURCES, subWorkPublicText } from "~/lib/subs-board";
 import { faqLd } from "~/lib/region-trade-answers";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
 import { watermarkText } from "~/lib/bid-watermark";
@@ -277,7 +278,8 @@ const getPublicBid = createServerFn({ method: "GET" })
         agency: publicAgency(agency, code ? (STATE_CODE_TO_NAME[code] ?? null) : null, r.source ? String(r.source) : null),
         // The free page's data is readable in the browser: the agency's numbers and the "where the
         // documents are" notes are removed here, on the server (owner 2026-11-12).
-        description: publicJobText(r.description ? String(r.description) : null, r.solicitation_number ? String(r.solicitation_number) : null),
+        // A subcontract listing's own wording can name the company: non-members get the opening sentences only.
+        description: BOARD_ONLY_SOURCES.includes(String(r.source ?? "")) ? subWorkPublicText(r.description ? String(r.description) : null) : publicJobText(r.description ? String(r.description) : null, r.solicitation_number ? String(r.solicitation_number) : null),
         location,
         set_aside: r.set_aside ? String(r.set_aside) : null,
         due_date: r.due_date ? new Date(r.due_date).toISOString() : null,

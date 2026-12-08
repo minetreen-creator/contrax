@@ -1,15 +1,15 @@
 /**
  * Subcontract work on the Subs Wanted board (owner 2026-12-08: "put the subs wanted board on the main
- * page"). Listings where a company holding a federal contract wants a subcontractor are shown on the
- * board and on the homepage, not in the government bid lists. The company and its contact stay
- * members-only like every other bid: the board shows the work, the place and the closing date. PURE.
+ * page", then "I don't think someone should have to pay for a starter plan for the subs board
+ * section"). Listings where a company holding a federal contract wants a subcontractor are shown on
+ * the board and on the homepage, not in the government bid lists, and they are free to read: the
+ * company, the description and the link to the official listing, with no plan needed. PURE.
  */
-import { publicTitle } from "./public-bid";
 import { resolveBidState, STATE_CODE_TO_NAME } from "./location-state";
 
 export { BOARD_ONLY_SOURCES } from "./board-only-sources";
 export const SUB_WORK_PREFIX = "Subcontract: ";
-export const SUB_WORK_BUYER = "A prime contractor on a federal contract";
+export const SUB_WORK_FREE_NOTE = "Free to read. No plan needed.";
 export const SUB_WORK_HEADING = "Subcontract work on federal contracts";
 export const SUB_WORK_INTRO = "Companies that already hold a federal contract and want a subcontractor for part of it. Your quote goes to the company, not to a government agency.";
 export const HOME_SUBS_HEADING = "Subs wanted";
@@ -22,6 +22,10 @@ export interface SubWork {
   place: string;
   due: string | null;
   summary: string;
+  /** The company that posted the listing. */
+  company: string;
+  /** The official listing, where the contact person is. Null when the stored link is not an https link. */
+  url: string | null;
 }
 
 export interface SubWorkRow {
@@ -32,29 +36,31 @@ export interface SubWorkRow {
   location?: string | null;
   category?: string | null;
   due_date?: string | Date | null;
+  source_url?: string | null;
 }
 
 /** The reader's own opening sentences, which the board already says once for the whole section. */
 const LEAD = /^Subcontracting work\.[^.]*\.\s*(Kind of work:[^.]*\.\s*)?/;
 
 export function subWorkFromRow(r: SubWorkRow): SubWork {
-  const agency = r.agency ? String(r.agency) : null;
+  const agency = r.agency ? String(r.agency).trim() || null : null;
   const location = r.location ? String(r.location) : null;
   const raw = String(r.title ?? "").replace(SUB_WORK_PREFIX, "");
   const code = resolveBidState(location, null) ?? null;
   let summary = String(r.description ?? "").replace(LEAD, "").replace(/\s+/g, " ").trim();
-  // The company's name never shows on the free board.
-  if (agency && agency.length > 3) summary = summary.split(agency).join("the company");
-  if (summary.length > 220) summary = `${summary.slice(0, 217).replace(/\s+\S*$/, "")}…`;
+  if (summary.length > 320) summary = `${summary.slice(0, 317).replace(/\s+\S*$/, "")}…`;
+  const url = /^https:\/\//.test(String(r.source_url ?? "")) ? String(r.source_url) : null;
   const due = r.due_date ? new Date(r.due_date) : null;
   return {
     id: Number(r.id),
-    title: publicTitle(raw, agency, null, location),
+    title: raw.trim(),
     trade: r.category && r.category !== "Other" ? String(r.category) : "Subcontract work",
     stateCode: code,
     place: code ? (STATE_CODE_TO_NAME[code] ?? code) : (location ?? ""),
     due: due && !Number.isNaN(due.getTime()) ? due.toISOString() : null,
     summary,
+    company: agency ?? "Prime contractor",
+    url,
   };
 }
 

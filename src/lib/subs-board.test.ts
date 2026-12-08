@@ -10,17 +10,19 @@ const row = {
   location: "Rhode Island",
   category: "HVAC",
   due_date: "2026-12-23T04:59:00.000Z",
+  source_url: "https://legacy.sba.gov/opportunity/boiler-room-pump-replacement",
 };
 
-test("a board card shows the work, the place and the closing day, and never the company", () => {
+test("a board card is free to read: the work, the company, the closing day and the official listing", () => {
   const j = subWorkFromRow(row);
   expect(j.id).toBe(77);
   expect(j.title).toBe("Boiler Room Pump Replacement");
   expect(j.trade).toBe("HVAC");
   expect(j.stateCode).toBe("RI");
   expect(j.place).toBe("Rhode Island");
-  expect(j.summary).toBe("the company needs pump #2 replaced with new valves.");
-  expect(JSON.stringify(j)).not.toContain("Acme");
+  expect(j.summary).toBe("Acme Federal Builders needs pump #2 replaced with new valves.");
+  expect(j.company).toBe("Acme Federal Builders");
+  expect(j.url).toBe("https://legacy.sba.gov/opportunity/boiler-room-pump-replacement");
   expect(subWorkDueText(j.due)).toBe("Dec 22, 2026");
 });
 
@@ -28,7 +30,9 @@ test("an uncategorized listing still gets a label, and a long description is cut
   const j = subWorkFromRow({ id: 1, title: "Subcontract: Linen Services", category: "Other", description: "x ".repeat(400), location: "Nowhere" });
   expect(j.trade).toBe("Subcontract work");
   expect(j.stateCode).toBeNull();
-  expect(j.summary.length).toBeLessThanOrEqual(220);
+  expect(j.summary.length).toBeLessThanOrEqual(320);
+  expect(j.url).toBeNull();
+  expect(j.company).toBe("Prime contractor");
 });
 
 test("trade filters match the listing's category or title", () => {
@@ -42,4 +46,6 @@ test("board-only listings are left out of the bid lists and shown on the board a
   expect(BOARD_ONLY_SOURCES).toContain("sba_subnet");
   expect(readFileSync(new URL("../routes/subs-wanted.tsx", import.meta.url), "utf8")).toContain("SUB_WORK_HEADING");
   expect(readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8")).toContain("<HomeSubsWanted");
+  // Free for everyone (owner 2026-12-08): the bid page gives these listings to a visitor without a plan.
+  expect(readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8")).toContain("const open = paid || BOARD_ONLY_SOURCES.includes(");
 });

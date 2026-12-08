@@ -10,7 +10,7 @@ import { WinnersListOffer } from "~/components/WinnersListOffer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeMaxProof } from "~/components/HomeMaxProof";
-import { HOME_SUBS_HEADING, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
+import { HOME_SUBS_HEADING, SUB_WORK_FREE_NOTE, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
 import { createServerFn } from "@tanstack/react-start";
 import { readFile } from "node:fs/promises";
 import { ArrowRight } from "lucide-react";
@@ -404,12 +404,12 @@ function HomeSubsWanted({ jobs, total }: { jobs: SubWork[]; total: number }) {
           <h2 id="home-subs-wanted-title" className="text-2xl font-bold">{HOME_SUBS_HEADING}</h2>
           <p className="text-sm font-semibold text-amber-400">{total} open now</p>
         </div>
-        <p className="mt-1 text-sm text-slate-300">{SUB_WORK_INTRO}</p>
+        <p className="mt-1 text-sm text-slate-300">{SUB_WORK_INTRO} <span className="font-semibold text-amber-400">{SUB_WORK_FREE_NOTE}</span></p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {jobs.map((j) => (
             <li key={j.id}>
               <a
-                href={`/bid/${j.id}`}
+                href="/subs-wanted"
                 onClick={() => trackEvent("home_subs_wanted", "job")}
                 className="flex h-full flex-col rounded-xl border border-white/15 bg-[#0a1f44] p-4 text-sm hover:border-amber-400"
               >

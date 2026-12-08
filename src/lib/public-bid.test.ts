@@ -51,8 +51,10 @@ describe("what a bid shows without a pass (owner 2026-11-18: no more freebies)",
     const page = readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8");
     expect(page).toContain("agency: publicAgency(agency,");
     expect(page).toContain("title: publicTitle(");
-    expect(page).toContain("solicitation_number: paid ?");
-    expect(page).toContain("agency: paid ?");
+    // "open" is a paying member, or a Subs Wanted board listing, which is free for everyone (owner 2026-12-08).
+    expect(page).toContain("const open = paid || BOARD_ONLY_SOURCES.includes(");
+    expect(page).toContain("solicitation_number: open ?");
+    expect(page).toContain("agency: open ?");
   });
   test("the lists that lead to a bid page are masked on the server too", () => {
     const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");

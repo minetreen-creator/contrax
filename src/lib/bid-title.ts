@@ -82,8 +82,21 @@ function fixCase(s: string): string {
     .join("");
 }
 
-export function cleanBidTitle(raw: string | null | undefined): CleanTitle {
+/**
+ * Notice boilerplate at the start of a title and a mis-encoded dash (owner 2026-12-08: the homepage
+ * showed "Invitation for Bids (IFB) Number 26C860002 entitled, … ¿ Parking Lot Steam Cleaning
+ * Services"). The job name is what is left. A title that is only boilerplate is returned unchanged. PURE.
+ */
+const NOTICE_LEAD = /^(?:notice of\s+)?(?:invitation (?:for|to) bids?|request for (?:proposals?|quotes?|quotations?|qualifications?|bids?))\s*(?:\([A-Z]{2,5}\))?\s*(?:(?:number|no\.?|#)\s*)?(?:[A-Z0-9][\w./-]*\d[\w./-]*\s*)?(?:(?:entitled|titled)\b)?\s*[,:;–-]?\s*/i;
+export function tidyNoticeTitle(raw: string | null | undefined): string {
   const original = String(raw ?? "").replace(/\s+/g, " ").trim();
+  const dashed = original.replace(/\s*[¿\uFFFD]\s*/g, " - ");
+  const rest = dashed.replace(NOTICE_LEAD, "").trim();
+  return /[A-Za-z]{3,}.*\s/.test(rest) && rest.length >= 12 ? rest : dashed;
+}
+
+export function cleanBidTitle(raw: string | null | undefined): CleanTitle {
+  const original = tidyNoticeTitle(raw);
   if (!original) return { title: "", reference: null };
   const { rest, refs } = stripLeadingCodes(original);
   // Never strip a title down to nothing useful.
@@ -98,7 +111,7 @@ export function cleanBidTitle(raw: string | null | undefined): CleanTitle {
  * Unlike cleanBidTitle it strips nothing, so the bid page still matches the official notice. PURE.
  */
 export function displayTitle(raw: string | null | undefined): string {
-  return fixCase(String(raw ?? "").replace(/\s+/g, " ").trim());
+  return fixCase(tidyNoticeTitle(raw));
 }
 
 /**

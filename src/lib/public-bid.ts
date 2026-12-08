@@ -10,6 +10,7 @@
  */
 import { agencyDisplay, stripAgencyNumbers, isGroupBuyerLabel } from "./bid-job-summary";
 import { STATE_NAMES } from "./contract-map";
+import { tidyNoticeTitle } from "./bid-title";
 
 export type AgencyKind = "college" | "school" | "county" | "city" | "federal" | "state" | "public";
 
@@ -139,7 +140,7 @@ export function dropLocalGovernmentFromTitle(title: string, agency: string | nul
 
 /** A title without the agency's own numbers or name: "IFB-26-27-020 Street Resurfacing" → "Street Resurfacing". */
 export function publicTitle(title: string | null | undefined, agency?: string | null, ids?: string | null, location?: string | null): string {
-  const original = String(title ?? "").replace(/\s+/g, " ").trim();
+  const original = tidyNoticeTitle(title);
   let t = stripAgencyNumbers(original, ids);
   // Codes at the end: ", Project No. 2027-01", "(IFB 2027-005)", ", RFQ 704022".
   for (let i = 0; i < 3; i++) {

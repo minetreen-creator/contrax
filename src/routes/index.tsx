@@ -260,6 +260,7 @@ function Home() {
           </div>
           <a href={AGENCY_POST_PATH} onClick={() => trackEvent("agency_post_open_click", "home")} className="shrink-0 rounded-2xl bg-slate-950 px-8 py-5 text-center text-lg font-extrabold text-white shadow-lg hover:bg-slate-800">
             Post a bid free →
+            <span className="mt-1 block text-xs font-semibold text-slate-300">Takes 2 minutes</span>
           </a>
         </div>
       </section>
@@ -653,7 +654,7 @@ export type HomeLane = (typeof HOME_LANE_PILLS)[number]["key"];
 export const CONTRACTOR_EMAIL_POINTS = [
   "Every new government bid in your trade and states, at 6 AM Eastern",
   // Owner 2026-12-02: every bid has its official notice; documents are whatever that notice carries.
-  "The official notice for every bid on Contrax, with the documents it gives",
+  "The official notice and its bid documents for every bid",
   "City, county, school, state and federal work in one email",
   "A step-by-step guide to submitting each bid you open",
 ] as const;
@@ -686,7 +687,7 @@ function HomeContractorCard() {
 
 function HomeLanePills({ lane, onPick }: { lane: HomeLane; onPick: (l: HomeLane) => void }) {
   return (
-    <div className="bg-[#07162e] px-4 pb-6 sm:px-8">
+    <div className="bg-[#07162e] px-4 pb-6 pt-8 sm:px-8">
       <div role="tablist" aria-label="Who are you?" className="mx-auto flex max-w-3xl flex-wrap justify-center gap-2">
         {HOME_LANE_PILLS.map((l) => (
           <button

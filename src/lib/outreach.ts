@@ -254,7 +254,7 @@ export function outreachRoomToday(sentToday: number, cap: number = DAILY_OUTREAC
 }
 
 /** "pack" (owner 2026-11-14): a construction first email that offers a free Bid Pack, not the $5 pass. */
-export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor" | "bidprep";
+export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor" | "bidprep" | "rebid";
 
 /**
  * Holder emails (owner 2026-11-16: "we need to reach agencies" = bigger contractors, "go with the
@@ -421,6 +421,21 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+/** The body of the ending-contract note to a local company in the trade. PURE. */
+export function rebidBody(p: { sentence: string; tradeLabel: string; place: string; listUrl: string; endingUrl: string }): string[] {
+  return [
+    "Hi,",
+    "",
+    p.sentence,
+    "",
+    `I'm Nathaniel, and I run Contrax Government Bids. We list city, county, school, state and federal bids in ${p.place}, and local government contracts that are ending soon. You can search open ${p.tradeLabel} bids in ${p.place} free, with no card:`,
+    p.listUrl,
+    "",
+    "Contracts ending soon, by trade and state:",
+    p.endingUrl,
+  ];
+}
+
 /** Subject, plain text and HTML for one outreach email. */
 export function outreachEmail(i: OutreachEmailInput): { subject: string; text: string; html: string } {
   const due = formatDue(i.due);
@@ -487,6 +502,16 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
     const place = (i.place ?? "").trim() || "your state";
     subject = prepOutreachSubject(i.tradeLabel, place, i.due);
     body = prepOutreachBody({ business: i.business, tradeLabel: i.tradeLabel, place, title: i.bidTitle, due: i.due, bidUrl: `${link(`/bid/${i.bidId}`, i.kind, i.contactId)}#bid-prep` });
+  } else if (i.kind === "rebid") {
+    // Owner 2026-12-08 ("yes and send them now"): a small test. A local company in the trade is told
+    // that a city contract in its trade is ending. bidTitle = the subject; buyer = "path|sentence"
+    // (the list page for the trade, and the facts about the contract from the city's own record);
+    // place = the state's name. The email never says a new bid is certain.
+    const cut = (i.buyer ?? "").indexOf("|");
+    const path = cut > 0 ? (i.buyer ?? "").slice(0, cut) : "/";
+    const place = (i.place ?? "").trim() || "your state";
+    subject = i.bidTitle.slice(0, 140);
+    body = rebidBody({ sentence: cut > 0 ? (i.buyer ?? "").slice(cut + 1) : (i.buyer ?? ""), tradeLabel: i.tradeLabel, place, listUrl: link(path, i.kind, i.contactId), endingUrl: link("/recompetes", i.kind, i.contactId) });
   } else if (i.kind === "sponsor") {
     // Owner 2026-11-30: the sitewide sponsor spot, offered to local businesses. place = the region.
     subject = SPONSOR_PITCH_SUBJECT;

@@ -88,8 +88,9 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
               Pathway tools in one dropdown). Win work is hidden on phones so the row still fits;
               phones reach the same tools from the homepage Pathway section and the footer. */}
           {/* Owner 2026-11-18: suppliers first. Hidden on phones, where the row is full and the homepage opens with it. */}
-          <a href="/suppliers" className={`${link} hidden sm:inline`}>For suppliers</a>
+          {/* Owner 2026-12-08: contractors are the main audience, so Find work comes first. */}
           <a href="/radar" className={link}>Find work</a>
+          <a href="/suppliers" className={`${link} hidden sm:inline`}>For suppliers</a>
           <WinWorkMenu linkClass={link} />
           {/* Admins get an extra link; drop Pricing on phones so the row still fits. */}
           {/* Owner 2026-11-14: the done-for-you side has a door on every page. Hidden on phones, where the

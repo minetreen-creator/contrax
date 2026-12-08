@@ -53,6 +53,7 @@ import { YearlyOption } from "~/components/YearlyOption";
 import { TRADE_YEAR_NOTE, tradeYearLabel } from "~/lib/unlock-plan-choice";
 import { resolveBidState, STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { RELATED_SEO_TRADES, SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
+import type { TradeHub } from "~/lib/trade-hub";
 import { SiteHeader } from "~/components/SiteHeader";
 import { StickyOfferBar } from "~/components/StickyOfferBar";
 import { HeadStartLock } from "~/components/HeadStartLock";
@@ -273,6 +274,8 @@ export interface RegionData {
    * from it to a bid. Title, buyer and due date only; the notice link stays on the bid page.
    */
   recent: RegionBid[];
+  /** Set when the address names a trade, not a state: the country-wide count for that trade. */
+  tradeHub?: TradeHub | null;
 }
 
 export interface RegionBid {
@@ -340,6 +343,20 @@ export const getRegionData = createServerFn({ method: "GET" })
         totals = null;
       }
     }
+    // A trade in the state's place (/contracts-in/janitorial): the country-wide count, by Radar's matching.
+    let tradeHub: TradeHub | null = null;
+    const hubTrade = code ? null : SEO_TRADE_BY_SLUG[raw];
+    if (hubTrade) {
+      let count = 0;
+      try {
+        const { sql } = await import("~/db");
+        const { defaultRadarMatches } = await import("~/lib/radar-candidates");
+        count = (await defaultRadarMatches(sql, { trade: hubTrade.radarTerm, state: "" })).length;
+      } catch (e) {
+        console.error("[seo-landing] trade hub count failed (shown without a count):", e);
+      }
+      tradeHub = { slug: hubTrade.slug, label: hubTrade.label, count };
+    }
     return {
       slug: raw,
       code: code && REGION_SET.has(code) ? code : null,
@@ -348,6 +365,7 @@ export const getRegionData = createServerFn({ method: "GET" })
       totals,
       generatedAt: new Date().toISOString(),
       recent,
+      tradeHub,
     };
   });
 

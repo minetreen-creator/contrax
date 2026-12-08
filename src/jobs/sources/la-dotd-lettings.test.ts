@@ -115,6 +115,28 @@ describe("LA DOTD construction lettings", () => {
     }
   });
 
+  test("a notice emptied just before its letting is skipped; one emptied earlier still fails the run", async () => {
+    const saved = { ...laDotdDeps };
+    laDotdDeps.pause = async () => {};
+    const serve = (empty: string) => async (url: string) => {
+      const f = /bidsadvn\/(an[a-z0-9]+)\.aspx$/.exec(url)?.[1];
+      return new Response(f === empty ? "<html>no proposals</html>" : f ? fx(f) : index, { status: 200 });
+    };
+    try {
+      // The evening before the 11/10 letting: that notice is the only one within the grace period.
+      const eve = Date.parse("2026-11-10T04:00:00Z");
+      laDotdDeps.fetch = serve("an5820261110");
+      const res = await fetchLaDotdLettingBids(eve);
+      expect(res.rows.length).toBeGreaterThan(0);
+      expect(res.skipped.emptied_before_letting).toBe(1);
+      // A notice weeks from its letting with no proposals is a broken page, not a finished one.
+      laDotdDeps.fetch = serve("an0320261201");
+      await expect(fetchLaDotdLettingBids(eve)).rejects.toThrow();
+    } finally {
+      Object.assign(laDotdDeps, saved);
+    }
+  });
+
   test("registered as a Louisiana state source in the sync", () => {
     expect(TAIL_SOURCES.some((s) => s.name === LA_DOTD_SOURCE)).toBe(true);
     expect(SOURCE_CLASSES[LA_DOTD_SOURCE]).toMatchObject({ class: "state", scopeState: "LA" });

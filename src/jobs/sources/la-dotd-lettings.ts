@@ -24,6 +24,8 @@ import { odotLettingToIso } from "./oh-odot";
 import type { RawBid } from "./sam-gov";
 
 export const LA_DOTD_SOURCE = "la_dotd_lettings";
+/** An empty notice is tolerated only when its letting is at most this far away. */
+export const EMPTY_NOTICE_GRACE_MS = 48 * 3_600_000;
 export const LA_DOTD_BASE = "https://wwwapps.dotd.la.gov/engineering/lettings/";
 export const LA_DOTD_AGENCY = "Louisiana Department of Transportation and Development";
 const UA = "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.company)";
@@ -194,10 +196,21 @@ export async function fetchLaDotdLettingBids(now: number = Date.now()): Promise<
     const open = notices.filter((n) => (lettingDueIso(n.date) ?? "").slice(0, 10) >= today);
     if (open.length > MAX_NOTICES) throw new Error(`${open.length} upcoming lettings; refusing an unbounded read`);
     const out: LaDotdParseResult = { rows: [], skipped: {}, skippedRows: [] };
+    let emptied = 0;
     for (const n of open) {
       await laDotdDeps.pause(2000);
       const html = await getHtml(`${LA_DOTD_BASE}bidsadvn/${n.file}`);
-      if (readNoticeProposals(html).length === 0) throw new Error(`notice ${n.file} lists no proposals; refusing partial coverage`);
+      if (readNoticeProposals(html).length === 0) {
+        // The site empties a notice shortly before its letting (seen 2026-12-08, the evening before).
+        // Bids there are due within hours, so that one notice is skipped; any other empty notice fails the run.
+        const due = Date.parse(lettingDueIso(n.date) ?? "");
+        if (Number.isFinite(due) && due - now <= EMPTY_NOTICE_GRACE_MS) {
+          emptied++;
+          out.skipped.emptied_before_letting = (out.skipped.emptied_before_letting ?? 0) + 1;
+          continue;
+        }
+        throw new Error(`notice ${n.file} lists no proposals; refusing partial coverage`);
+      }
       const r = parseLaDotdNotice(html, n.file, now);
       const have = new Set(out.rows.map((x) => x.external_id));
       for (const row of r.rows) {
@@ -207,6 +220,7 @@ export async function fetchLaDotdLettingBids(now: number = Date.now()): Promise<
       for (const [k, v] of Object.entries(r.skipped)) out.skipped[k] = (out.skipped[k] ?? 0) + v;
       out.skippedRows.push(...r.skippedRows);
     }
+    if (open.length > 0 && emptied === open.length) throw new Error("every upcoming notice lists no proposals");
     return out;
   } catch (e) {
     throw new SourceUnreachableError(LA_DOTD_SOURCE, [e instanceof Error ? e.message : String(e)]);

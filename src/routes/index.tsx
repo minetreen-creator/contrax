@@ -10,7 +10,7 @@ import { WinnersListOffer } from "~/components/WinnersListOffer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeMaxProof } from "~/components/HomeMaxProof";
-import { HOME_SUBS_HEADING, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
+import { HOME_SUBS_HEADING, HOME_SUBS_MIN_DAYS, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
 import { createServerFn } from "@tanstack/react-start";
 import { readFile } from "node:fs/promises";
 import { ArrowRight } from "lucide-react";
@@ -150,7 +150,9 @@ const PAGE_DESCRIPTION =
 /** The Subs Wanted board on the homepage (owner 2026-12-08): the soonest-closing subcontract work and the open count. */
 const getHomeSubsBoard = createServerFn({ method: "GET" }).handler(async (): Promise<{ jobs: SubWork[]; total: number }> => {
   const { subWorkJobs } = await import("~/lib/subs-board.server");
-  return subWorkJobs({ limit: 3 });
+  // Jobs with at least HOME_SUBS_MIN_DAYS left, so a visitor never sees three that close today (owner 2026-12-08).
+  const fresh = await subWorkJobs({ limit: 3, minDays: HOME_SUBS_MIN_DAYS });
+  return fresh.jobs.length === 3 ? fresh : subWorkJobs({ limit: 3 });
 });
 
 export const Route = createFileRoute("/")({

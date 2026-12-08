@@ -57,3 +57,9 @@ test("a prime contractor can post from the top of the board and from the homepag
   expect(board).toContain('trackEvent("subs_wanted_post_cta", "top")');
   expect(home).toContain('trackEvent("home_subs_wanted", "post")');
 });
+
+test("the homepage shows jobs with days left to quote, not ones closing today", () => {
+  const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+  expect(home).toContain("subWorkJobs({ limit: 3, minDays: HOME_SUBS_MIN_DAYS })");
+  expect(readFileSync(new URL("./subs-board.server.ts", import.meta.url), "utf8")).toContain("make_interval(days =>");
+});

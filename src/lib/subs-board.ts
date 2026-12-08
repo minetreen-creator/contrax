@@ -13,6 +13,8 @@ export const SUB_WORK_FREE_NOTE = "Free to read. No plan needed.";
 export const SUB_WORK_HEADING = "Subcontract work on federal contracts";
 export const SUB_WORK_INTRO = "Companies that already hold a federal contract and want a subcontractor for part of it. Your quote goes to the company, not to a government agency.";
 export const HOME_SUBS_HEADING = "Subs wanted";
+/** The homepage shows jobs with at least this many days left to quote. */
+export const HOME_SUBS_MIN_DAYS = 3;
 /** Prime contractors post their own jobs through Sub Finder; a free account is all it takes. */
 export const SUBS_POST_LINE = "Prime contractor? Post the job you need subs for. It is free.";
 export const SUBS_POST_BUTTON = "Post a job free →";

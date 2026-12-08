@@ -50,3 +50,13 @@ test("the section is on the ending-contracts page and the masking runs on the se
   expect(page).toContain("{LOCAL_ENDING_HEADING}");
   expect(page.indexOf("localEndingView(")).toBeLessThan(page.indexOf("export const Route"));
 });
+
+test("phrases that only look like the trade do not match (owner 2026-12-08)", () => {
+  for (const d of ["Uniform Dry Cleaning Services", "IT Data Cleaning and Migration", "Sewer Cleaning and Televising", "Catch Basin Cleaning", "Air Duct Cleaning"]) expect(matchesTrade(d, "janitorial", "janitorial")).toBe(false);
+  expect(matchesTrade("Janitorial Services and Uniform Dry Cleaning", "janitorial", "janitorial")).toBe(true);
+  expect(matchesTrade("Carpet Cleaning for County Offices", "janitorial", "janitorial")).toBe(true);
+  for (const d of ["Cybersecurity Services Assessment", "Information Security Services", "School Crossing Guard Services"]) expect(matchesTrade(d, "security-guard", "security guard")).toBe(false);
+  expect(matchesTrade("Unarmed Security Guard Services", "security-guard", "security guard")).toBe(true);
+  for (const d of ["Employee Background Check Services", "Decision Tree Software License"]) expect(matchesTrade(d, "landscaping", "landscaping")).toBe(false);
+  expect(matchesTrade("Grounds Maintenance and Mowing", "landscaping", "landscaping")).toBe(true);
+});

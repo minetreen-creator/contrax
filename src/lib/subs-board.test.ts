@@ -49,3 +49,11 @@ test("board-only listings are left out of the bid lists and shown on the board a
   // Free for everyone (owner 2026-12-08): the bid page gives these listings to a visitor without a plan.
   expect(readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8")).toContain("const open = paid || BOARD_ONLY_SOURCES.includes(");
 });
+
+test("a prime contractor can post from the top of the board and from the homepage", () => {
+  const board = readFileSync(new URL("../routes/subs-wanted.tsx", import.meta.url), "utf8");
+  const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+  expect(board.indexOf("{SUBS_POST_BUTTON}")).toBeLessThan(board.indexOf("jobs.map("));
+  expect(board).toContain('trackEvent("subs_wanted_post_cta", "top")');
+  expect(home).toContain('trackEvent("home_subs_wanted", "post")');
+});

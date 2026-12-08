@@ -60,3 +60,18 @@ test("phrases that only look like the trade do not match (owner 2026-12-08)", ()
   for (const d of ["Employee Background Check Services", "Decision Tree Software License"]) expect(matchesTrade(d, "landscaping", "landscaping")).toBe(false);
   expect(matchesTrade("Grounds Maintenance and Mowing", "landscaping", "landscaping")).toBe(true);
 });
+
+test("Cook County, Austin and San Francisco read back from their real shapes, one row per contract", () => {
+  const cook = localEndingRows(src("cook_county_il"), [
+    { contract_number: "2045-18244C", vendor_name: "URT E & R TOWING INC", amount: "170000.00", description: "MECHANICAL AND AUTO BODY REPAIRS FOR COUNTY HIGHWAY", lead_department: "1500.COUNTY HIGHWAY DEPARTMENT", end_date: "2026-12-17T00:00:00.000" },
+    { contract_number: "2045-18244C", vendor_name: "URT E & R TOWING INC", amount: "20000.00", description: "MECHANICAL AND AUTO BODY REPAIRS (INCREASE)", lead_department: "1500.COUNTY HIGHWAY DEPARTMENT", end_date: "2026-12-17T00:00:00.000" },
+  ]);
+  expect(cook.length).toBe(1);
+  expect(cook[0]).toMatchObject({ jurisdiction: "Cook County", state: "IL", department: "COUNTY HIGHWAY DEPARTMENT", vendor: "URT E & R TOWING INC", amount: 170000, endDate: "2026-12-17" });
+  const austin = localEndingRows(src("austin_tx"), [{ doc_id: "NA220000050", doc_dscr: "INDUSTRIAL-GRADE ICE COOLERS RENTAL SERVICES & 10LB ICE BAGS", contract_contact_nm: "Central Purchasing Office Receptionist", contract_contact_email_ad: "purchinfo@austintexas.gov", ma_prch_lmt_am: "330000", efend_dt: "2026-12-08T00:00:00.000Z", cat_dscr: "Non-Professional Services", lgl_nm: "ICEWORKS" }]);
+  expect(austin[0]).toMatchObject({ vendor: "ICEWORKS", amount: 330000, endDate: "2026-12-08", buyer: { name: "Central Purchasing Office Receptionist", email: "purchinfo@austintexas.gov" } });
+  const sf = src("san_francisco_ca");
+  expect(new URL(localEndingUrl(sf, "2026-12-08", "2027-06-08")).searchParams.get("$where")).toContain("AND project_team_constituent = 'Prime Contractor'");
+  expect(localEndingRows(sf, [{ contract_no: "1000034723", contract_title: "PW VL Pave Renov No.74 & Swr", department: "DPW Public Works", prime_contractor: "ESQUIVEL GRADING & PAVING INC", agreed_amt: "666155", term_end_date: "2026-12-08T00:00:00.000" }])[0]).toMatchObject({ vendor: "ESQUIVEL GRADING & PAVING INC", state: "CA", amount: 666155 });
+  expect(LOCAL_ENDING_SOURCES.map((s) => s.state).sort()).toEqual(["CA", "IL", "IL", "MD", "TX", "VA"]);
+});

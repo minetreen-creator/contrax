@@ -69,3 +69,10 @@ test("a bank's custody contract and a sanitation district's sewer job are not cl
     expect([t, isStrongTradeMatch(t, null, null, null, jan)]).toEqual([t, true]);
   }
 });
+
+test("a stored janitorial code does not rescue a bank's custody contract (seen live 2026-12-08)", async () => {
+  const { isStrongTradeMatch } = await import("./trade-registry");
+  const jan = expandTrade("janitorial");
+  expect(isStrongTradeMatch("Securities Safekeeping & Custodial Services", "Other", null, "561720", jan)).toBe(false);
+  expect(isStrongTradeMatch("Citywide Custodial Services", "Janitorial", null, "561720", jan)).toBe(true);
+});

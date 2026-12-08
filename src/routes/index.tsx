@@ -636,7 +636,7 @@ export const CONTRACTOR_EMAIL_POINTS = [
   // Owner 2026-12-08: the guide is what other bid sites do not offer, so it is second.
   "A step-by-step guide to submitting each bid you open",
   // Owner 2026-12-02: every bid has its official notice; documents are whatever that notice carries.
-  "The official notice and its bid documents for every bid",
+  "Direct links to the official notice and bid documents for every bid",
   "City, county, school, state and federal work in one email",
 ] as const;
 

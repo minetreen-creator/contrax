@@ -31,9 +31,35 @@ export function subcontractSteps(): BidStep[] {
   ];
 }
 
+/**
+ * Agencies that take bids through a portal of their own (owner 2026-12-08: a member should know before
+ * clicking that the notice opens on the agency's portal and that a vendor account there is free). PURE.
+ */
+const AGENCY_PORTALS: [RegExp, string][] = [
+  [/(^|\.)bonfirehub\.com$/, "Bonfire"],
+  [/(^|\.)opengov\.com$/, "OpenGov"],
+  [/(^|\.)planetbids\.com$/, "PlanetBids"],
+  [/(^|\.)ionwave\.net$/, "IonWave"],
+];
+export function agencyPortal(url: string | null | undefined): string | null {
+  try {
+    const host = new URL(String(url ?? "")).hostname.toLowerCase();
+    return AGENCY_PORTALS.find(([re]) => re.test(host))?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+export function portalNote(portal: string): string {
+  return `This agency takes bids on its own ${portal} portal. The notice opens there, and creating a vendor account is free.`;
+}
+export function portalStep(portal: string): BidStep {
+  return { title: `Create your free ${portal} vendor account`, detail: `This agency posts its documents and takes bids on ${portal}. Sign up with your business name and email, then open this bid there to download every document and any addenda. Do it now: some agencies approve new vendors by hand.` };
+}
+
 /** `federal` is a bid from the federal system (SAM.gov); everything else is a state or local buyer. */
-export function firstBidSteps(federal: boolean, subcontract = false): BidStep[] {
+export function firstBidSteps(federal: boolean, subcontract = false, portal: string | null = null): BidStep[] {
   if (subcontract) return subcontractSteps();
+  if (portal && !federal) return [portalStep(portal), ...firstBidSteps(false).filter((s) => !s.title.startsWith("Register as a vendor"))];
   if (federal) {
     return [
       { title: "Check your SAM.gov registration first", detail: "A federal agency can only award to a business with an active registration at SAM.gov. Registering is free and can take weeks, so start today if you have not." },

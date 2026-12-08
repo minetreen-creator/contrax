@@ -275,6 +275,22 @@ const BOARDS: Board[] = [
   // ("City of Palm Bay Florida", "City of Sebastian, FL"), 3 and 2 open at scan.
   { tenant: "palmbayflorida", source: "fl_palm_bay_bonfire", stateName: "Florida", place: "Palm Bay", buyer: "City of Palm Bay, Florida", idPrefix: "palmbayflbonfire", location: "Palm Bay, FL" },
   { tenant: "cityofsebastian", source: "fl_sebastian_bonfire", stateName: "Florida", place: "Sebastian", buyer: "City of Sebastian, Florida", idPrefix: "sebastianflbonfire", location: "Sebastian, FL" },
+  // 2026-12-07: portal names checked for SC, VA, GA and TX; each confirmed by its portal page title.
+  { tenant: "hiltonheadislandsc", source: "sc_hilton_head_bonfire", stateName: "South Carolina", place: "Hilton Head Island", buyer: "Town of Hilton Head Island, South Carolina", idPrefix: "hiltonheadislandscbonfire", location: "Hilton Head Island, SC" },
+  { tenant: "oconeesc", source: "sc_oconee_county_bonfire", stateName: "South Carolina", place: "Oconee County", buyer: "Oconee County, South Carolina", idPrefix: "oconeescbonfire", location: "Oconee County, SC" },
+  { tenant: "henricova", source: "va_henrico_county_bonfire", stateName: "Virginia", place: "Henrico County", buyer: "Henrico County, Virginia", idPrefix: "henricovabonfire", location: "Henrico County, VA" },
+  { tenant: "cityofsouthfultonga", source: "ga_south_fulton_bonfire", stateName: "Georgia", place: "South Fulton", buyer: "City of South Fulton, Georgia", idPrefix: "southfultongabonfire", location: "South Fulton, GA" },
+  { tenant: "co-newton-ga", source: "ga_newton_county_bonfire", stateName: "Georgia", place: "Newton County", buyer: "Newton County, Georgia", idPrefix: "newtoncountygabonfire", location: "Newton County, GA" },
+  { tenant: "rockdaleschools", source: "ga_rockdale_schools_bonfire", stateName: "Georgia", place: "Rockdale County School District", buyer: "Rockdale County School District", idPrefix: "rockdaleschoolsbonfire", location: "Rockdale County, GA" },
+  { tenant: "cherokeek12", source: "ga_cherokee_schools_bonfire", stateName: "Georgia", place: "Cherokee County School District", buyer: "Cherokee County School District", idPrefix: "cherokeek12bonfire", location: "Cherokee County, GA" },
+  { tenant: "henryk12", source: "ga_henry_schools_bonfire", stateName: "Georgia", place: "Henry County Schools", buyer: "Henry County Schools", idPrefix: "henryk12bonfire", location: "Henry County, GA" },
+  { tenant: "hallco", source: "ga_hall_schools_bonfire", stateName: "Georgia", place: "Hall County Schools", buyer: "Hall County Schools", idPrefix: "hallcobonfire", location: "Hall County, GA" },
+  { tenant: "pflugervilletx", source: "tx_pflugerville_bonfire", stateName: "Texas", place: "Pflugerville", buyer: "City of Pflugerville, Texas", idPrefix: "pflugervilletxbonfire", location: "Pflugerville, TX" },
+  { tenant: "burlesontx", source: "tx_burleson_bonfire", stateName: "Texas", place: "Burleson", buyer: "City of Burleson, Texas", idPrefix: "burlesontxbonfire", location: "Burleson, TX" },
+  { tenant: "brazoriacounty", source: "tx_brazoria_county_bonfire", stateName: "Texas", place: "Brazoria County", buyer: "Brazoria County, Texas", idPrefix: "brazoriacountybonfire", location: "Brazoria County, TX" },
+  { tenant: "kaufmanisd", source: "tx_kaufman_isd_bonfire", stateName: "Texas", place: "Kaufman ISD", buyer: "Kaufman Independent School District", idPrefix: "kaufmanisdbonfire", location: "Kaufman, TX" },
+  { tenant: "rockwallisd", source: "tx_rockwall_isd_bonfire", stateName: "Texas", place: "Rockwall ISD", buyer: "Rockwall Independent School District", idPrefix: "rockwallisdbonfire", location: "Rockwall, TX" },
+  { tenant: "co-potter-tx", source: "tx_potter_county_bonfire", stateName: "Texas", place: "Potter County", buyer: "Potter County, Texas", idPrefix: "pottercountytxbonfire", location: "Potter County, TX" },
 ];
 
 export const COUNTY_BONFIRE_CONFIGS: readonly BonfireConfig[] = BOARDS.map(boardConfig);

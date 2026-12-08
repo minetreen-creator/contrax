@@ -180,9 +180,14 @@ const NOT_THE_TRADE: Record<string, string[]> = {
   "security-guard": ["cybersecurity", "cyber security", "information security", "network security", "crossing guard"],
   landscaping: ["background", "decision tree", "tree of life", "grounds for"],
 };
+/** Looser shapes of the same thing: supplies are not a cleaning service, and uniform rental is laundry (seen live 2026-12-08). */
+const NOT_THE_TRADE_SHAPES: Record<string, RegExp[]> = {
+  janitorial: [/cleaning (supplies|supply|products|chemicals|equipment|materials)/g, /uniforms?\b[^.;]{0,40}\bcleaning/g],
+};
 export function matchesTrade(description: string, slug: string, radarTerm: string): boolean {
   let text = description.toLowerCase();
   for (const phrase of NOT_THE_TRADE[slug] ?? []) text = text.split(phrase).join(" ");
+  for (const shape of NOT_THE_TRADE_SHAPES[slug] ?? []) text = text.replace(shape, " ");
   return (TRADE_WORDS[slug] ?? [radarTerm.toLowerCase()]).some((w) => text.includes(w));
 }
 

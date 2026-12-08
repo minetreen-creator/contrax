@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { goodsOnly, pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
+import { goodsOnly, homeEndingTitle, pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
 
 const src = (k: string) => LOCAL_ENDING_SOURCES.find((s) => s.key === k)!;
 
@@ -141,4 +141,13 @@ test("a contract to buy goods is not work in a service trade (rows seen on the l
   expect(matchesTrade("Janitorial for the main library", "janitorial", "janitorial")).toBe(true);
   // IT sells goods too.
   expect(matchesTrade("Network hardware and parts", "it-services", "it services")).toBe(true);
+});
+
+test("the homepage card shortens a slash-separated contract description to what it is", () => {
+  expect(homeEndingTitle("IFB #210009110 / Annual Services Contract / Department of Public Utilities / Annual Maintenance and Repair Contract / Initial Period Two (2) Years with Four (4) - One (1) year renewal options.")).toBe("Annual Services Contract · Department of Public Utilities");
+  expect(homeEndingTitle("IFB / Non Capital Construction Services / Department of Public Utilities / Stormwater and Wastewater Systems Maintenance and Repair Annual Services Contract / Initial Term Two (2) Years with Four (4) - One (1) Year renewals.")).toBe("Non Capital Construction Services · Department of Public Utilities");
+  expect(homeEndingTitle("IFB No. 260010843 / DPU / High Voltage Tree Trimming / 1 Year Initial Term with (2) Two Year Renewal Options.")).toBe("DPU · High Voltage Tree Trimming");
+  // Plain descriptions and ones with a single slash are left as written.
+  expect(homeEndingTitle("Local Pavement Restoration Citywide")).toBe("Local Pavement Restoration Citywide");
+  expect(homeEndingTitle("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base")).toBe("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base");
 });

@@ -20,3 +20,14 @@ export function restampMove(stored: string | null | undefined, title: string | n
   const next = mapCategory("", String(title ?? ""), String(description ?? ""));
   return next === old ? null : next;
 }
+
+/**
+ * The category a bid is saved under when it arrives (owner 2026-12-08: "yes"). Some readers label
+ * a bid themselves, and each sync wrote that label back over the re-filed one, so a corrected bid
+ * went back to its old place within four hours. Filing by the same rule on arrival makes the
+ * correction stick and puts a new bid in the right place the first time. A source's own label
+ * outside this site's categories is still left alone. PURE.
+ */
+export function filedCategory<T extends string | null | undefined>(category: T, title: string | null | undefined, description: string | null | undefined): T | string {
+  return restampMove(category, title, description) ?? category;
+}

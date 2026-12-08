@@ -4,7 +4,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
-import { SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
+import { SUBS_CONCIERGE_HREF, SUBS_CONCIERGE_LEAD, SUBS_CONCIERGE_REST, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
 
 /**
  * /subs-wanted — the Subs Wanted board (owner 2026-11-10: "build the subs wanted board"). Open Trade
@@ -96,6 +96,12 @@ function BoardPage() {
           >
             {SUBS_POST_BUTTON}
           </a>
+          <p className="w-full text-xs text-slate-700">
+            {SUBS_CONCIERGE_LEAD}{" "}
+            <a href={SUBS_CONCIERGE_HREF} onClick={() => trackEvent("subs_wanted_post_cta", "email")} className="font-semibold text-blue-700 underline">
+              {SUBS_CONCIERGE_REST}
+            </a>
+          </p>
         </div>
 
         <form method="get" action="/subs-wanted" className="mt-5 flex flex-wrap gap-2 text-sm">

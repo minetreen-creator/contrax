@@ -1,3 +1,4 @@
+import { filedCategory } from "~/lib/category-restamp";
 import { fetchCaSanDiegoCountyBids } from "./sources/ca-san-diego-county";
 /**
  * Contrax Sync Runner
@@ -1152,7 +1153,7 @@ async function insertBidsBatch(
       bid.agency,
       bid.description,
       bid.location,
-      bid.category,
+      filedCategory(bid.category, bid.title, bid.description),
       bid.set_aside ?? null,
       toIsoDueDate(bid.due_date),
       bid.estimated_value,
@@ -1461,7 +1462,7 @@ async function insertBid(
       ${bid.agency},
       ${bid.description},
       ${bid.location},
-      ${bid.category},
+      ${filedCategory(bid.category, bid.title, bid.description)},
       ${bid.set_aside ?? null},
       ${toIsoDueDate(bid.due_date)}::timestamptz,
       ${bid.estimated_value},

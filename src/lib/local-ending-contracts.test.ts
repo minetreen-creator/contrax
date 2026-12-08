@@ -75,3 +75,9 @@ test("Cook County, Austin and San Francisco read back from their real shapes, on
   expect(localEndingRows(sf, [{ contract_no: "1000034723", contract_title: "PW VL Pave Renov No.74 & Swr", department: "DPW Public Works", prime_contractor: "ESQUIVEL GRADING & PAVING INC", agreed_amt: "666155", term_end_date: "2026-12-08T00:00:00.000" }])[0]).toMatchObject({ vendor: "ESQUIVEL GRADING & PAVING INC", state: "CA", amount: 666155 });
   expect(LOCAL_ENDING_SOURCES.map((s) => s.state).sort()).toEqual(["CA", "IL", "IL", "MD", "TX", "VA"]);
 });
+
+test("supplies and uniform rental are not janitorial work (rows seen on the live page)", () => {
+  expect(matchesTrade("Work uniforms, rental, cleaning, and related materials", "janitorial", "janitorial")).toBe(false);
+  expect(matchesTrade("Miscellaneous Cleaning Supplies", "janitorial", "janitorial")).toBe(false);
+  expect(matchesTrade("Heavy Duty Residential Cleaning Services for Seniors and Disabled", "janitorial", "janitorial")).toBe(true);
+});

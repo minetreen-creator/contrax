@@ -10,8 +10,8 @@ import { resolveBidState, STATE_CODE_TO_NAME } from "./location-state";
 export { BOARD_ONLY_SOURCES } from "./board-only-sources";
 export const SUB_WORK_PREFIX = "Subcontract: ";
 export const SUB_WORK_FREE_NOTE = "Free to read. No plan needed.";
-export const SUB_WORK_HEADING = "Subcontract work on federal contracts";
-export const SUB_WORK_INTRO = "Companies that already hold a federal contract and want a subcontractor for part of it. Your quote goes to the company, not to a government agency.";
+export const SUB_WORK_HEADING = "Subcontract work on government contracts";
+export const SUB_WORK_INTRO = "Companies that hold a government contract, or are about to bid on one, and need subcontractors. Your quote goes to the company, not to a government agency.";
 export const HOME_SUBS_HEADING = "Subs wanted";
 /** Owner 2026-12-08: subs also want to know which large primes must use small subcontractors; Prime Finder has that list. */
 export const SUBS_PRIME_FINDER_LINE = "Want to call primes yourself? See the large companies in your state that are required to use small subcontractors.";
@@ -39,6 +39,22 @@ export interface SubWork {
   company: string;
   /** The official listing, where the contact person is. Null when the stored link is not an https link. */
   url: string | null;
+  /** How many prime contractors the listing names (state highway bidder lists); 0 for a single company's listing. */
+  primeCount: number;
+}
+
+/** A prime contractor named on a state bidder list. */
+export interface ListedPrime { name: string; phone: string; email: string }
+const PRIMES_LABEL = "Primes bidding:";
+/** The primes written into a bidder-list description ("Primes bidding: NAME | phone | email; …"). PURE. */
+export function primesFromDescription(description: string | null | undefined): ListedPrime[] {
+  const text = String(description ?? "");
+  const i = text.indexOf(PRIMES_LABEL);
+  if (i < 0) return [];
+  return text.slice(i + PRIMES_LABEL.length).split(";").map((part) => {
+    const [name = "", phone = "", email = ""] = part.split("|").map((v) => v.trim());
+    return { name, phone, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? email : "" };
+  }).filter((p) => p.name);
 }
 
 export interface SubWorkRow {
@@ -60,7 +76,9 @@ export function subWorkFromRow(r: SubWorkRow): SubWork {
   const location = r.location ? String(r.location) : null;
   const raw = String(r.title ?? "").replace(SUB_WORK_PREFIX, "");
   const code = resolveBidState(location, null) ?? null;
-  let summary = String(r.description ?? "").replace(LEAD, "").replace(/\s+/g, " ").trim();
+  const primes = primesFromDescription(r.description);
+  const body = String(r.description ?? "");
+  let summary = (primes.length ? body.slice(0, body.indexOf(PRIMES_LABEL)) : body.replace(LEAD, "")).replace(/\s+/g, " ").trim();
   if (summary.length > 320) summary = `${summary.slice(0, 317).replace(/\s+\S*$/, "")}…`;
   const url = /^https:\/\//.test(String(r.source_url ?? "")) ? String(r.source_url) : null;
   const due = r.due_date ? new Date(r.due_date) : null;
@@ -74,6 +92,7 @@ export function subWorkFromRow(r: SubWorkRow): SubWork {
     summary,
     company: agency ?? "Prime contractor",
     url,
+    primeCount: primes.length,
   };
 }
 

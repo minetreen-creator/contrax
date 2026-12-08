@@ -176,12 +176,12 @@ function BoardPage() {
                   <p className="text-xs text-slate-600">{j.company}</p>
                   {j.summary && <p className="mt-2 line-clamp-3 text-slate-700">{j.summary}</p>}
                   <a
-                    href={j.url ?? `/bid/${j.id}`}
-                    {...(j.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    href={j.url && !j.primeCount ? j.url : `/bid/${j.id}`}
+                    {...(j.url && !j.primeCount ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     onClick={() => trackEvent("subs_wanted_open", `sub-work-${j.id}`)}
                     className="mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
                   >
-                    See the official listing and who to contact →
+                    {j.primeCount ? `See the ${j.primeCount} ${j.primeCount === 1 ? "prime" : "primes"} and how to reach them →` : "See the official listing and who to contact →"}
                   </a>
                 </li>
               ))}

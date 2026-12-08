@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BOARD_ONLY_SOURCES, subWorkDueText, subWorkFromRow, subWorkTradePatterns } from "./subs-board";
+import { primesFromDescription, BOARD_ONLY_SOURCES, subWorkDueText, subWorkFromRow, subWorkTradePatterns } from "./subs-board";
 
 const row = {
   id: "77",
@@ -76,4 +76,18 @@ test("the board points subs to Prime Finder for primes that must use small subco
   const board = readFileSync(new URL("../routes/subs-wanted.tsx", import.meta.url), "utf8");
   expect(board).toContain('href="/prime-finder"');
   expect(board).toContain("{SUBS_PRIME_FINDER_LINE}");
+});
+
+test("a state bidder list becomes a card that counts its primes, and the primes read back with contacts", () => {
+  const description = "Wisconsin highway letting on January 12, 2027. 2 prime contractors are cleared to bid this project. Send your quote to them before the letting. Primes bidding: R.G. HUSTON COMPANY, INC. | (608) 255-9223 | estimating@rghuston.com; Hal Coffey Contracting LLC |  | ";
+  expect(primesFromDescription(description)).toEqual([
+    { name: "R.G. HUSTON COMPANY, INC.", phone: "(608) 255-9223", email: "estimating@rghuston.com" },
+    { name: "Hal Coffey Contracting LLC", phone: "", email: "" },
+  ]);
+  expect(primesFromDescription("no list here")).toEqual([]);
+  const j = subWorkFromRow({ id: 5, title: "Subcontract: Bridge Replacement, US 51", agency: "2 primes bidding", description, location: "Dane County, Wisconsin", category: "Construction", due_date: "2027-01-12T14:00:00Z", source_url: "https://wisconsindot.gov/x.pdf" });
+  expect(j.primeCount).toBe(2);
+  expect(j.stateCode).toBe("WI");
+  expect(j.summary).toBe("Wisconsin highway letting on January 12, 2027. 2 prime contractors are cleared to bid this project. Send your quote to them before the letting.");
+  expect(BOARD_ONLY_SOURCES).toContain("wi_dot_bidders");
 });

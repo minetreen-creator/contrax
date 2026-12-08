@@ -4,6 +4,7 @@
  * so the offer sits on the bid they are reading. Pure and client-safe: the price, what is promised,
  * the order shape and the notices. The order lives in the Stripe session's metadata.
  */
+import { BOARD_ONLY_SOURCES } from "./board-only-sources";
 export const BID_PREP_PRICE = "$199";
 export const BID_PREP_PRICE_CENTS = 19900;
 export const BID_PREP_PRODUCT = "bid_prep";
@@ -43,7 +44,7 @@ export const BID_PREP_YOUR_PART = `${BID_PREP_YOU_PROVIDE.join(". ")}. ${BID_PRE
  */
 export function bidPrepSource(source: unknown): boolean {
   const s = String(source ?? "").toLowerCase();
-  return s !== "" && !s.startsWith("sam") && s !== "sba_subnet";
+  return s !== "" && !s.startsWith("sam") && !BOARD_ONLY_SOURCES.includes(s);
 }
 
 /** Offered only on an open bid with at least BID_PREP_MIN_DAYS left. */

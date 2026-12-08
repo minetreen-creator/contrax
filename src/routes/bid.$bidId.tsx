@@ -44,6 +44,7 @@ import { hasPaidBidAccess } from "~/lib/head-start.server";
 import { FIRST_BID_HEADING, FIRST_BID_NOTE, SUBCONTRACT_NOTE, firstBidSteps, isSubcontractTitle } from "~/lib/first-bid-steps";
 import { bidAnswers } from "~/lib/bid-answers";
 import { BOARD_ONLY_SOURCES } from "~/lib/board-only-sources";
+import { primesFromDescription, type ListedPrime } from "~/lib/subs-board";
 import { faqLd } from "~/lib/region-trade-answers";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
 import { watermarkText } from "~/lib/bid-watermark";
@@ -96,6 +97,8 @@ interface BidDetail {
   solicitation_number?: string | null;
   /** Which Starter checkout this viewer gets: "pass" ($5 once) or a $19/month subscription. */
   starter_kind?: "pass" | "subscription" | "subscription_full_price";
+  /** The prime contractors a Subs Wanted bidder list names (free for everyone); empty for every other bid. */
+  primes?: ListedPrime[];
 }
 
 interface BidContact {
@@ -381,6 +384,7 @@ const getBid = createServerFn({ method: "GET" })
         signed_in: signedIn,
         solicitation_number: open ? (r.solicitation_number ? String(r.solicitation_number).slice(0, 80) : null) : null,
         starter_kind: starterKind,
+        primes: BOARD_ONLY_SOURCES.includes(String(r.source ?? "")) ? primesFromDescription(r.description ? String(r.description) : null) : [],
       };
     } catch (e) {
       console.error("[bid/$id] load failed:", e);
@@ -499,6 +503,8 @@ function BidDetailPage() {
   // A paying member's own view of the bid unlocks a head-start link the
   // public render withheld.
   const [unlockedUrl, setUnlockedUrl] = useState<string | null>(null);
+  // The primes on a Subs Wanted bidder list, free for everyone.
+  const [primes, setPrimes] = useState<ListedPrime[]>([]);
   // False until this viewer's own check returns, so a member never sees the
   // locked panel flash first.
   const [checked, setChecked] = useState(false);
@@ -522,6 +528,7 @@ function BidDetailPage() {
     setLearned(null);
     setFull(null);
     setUnlockedUrl(null);
+    setPrimes([]);
     setChecked(false);
     setContact(undefined);
     setPrice(null);
@@ -546,6 +553,7 @@ function BidDetailPage() {
         setLearned(b?.learned ?? null);
         setFull(b?.paid && b.title ? { title: b.title, agency: b.agency, description: publicJobText(b.description, null), solicitation_number: b.solicitation_number ?? null } : null);
         setUnlockedUrl(b?.source_url ?? null);
+        setPrimes(b?.primes ?? []);
         setChecked(true);
         setSignedIn(!!b?.signed_in);
         setContact(b?.contact ?? null);
@@ -690,6 +698,25 @@ function BidDetailPage() {
                 {/* Owner 2026-12-01: the done-for-you offer in the first screen, for members and visitors alike. */}
                 <BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok ? bid.due_date : null} />
               </div>
+              {primes.length > 0 && (
+                <section aria-label="Primes bidding this project" className="border-b border-slate-800 px-5 py-4">
+                  <h2 className="text-sm font-semibold text-slate-200">Primes bidding this project</h2>
+                  <p className="mt-1 text-xs text-slate-400">From the state's own bidder list. Send your quote to them before the letting.</p>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {primes.map((p) => (
+                      <li key={p.name} className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2">
+                        <span className="font-semibold text-white">{p.name}</span>
+                        {p.phone && <span className="ml-2 text-slate-300">{p.phone}</span>}
+                        {p.email && (
+                          <a href={`mailto:${p.email}`} onClick={() => trackEvent("bid_prime_email_click", String(bid.id))} className="ml-2 font-semibold text-amber-400 hover:text-amber-300">
+                            {p.email}
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               {/* Owner 2026-11-02 (design critique): the job is free to read; only
                   the official notice and its documents are for members. */}
               <section aria-label="What the job is" className="border-b border-slate-800 px-5 py-4">

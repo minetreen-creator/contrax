@@ -44,6 +44,9 @@ test("road and water jobs named by the work stay Construction when re-filed (own
     expect([t, mapCategory("", t, "")]).toEqual([t, "Construction"]);
     expect([t, restampMove("Construction", t, "")]).toEqual([t, null]);
   }
+  // A signal job is named with its work, or ends the title; goods, inventories and art calls are not jobs.
+  for (const t of ["B56_2027 TRAFFIC SIGNAL UPGRADES", "BURGESS RD / DAY RD TRAFFIC SIGNAL", "IFB: 200 South: 900 E & 1300 E Traffic Signals and Bus Lanes"]) expect([t, mapCategory("", t, "")]).toEqual([t, "Construction"]);
+  for (const t of ["FY27 Traffic Signal Cabinets", "Traffic Signal Cables", "Traffic Signal Pole Inventory", "Call to Artists - Artwork for a Traffic Signal Cabinet", "Citywide Traffic Signal Structure Inspections"]) expect([t, mapCategory("", t, "")]).not.toEqual([t, "Construction"]);
   // Services and goods named after the work still leave Construction.
   for (const t of ["2027 On-Call Professional Engineering", "Highway Rental of Various Pieces of Construction Equipment", "26-122 Material Testing Services - Duello Road Phase II", "Traffic Signal Equipment and Parts"]) {
     expect([t, restampMove("Construction", t, "")]).toEqual([t, "Other"]);

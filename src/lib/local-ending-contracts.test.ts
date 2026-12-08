@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { goodsOnly, hideHolder, homeEndingTitle, namesHolder, pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
+import { capTitle, goodsOnly, hideHolder, homeEndingTitle, namesHolder, pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
 
 const src = (k: string) => LOCAL_ENDING_SOURCES.find((s) => s.key === k)!;
 
@@ -145,11 +145,11 @@ test("a contract to buy goods is not work in a service trade (rows seen on the l
 
 test("the homepage card shortens a slash-separated contract description to what it is", () => {
   expect(homeEndingTitle("IFB #210009110 / Annual Services Contract / Department of Public Utilities / Annual Maintenance and Repair Contract / Initial Period Two (2) Years with Four (4) - One (1) year renewal options.")).toBe("Annual Services Contract · Department of Public Utilities");
-  expect(homeEndingTitle("IFB / Non Capital Construction Services / Department of Public Utilities / Stormwater and Wastewater Systems Maintenance and Repair Annual Services Contract / Initial Term Two (2) Years with Four (4) - One (1) Year renewals.")).toBe("Non Capital Construction Services · Department of Public Utilities");
+  expect(homeEndingTitle("IFB / Non Capital Construction Services / Department of Public Utilities / Stormwater and Wastewater Systems Maintenance and Repair Annual Services Contract / Initial Term Two (2) Years with Four (4) - One (1) Year renewals.")).toBe("Non Capital Construction Services · Department of Public…");
   expect(homeEndingTitle("IFB No. 260010843 / DPU / High Voltage Tree Trimming / 1 Year Initial Term with (2) Two Year Renewal Options.")).toBe("DPU · High Voltage Tree Trimming");
   // Plain descriptions and ones with a single slash are left as written.
   expect(homeEndingTitle("Local Pavement Restoration Citywide")).toBe("Local Pavement Restoration Citywide");
-  expect(homeEndingTitle("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base")).toBe("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base");
+  expect(homeEndingTitle("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base")).toBe("Welding, Fabricating and Machine Services");
 });
 
 test("the homepage card skips a shared purchasing ceiling and a description that names the holder", () => {
@@ -179,4 +179,15 @@ test("the homepage card drops a trailing bracketed note from a title", () => {
   expect(homeEndingTitle("PUC SEWPCP NEW HEADWORKS FCLTY")).toBe("PUC SEWPCP NEW HEADWORKS FCLTY");
   // Too short to stand alone without its note, so it is left whole.
   expect(homeEndingTitle("Paving (Phase 2 of the east side)")).toBe("Paving (Phase 2 of the east side)");
+});
+
+test("a homepage card title fits one line: no leading spec number, cut at a word", () => {
+  const chicago = homeEndingTitle("SPEC #1283195: AIS 2023 Job Order Contract for General Construction Zone 5 Loop area bounded by Kinzie St. and Roosevelt Rd.");
+  expect(chicago).toBe("AIS 2023 Job Order Contract for General Construction Zone 5…");
+  expect(chicago.length).toBeLessThanOrEqual(61);
+  expect(capTitle("Local Pavement Restoration Citywide")).toBe("Local Pavement Restoration Citywide");
+  expect(capTitle("IFB No. 260010843 - High Voltage Tree Trimming")).toBe("High Voltage Tree Trimming");
+  // A title that is only a number is left as it is.
+  expect(capTitle("Contract 6004444")).toBe("Contract 6004444");
+  expect(homeEndingTitle("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base w/ 2 two-year renewal options.")).toBe("Welding, Fabricating and Machine Services");
 });

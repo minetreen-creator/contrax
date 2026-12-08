@@ -43,6 +43,7 @@ import { applyHeadStart } from "~/lib/head-start";
 import { hasPaidBidAccess } from "~/lib/head-start.server";
 import { FIRST_BID_HEADING, FIRST_BID_NOTE, SUBCONTRACT_NOTE, firstBidSteps, isSubcontractTitle } from "~/lib/first-bid-steps";
 import { bidAnswers } from "~/lib/bid-answers";
+import { BOARD_ONLY_SOURCES } from "~/lib/board-only-sources";
 import { faqLd } from "~/lib/region-trade-answers";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
 import { watermarkText } from "~/lib/bid-watermark";
@@ -354,29 +355,31 @@ const getBid = createServerFn({ method: "GET" })
         console.error("[bid/$id] learning banner failed (no banner):", e);
         learned = null;
       }
+      // Subs Wanted board listings are free for everyone (owner 2026-12-08); every other bid needs a paid plan.
+      const open = paid || BOARD_ONLY_SOURCES.includes(String(r.source ?? ""));
       const { source_url, head_start_until } = applyHeadStart(
         { source_url: r.source_url ? String(r.source_url) : null, created_at: r.created_at ?? null },
-        paid,
+        open,
       );
       return {
         id: Number(r.id),
         // The real title, buyer and description go only to a paying member (owner 2026-11-18).
-        title: paid ? String(r.title ?? "") : "",
-        agency: paid ? (r.agency ? String(r.agency) : null) : null,
-        description: paid ? (r.description ? String(r.description) : null) : null,
-        paid,
+        title: open ? String(r.title ?? "") : "",
+        agency: open ? (r.agency ? String(r.agency) : null) : null,
+        description: open ? (r.description ? String(r.description) : null) : null,
+        paid: open,
         location: r.location ? String(r.location) : null,
         set_aside: r.set_aside ? String(r.set_aside) : null,
         due_date: r.due_date ? String(r.due_date) : null,
         prep_ok: bidPrepSource(r.source),
         estimated_value: r.estimated_value ? String(r.estimated_value) : null,
         // Members only (paid plans and active trials); see getPublicBid.
-        source_url: paid ? source_url : null,
+        source_url: open ? source_url : null,
         head_start_until,
         learned,
         contact: paid ? await loadContact(id) : null,
         signed_in: signedIn,
-        solicitation_number: paid ? (r.solicitation_number ? String(r.solicitation_number).slice(0, 80) : null) : null,
+        solicitation_number: open ? (r.solicitation_number ? String(r.solicitation_number).slice(0, 80) : null) : null,
         starter_kind: starterKind,
       };
     } catch (e) {

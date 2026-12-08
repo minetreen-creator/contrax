@@ -9,7 +9,7 @@ export async function subWorkJobs(q: { patterns?: string[] | null; state?: strin
     const tradePred = q.patterns?.length ? s`AND (LOWER(COALESCE(category, '')) LIKE ANY(${q.patterns}) OR LOWER(title) LIKE ANY(${q.patterns}))` : s``;
     const statePred = q.state ? s`AND normalized_state = ${q.state}` : s``;
     const [rows, count] = await Promise.all([
-      s`SELECT id, title, agency, description, location, category, due_date FROM bids
+      s`SELECT id, title, agency, description, location, category, due_date, source_url FROM bids
         WHERE source = ANY(${sources}) AND due_date > NOW() ${tradePred} ${statePred}
         ORDER BY due_date ASC LIMIT ${Math.min(q.limit ?? 150, 200)}`,
       s`SELECT COUNT(*)::int AS n FROM bids WHERE source = ANY(${sources}) AND due_date > NOW() ${tradePred} ${statePred}`,

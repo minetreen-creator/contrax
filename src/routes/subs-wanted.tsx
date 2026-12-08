@@ -4,7 +4,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
-import { SUB_WORK_BUYER, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
+import { SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
 
 /**
  * /subs-wanted — the Subs Wanted board (owner 2026-11-10: "build the subs wanted board"). Open Trade
@@ -144,7 +144,7 @@ function BoardPage() {
           <section aria-labelledby="sub-work-title" className="mt-8">
             <h2 id="sub-work-title" className="text-xl font-bold">{SUB_WORK_HEADING}</h2>
             <p className="mt-1 text-sm text-slate-700">
-              {subWork.total} open now. {SUB_WORK_INTRO}
+              {subWork.total} open now. {SUB_WORK_INTRO} <span className="font-semibold text-emerald-700">{SUB_WORK_FREE_NOTE}</span>
             </p>
             <ul className="mt-4 space-y-3">
               {subWork.jobs.map((j) => (
@@ -156,14 +156,15 @@ function BoardPage() {
                     {j.due && <p className="text-xs text-slate-500">Quotes due {subWorkDueText(j.due)}</p>}
                   </div>
                   <p className="mt-1 text-base font-bold text-slate-900">{j.title}</p>
-                  <p className="text-xs text-slate-600">{SUB_WORK_BUYER}</p>
+                  <p className="text-xs text-slate-600">{j.company}</p>
                   {j.summary && <p className="mt-2 line-clamp-3 text-slate-700">{j.summary}</p>}
                   <a
-                    href={`/bid/${j.id}`}
+                    href={j.url ?? `/bid/${j.id}`}
+                    {...(j.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     onClick={() => trackEvent("subs_wanted_open", `sub-work-${j.id}`)}
                     className="mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
                   >
-                    See the job →
+                    See the official listing and who to contact →
                   </a>
                 </li>
               ))}

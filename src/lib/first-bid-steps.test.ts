@@ -27,7 +27,7 @@ test("no promise to win, no price advice, and the notice always decides", () => 
 });
 
 test("the steps are shown only beside the official notice link, which only a member has", () => {
-  expect(page).toContain("{sourceUrl && <FirstBidSteps federal={!bid.prep_ok} subcontract={isSubcontractTitle(bid.title)} portal={agencyPortal(sourceUrl)} />}");
+  expect(page).toContain("<FirstBidSteps federal={!bid.prep_ok} subcontract={isSubcontractTitle(bid.title)} guide={portalGuide} />");
   expect(page.indexOf("Open original notice")).toBeLessThan(page.indexOf("<FirstBidSteps federal="));
 });
 
@@ -45,21 +45,64 @@ test("subcontract listings get their own steps, and the reader's prefix is the o
   expect(JSON.stringify(steps)).not.toContain("SAM.gov");
 });
 
-import { agencyPortal, portalNote } from "./first-bid-steps";
+import { getPortalRegistrationGuide, portalNote } from "./first-bid-steps";
 
-test("a bid on an agency portal says so and starts with the free vendor account", () => {
-  expect(agencyPortal("https://hillsboroughcounty.bonfirehub.com/opportunities/264471")).toBe("Bonfire");
-  expect(agencyPortal("https://procurement.opengov.com/portal/x/projects/1")).toBe("OpenGov");
-  expect(agencyPortal("https://scbo.sc.gov/printad?a=70751")).toBeNull();
-  expect(agencyPortal("not a link")).toBeNull();
-  expect(agencyPortal("https://evil.example/bonfirehub.com")).toBeNull();
-  expect(portalNote("Bonfire")).toContain("creating a vendor account is free");
-  const steps = firstBidSteps(false, false, "Bonfire");
-  expect(steps[0]!.title).toBe("Create your free Bonfire vendor account");
-  expect(steps.length).toBe(7);
-  expect(steps.some((s) => s.title.startsWith("Register as a vendor"))).toBe(false);
-  // Federal bids and subcontract listings are unchanged.
-  expect(firstBidSteps(true, false, "Bonfire")).toEqual(firstBidSteps(true));
-  expect(page).toContain("portal={agencyPortal(sourceUrl)}");
-  expect(page).toContain("{portalNote(agencyPortal(sourceUrl)!)}");
+const guideKey = (url: string, opts = {}) => getPortalRegistrationGuide(url, opts)?.key ?? null;
+
+test("each portal is matched from the notice link", () => {
+  expect(guideKey("https://hillsboroughcounty.bonfirehub.com/opportunities/264471")).toBe("bonfire");
+  expect(guideKey("https://procurement.opengov.com/portal/cityofchesapeakeva/projects/263680")).toBe("opengov");
+  expect(guideKey("https://planotx.ionwave.net/PublicDetail.aspx?bidID=12")).toBe("ionwave");
+  expect(guideKey("https://vendors.planetbids.com/portal/21372/bo/bo-detail/1")).toBe("planetbids");
+  expect(guideKey("https://www.bidnetdirect.com/virginia/solicitations/open-bids")).toBe("bidnet");
+  expect(guideKey("https://network.demandstar.com/bids/1234")).toBe("demandstar");
+  expect(guideKey("https://content.civicplus.com/api/assets/abc")).toBe("civicplus");
+  expect(guideKey("https://townofx.munisselfservice.com/Vendors/default.aspx")).toBe("munis");
+  expect(guideKey("https://selfservice.tylertech.com/vss/bids")).toBe("munis");
+  expect(guideKey("https://abcd.fa.us2.oraclecloud.com/fscmUI/faces/NegotiationAbstracts")).toBe("oracle");
+  expect(guideKey("https://supplier.agency.gov/FSCMUI/faces/x")).toBe("oracle");
+  expect(guideKey("https://erp.county.us/OA_HTML/iSupplier/portal")).toBe("oracle");
+});
+
+test("tighter matching: a /vss path alone is not Tyler Munis, and a look-alike host is not a portal", () => {
+  expect(guideKey("https://vss.ky.gov/vssprod-ext/Advantage4")).toBe("standard");
+  expect(guideKey("https://emars.ky.gov/vss/bids")).toBe("standard");
+  expect(guideKey("https://evil.example/bonfirehub.com")).toBe("standard");
+  expect(guideKey("https://notbonfirehub.com/x")).toBe("standard");
+});
+
+test("the fallback is the standard agency page; federal bids, Subs Wanted listings and bad links get nothing", () => {
+  expect(guideKey("https://scbo.sc.gov/printad?a=70751")).toBe("standard");
+  expect(guideKey("https://www.cityofx.org/bids.aspx?bidID=4")).toBe("standard");
+  expect(guideKey("https://hillsboroughcounty.bonfirehub.com/opportunities/1", { federal: true })).toBeNull();
+  expect(guideKey("https://legacy.sba.gov/opportunity/x", { subcontract: true })).toBeNull();
+  expect(guideKey("https://sam.gov/opp/abc/view")).toBeNull();
+  expect(guideKey("not a link")).toBeNull();
+  expect(guideKey("mailto:buyer@city.gov")).toBeNull();
+  expect(getPortalRegistrationGuide(null)).toBeNull();
+});
+
+test("every block has a cost line, numbered steps and a tip; the four checked portals carry the owner's wording", () => {
+  const urls = ["https://a.bonfirehub.com/x", "https://procurement.opengov.com/x", "https://a.ionwave.net/x", "https://vendors.planetbids.com/x", "https://www.bidnetdirect.com/x", "https://network.demandstar.com/x", "https://a.civicplus.com/x", "https://a.munisselfservice.com/x", "https://a.oraclecloud.com/x", "https://city.gov/bids"];
+  const seen = new Set<string>();
+  for (const u of urls) {
+    const g = getPortalRegistrationGuide(u)!;
+    seen.add(g.key);
+    expect(g.cost.length).toBeGreaterThan(10);
+    expect(g.steps.length).toBe(3);
+    expect(g.tip.length).toBeGreaterThan(10);
+  }
+  expect(seen.size).toBe(10);
+  expect(getPortalRegistrationGuide("https://www.bidnetdirect.com/x")!.cost).toBe("Free registration is available if you skip the paid notification packages during sign-up; it covers downloading documents and submitting bids to participating agencies.");
+  expect(getPortalRegistrationGuide("https://network.demandstar.com/x")!.cost).toBe("Offers a free single-agency plan ($0) with document downloads and notifications for one selected agency.");
+  expect(getPortalRegistrationGuide("https://a.munisselfservice.com/x")!.cost).toContain("limited access until the agency's VSS administrator approves the registration");
+  expect(getPortalRegistrationGuide("https://a.oraclecloud.com/x")!.cost).toContain('register as a "Prospective Supplier" to view and respond to "Negotiations"');
+});
+
+test("the block sits at the top of the guide, and the short line shows only for a real portal", () => {
+  expect(portalNote(getPortalRegistrationGuide("https://a.bonfirehub.com/x"))).toContain("Bonfire (Euna Procurement)");
+  expect(portalNote(getPortalRegistrationGuide("https://city.gov/bids"))).toBeNull();
+  expect(portalNote(null)).toBeNull();
+  expect(page).toContain("getPortalRegistrationGuide(sourceUrl, { federal: !bid.prep_ok, subcontract: isSubcontractTitle(bid.title) })");
+  expect(page.indexOf("<PortalGuideBlock")).toBeLessThan(page.indexOf("{firstBidSteps(federal, subcontract).map("));
 });

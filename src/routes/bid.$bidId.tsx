@@ -41,7 +41,7 @@ import {
 import { getCurrentUser } from "~/lib/auth";
 import { applyHeadStart } from "~/lib/head-start";
 import { hasPaidBidAccess } from "~/lib/head-start.server";
-import { FIRST_BID_HEADING, FIRST_BID_NOTE, SUBCONTRACT_NOTE, agencyPortal, firstBidSteps, isSubcontractTitle, portalNote } from "~/lib/first-bid-steps";
+import { FIRST_BID_HEADING, FIRST_BID_NOTE, SUBCONTRACT_NOTE, firstBidSteps, getPortalRegistrationGuide, isSubcontractTitle, portalNote, type PortalGuide } from "~/lib/first-bid-steps";
 import { bidAnswers } from "~/lib/bid-answers";
 import { BOARD_ONLY_SOURCES } from "~/lib/board-only-sources";
 import { primesFromDescription, type ListedPrime } from "~/lib/subs-board";
@@ -592,6 +592,8 @@ function BidDetailPage() {
   }, [lockShown, offerSeen]);
 
   const due = dueDayText(bid?.due_date);
+  // Where the notice opens and how to register there; null for federal bids and Subs Wanted listings.
+  const portalGuide = bid ? getPortalRegistrationGuide(sourceUrl, { federal: !bid.prep_ok, subcontract: isSubcontractTitle(bid.title) }) : null;
 
   return (
     <>
@@ -745,11 +747,11 @@ function BidDetailPage() {
                   >
                     Open original notice ↗
                   </a>
-                  {agencyPortal(sourceUrl) && <p className="mt-1 text-xs text-slate-400">{portalNote(agencyPortal(sourceUrl)!)}</p>}
+                  {portalNote(portalGuide) && <p className="mt-1 text-xs text-slate-400">{portalNote(portalGuide)}</p>}
                 </div>
               )}
               {/* Owner 2026-12-06 ("1 through 3"): the steps to send this bid, for the member who opened it. */}
-              {sourceUrl && <FirstBidSteps federal={!bid.prep_ok} subcontract={isSubcontractTitle(bid.title)} portal={agencyPortal(sourceUrl)} />}
+              {sourceUrl && <FirstBidSteps federal={!bid.prep_ok} subcontract={isSubcontractTitle(bid.title)} guide={portalGuide} />}
               {bid.has_contact && contact !== undefined && <BidContactPanel contact={contact} bidId={bid.id} pass={pass} onUnlock={unlock} />}
               {price?.hasRecord && (
                 <div className="px-5 pb-4">
@@ -1107,12 +1109,30 @@ function NoticeLock({ bidId, signedIn, isNew = false, pass, onUnlock }: { bidId:
 }
 
 /** The steps to submit a bid, in order (src/lib/first-bid-steps.ts). Rendered only where the notice link is. */
-function FirstBidSteps({ federal, subcontract, portal }: { federal: boolean; subcontract: boolean; portal: string | null }) {
+/** Where the notice opens, what an account costs and how to register (src/lib/first-bid-steps.ts). */
+function PortalGuideBlock({ guide }: { guide: PortalGuide }) {
+  return (
+    <div className="mt-2 rounded-lg border border-emerald-500/30 bg-slate-900 p-3 text-sm text-slate-300">
+      <p className="font-semibold text-white">Where this bid is: {guide.portal}</p>
+      <p className="mt-1"><span className="font-semibold text-emerald-300">Cost:</span> {guide.cost}</p>
+      <p className="mt-2 font-semibold text-white">How to register</p>
+      <ol className="mt-1 list-decimal space-y-1 pl-5">
+        {guide.steps.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ol>
+      <p className="mt-2"><span className="font-semibold text-emerald-300">Good to know:</span> {guide.tip}</p>
+    </div>
+  );
+}
+
+function FirstBidSteps({ federal, subcontract, guide }: { federal: boolean; subcontract: boolean; guide: PortalGuide | null }) {
   return (
     <section aria-label={FIRST_BID_HEADING} className="mx-5 mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4">
       <h2 className="text-sm font-bold text-white">{FIRST_BID_HEADING}</h2>
+      {guide && <PortalGuideBlock guide={guide} />}
       <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm text-slate-300">
-        {firstBidSteps(federal, subcontract, portal).map((s) => (
+        {firstBidSteps(federal, subcontract).map((s) => (
           <li key={s.title}>
             <span className="font-semibold text-white">{s.title}.</span> {s.detail}
           </li>

@@ -254,7 +254,20 @@ const NOT_THE_TRADE: Record<string, string[]> = {
 const NOT_THE_TRADE_SHAPES: Record<string, RegExp[]> = {
   janitorial: [/cleaning (supplies|supply|products|chemicals|equipment|materials)/g, /uniforms?\b[^.;]{0,40}\bcleaning/g],
 };
+/**
+ * A contract to buy goods is not work in a service trade, even when the goods are named after the
+ * trade ("janitor cart liners", seen live 2026-12-08 on DC's commodity lines). A description that
+ * names goods and no service at all is left out of every trade but IT, which sells goods too.
+ */
+const GOODS = /\b(supplies|supply|apparel|liners?|products|parts|furniture|uniforms?)\b/;
+const SERVICE = /\b(services?|maintenance|repairs?|installation|construction|renovation|removal|trimming|mowing|hauling|cleaning of)\b/;
+const SELLS_GOODS_TOO = new Set(["it-services"]);
+export function goodsOnly(description: string): boolean {
+  const text = description.toLowerCase();
+  return GOODS.test(text) && !SERVICE.test(text);
+}
 export function matchesTrade(description: string, slug: string, radarTerm: string): boolean {
+  if (!SELLS_GOODS_TOO.has(slug) && goodsOnly(description)) return false;
   let text = description.toLowerCase();
   for (const phrase of NOT_THE_TRADE[slug] ?? []) text = text.split(phrase).join(" ");
   for (const shape of NOT_THE_TRADE_SHAPES[slug] ?? []) text = text.replace(shape, " ");

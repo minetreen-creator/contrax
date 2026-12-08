@@ -55,3 +55,34 @@ describe("regionTradeAnswers (owner 2026-12-04)", () => {
     expect(ld.mainEntity[0].acceptedAnswer.text).toBe("A.");
   });
 });
+
+import { agencyAnswers, placeAnswers } from "./region-trade-answers";
+
+describe("local page answers", () => {
+  const next = { title: "Vegetative Control Services", due: "Dec 22, 2026" };
+  test("an agency page answers how many, what is next and how to bid", () => {
+    const a = agencyAnswers({ name: "Brazoria County, Texas", count: 3, asOf: "December 7, 2026", next });
+    expect(a.map((x) => x.q)).toEqual([
+      "How many bids does Brazoria County, Texas have open right now?",
+      "What is the next bid due from Brazoria County, Texas?",
+      "How do I bid on Brazoria County, Texas contracts?",
+    ]);
+    expect(a[0]!.a).toContain("has 3 open bids as of December 7, 2026");
+    expect(a[1]!.a).toBe('"Vegetative Control Services" is the next one due, on Dec 22, 2026.');
+    expect(a[2]!.a).toContain("$19 a month or $90 a year");
+  });
+  test("one open bid reads in the singular, and nothing open prints nothing", () => {
+    expect(agencyAnswers({ name: "Potter County, Texas", count: 1, asOf: "", next: null })[0]!.a).toContain("has 1 open bid.");
+    expect(agencyAnswers({ name: "Potter County, Texas", count: 0, asOf: "", next })).toEqual([]);
+    expect(placeAnswers({ name: "Amarillo, Texas", count: 0, asOf: "", next })).toEqual([]);
+  });
+  test("a place page names its buyers only when two or more have open bids, and never a bid service", () => {
+    const p = placeAnswers({ name: "Chicago, Illinois", count: 40, asOf: "December 7, 2026", next, agencies: [
+      { name: "Chicago Park District", count: 12 }, { name: "Chicago Transit Authority", count: 20 }, { name: "Illinois Purchasing Group", count: 8 }, { name: "City Colleges of Chicago", count: 0 },
+    ] });
+    expect(p[1]!.q).toBe("Which agencies in Chicago, Illinois have open bids?");
+    expect(p[1]!.a).toBe("Chicago Transit Authority (20) and Chicago Park District (12) have open bids in Chicago, Illinois as of December 7, 2026.");
+    const one = placeAnswers({ name: "Bend, Oregon", count: 4, asOf: "", next: null, agencies: [{ name: "City of Bend, Oregon", count: 4 }] });
+    expect(one.map((x) => x.q)).toEqual(["How many government bids are open in Bend, Oregon right now?", "How do I bid on government contracts in Bend, Oregon?"]);
+  });
+});

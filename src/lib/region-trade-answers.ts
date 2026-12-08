@@ -142,6 +142,61 @@ export function stateAnswers(d: StateAnswerInput): QA[] {
   return out;
 }
 
+export interface LocalAnswerInput {
+  /** "Brazoria County, Texas" or "Henry County Schools, Georgia": the buyer or the place, as the page names it. */
+  name: string;
+  count: number;
+  asOf: string;
+  /** The first bid in the list. These pages list by due date, so it is the next deadline. */
+  next?: { title: string; due: string | null } | null;
+  /** Place pages only: the buyers read in this place with their open counts. */
+  agencies?: readonly { name: string; count: number }[];
+}
+
+const howToBid = (where: string): QA => ({
+  q: `How do I bid on ${where}?`,
+  a: `Each bid is sent to the agency that posted it, by the deadline and in the form its official notice sets. Contrax lists the open bids; Starter ($${STARTER_FIRST_MONTH_PRICE} a month or $${STARTER_ANNUAL_PRICE} a year) opens each official notice and its documents.`,
+});
+
+/**
+ * Quick answers on /agency/{slug}: one buyer's open bids. Every figure is the page's own count and
+ * its own first listing. Prints nothing when the buyer has nothing open. PURE.
+ */
+export function agencyAnswers(d: LocalAnswerInput): QA[] {
+  if (!d.name || d.count <= 0) return [];
+  const on = d.asOf ? ` as of ${d.asOf}` : "";
+  const n = d.count.toLocaleString("en-US");
+  const out: QA[] = [
+    { q: `How many bids does ${d.name} have open right now?`, a: `${d.name} has ${n} open ${d.count === 1 ? "bid" : "bids"}${on}. The list is read from the agency's own postings and updated through the day.` },
+  ];
+  if (d.next?.title && d.next.due) {
+    out.push({ q: `What is the next bid due from ${d.name}?`, a: `"${d.next.title.trim().slice(0, 140)}" is the next one due, on ${d.next.due}.` });
+  }
+  out.push(howToBid(`${d.name} contracts`));
+  return out;
+}
+
+/**
+ * Quick answers on /bids-in/{state}/{place}: every buyer read in one city or county. PURE.
+ */
+export function placeAnswers(d: LocalAnswerInput): QA[] {
+  if (!d.name || d.count <= 0) return [];
+  const on = d.asOf ? ` as of ${d.asOf}` : "";
+  const n = d.count.toLocaleString("en-US");
+  const out: QA[] = [
+    { q: `How many government bids are open in ${d.name} right now?`, a: `${n} government ${d.count === 1 ? "bid is" : "bids are"} open in ${d.name}${on}, from local buyers such as the city, the county and the school district.` },
+  ];
+  const buyers = (d.agencies ?? []).filter((a) => a.count > 0 && a.name && !NOT_A_BUYER.test(a.name)).sort((a, b) => b.count - a.count).slice(0, 4);
+  if (buyers.length >= 2) {
+    out.push({ q: `Which agencies in ${d.name} have open bids?`, a: `${list(buyers.map((b) => `${b.name} (${b.count.toLocaleString("en-US")})`))} have open bids in ${d.name}${on}.` });
+  }
+  if (d.next?.title && d.next.due) {
+    out.push({ q: `What is the next government bid due in ${d.name}?`, a: `"${d.next.title.trim().slice(0, 140)}" is the next one due, on ${d.next.due}.` });
+  }
+  out.push(howToBid(`government contracts in ${d.name}`));
+  return out;
+}
+
 /** schema.org FAQPage for the same pairs. PURE. */
 export function faqLd(pairs: readonly QA[]): Record<string, unknown> {
   return {

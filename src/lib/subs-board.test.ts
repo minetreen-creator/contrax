@@ -71,3 +71,9 @@ test("a prime can email the scope instead of typing it, from the board and from 
     expect(page).toContain("{SUBS_CONCIERGE_REST}");
   }
 });
+
+test("the board points subs to Prime Finder for primes that must use small subcontractors", () => {
+  const board = readFileSync(new URL("../routes/subs-wanted.tsx", import.meta.url), "utf8");
+  expect(board).toContain('href="/prime-finder"');
+  expect(board).toContain("{SUBS_PRIME_FINDER_LINE}");
+});

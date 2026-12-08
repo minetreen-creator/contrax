@@ -4,7 +4,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
-import { SUBS_CONCIERGE_HREF, SUBS_CONCIERGE_LEAD, SUBS_CONCIERGE_REST, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
+import { SUBS_PRIME_FINDER_BUTTON, SUBS_PRIME_FINDER_LINE, SUBS_CONCIERGE_HREF, SUBS_CONCIERGE_LEAD, SUBS_CONCIERGE_REST, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
 
 /**
  * /subs-wanted — the Subs Wanted board (owner 2026-11-10: "build the subs wanted board"). Open Trade
@@ -188,6 +188,13 @@ function BoardPage() {
             </ul>
           </section>
         )}
+
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+          <p className="text-slate-700">{SUBS_PRIME_FINDER_LINE}</p>
+          <a href="/prime-finder" onClick={() => trackEvent("subs_wanted_prime_finder", "board")} className="mt-2 inline-block font-semibold text-blue-700">
+            {SUBS_PRIME_FINDER_BUTTON}
+          </a>
+        </div>
 
         <section className="mt-8 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border-2 border-slate-900 bg-white p-4 text-sm">

@@ -17,7 +17,7 @@ import { AskChatGpt } from "~/components/AskChatGpt";
 import { publicAgency, publicPlace, publicTitle, scrubAgencyName } from "~/lib/public-bid";
 import { agencyCardLabel, jobSummary, publicJobText, valueLabel } from "~/lib/bid-job-summary";
 import { displayTitle } from "~/lib/bid-title";
-import { answerDay, faqLd, regionTradeAnswers, stateAnswers } from "~/lib/region-trade-answers";
+import { agencyAnswers, answerDay, faqLd, placeAnswers, regionTradeAnswers, stateAnswers, type QA } from "~/lib/region-trade-answers";
 import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import {
@@ -1258,6 +1258,41 @@ export function StateAnswers({ data }: { data: RegionData }) {
           <div key={p.q}>
             <dt className="font-semibold text-slate-900">{p.q}</dt>
             <dd className="mt-1 text-slate-700">{p.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** Quick answers on a local buyer's page or a city or county page, with the same pairs as FAQPage data. */
+export function LocalAnswers({ kind, name, count, bids, agencies, generatedAt }: {
+  kind: "agency" | "place";
+  name: string;
+  count: number;
+  bids: readonly SeoBid[];
+  agencies?: readonly { name: string; count: number }[];
+  generatedAt: string;
+}) {
+  const first = bids[0];
+  const input = {
+    name,
+    count,
+    asOf: answerDay(generatedAt),
+    next: first ? { title: displayTitle(first.title) || "", due: publishedDateOnlyFor(first.due_date, first.source) ?? fmtDue(first.due_date) } : null,
+    agencies,
+  };
+  const pairs: QA[] = kind === "agency" ? agencyAnswers(input) : placeAnswers(input);
+  if (pairs.length === 0) return null;
+  return (
+    <section className="mx-auto mt-10 max-w-3xl px-4">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(pairs)) }} />
+      <h2 className="text-xl font-bold text-slate-900">{name} bids: quick answers</h2>
+      <dl className="mt-4 space-y-4">
+        {pairs.map((p) => (
+          <div key={p.q}>
+            <dt className="text-base font-semibold text-slate-900">{p.q}</dt>
+            <dd className="mt-1 text-sm leading-6 text-slate-700">{p.a}</dd>
           </div>
         ))}
       </dl>

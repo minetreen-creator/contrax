@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SeoLanding, seoHead } from "~/lib/seo-landing";
+import { LocalAnswers, SeoLanding, seoHead } from "~/lib/seo-landing";
 import { PlaceView, getPlaceData } from "~/lib/local-landing";
 
 // /bids-in/{state}/{place} — e.g. /bids-in/texas/dallas. Open bids from the
@@ -44,6 +44,7 @@ function BidsInPlace() {
       }
     >
       <PlaceView data={data} />
+      {data.place && <LocalAnswers kind="place" name={name} count={data.count} bids={data.bids} agencies={data.agencies} generatedAt={data.generatedAt} />}
     </SeoLanding>
   );
 }

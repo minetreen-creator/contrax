@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SeoLanding, seoHead } from "~/lib/seo-landing";
+import { LocalAnswers, SeoLanding, seoHead } from "~/lib/seo-landing";
 import { AgencyView, getAgencyData } from "~/lib/local-landing";
 
 // /agency/{slug} — e.g. /agency/city-of-dallas. Open bids from one local buyer.
@@ -43,6 +43,7 @@ function AgencyPage() {
       }
     >
       <AgencyView data={data} />
+      {a && <LocalAnswers kind="agency" name={a.name} count={data.count} bids={data.bids} generatedAt={data.generatedAt} />}
     </SeoLanding>
   );
 }

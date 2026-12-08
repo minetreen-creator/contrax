@@ -63,3 +63,11 @@ test("the homepage shows jobs with days left to quote, not ones closing today", 
   expect(home).toContain("subWorkJobs({ limit: 3, minDays: HOME_SUBS_MIN_DAYS })");
   expect(readFileSync(new URL("./subs-board.server.ts", import.meta.url), "utf8")).toContain("make_interval(days =>");
 });
+
+test("a prime can email the scope instead of typing it, from the board and from Sub Finder", () => {
+  for (const f of ["../routes/subs-wanted.tsx", "../routes/sub-finder.tsx"]) {
+    const page = readFileSync(new URL(f, import.meta.url), "utf8");
+    expect(page).toContain("href={SUBS_CONCIERGE_HREF}");
+    expect(page).toContain("{SUBS_CONCIERGE_REST}");
+  }
+});

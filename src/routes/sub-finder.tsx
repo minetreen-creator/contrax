@@ -8,6 +8,7 @@ import { MAX_QUOTE_REQUESTS_PER_PACKAGE, SUB_FINDER_CERTS, certNames, shareText,
 import { SAM_SOURCE_NOTE } from "~/lib/sam-registrants";
 import { TX_HUB_DIRECTORY_URL, TX_HUB_NOTE } from "~/lib/tx-hub-public";
 import { trackEvent } from "~/lib/track";
+import { SUBS_CONCIERGE_HREF, SUBS_CONCIERGE_LEAD, SUBS_CONCIERGE_REST } from "~/lib/subs-board";
 
 /**
  * /sub-finder — Sub Finder (owner 2026-11-09, name chosen by the owner). A prime working a bid or a
@@ -313,6 +314,12 @@ function SubFinderPage() {
         <aside className="space-y-4">
           <div className="rounded-2xl border-2 border-slate-900 bg-white p-4">
             <h2 className="text-lg font-bold text-slate-900">Make a Trade Package</h2>
+            <p className="mt-1 text-xs text-slate-600">
+              {SUBS_CONCIERGE_LEAD}{" "}
+              <a href={SUBS_CONCIERGE_HREF} onClick={() => trackEvent("subs_wanted_post_cta", "email_sub_finder")} className="font-semibold text-blue-700 underline">
+                {SUBS_CONCIERGE_REST}
+              </a>
+            </p>
             {!d.signedIn ? (
               <p className="mt-2 text-sm text-slate-700">
                 <a href={`/login?next=${encodeURIComponent(here)}`} className="font-semibold text-blue-700">Sign in</a> or{" "}

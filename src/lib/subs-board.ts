@@ -18,6 +18,11 @@ export const HOME_SUBS_MIN_DAYS = 3;
 /** Prime contractors post their own jobs through Sub Finder; a free account is all it takes. */
 export const SUBS_POST_LINE = "Prime contractor? Post the job you need subs for. It is free.";
 export const SUBS_POST_BUTTON = "Post a job free →";
+/** Owner 2026-12-08 ("yes"): a busy estimator can email the scope instead of typing it; we post it. */
+export const SUBS_POST_EMAIL = "contrax.companyllc@gmail.com";
+export const SUBS_CONCIERGE_LEAD = "Too busy to type it in?";
+export const SUBS_CONCIERGE_REST = "Email your scope sheet or invitation to bid and we will post it for you.";
+export const SUBS_CONCIERGE_HREF = `mailto:${SUBS_POST_EMAIL}?subject=${encodeURIComponent("Post my job on the Subs Wanted board")}`;
 
 export interface SubWork {
   id: number;

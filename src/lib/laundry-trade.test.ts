@@ -102,3 +102,14 @@ describe("Radar card fixes (owner 2026-10-03)", () => {
     expect(isSamGovUrl("https://sam.gov.evil.io/x")).toBe(false);
   });
 });
+
+describe("an electronics buy for a sanitation department is not cleaning work (owner 2026-12-08)", () => {
+  test("the live title is a product buy; real sanitation work still counts", async () => {
+    const { isJanitorialWork, isProductBuy } = await import("./trade-classification");
+    for (const title of ["Samsung Television for Sanitation", "Laptops and Printers - Sanitation Department"]) {
+      expect(isProductBuy(title.toLowerCase())).toBe(true);
+      expect(isJanitorialWork(title.toLowerCase(), title.toLowerCase())).toBe(false);
+    }
+    expect(isJanitorialWork("restroom sanitation for county parks", "restroom sanitation for county parks")).toBe(true);
+  });
+});

@@ -189,6 +189,13 @@ export const PRODUCT_BUY_PATTERNS: RegExp[] = [
   // Materials-handling EQUIPMENT (audit §2.2: "39--CART, GENERAL HAULING" is a
   // cart product whose "hauling" word previously matched the trucking branch).
   /\bcarts?\b/,
+  // Owner 2026-12-08: "Samsung Television for Sanitation" is an electronics buy
+  // for a sanitation department, not cleaning work; "sanitation" names the buyer.
+  /\btelevisions?\b/,
+  /\btvs?\b/,
+  /\bcomputers?\b/,
+  /\blaptops?\b/,
+  /\bprinters?\b/,
 ];
 
 /**

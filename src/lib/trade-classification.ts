@@ -543,9 +543,13 @@ const LANDSCAPING_TITLE_WORDS =
  * "LVP Flooring Replacement at WPC", "12 Channel Street Window Replacement", "On-Call Concrete
  * Patching", "Pavement Markings"). A supply buy or a design contract still stays out
  * (isConstructionNonWork).
+ * Owner 2026-12-08: road and water jobs whose titles name the work and not the word "construction"
+ * ("Black Horse Tavern Road Watermain Replacement", "2027 Pavement Rejuvenation Project", "East
+ * Railroad Avenue & Sherman Street Traffic Signal", "Wards Road Bank Stabilization") would have been
+ * re-filed to Other; they stay Construction.
  */
 const RECOVERED_CONSTRUCTION_TITLE_WORDS =
-  /\b(roof (replacements?|repairs?|recover|recondition(ing)?|restoration|coating|resecure)|flooring (replacement|upgrades?|installation)|floor replacement|carpet replacement|(windows?|doors?|windows? (and|&) doors?) replacement|painting (services|project|contract)|(interior|exterior) painting|concrete (patching|maintenance|slab|finishes|flatwork)|pavement markings?|(road|street|bridge) reconstruction|sewer mains?|garage repairs?)\b/;
+  /\b(roof (replacements?|repairs?|recover|recondition(ing)?|restoration|coating|resecure)|flooring (replacement|upgrades?|installation)|floor replacement|carpet replacement|(windows?|doors?|windows? (and|&) doors?) replacement|painting (services|project|contract)|(interior|exterior) painting|concrete (patching|maintenance|slab|finishes|flatwork)|pavement markings?|(road|street|bridge) reconstruction|sewer mains?|garage repairs?|water ?mains?|pavement (rejuvenation|rehabilitation|preservation|repairs?|replacement|improvements?)|traffic signals?|(road|street|highway) (extension|widening|improvements?)|pedestr(ia|ai)n improvements?|bank stabilization|replace [^.]{0,40}\bwindows)\b/;
 /** Owner 2026-12-06: air-conditioning and refrigeration service named in the title, not on a bus or vehicle. */
 const HVAC_SERVICE_TITLE_WORDS =
   /\b(air condition(er|ers|ing) (unit )?(replacements?|repairs?|services?|maintenance|inspections?)|refrigeration (maintenance|repairs?|services?)|crac units?|hvac)\b/;

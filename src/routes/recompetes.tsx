@@ -9,6 +9,7 @@ import { ENDING_ACCOUNT_ROWS } from "~/lib/ending-pages";
 import { RADAR_PRO_HREF, RADAR_PRO_PRICE_NOTE } from "~/lib/plan-gates";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
+import { LOCAL_ENDING_HEADING, LOCAL_ENDING_NOTE, localEndingView, matchesTrade, type LocalEnding } from "~/lib/local-ending-contracts";
 import { BidAlertCapture } from "~/components/BidAlertCapture";
 import { tradeAlertProfile } from "~/lib/bid-alert";
 
@@ -89,7 +90,20 @@ const getRecompetesPage = createServerFn({ method: "GET" })
         console.error("[recompetes] featured contract failed (hidden):", (e as Error).message);
       }
     }
-    return { ...data, ...result, hasAccess, signedIn, paying, failed, featured };
+    // City and county contracts from open-data services, under the same viewing rule (owner 2026-12-08).
+    let local: { rows: LocalEnding[]; count: number; allTrades: boolean } = { rows: [], count: 0, allTrades: false };
+    try {
+      const { loadLocalEnding } = await import("~/lib/local-ending-contracts.server");
+      const all = await loadLocalEnding(data.months, data.state);
+      const t = SEO_TRADE_BY_SLUG[data.trade];
+      const inTrade = t ? all.filter((r) => matchesTrade(r.description, t.slug, t.radarTerm)) : [];
+      // When nothing matches the trade, every kind of contract is shown and the page says so.
+      const allTrades = inTrade.length === 0;
+      local = { ...localEndingView(allTrades ? all : inTrade, hasAccess ? "pro" : paying ? "paying" : "visitor", ACCOUNT_ROWS), allTrades };
+    } catch (e) {
+      console.error("[recompetes] local contracts failed (hidden):", (e as Error).message);
+    }
+    return { ...data, ...result, hasAccess, signedIn, paying, failed, featured, local };
   });
 
 export const Route = createFileRoute("/recompetes")({
@@ -297,6 +311,52 @@ function RecompetesPage() {
               tone="light"
             />
           </>
+        )}
+        {d.local.count > 0 && (
+          <div className="mt-10">
+            <h2 className="text-xl font-bold text-slate-900">{LOCAL_ENDING_HEADING}</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              {d.local.count.toLocaleString("en-US")} {d.local.allTrades ? "" : `${lower} `}contract{d.local.count === 1 ? "" : "s"} end in the next {d.months} months
+              {d.local.allTrades ? `. None matched ${lower}, so every kind of work is shown` : ""}. Soonest end date first.
+            </p>
+            <ul className="mt-4 grid gap-3">
+              {d.local.rows.map((c) => (
+                <li key={`${c.source}-${c.number}-${c.endDate}`} className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">{c.jurisdiction}, {c.state}{c.department ? ` · ${c.department}` : ""}</p>
+                    <p className="text-xs font-semibold text-slate-700">Ends {fmtEndDate(c.endDate)}</p>
+                  </div>
+                  <p className="mt-1 font-bold text-slate-900">{c.description}</p>
+                  <p className="mt-1 text-slate-700">
+                    Held by {c.vendor ?? <span className="rounded bg-slate-900 px-8 text-slate-900" aria-label="hidden until you are a member">hidden</span>}
+                    {c.amount ? ` · ${formatDollars(c.amount)}` : ""}
+                  </p>
+                  {c.buyer && (
+                    <p className="mt-1 text-slate-700">
+                      Buyer: {c.buyer.name ? `${c.buyer.name}, ` : ""}
+                      <a href={`mailto:${c.buyer.email}`} className="font-semibold text-blue-700">{c.buyer.email}</a>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {d.local.count > d.local.rows.length && (
+              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                <p className="font-semibold text-slate-900">{(d.local.count - d.local.rows.length).toLocaleString("en-US")} more city and county contracts end in this window.</p>
+                <p className="mt-1 text-sm text-slate-700">
+                  {d.paying ? "The full list, with each buyer's contact where the government publishes it, is part of Contrax Professional." : `Members see who holds each contract. Starter shows ${ACCOUNT_ROWS}; Professional shows every one.`}
+                </p>
+                <a
+                  href={d.paying ? RADAR_PRO_HREF : d.signedIn ? `/upgrade?plan=starter&next=${encodeURIComponent(here)}` : `/signup?source=recompetes_local&next=${encodeURIComponent(here)}`}
+                  onClick={() => trackEvent(d.paying ? "recompetes_upgrade_click" : "recompetes_signup_click", "local")}
+                  className="mt-3 inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
+                >
+                  {d.paying ? "Upgrade to see the full list" : `See ${ACCOUNT_ROWS} with Starter`}
+                </a>
+              </div>
+            )}
+            <p className="mt-3 text-xs text-slate-500">{LOCAL_ENDING_NOTE}</p>
+          </div>
         )}
         <p className="mt-8 text-xs text-slate-500">
           Source: USAspending.gov contract records (definitive contracts and purchase orders of $25,000 or more), by place of performance,

@@ -283,7 +283,8 @@ export const LOCAL_ENDING_VISITOR_ROWS = 3;
  */
 export function localEndingView(all: LocalEnding[], level: LocalEndingLevel, payingRows: number): { rows: LocalEnding[]; count: number } {
   const limit = level === "pro" ? all.length : level === "paying" ? payingRows : LOCAL_ENDING_VISITOR_ROWS;
-  const rows = all.slice(0, limit).map((r) => ({ ...r, vendor: level === "visitor" ? null : r.vendor, buyer: level === "pro" ? r.buyer : null }));
+  // A visitor never learns the holder, so a description that carries the holder's name has it covered too.
+  const rows = all.slice(0, limit).map((r) => ({ ...r, description: level === "visitor" ? hideHolder(r.description, r.vendor) : r.description, vendor: level === "visitor" ? null : r.vendor, buyer: level === "pro" ? r.buyer : null }));
   return { rows, count: all.length };
 }
 
@@ -313,11 +314,33 @@ export function homeEndingTitle(description: string): string {
   return kept.length ? kept.slice(0, 2).join(" · ") : description;
 }
 
+/** True when the description carries the holder's own name (its first word of four letters or more). PURE. */
+export function namesHolder(description: string, vendor: string | null): boolean {
+  const word = holderWord(vendor);
+  return !!word && description.toLowerCase().includes(word);
+}
+function holderWord(vendor: string | null): string | undefined {
+  return String(vendor ?? "").toLowerCase().split(/[^a-z0-9]+/).find((w) => w.length >= 4 && !["city", "county", "the", "inc", "llc", "corp", "company", "services", "service", "construction", "contracting", "group", "systems", "solutions", "national", "american", "general"].includes(w));
+}
+
+/** The description with the holder's own name covered, for a viewer who may not see the holder. PURE. */
+export function hideHolder(description: string, vendor: string | null): string {
+  const word = holderWord(vendor);
+  if (!word) return description;
+  return description.replace(new RegExp(`[A-Za-z0-9&.'-]*${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[A-Za-z0-9&.'-]*`, "gi"), "(company hidden)");
+}
+
 export function pickHomeEnding(all: LocalEnding[], now: number, want = 3): HomeEnding[] {
   const from = new Date(now + 30 * 86_400_000).toISOString().slice(0, 10);
   const to = new Date(now + 180 * 86_400_000).toISOString().slice(0, 10);
   const pool = all
     .filter((r) => r.endDate >= from && r.endDate <= to && r.description.length >= 12 && !/^[A-Z0-9_]+$/.test(r.description))
+    // A listed value of a billion dollars or more is a purchasing ceiling shared by many buyers, not
+    // one contract's size ("$2000.0 million" uniform rental, seen live 2026-12-08), so it is not shown.
+    .filter((r) => (r.amount ?? 0) < 1_000_000_000)
+    // The card hides who holds a contract, so a description that names the holder is not shown either.
+    .filter((r) => !namesHolder(r.description, r.vendor))
+    .filter((r) => !goodsOnly(r.description))
     .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0));
   const out: HomeEnding[] = [];
   const used = new Set<string>();

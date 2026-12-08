@@ -4,6 +4,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
+import { SUB_WORK_BUYER, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
 
 /**
  * /subs-wanted — the Subs Wanted board (owner 2026-11-10: "build the subs wanted board"). Open Trade
@@ -26,7 +27,10 @@ const getBoard = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { boardJobs } = await import("~/lib/sub-finder.server");
     const jobs = await boardJobs({ trade: data.trade ? SEO_TRADE_BY_SLUG[data.trade].label : null, state: data.state || null });
-    return { ...data, jobs };
+    const { subWorkJobs } = await import("~/lib/subs-board.server");
+    const t = data.trade ? SEO_TRADE_BY_SLUG[data.trade] : null;
+    const subWork = await subWorkJobs({ patterns: t ? subWorkTradePatterns(t.slug, t.radarTerm) : null, state: data.state || null });
+    return { ...data, jobs, subWork };
   });
 
 export const Route = createFileRoute("/subs-wanted")({
@@ -57,7 +61,7 @@ const daysAgo = (iso: string) => {
 };
 
 function BoardPage() {
-  const { trade, state, jobs } = Route.useLoaderData();
+  const { trade, state, jobs, subWork } = Route.useLoaderData();
   const tradeLabel = trade ? SEO_TRADE_BY_SLUG[trade]?.label ?? "" : "";
   const stateName = state ? STATE_NAMES[state] ?? state : "";
   const link = (t: string, s: string) => {
@@ -121,7 +125,7 @@ function BoardPage() {
               </li>
             ))}
           </ul>
-        ) : (
+        ) : subWork.jobs.length ? null : (
           <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-700">
             <p className="font-semibold">
               No open jobs{tradeLabel ? ` for ${tradeLabel.toLowerCase()}` : ""}{stateName ? ` in ${stateName}` : ""} on the board right now.
@@ -134,6 +138,37 @@ function BoardPage() {
               )}
             </p>
           </div>
+        )}
+
+        {subWork.jobs.length > 0 && (
+          <section aria-labelledby="sub-work-title" className="mt-8">
+            <h2 id="sub-work-title" className="text-xl font-bold">{SUB_WORK_HEADING}</h2>
+            <p className="mt-1 text-sm text-slate-700">
+              {subWork.total} open now. {SUB_WORK_INTRO}
+            </p>
+            <ul className="mt-4 space-y-3">
+              {subWork.jobs.map((j) => (
+                <li key={j.id} className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+                      {j.trade}{j.place ? ` · ${j.place}` : ""}
+                    </p>
+                    {j.due && <p className="text-xs text-slate-500">Quotes due {subWorkDueText(j.due)}</p>}
+                  </div>
+                  <p className="mt-1 text-base font-bold text-slate-900">{j.title}</p>
+                  <p className="text-xs text-slate-600">{SUB_WORK_BUYER}</p>
+                  {j.summary && <p className="mt-2 line-clamp-3 text-slate-700">{j.summary}</p>}
+                  <a
+                    href={`/bid/${j.id}`}
+                    onClick={() => trackEvent("subs_wanted_open", `sub-work-${j.id}`)}
+                    className="mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
+                  >
+                    See the job →
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         <section className="mt-8 grid gap-3 sm:grid-cols-2">

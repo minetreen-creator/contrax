@@ -22,6 +22,13 @@ export function bidTopLockLine(hasContact: boolean): string {
     : "The official solicitation, the bid documents, and a step-by-step guide to submitting your bid.";
 }
 export const BID_TOP_BUTTON_LEAD = "Unlock This Government Contract";
+/** "Closes in 15 days" beside the unlock button (owner 2026-12-08). Empty when there is no countdown to show. PURE. */
+export function bidTopClosing(daysLeft: string | null | undefined): string {
+  const d = String(daysLeft ?? "").trim();
+  if (!d) return "";
+  const m = /^(\d+) days? left$/i.exec(d);
+  return m ? `Closes in ${m[1]} ${m[1] === "1" ? "day" : "days"}` : d.charAt(0).toUpperCase() + d.slice(1);
+}
 /** "$19/month · No annual commitment". PURE. */
 export function bidTopTerms(monthlyPrice: number | string): string {
   return `$${monthlyPrice}/month · No annual commitment`;

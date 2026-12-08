@@ -22,7 +22,7 @@ import { deriveWinnerPrice } from "~/lib/winner-price";
 import type { FPDSIntel } from "~/lib/fpds";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { YEARLY_ALSO_PICK } from "~/lib/unlock-plan-choice";
-import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, BID_TOP_BUTTON_LEAD, PRICE_AGAINST_OTHERS, BID_TOP_HEADLINE, bidTopLockLine, bidTopTerms } from "~/lib/bid-top-offer";
+import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, BID_TOP_BUTTON_LEAD, PRICE_AGAINST_OTHERS, BID_TOP_HEADLINE, bidTopClosing, bidTopLockLine, bidTopTerms } from "~/lib/bid-top-offer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { STARTER_PASS_CONTINUE_PRICE } from "~/lib/starter-pass";
 import { useCallback, useEffect, useState } from "react";
@@ -678,7 +678,10 @@ function BidDetailPage() {
                       <span>{BID_TOP_BUTTON_LEAD}</span>
                       <span aria-hidden="true">→</span>
                     </a>
-                    <p className="mt-2 text-center text-sm font-semibold text-white">{bidTopTerms(pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE)}</p>
+                    <p className="mt-2 text-center text-sm font-semibold text-white">
+                      {bidTopClosing(daysLeftLabel(bid.due_date)) && <span className="text-amber-300">{bidTopClosing(daysLeftLabel(bid.due_date))} · </span>}
+                      {bidTopTerms(pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE)}
+                    </p>
                     <p className="mt-1 text-center text-sm text-amber-100">{PRICE_AGAINST_OTHERS}</p>
                     <p className="mt-2 text-sm font-semibold text-amber-200">{YEARLY_ALSO_PICK}</p>
                     <p className="mt-1 text-xs text-slate-300">{BID_TOP_ALSO}</p>

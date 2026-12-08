@@ -57,7 +57,7 @@ test("a job that is only the design phase is not shown as hands-on work", () => 
 test("the sign-up line sits under the gold button, above the price, and gives no count", () => {
   const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
   const lib = readFileSync(new URL("./home-big-number.ts", import.meta.url), "utf8");
-  expect(lib).toContain('export const BIG_NUMBER_PROOF = "Contractors are signing up monthly and yearly.";');
+  expect(lib).toContain('export const BIG_NUMBER_PROOF = "Bids from all 50 states, updated every weekday.";');
   expect(home.indexOf("{BIG_NUMBER_CTA}")).toBeLessThan(home.indexOf("{BIG_NUMBER_PROOF}"));
   expect(home.indexOf("{BIG_NUMBER_PROOF}")).toBeLessThan(home.indexOf("{BIG_NUMBER_PRICE_NOTE}"));
 });

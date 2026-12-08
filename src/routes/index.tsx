@@ -8,6 +8,7 @@ import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeMaxProof } from "~/components/HomeMaxProof";
 import { HOME_SUBS_HEADING, HOME_SUBS_MIN_DAYS, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
+import { HOME_ENDING_FOOT, HOME_ENDING_HEADING, pickHomeEnding, type HomeEnding } from "~/lib/local-ending-contracts";
 import { createServerFn } from "@tanstack/react-start";
 import { readFile } from "node:fs/promises";
 import { ArrowRight } from "lucide-react";
@@ -144,6 +145,16 @@ const PAGE_TITLE = "Contrax Government Bids (contrax.company) for Contractors";
 const PAGE_DESCRIPTION =
   "For suppliers, equipment rental, staffing and bonding firms: a weekly report of the public construction jobs opening in your state, federal awards and who won them. Contractors can search open government bids by trade and state.";
 
+/** City and county contracts ending soon, for the hero (owner 2026-12-08). Empty when the open-data services cannot be read. */
+const getHomeEnding = createServerFn({ method: "GET" }).handler(async (): Promise<HomeEnding[]> => {
+  try {
+    const { loadLocalEnding } = await import("~/lib/local-ending-contracts.server");
+    return pickHomeEnding(await loadLocalEnding(6, null), Date.now());
+  } catch {
+    return [];
+  }
+});
+
 /** The Subs Wanted board on the homepage (owner 2026-12-08): the soonest-closing subcontract work and the open count. */
 const getHomeSubsBoard = createServerFn({ method: "GET" }).handler(async (): Promise<{ jobs: SubWork[]; total: number }> => {
   const { subWorkJobs } = await import("~/lib/subs-board.server");
@@ -154,8 +165,8 @@ const getHomeSubsBoard = createServerFn({ method: "GET" }).handler(async (): Pro
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [landing, sample, supplierSamples, subsBoard] = await Promise.all([getLandingData(), getEverydaySample(), getSupplierSamples(), getHomeSubsBoard()]);
-    return { ...landing, sample, supplierSamples, subsBoard };
+    const [landing, sample, supplierSamples, subsBoard, ending] = await Promise.all([getLandingData(), getEverydaySample(), getSupplierSamples(), getHomeSubsBoard(), getHomeEnding()]);
+    return { ...landing, sample, supplierSamples, subsBoard, ending };
   },
   component: Home,
   head: () => ({
@@ -208,7 +219,7 @@ function Home() {
   }, []);
 
   const { contractMap } = Route.useLoaderData();
-  const { sample, supplierSamples, subsBoard } = Route.useLoaderData();
+  const { sample, supplierSamples, subsBoard, ending } = Route.useLoaderData();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -241,7 +252,7 @@ function Home() {
           here lives on /contractors (ContractorSections below), one click away. */}
       {/* Owner 2026-11-27 ("at the top of the homepage"): one big live number and a search that looks
           like the product, above everything else. */}
-      <HomeBigNumber sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} />
+      <HomeBigNumber sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} ending={ending} />
       {/* Owner 2026-11-27 ("Yes"): the trade-and-state search sits directly under the number, so the
           number, the button and the search are one block. Contractors are the customers who have
           paid; the supplier report follows, unchanged. The count and the three examples are said
@@ -553,7 +564,7 @@ function HomeChoice({ heading = "h2" }: { heading?: "h1" | "h2" }) {
  * it a search panel filled with real open bids from the page's own sample (buyer described, not
  * named, like every public list). Words and number rules live in ~/lib/home-big-number.
  */
-function HomeBigNumber({ sample = [], openTotal }: { sample?: EverydaySampleBid[]; openTotal: number }) {
+function HomeBigNumber({ sample = [], openTotal, ending = [] }: { sample?: EverydaySampleBid[]; openTotal: number; ending?: HomeEnding[] }) {
   const count = bigNumber(openTotal);
   const rows = sample.slice(0, BIG_NUMBER_ROWS);
   return (
@@ -605,11 +616,37 @@ function HomeBigNumber({ sample = [], openTotal }: { sample?: EverydaySampleBid[
           <p className="border-t border-slate-200 bg-slate-50 px-4 py-2 text-center text-xs text-slate-600">Real bids open today.</p>
         </div>
       ) : null}
+      {ending.length > 0 ? (
+        <div className="mx-auto mt-4 max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-white text-left text-slate-900 shadow-2xl">
+          <p className="bg-[#0a1f44] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-slate-200">{HOME_ENDING_HEADING}</p>
+          <ul className="divide-y divide-slate-200">
+            {ending.map((c) => (
+              <li key={c.key}>
+                <a
+                  href={`/recompetes?state=${c.state}&months=6`}
+                  onClick={() => trackEvent("home_big_number_click", "ending")}
+                  className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-bold">{c.description}</span>
+                    <span className="block truncate text-xs text-slate-600">{c.place}{c.amount ? ` · ${homeEndingAmount(c.amount)}` : ""}</span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">Ends {homeEndingDay(c.endDate)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="border-t border-slate-200 bg-slate-50 px-4 py-2 text-center text-xs text-slate-600">{HOME_ENDING_FOOT}</p>
+        </div>
+      ) : null}
     </section>
   );
 }
 
 /** "Closes in 14d" in slate, or in amber once a week or less is left (owner 2026-11-30). The date stays in the tooltip. */
+const homeEndingDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const homeEndingAmount = (n: number) => (n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(1)} million` : `$${Math.round(n).toLocaleString("en-US")}`);
+
 function ClosesPill({ due }: { due: string | null | undefined }) {
   const c = closesIn(due);
   if (!c) return <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">Open now</span>;

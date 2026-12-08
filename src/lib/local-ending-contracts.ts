@@ -206,3 +206,29 @@ export function localEndingView(all: LocalEnding[], level: LocalEndingLevel, pay
 
 export const LOCAL_ENDING_HEADING = "City and county contracts ending soon";
 export const LOCAL_ENDING_NOTE = "From each government's own open-data record of its contracts, read today. An end date does not promise a new solicitation: a government can renew, extend or stop buying the work.";
+
+export const HOME_ENDING_HEADING = "Contracts ending soon";
+export const HOME_ENDING_FOOT = "City and county contracts that end in the next few months. See who holds them.";
+export interface HomeEnding { key: string; description: string; place: string; state: string; endDate: string; amount: number | null }
+
+/**
+ * Three contracts for the homepage (owner 2026-12-08: "up to near the main hero bids"): one per
+ * government, ending 30 to 180 days out so there is time to prepare, the larger ones first. The
+ * holder is never included. PURE.
+ */
+export function pickHomeEnding(all: LocalEnding[], now: number, want = 3): HomeEnding[] {
+  const from = new Date(now + 30 * 86_400_000).toISOString().slice(0, 10);
+  const to = new Date(now + 180 * 86_400_000).toISOString().slice(0, 10);
+  const pool = all
+    .filter((r) => r.endDate >= from && r.endDate <= to && r.description.length >= 12 && !/^[A-Z0-9_]+$/.test(r.description))
+    .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0));
+  const out: HomeEnding[] = [];
+  const used = new Set<string>();
+  for (const r of pool) {
+    if (used.has(r.source)) continue;
+    used.add(r.source);
+    out.push({ key: `${r.source}-${r.number}`, description: r.description, place: r.jurisdiction, state: r.state, endDate: r.endDate, amount: r.amount });
+    if (out.length === want) break;
+  }
+  return out.sort((a, b) => a.endDate.localeCompare(b.endDate));
+}

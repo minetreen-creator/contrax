@@ -1149,7 +1149,6 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   or_bend_bonfire: "OR",
   sc_hilton_head_bonfire: "SC",
   sc_oconee_county_bonfire: "SC",
-  va_henrico_county_bonfire: "VA",
   ga_south_fulton_bonfire: "GA",
   ga_newton_county_bonfire: "GA",
   ga_rockdale_schools_bonfire: "GA",

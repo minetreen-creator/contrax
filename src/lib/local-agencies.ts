@@ -1270,7 +1270,6 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "or_bend_bonfire", slug: "city-of-bend-or", name: "City of Bend, Oregon" },
   { source: "sc_hilton_head_bonfire", slug: "town-of-hilton-head-island-sc", name: "Town of Hilton Head Island, South Carolina" },
   { source: "sc_oconee_county_bonfire", slug: "oconee-county-sc", name: "Oconee County, South Carolina" },
-  { source: "va_henrico_county_bonfire", slug: "henrico-county-va", name: "Henrico County, Virginia" },
   { source: "ga_south_fulton_bonfire", slug: "city-of-south-fulton-ga", name: "City of South Fulton, Georgia" },
   { source: "ga_newton_county_bonfire", slug: "newton-county-ga", name: "Newton County, Georgia" },
   { source: "ga_rockdale_schools_bonfire", slug: "rockdale-county-school-district-ga", name: "Rockdale County School District, Georgia" },

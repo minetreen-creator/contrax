@@ -7,6 +7,7 @@ import {
   AllRegionLinks,
   getRegionData,
   OtherTradeLinks,
+  REGION_CODES,
   RegionView,
   SeoLanding,
   seoHead, StateAnswers } from "~/lib/seo-landing";
@@ -14,15 +15,22 @@ import { StatePlaceLinks } from "~/lib/local-landing";
 import { PreparedForYou } from "~/components/PreparedForYou";
 import { endingMarket } from "~/lib/ending-pages";
 import { openBidsHrefForState } from "~/lib/open-bids-list";
+import { tradeHubHeadline, tradeHubStatePath, tradeHubSubhead, tradeHubTitle } from "~/lib/trade-hub";
+import { STATE_NAMES } from "~/lib/contract-map";
+import { radarHrefFor, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 
 export const Route = createFileRoute("/contracts-in/$state")({
   loader: ({ params }) => getRegionData({ data: { slug: params.state } }),
   head: ({ loaderData }) =>
     seoHead({
-      title: loaderData?.name
+      title: loaderData?.tradeHub
+        ? tradeHubTitle(loaderData.tradeHub)
+        : loaderData?.name
         ? `Government Contracts in ${loaderData.name} | Contrax`
         : "Government Contracts by State | Contrax",
-      description: loaderData?.name
+      description: loaderData?.tradeHub
+        ? tradeHubSubhead(loaderData.tradeHub)
+        : loaderData?.name
         ? `View real open federal and state contracts in ${loaderData.name} — total open bids, set-asides, closing-soon deadlines and top agencies, straight from live procurement data.`
         : "Browse real open federal and state contracts by state with Contrax — live counts from federal procurement sources.",
       canonical: `https://www.contrax.company/contracts-in/${(loaderData?.slug ?? "").replace(/\s+/g, "-")}`,
@@ -36,6 +44,7 @@ function ContractsInState() {
     rememberListPage(window.location.pathname);
   }, []);
   const data = Route.useLoaderData();
+  if (data.tradeHub) return <TradeHubPage hub={data.tradeHub} />;
   const name = data.name ?? "this state";
   return (
     <SeoLanding
@@ -80,6 +89,35 @@ function ContractsInState() {
         <OtherTradeLinks stateName={data.name} />
       )}
       <AllRegionLinks />
+    </SeoLanding>
+  );
+}
+
+/** /contracts-in/{trade}: the country-wide count for one trade and a link to each state's page (owner 2026-12-08). */
+function TradeHubPage({ hub }: { hub: { slug: string; label: string; count: number } }) {
+  const trade = SEO_TRADE_BY_SLUG[hub.slug];
+  // The states that have their own pages, by name.
+  const states = REGION_CODES.map((c) => STATE_NAMES[c]).filter((n): n is string => !!n).sort((a, b) => a.localeCompare(b));
+  return (
+    <SeoLanding
+      eyebrow={`⚡ LIVE GOVCON DATA — ${hub.label.toUpperCase()}`}
+      headline={tradeHubHeadline(hub)}
+      subhead={tradeHubSubhead(hub)}
+      radarHref={trade ? radarHrefFor(trade, null) : "/radar"}
+      radarLabel={`Or search ${hub.label.toLowerCase()} bids in Contract Radar`}
+      honesty={<>The count is a live query of open solicitations, matched the same way Contract Radar matches them, and updated every 4 hours on weekdays.</>}
+    >
+      <section className="mt-2">
+        <h2 className="text-lg font-bold text-slate-900">{hub.label} bids in your state</h2>
+        <p className="mt-1 text-sm text-slate-500">Each state page lists its open bids and the ones open to a business in any state.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {states.map((n) => (
+            <a key={n} href={tradeHubStatePath(n, hub.slug)} className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:border-blue-400 hover:text-blue-700">
+              {n}
+            </a>
+          ))}
+        </div>
+      </section>
     </SeoLanding>
   );
 }

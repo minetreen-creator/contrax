@@ -10,7 +10,7 @@ import { WinnersListOffer } from "~/components/WinnersListOffer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeMaxProof } from "~/components/HomeMaxProof";
-import { HOME_SUBS_HEADING, SUB_WORK_FREE_NOTE, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
+import { HOME_SUBS_HEADING, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_INTRO, subWorkDueText, type SubWork } from "~/lib/subs-board";
 import { createServerFn } from "@tanstack/react-start";
 import { readFile } from "node:fs/promises";
 import { ArrowRight } from "lucide-react";
@@ -427,6 +427,14 @@ function HomeSubsWanted({ jobs, total }: { jobs: SubWork[]; total: number }) {
         >
           See the whole Subs Wanted board →
         </a>
+        <a
+          href="/sub-finder"
+          onClick={() => trackEvent("home_subs_wanted", "post")}
+          className="ml-3 mt-5 inline-block rounded-lg border border-white/40 px-5 py-2.5 text-sm font-bold text-white hover:border-amber-400"
+        >
+          {SUBS_POST_BUTTON}
+        </a>
+        <p className="mt-3 text-xs text-slate-300">{SUBS_POST_LINE}</p>
       </div>
     </section>
   );

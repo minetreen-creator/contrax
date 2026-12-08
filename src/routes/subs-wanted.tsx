@@ -4,7 +4,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
-import { SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
+import { SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
 
 /**
  * /subs-wanted — the Subs Wanted board (owner 2026-11-10: "build the subs wanted board"). Open Trade
@@ -86,6 +86,17 @@ function BoardPage() {
           Public or private: government work or private projects, contractors post the jobs they need subs for right now. Open a job to see the scope and send your quote
           straight to the contractor.
         </p>
+        {/* Owner 2026-12-08 ("make the subs board so primes can post too"): the way to post is at the top, not only at the bottom. */}
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-sm">
+          <p className="flex-1 font-semibold text-slate-900">{SUBS_POST_LINE}</p>
+          <a
+            href="/sub-finder"
+            onClick={() => trackEvent("subs_wanted_post_cta", "top")}
+            className="rounded-lg bg-slate-900 px-5 py-2.5 font-bold text-white hover:bg-slate-800"
+          >
+            {SUBS_POST_BUTTON}
+          </a>
+        </div>
 
         <form method="get" action="/subs-wanted" className="mt-5 flex flex-wrap gap-2 text-sm">
           <select name="trade" defaultValue={trade} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5">

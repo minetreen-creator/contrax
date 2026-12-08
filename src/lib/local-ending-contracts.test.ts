@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { goodsOnly, homeEndingTitle, pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
+import { goodsOnly, hideHolder, homeEndingTitle, namesHolder, pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
 
 const src = (k: string) => LOCAL_ENDING_SOURCES.find((s) => s.key === k)!;
 
@@ -150,4 +150,26 @@ test("the homepage card shortens a slash-separated contract description to what 
   // Plain descriptions and ones with a single slash are left as written.
   expect(homeEndingTitle("Local Pavement Restoration Citywide")).toBe("Local Pavement Restoration Citywide");
   expect(homeEndingTitle("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base")).toBe("Welding, Fabricating and Machine Services/Req. 210001051/Term: 2 yr base");
+});
+
+test("the homepage card skips a shared purchasing ceiling and a description that names the holder", () => {
+  const now = Date.parse("2026-12-08T12:00:00Z");
+  const row = (source: string, number: string, amount: number, description: string, vendor: string) => ({ source, jurisdiction: source, state: "DC", number, department: "D", vendor, description, endDate: "2027-05-17", amount, buyer: null });
+  expect(namesHolder("DCKT-FY25-Cintas (DPW) (RENTAL OF UNIFORMS FOR MEN AND WOMEN)", "Cintas Corporation No. 2")).toBe(true);
+  expect(namesHolder("Local Pavement Restoration Citywide", "Fort Myer Construction Corporation")).toBe(false);
+  const picked = pickHomeEnding([
+    row("washington_dc", "1", 2_000_000_000, "Citywide cooperative purchasing vehicle for services", "Some Holder Inc"),
+    row("washington_dc", "2", 5_000_000, "DCKT-FY25-Cintas (DPW) janitorial services", "Cintas Corporation No. 2"),
+    row("washington_dc", "3", 82_900_000, "Local Pavement Restoration Citywide", "Fort Myer Construction Corporation"),
+  ], now);
+  expect(picked.map((p) => p.key)).toEqual(["washington_dc-3"]);
+});
+
+test("a visitor's row has the holder's name covered inside the description; a member's does not", () => {
+  expect(hideHolder("DCKT-FY25-Cintas (DPW) (RENTAL OF UNIFORMS FOR MEN AND WOMEN)", "Cintas Corporation No. 2")).toBe("(company hidden) (DPW) (RENTAL OF UNIFORMS FOR MEN AND WOMEN)");
+  expect(hideHolder("Nuisance Abatement Services - Discovery Construction LLC (Lead Abatement Services)", "Discovery Construction LLC")).toBe("Nuisance Abatement Services - (company hidden) Construction LLC (Lead Abatement Services)");
+  expect(hideHolder("Local Pavement Restoration Citywide", "Fort Myer Construction Corporation")).toBe("Local Pavement Restoration Citywide");
+  const all = [{ source: "washington_dc", jurisdiction: "District of Columbia", state: "DC", number: "1", department: "D", vendor: "Cintas Corporation No. 2", description: "DCKT-FY25-Cintas uniform services", endDate: "2027-05-17", amount: 5, buyer: null }];
+  expect(localEndingView(all, "visitor", 10).rows[0]!.description).toBe("(company hidden) uniform services");
+  expect(localEndingView(all, "paying", 10).rows[0]!.description).toBe("DCKT-FY25-Cintas uniform services");
 });

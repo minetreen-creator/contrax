@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
+import { goodsOnly, pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
 
 const src = (k: string) => LOCAL_ENDING_SOURCES.find((s) => s.key === k)!;
 
@@ -128,4 +128,17 @@ test("DC reads its published contract rows once each, with the commodity line an
   ] });
   expect(rows.length).toBe(1);
   expect(rows[0]).toMatchObject({ jurisdiction: "District of Columbia", state: "DC", department: "Department of Public Works", vendor: "Genuine Parts", amount: 1000000, endDate: "2026-12-08", description: "NAPA - Parts, Services, and Integrated Business Solutions (Maintenance and Repair, Engine Services)", buyer: { name: "A Officer", email: "a.officer@dc.gov" } });
+});
+
+test("a contract to buy goods is not work in a service trade (rows seen on the live DC page)", () => {
+  const liners = "FY25 DCSS INDUSTRIAL SUPPLIES AND APPERAL (Bags and Liners, Plastic: Garbage Can Liners, Janitor Cart Liners, Linen Hamper )";
+  expect(goodsOnly(liners)).toBe(true);
+  expect(matchesTrade(liners, "janitorial", "janitorial")).toBe(false);
+  expect(matchesTrade("Concrete supplies", "construction", "construction")).toBe(false);
+  // Work that also names goods stays, and so does plain work.
+  expect(matchesTrade("FY25 DCSS Jackpot Janitorial Commercial Service (Plumbing Equipment and Fixtures, Maintenance and Repair)", "janitorial", "janitorial")).toBe(true);
+  expect(matchesTrade("Custodial services and supplies for county buildings", "janitorial", "janitorial")).toBe(true);
+  expect(matchesTrade("Janitorial for the main library", "janitorial", "janitorial")).toBe(true);
+  // IT sells goods too.
+  expect(matchesTrade("Network hardware and parts", "it-services", "it services")).toBe(true);
 });

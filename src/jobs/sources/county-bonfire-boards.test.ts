@@ -147,14 +147,16 @@ const NO_CAPTURE = new Set([
   "il_chicago_parks_bonfire", "il_cta_bonfire", "il_kane_forest_bonfire",
   // 2026-11-30 New York and Pennsylvania (no fixtures captured).
   "ny_suffolk_county_bonfire", "ny_nyc_sca_bonfire", "pa_delaware_county_bonfire", "pa_philadelphia_schools_bonfire", "pa_pittsburgh_housing_bonfire",
+  // 2026-12-07 SC, VA, GA and TX (no fixtures captured).
+  "sc_hilton_head_bonfire", "sc_oconee_county_bonfire", "ga_south_fulton_bonfire", "ga_newton_county_bonfire", "ga_rockdale_schools_bonfire", "ga_cherokee_schools_bonfire", "ga_henry_schools_bonfire", "ga_hall_schools_bonfire", "tx_pflugerville_bonfire", "tx_burleson_bonfire", "tx_brazoria_county_bonfire", "tx_kaufman_isd_bonfire", "tx_rockwall_isd_bonfire", "tx_potter_county_bonfire",
   "wa_clark_county_bonfire", "wa_renton_bonfire", "wa_port_of_everett_bonfire", "wa_tacoma_schools_bonfire", "wa_lake_washington_schools_bonfire", "wa_northshore_schools_bonfire", "id_west_ada_schools_bonfire",
 ]);
 
 describe("county Bonfire boards", () => {
   test("142 boards, unique sources and id prefixes", () => {
-    expect(COUNTY_BONFIRE_CONFIGS).toHaveLength(208);
-    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.source)).size).toBe(208);
-    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.idPrefix)).size).toBe(208);
+    expect(COUNTY_BONFIRE_CONFIGS).toHaveLength(222);
+    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.source)).size).toBe(222);
+    expect(new Set(COUNTY_BONFIRE_CONFIGS.map((c) => c.idPrefix)).size).toBe(222);
   });
 
   for (const cfg of COUNTY_BONFIRE_CONFIGS.filter((c) => !NO_CAPTURE.has(c.source))) {

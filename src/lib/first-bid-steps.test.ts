@@ -27,6 +27,20 @@ test("no promise to win, no price advice, and the notice always decides", () => 
 });
 
 test("the steps are shown only beside the official notice link, which only a member has", () => {
-  expect(page).toContain("{sourceUrl && <FirstBidSteps federal={!bid.prep_ok} />}");
+  expect(page).toContain("{sourceUrl && <FirstBidSteps federal={!bid.prep_ok} subcontract={isSubcontractTitle(bid.title)} />}");
   expect(page.indexOf("Open original notice")).toBeLessThan(page.indexOf("<FirstBidSteps federal="));
+});
+
+import { isSubcontractTitle, subcontractSteps, SUBCONTRACT_TITLE_PREFIX } from "./first-bid-steps";
+import { SUBCONTRACT_PREFIX } from "../jobs/sources/sba-subnet";
+
+test("subcontract listings get their own steps, and the reader's prefix is the one the page looks for", () => {
+  expect(SUBCONTRACT_PREFIX).toBe(SUBCONTRACT_TITLE_PREFIX);
+  expect(isSubcontractTitle("Subcontract: Pump replacement")).toBe(true);
+  expect(isSubcontractTitle("Pump replacement")).toBe(false);
+  const steps = firstBidSteps(true, true);
+  expect(steps).toEqual(subcontractSteps());
+  expect(steps.length).toBe(7);
+  expect(steps[0]!.detail).toContain("not to a government agency");
+  expect(JSON.stringify(steps)).not.toContain("SAM.gov");
 });

@@ -77,6 +77,7 @@ describe("bid prep", () => {
     expect(route).toContain("bidPrepSource(bid.source)");
     expect(bidPrepSource("sam_naics_561720")).toBe(false);
     expect(bidPrepSource("sam_gov")).toBe(false);
+    expect(bidPrepSource("sba_subnet")).toBe(false);
     expect(bidPrepSource("fl_vendorlink")).toBe(true);
     expect(bidPrepSource(null)).toBe(false);
     const server = readFileSync("src/lib/bid-prep.server.ts", "utf8");

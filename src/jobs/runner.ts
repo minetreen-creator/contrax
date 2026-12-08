@@ -57,6 +57,7 @@ import { fetchPennBidOpen } from "./sources/pennbid";
 import { fetchOhDaytonBids } from "./sources/oh-dayton";
 import { fetchVaColonialHeightsBids } from "./sources/va-colonial-heights";
 import { fetchOhWorthingtonBids } from "./sources/oh-worthington";
+import { fetchSbaSubnetBids } from "./sources/sba-subnet";
 import { fetchTxSanAntonioBids } from "./sources/tx-san-antonio";
 import { fetchFlDestinBeaconBids, fetchTxHoustonBeaconBids } from "./sources/tx-houston-beacon";
 import { fetchTnChattanoogaBids, fetchTnNashvilleBids } from "./sources/oracle-abstracts";
@@ -631,6 +632,8 @@ export const TAIL_SOURCES: SyncSource[] = [
   // bidIDs are only unique PER SITE — an id can never collide across boards.
   { name: "va_colonial_heights", fetchFn: fetchVaColonialHeightsBids },
   { name: "oh_worthington", fetchFn: fetchOhWorthingtonBids },
+  // Subcontracting work posted by prime contractors on the SBA list (owner 2026-12-07).
+  { name: "sba_subnet", fetchFn: () => fetchSbaSubnetBids() },
   // City of San Antonio's own bid list (owner 2026-11-03).
   { name: "tx_san_antonio", fetchFn: () => fetchTxSanAntonioBids() },
   // City of Houston's open solicitations on Beacon (owner 2026-11-03).

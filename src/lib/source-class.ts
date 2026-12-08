@@ -431,6 +431,8 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
   // real corpus label even though it has no registry entry of its own.
   sam_gov: { class: "federal", searchScope: "national", recordType: "opportunity" },
   sam_gov_regional: { class: "federal", searchScope: "regional", recordType: "opportunity" },
+  // Subcontracting work under federal contracts, posted by the prime contractor (sba-subnet.ts).
+  sba_subnet: { class: "federal", searchScope: "national", recordType: "opportunity" },
   // The SAM.gov municipal keyword pass. It is FEDERAL despite its name: it
   // queries SAM.gov for "City of"/"County of"/"Metropolitan" and never contacts
   // a municipality (R3, C1).

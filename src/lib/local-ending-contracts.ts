@@ -10,8 +10,10 @@ export interface LocalEndingSource {
   key: string;
   jurisdiction: string;
   state: string;
-  /** Socrata resource address, without query. */
+  /** Socrata resource address, without query. For an ArcGIS source, the layer address. */
   endpoint: string;
+  /** "arcgis" for an ArcGIS feature layer; a Socrata resource when absent. */
+  kind?: "arcgis";
   /** The page a person can open to check the record. */
   page: string;
   endField: string;
@@ -130,10 +132,33 @@ export const LOCAL_ENDING_SOURCES: readonly LocalEndingSource[] = [
     select: "purchase_order_contract_number,vendor_name,department,purchase_order_description,end_date,award_amount",
     map: (r) => ({ number: tidy(r.purchase_order_contract_number, 60), department: tidy(r.department, 100), vendor: tidy(r.vendor_name, 140), description: tidy(r.purchase_order_description), endDate: day(r.end_date), amount: money(r.award_amount), buyer: null }),
   },
+  {
+    key: "detroit_mi",
+    jurisdiction: "City of Detroit",
+    state: "MI",
+    kind: "arcgis",
+    endpoint: "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/OCP_Procurement_Contracts/FeatureServer/0",
+    page: "https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/OCP_Procurement_Contracts/FeatureServer/0",
+    endField: "end_date",
+    select: "number,supplier,description,amount,end_date",
+    where: "status = 'Open'",
+    map: (r) => ({ number: tidy(r.number, 60), department: "", vendor: tidy(r.supplier, 140), description: tidy(r.description), endDate: day(r.end_date), amount: money(r.amount), buyer: null }),
+  },
 ];
 
 /** The address that asks one source for contracts ending between two days (YYYY-MM-DD). PURE. */
 export function localEndingUrl(s: LocalEndingSource, from: string, to: string, limit = 5000): string {
+  if (s.kind === "arcgis") {
+    const q = new URLSearchParams({
+      where: `${s.endField} >= DATE '${from}' AND ${s.endField} <= DATE '${to}'${s.where ? ` AND ${s.where}` : ""}`,
+      outFields: s.select,
+      returnGeometry: "false",
+      orderByFields: `${s.endField} ASC`,
+      resultRecordCount: String(Math.min(limit, 2000)),
+      f: "json",
+    });
+    return `${s.endpoint}/query?${q.toString()}`;
+  }
   const q = new URLSearchParams({
     $select: s.select,
     $where: `${s.endField} >= '${from}T00:00:00.000' AND ${s.endField} <= '${to}T23:59:59.000'${s.where ? ` AND ${s.where}` : ""}`,
@@ -143,8 +168,26 @@ export function localEndingUrl(s: LocalEndingSource, from: string, to: string, l
   return `${s.endpoint}?${q.toString()}`;
 }
 
+/**
+ * An ArcGIS answer as plain rows: each row sits inside { attributes }, and a date is a count of
+ * milliseconds, so it is turned into the same text the other sources give. An error answer is no rows. PURE.
+ */
+export function arcgisRows(body: unknown): Record<string, string | undefined>[] {
+  const features = (body as { features?: { attributes?: Record<string, unknown> }[] } | null)?.features;
+  if (!Array.isArray(features)) return [];
+  return features.map((f) => {
+    const out: Record<string, string | undefined> = {};
+    for (const [k, v] of Object.entries(f?.attributes ?? {})) {
+      if (v == null) continue;
+      out[k] = typeof v === "number" && /date/i.test(k) && v > 1e11 ? new Date(v).toISOString() : String(v);
+    }
+    return out;
+  });
+}
+
 /** Rows from one source's answer; a row with no end date or no description is left out. PURE. */
 export function localEndingRows(s: LocalEndingSource, body: unknown): LocalEnding[] {
+  if (s.kind === "arcgis") body = arcgisRows(body);
   if (!Array.isArray(body)) return [];
   const seen = new Set<string>();
   return body

@@ -299,6 +299,20 @@ export interface HomeEnding { key: string; description: string; place: string; s
  * government, ending 30 to 180 days out so there is time to prepare, the larger ones first. The
  * holder is never included. PURE.
  */
+/**
+ * A short title for the homepage card (owner 2026-12-08: "yes"). Some governments write a contract
+ * as chunks between slashes: a bid number, what it is, the department, then the term. The card
+ * keeps the first two chunks that say what the contract is. The full text stays on /recompetes. PURE.
+ */
+export function homeEndingTitle(description: string): string {
+  const parts = description.split(/\s+\/\s+/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 3) return description;
+  const kept = parts
+    .filter((p, i) => !(i === 0 && /^(ifb|rfp|rfq|itb|bid|req(uisition)?)\b\s*(no\.?|number)?[\s#\d-]*$/i.test(p)))
+    .filter((p) => !/\b(initial (period|term)|renewals?|extension|years?)\b/i.test(p));
+  return kept.length ? kept.slice(0, 2).join(" · ") : description;
+}
+
 export function pickHomeEnding(all: LocalEnding[], now: number, want = 3): HomeEnding[] {
   const from = new Date(now + 30 * 86_400_000).toISOString().slice(0, 10);
   const to = new Date(now + 180 * 86_400_000).toISOString().slice(0, 10);
@@ -310,7 +324,7 @@ export function pickHomeEnding(all: LocalEnding[], now: number, want = 3): HomeE
   for (const r of pool) {
     if (used.has(r.source)) continue;
     used.add(r.source);
-    out.push({ key: `${r.source}-${r.number}`, description: r.description, place: r.jurisdiction, state: r.state, endDate: r.endDate, amount: r.amount });
+    out.push({ key: `${r.source}-${r.number}`, description: homeEndingTitle(r.description), place: r.jurisdiction, state: r.state, endDate: r.endDate, amount: r.amount });
     if (out.length === want) break;
   }
   return out.sort((a, b) => a.endDate.localeCompare(b.endDate));

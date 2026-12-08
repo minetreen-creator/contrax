@@ -13,6 +13,9 @@ export const SUB_WORK_FREE_NOTE = "Free to read. No plan needed.";
 export const SUB_WORK_HEADING = "Subcontract work on federal contracts";
 export const SUB_WORK_INTRO = "Companies that already hold a federal contract and want a subcontractor for part of it. Your quote goes to the company, not to a government agency.";
 export const HOME_SUBS_HEADING = "Subs wanted";
+/** Owner 2026-12-08: subs also want to know which large primes must use small subcontractors; Prime Finder has that list. */
+export const SUBS_PRIME_FINDER_LINE = "Want to call primes yourself? See the large companies in your state that are required to use small subcontractors.";
+export const SUBS_PRIME_FINDER_BUTTON = "Open Prime Finder →";
 /** The homepage shows jobs with at least this many days left to quote. */
 export const HOME_SUBS_MIN_DAYS = 3;
 /** Prime contractors post their own jobs through Sub Finder; a free account is all it takes. */

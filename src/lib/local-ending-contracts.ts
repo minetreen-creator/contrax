@@ -16,6 +16,8 @@ export interface LocalEndingSource {
   page: string;
   endField: string;
   select: string;
+  /** An extra condition, for a service that lists more than one row per contract. */
+  where?: string;
   map: (row: Record<string, string | undefined>) => Omit<LocalEnding, "source" | "jurisdiction" | "state">;
 }
 
@@ -75,6 +77,50 @@ export const LOCAL_ENDING_SOURCES: readonly LocalEndingSource[] = [
     },
   },
   {
+    key: "cook_county_il",
+    jurisdiction: "Cook County",
+    state: "IL",
+    endpoint: "https://datacatalog.cookcountyil.gov/resource/qh8j-6k63.json",
+    page: "https://datacatalog.cookcountyil.gov/d/qh8j-6k63",
+    endField: "end_date",
+    select: "contract_number,vendor_name,amount,description,lead_department,end_date",
+    // Amendments repeat the contract; the first row per contract number is kept (localEndingRows).
+    map: (r) => ({ number: tidy(r.contract_number, 60), department: tidy(r.lead_department, 100).replace(/^\d+\./, ""), vendor: tidy(r.vendor_name, 140), description: tidy(r.description), endDate: day(r.end_date), amount: money(r.amount), buyer: null }),
+  },
+  {
+    key: "austin_tx",
+    jurisdiction: "City of Austin",
+    state: "TX",
+    endpoint: "https://data.austintexas.gov/resource/84ih-p28j.json",
+    page: "https://data.austintexas.gov/d/84ih-p28j",
+    endField: "efend_dt",
+    select: "doc_id,doc_dscr,lgl_nm,cat_dscr,ma_prch_lmt_am,contract_contact_nm,contract_contact_email_ad,efend_dt",
+    map: (r) => {
+      const email = tidy(r.contract_contact_email_ad, 120);
+      return {
+        number: tidy(r.doc_id, 60),
+        department: tidy(r.cat_dscr, 100),
+        vendor: tidy(r.lgl_nm, 140),
+        description: tidy(r.doc_dscr),
+        endDate: day(r.efend_dt),
+        amount: money(r.ma_prch_lmt_am),
+        buyer: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email) ? { name: tidy(r.contract_contact_nm, 80), email } : null,
+      };
+    },
+  },
+  {
+    key: "san_francisco_ca",
+    jurisdiction: "City and County of San Francisco",
+    state: "CA",
+    endpoint: "https://data.sfgov.org/resource/cqi5-hm2d.json",
+    page: "https://data.sfgov.org/d/cqi5-hm2d",
+    endField: "term_end_date",
+    select: "contract_no,contract_title,department,prime_contractor,agreed_amt,term_end_date",
+    // The service lists one row per company on the project team; only the prime's row is read.
+    where: "project_team_constituent = 'Prime Contractor'",
+    map: (r) => ({ number: tidy(r.contract_no, 60), department: tidy(r.department, 100), vendor: tidy(r.prime_contractor, 140), description: tidy(r.contract_title), endDate: day(r.term_end_date), amount: money(r.agreed_amt), buyer: null }),
+  },
+  {
     key: "chicago_il",
     jurisdiction: "City of Chicago",
     state: "IL",
@@ -87,10 +133,10 @@ export const LOCAL_ENDING_SOURCES: readonly LocalEndingSource[] = [
 ];
 
 /** The address that asks one source for contracts ending between two days (YYYY-MM-DD). PURE. */
-export function localEndingUrl(s: LocalEndingSource, from: string, to: string, limit = 1000): string {
+export function localEndingUrl(s: LocalEndingSource, from: string, to: string, limit = 5000): string {
   const q = new URLSearchParams({
     $select: s.select,
-    $where: `${s.endField} >= '${from}T00:00:00.000' AND ${s.endField} <= '${to}T23:59:59.000'`,
+    $where: `${s.endField} >= '${from}T00:00:00.000' AND ${s.endField} <= '${to}T23:59:59.000'${s.where ? ` AND ${s.where}` : ""}`,
     $order: `${s.endField} ASC`,
     $limit: String(limit),
   });
@@ -100,9 +146,17 @@ export function localEndingUrl(s: LocalEndingSource, from: string, to: string, l
 /** Rows from one source's answer; a row with no end date or no description is left out. PURE. */
 export function localEndingRows(s: LocalEndingSource, body: unknown): LocalEnding[] {
   if (!Array.isArray(body)) return [];
+  const seen = new Set<string>();
   return body
     .map((r) => ({ source: s.key, jurisdiction: s.jurisdiction, state: s.state, ...s.map((r ?? {}) as Record<string, string | undefined>) }))
-    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.endDate) && r.description.length > 3);
+    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.endDate) && r.description.length > 3)
+    // One row per contract: amendments and extra team rows repeat the number.
+    .filter((r) => {
+      if (!r.number) return true;
+      if (seen.has(r.number)) return false;
+      seen.add(r.number);
+      return true;
+    });
 }
 
 /** Words that pick a trade's contracts out of a description. The trade's own search term is the default. */

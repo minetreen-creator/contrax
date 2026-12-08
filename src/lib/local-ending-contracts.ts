@@ -310,11 +310,26 @@ export function homeEndingTitle(description: string): string {
   const bare = /^(.{12,}?)\s+\(.*\)\s*$/.exec(description)?.[1];
   if (bare) description = bare;
   const parts = description.split(/\s+\/\s+/).map((p) => p.trim()).filter(Boolean);
-  if (parts.length < 3) return description;
+  if (parts.length < 3) {
+    // Chunks run together with bare slashes ("Welding Services/Req. 210001051/Term: 2 yr"): the first one is the name.
+    const tight = description.split("/");
+    return capTitle(tight.length >= 3 && tight[0]!.trim().length >= 20 ? tight[0]!.trim() : description);
+  }
   const kept = parts
     .filter((p, i) => !(i === 0 && /^(ifb|rfp|rfq|itb|bid|req(uisition)?)\b\s*(no\.?|number)?[\s#\d-]*$/i.test(p)))
     .filter((p) => !/\b(initial (period|term)|renewals?|extension|years?)\b/i.test(p));
-  return kept.length ? kept.slice(0, 2).join(" · ") : description;
+  return capTitle(kept.length ? kept.slice(0, 2).join(" · ") : description);
+}
+
+/** The longest title a homepage card shows on one line. */
+export const HOME_ENDING_TITLE_MAX = 60;
+/** Drops a leading spec or bid number and cuts a long title at a word, with an ellipsis. PURE. */
+export function capTitle(title: string, max = HOME_ENDING_TITLE_MAX): string {
+  const t = title.replace(/^\s*(spec|ifb|rfp|rfq|itb|bid|contract|req(uisition)?)\b\.?\s*(no\.?|number)?\s*#?\s*[\w-]*\d[\w-]*\s*[:\-–—/]?\s*/i, "").trim() || title.trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max + 1);
+  const at = cut.lastIndexOf(" ");
+  return `${cut.slice(0, at > 30 ? at : max).replace(/[\s,;:\-–—&(]+$/, "")}…`;
 }
 
 /** True when the description carries the holder's own name (its first word of four letters or more). PURE. */

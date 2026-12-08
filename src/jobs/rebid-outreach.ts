@@ -30,6 +30,13 @@ const CONTRACTS: Record<string, Contract> = {
     endDate: "2027-04-22",
     tradeLabel: "landscaping and grounds",
   },
+  utilities: {
+    subject: "City of Richmond $43.3 million utilities maintenance contract ends April 25",
+    sentence: "The City of Richmond Department of Public Utilities' annual maintenance and repair contract ends on April 25, 2027. One company holds it now, at a listed value of $43.3 million. The city's record shows a two-year term with four one-year renewals, so this looks like the last renewal year, and it is worth watching now.",
+    path: "/contracts-in/virginia/construction",
+    endDate: "2027-04-25",
+    tradeLabel: "construction",
+  },
 };
 
 /** [business, its own website, which contract]. None of these holds the contract it is told about. */
@@ -45,6 +52,17 @@ const LEADS: [string, string, keyof typeof CONTRACTS][] = [
   ["Trees Company", "https://treescompanyrva.com/", "tree"],
   ["McCormick Tree Care", "https://www.mccormicktree.net/contact-us", "tree"],
   ["Tree Care Inc", "https://www.treecareincrva.com/customer-service", "tree"],
+  ["Lyttle Companies", "https://lyttleco.com/", "utilities"],
+  ["Complete Underground", "https://www.completeunderground.com/", "utilities"],
+  ["F. G. Pruitt", "https://www.fgpruitt.com/", "utilities"],
+  ["Godsey & Son", "https://www.godseyandson.com/", "utilities"],
+  ["Messer Contracting", "https://www.messercontracting.com/", "utilities"],
+  ["Walter C. Via Enterprises", "https://www.waltercvia.com/", "utilities"],
+  ["C.T. Purcell Excavating", "https://www.ctpurcell.com/", "utilities"],
+  ["Enviroscape", "https://www.enviroscape.com/", "utilities"],
+  ["J.E. Liesfeld Contractor", "https://www.liesfeld.com/", "utilities"],
+  ["Shoosmith Bros", "https://www.shoosmith.com/", "utilities"],
+  ["Perkinson Construction", "https://www.perkinsonconstruction.com/", "utilities"],
 ];
 
 /** The address a business publishes for itself. Never a guessed address. */

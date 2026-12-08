@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
+import { pickHomeEnding, LOCAL_ENDING_SOURCES, localEndingRows, localEndingUrl, localEndingView, matchesTrade } from "./local-ending-contracts";
 
 const src = (k: string) => LOCAL_ENDING_SOURCES.find((s) => s.key === k)!;
 
@@ -80,4 +80,24 @@ test("supplies and uniform rental are not janitorial work (rows seen on the live
   expect(matchesTrade("Work uniforms, rental, cleaning, and related materials", "janitorial", "janitorial")).toBe(false);
   expect(matchesTrade("Miscellaneous Cleaning Supplies", "janitorial", "janitorial")).toBe(false);
   expect(matchesTrade("Heavy Duty Residential Cleaning Services for Seniors and Disabled", "janitorial", "janitorial")).toBe(true);
+});
+
+test("the homepage shows three contracts from three governments, with time left and no holder", () => {
+  const now = Date.parse("2026-12-08T12:00:00Z");
+  const row = (source: string, number: string, endDate: string, amount: number | null, description = "Grounds maintenance services") => ({ source, jurisdiction: source, state: "VA", number, department: "D", vendor: "Secret Holder Inc", description, endDate, amount, buyer: { name: "B", email: "b@x.gov" } });
+  const picked = pickHomeEnding([
+    row("richmond_va", "1", "2026-12-20", 900000), // too soon
+    row("richmond_va", "2", "2027-03-01", 50000),
+    row("richmond_va", "3", "2027-02-01", 400000),
+    row("cook_county_il", "4", "2027-04-10", 120000),
+    row("austin_tx", "5", "2027-01-20", null),
+    row("san_francisco_ca", "6", "2027-02-15", 800000, "PUC_CLP_NRG_7622_FY27"), // a code, not a description
+    row("montgomery_county_md", "7", "2028-01-01", 999999), // too far out
+  ], now);
+  expect(picked.map((p) => p.key)).toEqual(["austin_tx-5", "richmond_va-3", "cook_county_il-4"]);
+  expect(JSON.stringify(picked)).not.toContain("Secret Holder");
+  expect(JSON.stringify(picked)).not.toContain("b@x.gov");
+  const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+  expect(home).toContain("{HOME_ENDING_HEADING}");
+  expect(home.indexOf("{HOME_ENDING_HEADING}")).toBeLessThan(home.indexOf("function ClosesPill"));
 });

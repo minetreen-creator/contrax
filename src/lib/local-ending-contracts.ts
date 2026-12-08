@@ -116,8 +116,19 @@ const TRADE_WORDS: Record<string, string[]> = {
   electrical: ["electric", "lighting", "generator"],
   "it-services": ["software", "information technology", "network", "it services", "hardware", "licens"],
 };
+/**
+ * Phrases that contain a trade word and mean other work (owner 2026-12-08). They are taken out of the
+ * description before matching, so "Janitorial and dry cleaning" still counts and "Uniform dry cleaning"
+ * does not. Only phrases that one of the trade's own words would catch are listed.
+ */
+const NOT_THE_TRADE: Record<string, string[]> = {
+  janitorial: ["dry cleaning", "data cleaning", "pipe cleaning", "sewer cleaning", "catch basin cleaning", "duct cleaning", "drain cleaning"],
+  "security-guard": ["cybersecurity", "cyber security", "information security", "network security", "crossing guard"],
+  landscaping: ["background", "decision tree", "tree of life", "grounds for"],
+};
 export function matchesTrade(description: string, slug: string, radarTerm: string): boolean {
-  const text = description.toLowerCase();
+  let text = description.toLowerCase();
+  for (const phrase of NOT_THE_TRADE[slug] ?? []) text = text.split(phrase).join(" ");
   return (TRADE_WORDS[slug] ?? [radarTerm.toLowerCase()]).some((w) => text.includes(w));
 }
 

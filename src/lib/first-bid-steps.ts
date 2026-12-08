@@ -32,34 +32,172 @@ export function subcontractSteps(): BidStep[] {
 }
 
 /**
- * Agencies that take bids through a portal of their own (owner 2026-12-08: a member should know before
- * clicking that the notice opens on the agency's portal and that a vendor account there is free). PURE.
+ * Portal registration guide (owner 2026-12-08): a member should know before clicking where the notice
+ * opens, what an account there costs and how to get one. Matched on the notice link's host and path.
+ * The BidNet Direct, DemandStar, Tyler Munis and Oracle wording is the owner's own checked wording.
+ * Federal bids and Subs Wanted listings get no block: they have their own steps. PURE.
  */
-const AGENCY_PORTALS: [RegExp, string][] = [
-  [/(^|\.)bonfirehub\.com$/, "Bonfire"],
-  [/(^|\.)opengov\.com$/, "OpenGov"],
-  [/(^|\.)planetbids\.com$/, "PlanetBids"],
-  [/(^|\.)ionwave\.net$/, "IonWave"],
-];
-export function agencyPortal(url: string | null | undefined): string | null {
+export interface PortalGuide {
+  /** Stable key, used for tracking and tests. */
+  key: string;
+  portal: string;
+  cost: string;
+  steps: string[];
+  tip: string;
+}
+
+const hostEnds = (host: string, ...domains: string[]) => domains.some((d) => host === d || host.endsWith(`.${d}`));
+
+const GUIDES: Record<string, PortalGuide> = {
+  bonfire: {
+    key: "bonfire",
+    portal: "Bonfire (Euna Procurement)",
+    cost: "Free to register and to submit.",
+    steps: [
+      "Open the notice and choose Log In / Register on the agency's Bonfire page.",
+      "Create a vendor account with your business name, email and the commodity codes for your work.",
+      "Open this bid, download every document and addendum, and upload your files under Submission before the deadline.",
+    ],
+    tip: "One Bonfire login works on every agency's Bonfire portal. Uploads can be slow near the deadline, so submit early.",
+  },
+  opengov: {
+    key: "opengov",
+    portal: "OpenGov Procurement",
+    cost: "Free to register and to submit.",
+    steps: [
+      "Open the notice and choose Sign Up on the agency's OpenGov portal.",
+      "Create a vendor account and confirm your email.",
+      "Open this project, select Follow to get addenda by email, and use Draft Response to answer each section.",
+    ],
+    tip: "Questions usually go through the Question & Answer tab on the project, not by phone or email.",
+  },
+  ionwave: {
+    key: "ionwave",
+    portal: "IonWave",
+    cost: "Free to register.",
+    steps: [
+      "Open the notice and choose Supplier Registration on the agency's IonWave site.",
+      "Enter your business details and pick the commodity codes for your work.",
+      "Sign in, open this bid event, download the documents and enter your response before it closes.",
+    ],
+    tip: "Each agency runs its own IonWave site, so you register once for each agency you bid with.",
+  },
+  planetbids: {
+    key: "planetbids",
+    portal: "PlanetBids",
+    cost: "Free to register.",
+    steps: [
+      "Open the notice and choose New Vendor Registration on the agency's PlanetBids portal.",
+      "Fill in your business details and categories, then confirm your email.",
+      "Sign in, open this bid, download the documents and addenda, and place your eBid if the agency takes bids online.",
+    ],
+    tip: "Each agency keeps its own PlanetBids vendor list, so you register once for each agency.",
+  },
+  bidnet: {
+    key: "bidnet",
+    portal: "BidNet Direct",
+    cost: "Free registration is available if you skip the paid notification packages during sign-up; it covers downloading documents and submitting bids to participating agencies.",
+    steps: [
+      "Open the notice and choose Register on the agency's BidNet Direct purchasing group page.",
+      "At the plan step, pick the free or limited option and skip the paid notification packages.",
+      "Sign in, open this solicitation, download the documents and submit the way the notice says.",
+    ],
+    tip: "You do not need a paid plan to bid. The paid packages only add email notices of other bids.",
+  },
+  demandstar: {
+    key: "demandstar",
+    portal: "DemandStar",
+    cost: "Offers a free single-agency plan ($0) with document downloads and notifications for one selected agency.",
+    steps: [
+      "Open the notice and choose Create Account on DemandStar.",
+      "Pick the free agency plan and select the agency that posted this bid.",
+      "Sign in, open this bid, download the documents and respond the way the notice says.",
+    ],
+    tip: "The free plan covers one agency. Choose the one behind this bid when you sign up.",
+  },
+  civicplus: {
+    key: "civicplus",
+    portal: "CivicPlus",
+    cost: "Free. Most agencies let you read the notice without an account.",
+    steps: [
+      "Open the notice on the agency's own website.",
+      "Download the bid documents listed on the page and any addenda posted under them.",
+      "Submit the way the notice says: many of these agencies still want a sealed envelope or an email.",
+    ],
+    tip: "Use Notify Me on the agency's site, where it is offered, to get new bids and addenda by email.",
+  },
+  munis: {
+    key: "munis",
+    portal: "Tyler Munis Vendor Self-Service",
+    cost: "Free to register, but new vendor accounts start with limited access until the agency's VSS administrator approves the registration—so register several days before bid day.",
+    steps: [
+      "Open the notice and choose Register on the agency's Vendor Self Service site.",
+      "Enter your business details, tax information and the commodity codes for your work.",
+      "Wait for the agency to approve the account, then sign in to open this bid and its documents.",
+    ],
+    tip: "Approval is done by a person at the agency. Call the purchasing office if the bid date is close.",
+  },
+  oracle: {
+    key: "oracle",
+    portal: "Oracle Supplier Portal",
+    cost: "Free to register; register as a \"Prospective Supplier\" to view and respond to \"Negotiations\" (Oracle's term for bids/RFPs), and allow time for supplier manager approval.",
+    steps: [
+      "Open the notice and choose the supplier registration link on the agency's Oracle portal.",
+      "Register as a Prospective Supplier with your business and contact details.",
+      "After approval, sign in, open this Negotiation and create your response before it closes.",
+    ],
+    tip: "Oracle calls a bid a Negotiation. Look under Negotiations for this notice once your account is approved.",
+  },
+  standard: {
+    key: "standard",
+    portal: "Agency bid page",
+    cost: "Usually free. The notice says if the agency charges for documents.",
+    steps: [
+      "Open the notice on the agency's own page and download every document.",
+      "Check the page again for addenda before you finish your bid; agencies post them in the same place.",
+      "Submit the way the notice says. Many agencies want a sealed envelope by mail or hand, or an email, and do not take uploads.",
+    ],
+    tip: "A sealed bid has to arrive by the deadline, not be postmarked by it. Send it early and keep proof of delivery.",
+  },
+};
+
+/**
+ * The registration block for a bid's official notice link, or null when no block applies: a federal
+ * bid, a Subs Wanted listing, or a link that is missing or not a web address.
+ */
+export function getPortalRegistrationGuide(url: string | null | undefined, opts: { federal?: boolean; subcontract?: boolean } = {}): PortalGuide | null {
+  if (opts.federal || opts.subcontract) return null;
+  let u: URL;
   try {
-    const host = new URL(String(url ?? "")).hostname.toLowerCase();
-    return AGENCY_PORTALS.find(([re]) => re.test(host))?.[1] ?? null;
+    u = new URL(String(url ?? ""));
   } catch {
     return null;
   }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  const host = u.hostname.toLowerCase();
+  const path = `${u.pathname}${u.search}`.toLowerCase();
+  if (hostEnds(host, "sam.gov")) return null;
+  if (hostEnds(host, "bonfirehub.com")) return GUIDES.bonfire!;
+  if (hostEnds(host, "opengov.com")) return GUIDES.opengov!;
+  if (hostEnds(host, "ionwave.net")) return GUIDES.ionwave!;
+  if (hostEnds(host, "planetbids.com")) return GUIDES.planetbids!;
+  if (hostEnds(host, "bidnetdirect.com")) return GUIDES.bidnet!;
+  if (hostEnds(host, "demandstar.com")) return GUIDES.demandstar!;
+  if (hostEnds(host, "civicplus.com")) return GUIDES.civicplus!;
+  if (hostEnds(host, "munisselfservice.com", "tylertech.com")) return GUIDES.munis!;
+  if (hostEnds(host, "oraclecloud.com") || path.includes("/fscmui/") || path.includes("isupplier")) return GUIDES.oracle!;
+  return GUIDES.standard!;
 }
-export function portalNote(portal: string): string {
-  return `This agency takes bids on its own ${portal} portal. The notice opens there, and creating a vendor account is free.`;
-}
-export function portalStep(portal: string): BidStep {
-  return { title: `Create your free ${portal} vendor account`, detail: `This agency posts its documents and takes bids on ${portal}. Sign up with your business name and email, then open this bid there to download every document and any addenda. Do it now: some agencies approve new vendors by hand.` };
+
+/** The short line under the notice link. Null for the standard agency page, where nothing surprises the member. */
+export function portalNote(guide: PortalGuide | null): string | null {
+  if (!guide || guide.key === "standard" || guide.key === "civicplus") return null;
+  return `This agency takes bids on ${guide.portal}. The notice opens there. See the registration steps below.`;
 }
 
 /** `federal` is a bid from the federal system (SAM.gov); everything else is a state or local buyer. */
-export function firstBidSteps(federal: boolean, subcontract = false, portal: string | null = null): BidStep[] {
+export function firstBidSteps(federal: boolean, subcontract = false): BidStep[] {
   if (subcontract) return subcontractSteps();
-  if (portal && !federal) return [portalStep(portal), ...firstBidSteps(false).filter((s) => !s.title.startsWith("Register as a vendor"))];
   if (federal) {
     return [
       { title: "Check your SAM.gov registration first", detail: "A federal agency can only award to a business with an active registration at SAM.gov. Registering is free and can take weeks, so start today if you have not." },

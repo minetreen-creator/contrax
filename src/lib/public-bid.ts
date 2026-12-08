@@ -11,6 +11,7 @@
 import { agencyDisplay, stripAgencyNumbers, isGroupBuyerLabel } from "./bid-job-summary";
 import { STATE_NAMES } from "./contract-map";
 import { tidyNoticeTitle } from "./bid-title";
+import { BOARD_ONLY_SOURCES } from "./board-only-sources";
 
 export type AgencyKind = "college" | "school" | "county" | "city" | "federal" | "state" | "public";
 
@@ -40,7 +41,7 @@ export function publicAgency(agency: string | null | undefined, stateName: strin
   const a = String(agency ?? "").trim();
   if (!a) return null;
   // Subcontract listings: the buyer is a company holding the contract, not an agency.
-  if (source === "sba_subnet") return "A prime contractor";
+  if (BOARD_ONLY_SOURCES.includes(String(source ?? ""))) return source === "sba_subnet" ? "A prime contractor" : "Prime contractors bidding this project";
   const shown = agencyDisplay(a);
   // Already a description, not a name (BidNet purchasing groups, federal office codes).
   if (shown && (isGroupBuyerLabel(shown) || shown === "Federal agency")) return shown === "Federal agency" ? "A federal agency" : shown;

@@ -221,6 +221,10 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
   va_virginia_beach_oracle: { class: "local", city: "Virginia Beach", scopeState: "VA", searchScope: "city-open-data", recordType: "opportunity" },
   ky_louisville_bonfire: { class: "local", city: "Louisville", scopeState: "KY", searchScope: "city-open-data", recordType: "opportunity" },
   ky_vss: { class: "state", scopeState: "KY", searchScope: "state-portal", recordType: "opportunity" },
+  // State highway bidder lists shown on the Subs Wanted board (dot-bidder-lists.ts).
+  ky_dot_bidders: { class: "state", scopeState: "KY", searchScope: "state-portal", recordType: "opportunity" },
+  wi_dot_bidders: { class: "state", scopeState: "WI", searchScope: "state-portal", recordType: "opportunity" },
+  sc_dot_plan_holders: { class: "state", scopeState: "SC", searchScope: "state-portal", recordType: "opportunity" },
   al_mobile: { class: "local", city: "Mobile", scopeState: "AL", searchScope: "city-open-data", recordType: "opportunity" },
   al_birmingham_purchasing: { class: "local", city: "Birmingham", scopeState: "AL", searchScope: "city-open-data", recordType: "opportunity" },
   al_aldot: { class: "state", scopeState: "AL", searchScope: "state-portal", recordType: "opportunity" },

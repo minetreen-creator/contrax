@@ -58,6 +58,7 @@ import { fetchOhDaytonBids } from "./sources/oh-dayton";
 import { fetchVaColonialHeightsBids } from "./sources/va-colonial-heights";
 import { fetchOhWorthingtonBids } from "./sources/oh-worthington";
 import { fetchSbaSubnetBids } from "./sources/sba-subnet";
+import { fetchKyDotBidders, fetchScDotPlanHolders, fetchWiDotBidders } from "./sources/dot-bidder-lists";
 import { fetchTxSanAntonioBids } from "./sources/tx-san-antonio";
 import { fetchFlDestinBeaconBids, fetchTxHoustonBeaconBids } from "./sources/tx-houston-beacon";
 import { fetchTnChattanoogaBids, fetchTnNashvilleBids } from "./sources/oracle-abstracts";
@@ -634,6 +635,10 @@ export const TAIL_SOURCES: SyncSource[] = [
   { name: "oh_worthington", fetchFn: fetchOhWorthingtonBids },
   // Subcontracting work posted by prime contractors on the SBA list (owner 2026-12-07).
   { name: "sba_subnet", fetchFn: () => fetchSbaSubnetBids() },
+  // State highway bidder lists for the Subs Wanted board (owner 2026-12-08).
+  { name: "wi_dot_bidders", fetchFn: () => fetchWiDotBidders() },
+  { name: "ky_dot_bidders", fetchFn: () => fetchKyDotBidders() },
+  { name: "sc_dot_plan_holders", fetchFn: () => fetchScDotPlanHolders() },
   // City of San Antonio's own bid list (owner 2026-11-03).
   { name: "tx_san_antonio", fetchFn: () => fetchTxSanAntonioBids() },
   // City of Houston's open solicitations on Beacon (owner 2026-11-03).

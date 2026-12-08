@@ -68,7 +68,8 @@ describe("supplier report (owner 2026-11-18)", () => {
     // The homepage carries one short line of fine print; the full wording is on /suppliers.
     expect(home).toContain("{SUPPLIER_FINE_PRINT_SHORT}");
     expect(home).not.toContain("{SUPPLIER_CONTACT_NOTE}");
-    expect(home).toContain("<HomePrivateBids />");
+    // Owner 2026-12-08: the "Post a private project" tab is gone from the homepage.
+    expect(home).not.toContain("<HomePrivateBids />");
     // Each federal winner links to its public award record instead (real, public, on USAspending.gov).
     expect(home).toContain("<a href={a.url} target=\"_blank\" rel=\"noopener noreferrer\"");
     expect(page).toContain("Federal award record →");

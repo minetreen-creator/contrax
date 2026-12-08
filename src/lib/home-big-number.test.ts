@@ -76,7 +76,9 @@ test("the band has no look-alike search bar, and the three lanes keep every sect
   const home = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
   expect(home).not.toContain('"search_bar"');
   expect(home).not.toContain("Updated Hourly");
-  for (const l of ["contractors", "suppliers", "private"]) expect(home).toContain(`<div hidden={lane !== "${l}"}>`);
+  for (const l of ["contractors", "suppliers"]) expect(home).toContain(`<div hidden={lane !== "${l}"}>`);
+  // Owner 2026-12-08 ("get rid of post a private project"): that tab and its lane are gone.
+  expect(home).not.toContain("Post a private project");
   expect(home).toContain('useState<HomeLane>("contractors")');
 });
 

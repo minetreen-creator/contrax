@@ -46,7 +46,8 @@ describe("post your project", () => {
     expect(read("../routes/private-bids.index.tsx")).toContain("POST_PROJECT_PATH");
     expect(read("../components/PrivateBidsBlock.tsx")).toContain("POST_PROJECT_PATH");
     expect(read("../components/PrivateBidsBlock.tsx")).toContain("Post your project free →");
-    expect(read("../routes/index.tsx")).toContain("<PrivateBidsBlock");
+    // Owner 2026-12-08 ("get rid of post a private project"): no longer on the homepage.
+    expect(read("../routes/index.tsx")).not.toContain("<PrivateBidsBlock");
     // The state pages are where Facebook visitors land.
     expect(read("../routes/contracts-in.$state.tsx")).toContain('<PrivateBidsBlock variant="page" stateCode={data.code} />');
     expect(read("../routes/contracts-in.$state_.$trade.tsx")).toContain('<PrivateBidsBlock variant="page" stateCode={data.code} />');

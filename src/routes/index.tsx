@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE } from "~/lib/sponsor";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
-import { publishedPrivateBids } from "~/lib/private-bids";
-import { POST_PROJECT_PATH } from "~/lib/private-bid-post";
 import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
 import { SupplierRequestForm } from "~/components/SupplierRequestForm";
-import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
 import { WinnersListOffer } from "~/components/WinnersListOffer";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { createFileRoute } from "@tanstack/react-router";
@@ -209,7 +206,6 @@ function Home() {
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
-  const hasPrivateBids = publishedPrivateBids().length > 0;
 
   const { contractMap } = Route.useLoaderData();
   const { sample, supplierSamples, subsBoard } = Route.useLoaderData();
@@ -309,15 +305,7 @@ function Home() {
         </section>
       )}
       </div>
-      <div hidden={lane !== "private"}>
-        <HomePrivateBids />
-        {!hasPrivateBids && (
-          <section className="bg-amber-50 px-4 py-10 text-center text-slate-900 sm:px-8">
-            <p className="text-lg font-bold">Have a project for a contractor?</p>
-            <a href={POST_PROJECT_PATH} className="mt-4 inline-block rounded-xl bg-amber-500 px-6 py-3 font-bold text-slate-950 hover:bg-amber-400">Post your project free →</a>
-          </section>
-        )}
-      </div>
+      {/* Owner 2026-12-08 ("get rid of post a private project"): two lanes, contractors and suppliers. */}
       <Footer />
     </div>
   );
@@ -392,11 +380,6 @@ export function ContractorSections({
   );
 }
 
-/**
- * Businesses taking bids (owner 2026-11-18, "do all 5"): the two owners asked that day both said yes
- * to a free listing at once, and one drew a contractor's inquiry within hours. Shows only published
- * requests (~/lib/private-bids); nothing renders when there are none.
- */
 /** The Subs Wanted board on the homepage: three open jobs and a link to the whole board. Hidden when the board is empty. */
 function HomeSubsWanted({ jobs, total }: { jobs: SubWork[]; total: number }) {
   if (!jobs.length) return null;
@@ -441,10 +424,6 @@ function HomeSubsWanted({ jobs, total }: { jobs: SubWork[]; total: number }) {
       </div>
     </section>
   );
-}
-
-function HomePrivateBids() {
-  return <PrivateBidsBlock variant="home" />;
 }
 
 /** The sample rows for one state at a time, with a tab for each state that has rows this week. */
@@ -648,7 +627,6 @@ function ClosesPill({ due }: { due: string | null | undefined }) {
 export const HOME_LANE_PILLS = [
   { key: "contractors", label: "For contractors" },
   { key: "suppliers", label: "For suppliers and bonding" },
-  { key: "private", label: "Post a private project" },
 ] as const;
 export type HomeLane = (typeof HOME_LANE_PILLS)[number]["key"];
 

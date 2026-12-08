@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
-import { AgencyPostForm } from "~/components/AgencyPostForm";
+import { AgencyLinkForm, AgencyPostForm } from "~/components/AgencyPostForm";
 import { AGENCY_POST_DESC, AGENCY_POST_HEADING, AGENCY_POST_INTRO, AGENCY_POST_PATH, AGENCY_POST_POINTS, AGENCY_POST_TITLE } from "~/lib/agency-bid-post";
 
 /** /for-agencies — a government agency posts a solicitation free; reviewed before listing (see ~/lib/agency-bid-post). */
@@ -32,7 +32,13 @@ function ForAgenciesPage() {
             ))}
           </ul>
           <div className="mt-8">
-            <AgencyPostForm />
+            <AgencyLinkForm />
+            <details className="mt-6">
+              <summary className="cursor-pointer text-sm font-semibold text-blue-700">No public link? Type in the details yourself</summary>
+              <div className="mt-3">
+                <AgencyPostForm />
+              </div>
+            </details>
           </div>
         </div>
       </main>

@@ -173,3 +173,76 @@ export function agencyPostLiveNotice(p: Pick<StoredAgencyPost, "contact_name" | 
     ].join("\n"),
   };
 }
+
+/**
+ * The one-link post (owner 2026-12-08): a busy purchasing officer pastes the public link to a bid and
+ * is done. The link is saved for review and the owner is told; nothing is read from it automatically
+ * and nothing is published until it has been checked, like every other agency post.
+ */
+export const AGENCY_LINK_HEADING = "Fastest way: paste the link to your bid";
+export const AGENCY_LINK_INTRO = "Keep running bids the way you do now. Paste the public link to a solicitation and we list it free, so local contractors see it and go straight to your notice.";
+export const AGENCY_LINK_DONE = "Got it. We check every link before it is listed, usually within one business day.";
+export const AGENCY_LINK_BUTTON = "Send the link →";
+
+export interface AgencyLink { url: string; email: string }
+
+/** A clean link post, or the message to show. Only http and https links are taken. PURE. */
+export function cleanAgencyLink(body: unknown): { ok: true; link: AgencyLink } | { ok: false; error: string } {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const line = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+  if (line(b.website, 200)) return { ok: false, error: "Something went wrong. Please try again." };
+  let raw = line(b.link, 600);
+  if (!raw) return { ok: false, error: "Paste the link to your solicitation." };
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(raw)) raw = `https://${raw}`;
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return { ok: false, error: "That does not look like a web link. Paste the address of the page your bid is on." };
+  }
+  if ((u.protocol !== "https:" && u.protocol !== "http:") || !u.hostname.includes(".") || raw.length > 500) {
+    return { ok: false, error: "That does not look like a web link. Paste the address of the page your bid is on." };
+  }
+  const email = line(b.email, 200).toLowerCase();
+  if (email && !EMAIL.test(email)) return { ok: false, error: "That email address does not look right. Fix it or leave it empty." };
+  return { ok: true, link: { url: u.toString(), email } };
+}
+
+/** The email the owner gets for one pasted link. PURE. */
+export function agencyLinkNotice(l: AgencyLink): { subject: string; text: string } {
+  let host = "";
+  try { host = new URL(l.url).hostname; } catch { host = ""; }
+  return {
+    subject: `Agency pasted a bid link for review: ${host}`,
+    text: [
+      `Someone pasted a bid link at ${AGENCY_POST_PATH}. It is NOT public yet.`,
+      "",
+      `Link: ${l.url}`,
+      `Email: ${l.email ? `${l.email} (${looksGovernmentEmail(l.email) ? "government-style address" : "NOT a .gov/.us/.edu address"})` : "(not given)"}`,
+      "",
+      "To list it, tell Claude to check this agency link and publish it.",
+    ].join("\n"),
+  };
+}
+
+/** The confirmation sent when the agency left an email. PURE. */
+export function agencyLinkReceipt(l: AgencyLink): { subject: string; text: string } {
+  return {
+    subject: "We received your bid link",
+    text: [
+      "Hello,",
+      "",
+      "Thank you for sending your solicitation link:",
+      "",
+      l.url,
+      "",
+      "We check every link before it is listed, usually within one business day, and will email you when it is up. Listing is free for your agency, and contractors are sent to your own notice to bid.",
+      "",
+      "If the due date changes or the solicitation is cancelled, reply to this email and we will update the listing.",
+      "",
+      "Nathaniel Minetree",
+      "Contrax Government Bids",
+      "www.contrax.company",
+    ].join("\n"),
+  };
+}

@@ -85,3 +85,34 @@ describe("agency posting", () => {
     expect(adminApi).toContain("if (!user.is_admin)");
   });
 });
+
+import { agencyLinkNotice, agencyLinkReceipt, cleanAgencyLink, AGENCY_LINK_DONE } from "./agency-bid-post";
+
+describe("the one-link agency post (owner 2026-12-08)", () => {
+  test("a pasted link is cleaned; an email is optional", () => {
+    expect(cleanAgencyLink({ link: " https://townofashland.bonfirehub.com/opportunities/123 " })).toEqual({ ok: true, link: { url: "https://townofashland.bonfirehub.com/opportunities/123", email: "" } });
+    expect(cleanAgencyLink({ link: "www.ashlandva.gov/bids.aspx?bidID=4", email: "Buyer@AshlandVA.gov" })).toEqual({ ok: true, link: { url: "https://www.ashlandva.gov/bids.aspx?bidID=4", email: "buyer@ashlandva.gov" } });
+  });
+  test("anything that is not a web link, a bad email or a filled hidden field is turned away", () => {
+    for (const link of ["", "hello", "javascript:alert(1)", "mailto:a@b.gov", "ftp://x.gov/file", "https://localhost"]) expect(cleanAgencyLink({ link }).ok).toBe(false);
+    expect(cleanAgencyLink({ link: "https://x.gov/bid", email: "not-an-email" }).ok).toBe(false);
+    expect(cleanAgencyLink({ link: "https://x.gov/bid", website: "spam" }).ok).toBe(false);
+    expect(cleanAgencyLink({ link: `https://x.gov/${"a".repeat(600)}` }).ok).toBe(false);
+  });
+  test("the owner is told, the agency gets a receipt, and nothing promises an instant listing", () => {
+    const l = { url: "https://x.gov/bid", email: "buyer@x.gov" };
+    expect(agencyLinkNotice(l).subject).toBe("Agency pasted a bid link for review: x.gov");
+    expect(agencyLinkNotice(l).text).toContain("It is NOT public yet.");
+    expect(agencyLinkReceipt(l).text).toContain("www.contrax.company");
+    expect(agencyLinkReceipt(l).text).not.toContain("https://www.contrax.company");
+    expect(AGENCY_LINK_DONE).toContain("We check every link before it is listed");
+  });
+  test("the link is saved for review and never fetched by the server", () => {
+    const api = readFileSync(new URL("../routes/api/agency-bid-post.ts", import.meta.url), "utf8");
+    expect(api).toContain("INSERT INTO agency_bid_links (url, email)");
+    expect(api).not.toContain("fetch(link");
+    expect(api.split("raw.quick === true")[1]!.split("const cleaned = cleanAgencyPost")[0]).not.toContain("fetch(");
+    const page = readFileSync(new URL("../routes/for-agencies.tsx", import.meta.url), "utf8");
+    expect(page.indexOf("<AgencyLinkForm />")).toBeLessThan(page.indexOf("<AgencyPostForm />"));
+  });
+});

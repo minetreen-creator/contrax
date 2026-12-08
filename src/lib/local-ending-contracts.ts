@@ -306,6 +306,9 @@ export interface HomeEnding { key: string; description: string; place: string; s
  * keeps the first two chunks that say what the contract is. The full text stays on /recompetes. PURE.
  */
 export function homeEndingTitle(description: string): string {
+  // A trailing bracketed note (a commodity line, a phase) is left for the full list; the card shows the name.
+  const bare = /^(.{12,}?)\s+\(.*\)\s*$/.exec(description)?.[1];
+  if (bare) description = bare;
   const parts = description.split(/\s+\/\s+/).map((p) => p.trim()).filter(Boolean);
   if (parts.length < 3) return description;
   const kept = parts

@@ -173,3 +173,10 @@ test("a visitor's row has the holder's name covered inside the description; a me
   expect(localEndingView(all, "visitor", 10).rows[0]!.description).toBe("(company hidden) uniform services");
   expect(localEndingView(all, "paying", 10).rows[0]!.description).toBe("DCKT-FY25-Cintas uniform services");
 });
+
+test("the homepage card drops a trailing bracketed note from a title", () => {
+  expect(homeEndingTitle("Local Pavement Restoration Citywide (Construction, Street (Major and Residential)(Includes Reconstruction))")).toBe("Local Pavement Restoration Citywide");
+  expect(homeEndingTitle("PUC SEWPCP NEW HEADWORKS FCLTY")).toBe("PUC SEWPCP NEW HEADWORKS FCLTY");
+  // Too short to stand alone without its note, so it is left whole.
+  expect(homeEndingTitle("Paving (Phase 2 of the east side)")).toBe("Paving (Phase 2 of the east side)");
+});

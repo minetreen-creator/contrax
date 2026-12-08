@@ -36,3 +36,16 @@ test("each new page has a search term the registry understands", () => {
     expect(expandTrade(t.radarTerm).naicsCodes.length).toBeGreaterThan(0);
   }
 });
+
+test("road and water jobs named by the work stay Construction when re-filed (owner 2026-12-08)", async () => {
+  const { mapCategory } = await import("./trade-classification");
+  const { restampMove } = await import("./category-restamp");
+  for (const t of ["2027 Pavement Rejuvenation Project", "Black Horse Tavern Road Watermain Replacement", "East Railroad Avenue & Sherman Street Traffic Signal", "R002903.0468 - Shippensburg Inter-Municipal Dykeman Road Extension Project", "WARDS ROAD BANK STABILIZATION", "Replace Visitor Center Windows, Lava Beds N.M."]) {
+    expect([t, mapCategory("", t, "")]).toEqual([t, "Construction"]);
+    expect([t, restampMove("Construction", t, "")]).toEqual([t, null]);
+  }
+  // Services and goods named after the work still leave Construction.
+  for (const t of ["2027 On-Call Professional Engineering", "Highway Rental of Various Pieces of Construction Equipment", "26-122 Material Testing Services - Duello Road Phase II", "Traffic Signal Equipment and Parts"]) {
+    expect([t, restampMove("Construction", t, "")]).toEqual([t, "Other"]);
+  }
+});

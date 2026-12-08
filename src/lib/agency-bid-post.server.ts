@@ -17,6 +17,13 @@ export async function ensureAgencyPostTable(): Promise<void> {
     details TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', bid_id INTEGER, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
 }
 
+/** One-link posts: the pasted link and an optional email, waiting for review. */
+export async function ensureAgencyLinkTable(): Promise<void> {
+  await sql()`CREATE TABLE IF NOT EXISTS agency_bid_links (
+    id SERIAL PRIMARY KEY, url TEXT NOT NULL, email TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+}
+
 export async function listAgencyPosts(): Promise<StoredAgencyPost[]> {
   await ensureAgencyPostTable();
   return (await sql()`

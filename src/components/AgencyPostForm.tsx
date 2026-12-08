@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { trackEvent } from "~/lib/track";
 import { STATE_NAMES } from "~/lib/contract-map";
-import { AGENCY_POST_FINE_PRINT } from "~/lib/agency-bid-post";
+import { AGENCY_LINK_BUTTON, AGENCY_LINK_DONE, AGENCY_LINK_HEADING, AGENCY_LINK_INTRO, AGENCY_POST_FINE_PRINT } from "~/lib/agency-bid-post";
 
 /** The agency posting form on /for-agencies (see ~/lib/agency-bid-post). */
 const STATES = Object.entries(STATE_NAMES).sort((a, b) => a[1].localeCompare(b[1]));
@@ -112,6 +112,70 @@ export function AgencyPostForm() {
         {status === "sending" ? "Sending…" : "Send for review →"}
       </button>
       <p className="mt-2 text-xs text-slate-500">{AGENCY_POST_FINE_PRINT}</p>
+    </form>
+  );
+}
+
+/** The one-link post (owner 2026-12-08): paste the public link, add an email if you want a reply, done. */
+export function AgencyLinkForm() {
+  const [link, setLink] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [error, setError] = useState("");
+  if (status === "done") {
+    return (
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-slate-900">
+        <p className="text-lg font-bold">{AGENCY_LINK_DONE}</p>
+        {email && <p className="mt-2 text-sm text-slate-700">We will email {email} when it is up.</p>}
+      </div>
+    );
+  }
+  const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900";
+  return (
+    <form
+      className="rounded-2xl border-2 border-amber-400 bg-white p-6 text-slate-900 shadow-sm"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setError("");
+        setStatus("sending");
+        trackEvent("agency_post", "one-link");
+        try {
+          const res = await fetch("/api/agency-bid-post", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ quick: true, link, email, website }),
+          });
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
+          setStatus("done");
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+          setStatus("idle");
+        }
+      }}
+    >
+      <h2 className="text-xl font-bold">{AGENCY_LINK_HEADING}</h2>
+      <p className="mt-1 text-sm text-slate-700">{AGENCY_LINK_INTRO}</p>
+      <label className="mt-4 block text-sm font-semibold">
+        Link to your solicitation
+        <input type="text" inputMode="url" required maxLength={500} placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} className={field} />
+      </label>
+      <label className="mt-3 block text-sm font-semibold">
+        Your work email <span className="font-normal text-slate-500">(optional, so we can tell you when it is up)</span>
+        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+      </label>
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Website
+          <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+        </label>
+      </div>
+      {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{error}</p>}
+      <button type="submit" disabled={status === "sending"} className="mt-5 w-full rounded-xl bg-amber-500 px-6 py-3 font-bold text-slate-950 hover:bg-amber-400 disabled:opacity-60">
+        {status === "sending" ? "Sending…" : AGENCY_LINK_BUTTON}
+      </button>
+      <p className="mt-2 text-xs text-slate-500">For government agencies and public bodies only. No account needed.</p>
     </form>
   );
 }

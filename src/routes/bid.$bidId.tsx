@@ -53,7 +53,7 @@ import { trackEvent } from "~/lib/track";
 import { redirectToCheckout } from "~/lib/checkout";
 import { LOW_CONTENT_SQL } from "~/lib/low-content";
 import { AWARD_EXCLUSION_SQL, SAMPLE_EXCLUSION_SQL } from "~/lib/source-class";
-import { SIMILAR_BIDS_LIMIT, similarNaicsPrefixes, similarRadarHref } from "~/lib/similar-bids";
+import { isSameJob, SIMILAR_BIDS_LIMIT, similarNaicsPrefixes, similarRadarHref } from "~/lib/similar-bids";
 import { bidBreadcrumbs, bidKeyFacts, breadcrumbJsonLd } from "~/lib/bid-facts";
 import { BidBreadcrumbs, BidKeyFacts } from "~/components/BidKeyFacts";
 import {
@@ -169,7 +169,7 @@ interface SimilarBids {
 const NO_SIMILAR: SimilarBids = { scope: null, total: 0, bids: [] };
 
 /** Up to three real open bids in the same state, closest NAICS match first. */
-async function loadSimilar(id: number, state: string | null, naics: string | null): Promise<SimilarBids> {
+async function loadSimilar(id: number, state: string | null, naics: string | null, self: { title: string | null; agency: string | null; due: string | Date | null } = { title: null, agency: null, due: null }): Promise<SimilarBids> {
   if (!state) return NO_SIMILAR;
   const stateName = STATE_CODE_TO_NAME[state] ?? null;
   const s = sql();
@@ -181,9 +181,14 @@ async function loadSimilar(id: number, state: string | null, naics: string | nul
       const title = String(r.title ?? "").trim();
       const key = title.toLowerCase();
       if (!title || seen.has(key)) continue;
+      // Owner 2026-12-08: this page's own job, listed again by another board, is not a similar bid.
+      if (isSameJob({ title, due: r.due_date ?? null }, { title: self.title, due: self.due })) continue;
       seen.add(key);
       // Owner 2026-11-18 ("no more freebies"): the buyer is described, not named, and the agency's numbers are out of the title.
-      out.push({ id: Number(r.id), title: publicTitle(title, r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null), agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date).toISOString() : null });
+      // Owner 2026-12-08: this page's buyer is taken out as well, since a copy can carry another buyer label.
+      const own = publicTitle(title, r.agency ? String(r.agency) : null, null, r.location ? String(r.location) : null);
+      const shown = publicTitle(own, self.agency, null, null) || own;
+      out.push({ id: Number(r.id), title: shown, agency: publicAgency(r.agency ? String(r.agency) : null, stateName), due_date: r.due_date ? new Date(r.due_date).toISOString() : null });
       if (out.length === SIMILAR_BIDS_LIMIT) break;
     }
     return out;
@@ -298,7 +303,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         state_code: code ?? null,
         naics_code: r.naics_code ? String(r.naics_code) : null,
         has_contact: (await loadContact(id)) !== null,
-        similar: await loadSimilar(Number(r.id), code ?? null, r.naics_code ? String(r.naics_code) : null),
+        similar: await loadSimilar(Number(r.id), code ?? null, r.naics_code ? String(r.naics_code) : null, { title: r.title ? String(r.title) : null, agency, due: r.due_date ?? null }),
         // Owner 2026-11-05 ("Do all"): traces copied listings back to the visit (src/lib/bid-watermark.ts).
         wm: await (await import("~/lib/bid-watermark.server")).recordBidWatermark(Number(r.id)),
         category: r.category ? String(r.category) : null,

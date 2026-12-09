@@ -171,3 +171,9 @@ test("the front page shows Bid Prep with both prices and the founder's note (own
   expect(teaser).toContain("{BID_PREP_FEDERAL_PRICE}");
   expect(teaser).toContain("{BID_PREP_FOUNDER_NOTE}");
 });
+
+test("the contracts-ending list on the front page says who it is for (owner 2026-12-09)", () => {
+  const home = readFileSync("src/routes/index.tsx", "utf8");
+  expect(home).toContain('HOME_ENDING_AUDIENCE = "For suppliers, primes and sales teams"');
+  expect(home).toContain("{HOME_ENDING_AUDIENCE}");
+});

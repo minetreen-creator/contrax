@@ -90,3 +90,10 @@ describe("bid prep", () => {
     expect(server).toContain("unit_amount: BID_PREP_PRICE_CENTS,");
   });
 });
+
+test("the founder's note is on the home page", () => {
+  const { BID_PREP_FOUNDER_NOTE } = require("./bid-prep");
+  expect(BID_PREP_FOUNDER_NOTE).toContain("at least a month");
+  expect(BID_PREP_FOUNDER_NOTE).toContain("missing signature");
+  expect(require("node:fs").readFileSync("src/routes/index.tsx", "utf8")).toContain("{BID_PREP_FOUNDER_NOTE}");
+});

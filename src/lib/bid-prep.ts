@@ -34,9 +34,9 @@ export const BID_PREP_YOU_PROVIDE = [
   "Your signature, and sending the bid in",
 ];
 export const BID_PREP_NO_PROMISE = "We cannot promise you will win.";
-/** Why federal bids are left out, in the owner's words (owner 2026-12-09, "do it"). Shown under the offer on the home page. */
+/** The owner's own experience of bid paperwork (owner 2026-12-09, "do it"). Shown under the offer on the home page. */
 export const BID_PREP_FOUNDER_NOTE =
-  "I have watched contractors struggle with a federal bid with three weeks to go, and I know of one bid that was rejected over a missing signature or one wrong detail. A federal package needs at least a month. That is why Bid Prep covers state, county, city and school bids, where the paperwork can be done right in days. Whatever you bid on, start early and get every form right.";
+  "I have watched contractors struggle with a federal bid with three weeks to go, and I know of one bid that was rejected over a missing signature or one wrong detail. Doing a federal package yourself takes at least a month. Whatever you bid on, start early and get every form right, or let us prepare it for you.";
 export const BID_PREP_YOUR_PART = `${BID_PREP_YOU_PROVIDE.join(". ")}. ${BID_PREP_NO_PROMISE}`;
 
 /**

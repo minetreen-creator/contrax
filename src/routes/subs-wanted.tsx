@@ -4,6 +4,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
+import { faqJsonLd, subsBoardFaq, subsBoardSeo, subsStateLinks } from "~/lib/subs-board-seo";
 import { SUBS_PRIME_FINDER_BUTTON, SUBS_PRIME_FINDER_LINE, SUBS_CONCIERGE_HREF, SUBS_CONCIERGE_LEAD, SUBS_CONCIERGE_REST, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
 
 /**
@@ -13,8 +14,6 @@ import { SUBS_PRIME_FINDER_BUTTON, SUBS_PRIME_FINDER_LINE, SUBS_CONCIERGE_HREF, 
  * scope and due date only: never an email or phone. Contrax doesn't verify companies or licenses.
  */
 const PROD_URL = "https://www.contrax.company";
-const TITLE = "Subs Wanted: Public or Private Subcontractor Jobs by Trade and State | Contrax";
-const DESC = "Contractors looking for subs right now, on public or private jobs: HVAC, electrical, plumbing, construction, janitorial and more, by state. Open the job and send your quote.";
 const REPORT_EMAIL = "contrax.companyllc@gmail.com";
 
 const getBoard = createServerFn({ method: "GET" })
@@ -30,7 +29,9 @@ const getBoard = createServerFn({ method: "GET" })
     const { subWorkJobs } = await import("~/lib/subs-board.server");
     const t = data.trade ? SEO_TRADE_BY_SLUG[data.trade] : null;
     const subWork = await subWorkJobs({ patterns: t ? subWorkTradePatterns(t.slug, t.radarTerm) : null, state: data.state || null });
-    return { ...data, jobs, subWork };
+    const { subWorkStateCounts } = await import("~/lib/subs-board.server");
+    const stateLinks = subsStateLinks(await subWorkStateCounts());
+    return { ...data, jobs, subWork, stateLinks };
   });
 
 export const Route = createFileRoute("/subs-wanted")({
@@ -40,17 +41,23 @@ export const Route = createFileRoute("/subs-wanted")({
   }),
   loaderDeps: ({ search }) => ({ trade: search.trade ?? "", state: search.state ?? "" }),
   loader: ({ deps }) => getBoard({ data: deps }),
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESC },
-      { name: "robots", content: "index, follow" },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESC },
-      { property: "og:url", content: `${PROD_URL}/subs-wanted` },
-    ],
-    links: [{ rel: "canonical", href: `${PROD_URL}/subs-wanted` }],
-  }),
+  // One findable page per state (src/lib/subs-board-seo.ts): the title, description and canonical
+  // address follow the state and the number of open listings.
+  head: ({ loaderData }) => {
+    const d = loaderData as { state?: string; trade?: string; jobs?: unknown[]; subWork?: { total?: number } } | undefined;
+    const seo = subsBoardSeo({ state: d?.state ?? "", trade: d?.trade ?? "", total: (d?.jobs?.length ?? 0) + (d?.subWork?.total ?? 0) });
+    return {
+      meta: [
+        { title: seo.title },
+        { name: "description", content: seo.description },
+        { name: "robots", content: seo.index ? "index, follow" : "noindex, follow" },
+        { property: "og:title", content: seo.title },
+        { property: "og:description", content: seo.description },
+        { property: "og:url", content: `${PROD_URL}${seo.canonicalPath}` },
+      ],
+      links: [{ rel: "canonical", href: `${PROD_URL}${seo.canonicalPath}` }],
+    };
+  },
   component: BoardPage,
 });
 
@@ -61,7 +68,9 @@ const daysAgo = (iso: string) => {
 };
 
 function BoardPage() {
-  const { trade, state, jobs, subWork } = Route.useLoaderData();
+  const { trade, state, jobs, subWork, stateLinks } = Route.useLoaderData();
+  const total = jobs.length + subWork.total;
+  const faq = subsBoardFaq({ state, total });
   const tradeLabel = trade ? SEO_TRADE_BY_SLUG[trade]?.label ?? "" : "";
   const stateName = state ? STATE_NAMES[state] ?? state : "";
   const link = (t: string, s: string) => {
@@ -80,8 +89,11 @@ function BoardPage() {
           <a href="/sub-finder" className="hover:underline">Sub Finder</a> · Subs Wanted
         </p>
         <h1 className="mt-1 text-3xl font-bold">
-          Subs wanted{tradeLabel ? ` · ${tradeLabel}` : ""}{stateName ? ` · ${stateName}` : ""}
+          {stateName && !tradeLabel ? `Subcontractor jobs in ${stateName}` : `Subs wanted${tradeLabel ? ` · ${tradeLabel}` : ""}${stateName ? ` · ${stateName}` : ""}`}
         </h1>
+        {stateName && !tradeLabel && total > 0 && (
+          <p className="mt-1 text-sm font-semibold text-emerald-700">{total} open now in {stateName}. Free to read, no plan needed.</p>
+        )}
         <p className="mt-2 text-slate-700">
           Public or private: government work or private projects, contractors post the jobs they need subs for right now. Open a job to see the scope and send your quote
           straight to the contractor.
@@ -186,6 +198,39 @@ function BoardPage() {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {stateLinks.length > 0 && (
+          <nav aria-label="Subcontractor jobs by state" className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+            <h2 className="font-bold">Subcontractor jobs by state</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {stateLinks.map((l) => (
+                <li key={l.state}>
+                  <a href={l.href} onClick={() => trackEvent("subs_wanted_state_link", l.state)} className={`inline-block rounded-full border px-3 py-1 font-semibold ${l.state === state ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 text-blue-700 hover:border-blue-700"}`}>
+                    {l.name} ({l.n})
+                  </a>
+                </li>
+              ))}
+              {state && (
+                <li><a href="/subs-wanted" className="inline-block rounded-full border border-slate-300 px-3 py-1 font-semibold text-blue-700 hover:border-blue-700">All states</a></li>
+              )}
+            </ul>
+          </nav>
+        )}
+
+        {!trade && total > 0 && (
+          <section aria-labelledby="subs-faq-title" className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 text-sm">
+            <h2 id="subs-faq-title" className="font-bold">Questions about subcontracting jobs{stateName ? ` in ${stateName}` : ""}</h2>
+            <dl className="mt-2 space-y-3">
+              {faq.map((f) => (
+                <div key={f.q}>
+                  <dt className="font-semibold text-slate-900">{f.q}</dt>
+                  <dd className="mt-0.5 text-slate-700">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)) }} />
           </section>
         )}
 

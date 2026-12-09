@@ -69,7 +69,10 @@ jobs:
     # groups were added; NY/FL/NC/TX/OH/PA add ~4–5 min (the first run with
     # them reached the 30-minute cap) and the 38 remaining groups ~10 more.
     # 1,000+ sources now take ~55 minutes to read (owner 2026-11-07: a run was cut off at 60).
-    timeout-minutes: 90
+    # Raised from 90 on 2026-12-09: with the sources added this month a full sync takes 77 to 88
+    # minutes, and the 12:00 UTC run was cut off at 90 before its last steps. The runs are 4 hours
+    # apart and never overlap (concurrency group above), so a longer cap is safe.
+    timeout-minutes: 150
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

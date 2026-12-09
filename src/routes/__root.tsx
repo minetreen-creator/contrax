@@ -42,6 +42,8 @@ export const Route = createRootRoute({
       { name: "description", content: SITE_DESCRIPTION },
       { name: "robots", content: "index, follow" },
       { name: "google-site-verification", content: "14cRTUtBuCR8nXM6pL0FhR8H1TTtm3OpmFZgOYCxNBc" },
+      // FlexOffers site verification tag (owner supplied 2026-12-09).
+      { name: "fo-verify", content: "5fd2e8ff-2dee-4587-a48d-ae232a840e1a" },
 
       // Open Graph
       { property: "og:type", content: "website" },

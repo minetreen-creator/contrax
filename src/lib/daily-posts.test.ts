@@ -109,3 +109,14 @@ describe("posts from the big lists (owner 2026-12-03)", () => {
     expect(pickPostsFromLists([l], new Set([5]), now).map((p) => p.bidId)).toEqual([6]);
   });
 });
+
+test("a post prints the title without the buyer's name (owner 2026-12-08)", async () => {
+  const { postPublicTitle, fancyPostText } = await import("./daily-posts");
+  const r = { id: 2749347, title: "Hampton Regional Medical Center Roof Replacement", agency: "Hampton Regional Medical Center", state: "SC", location: "South Carolina", due_date: "2026-12-18T19:00:00Z", source: "sc" };
+  expect(postPublicTitle(r)).toBe("Roof Replacement");
+  const text = fancyPostText(r, { state: "SC", tradeSlug: "construction", count: 111, rows: [] });
+  expect(text).toContain('📋 "Roof Replacement"');
+  expect(text).not.toContain("Hampton");
+  // With no buyer on file the cleaned title is printed as before.
+  expect(postPublicTitle({ title: "Plumbing Maintenance and Repair Services -FTW", location: null })).toBe("Plumbing Maintenance and Repair Services -FTW");
+});

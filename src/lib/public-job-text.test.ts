@@ -38,10 +38,13 @@ describe("the free page never shows the agency's own numbers (owner 2026-11-11, 
     expect(s).toContain("location Fauquier");
   });
 
-  test("the cleaning runs on the server, before the page data is sent", () => {
+  // Owner 2026-12-08: the free bid page and the list pages now send no description at all, which is
+  // stricter than cleaning it. A paying member's own fetch still cleans what it shows.
+  test("public pages send no description; a member's description is still cleaned", () => {
     const bid = readSrc("src/routes/bid.$bidId.tsx");
-    expect(bid).toContain("description: publicJobText(r.description ? String(r.description) : null, r.solicitation_number ? String(r.solicitation_number) : null),");
-    expect(readSrc("src/lib/seo-landing.tsx")).toContain("description: publicJobText(");
+    expect(bid).not.toContain("description: publicJobText(r.description");
+    expect(bid).toContain("description: publicJobText(b.description, null)");
+    expect(readSrc("src/lib/seo-landing.tsx")).not.toContain("description: publicJobText(");
     // Company pages show no description, so none is stored or sent.
     expect(readSrc("src/lib/company-pages.server.ts")).toContain("description: null,");
   });

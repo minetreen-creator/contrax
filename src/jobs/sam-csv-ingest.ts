@@ -46,6 +46,7 @@
  * object's Last-Modified, used for the close-out fence), SAM_CSV_REPORT_ONLY=1
  * (parse + report + exit, write nothing — used for the dry run).
  */
+import { filedCategory } from "~/lib/category-restamp";
 import {
   createCsvRecordStream,
   csvHeaderIndex,
@@ -304,7 +305,8 @@ export async function upsertBatch(batch: readonly SamCsvBidRow[]): Promise<Batch
       row.agency,
       row.description,
       row.location,
-      row.category,
+      // The same rule the sync and the re-filing job use, so a re-filed federal bid is not put back overnight.
+      filedCategory(row.category, row.title, row.description),
       row.due_date,
       row.estimated_value,
       row.source_url,

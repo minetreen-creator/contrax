@@ -157,7 +157,7 @@ export function mapSeoBid(r: any): SeoBid {
     agency: publicAgency(r.agency ? String(r.agency) : null, seoBidStateName(r), r.source ? String(r.source) : null),
     // Owner 2026-12-08 ("I need to stop showing bid information"): list pages carry no description
     // either. Its text could name the buyer in other words, enough to find the notice with a search.
-    description: null,
+    description: null as string | null,
     due_date: r.due_date ? String(r.due_date) : null,
     estimated_value: r.estimated_value ? String(r.estimated_value) : null,
     naics_code: r.naics_code ? String(r.naics_code) : null,

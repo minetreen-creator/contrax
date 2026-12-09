@@ -619,7 +619,9 @@ function HomeBigNumber({ sample = [], openTotal, ending = [] }: { sample?: Every
       ) : null}
       {ending.length > 0 ? (
         <div className="mx-auto mt-4 max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-white text-left text-slate-900 shadow-2xl">
-          <p className="bg-[#0a1f44] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-slate-200">{HOME_ENDING_HEADING}</p>
+          <p className="bg-[#0a1f44] px-4 pt-2.5 text-xs font-bold uppercase tracking-[0.16em] text-slate-200">{HOME_ENDING_HEADING}</p>
+          {/* Owner 2026-12-09 ("yes"): says who the list is for, so a small contractor does not take a held contract for an open bid. */}
+          <p className="bg-[#0a1f44] px-4 pb-2.5 pt-0.5 text-xs text-slate-300">{HOME_ENDING_AUDIENCE}</p>
           <ul className="divide-y divide-slate-200">
             {ending.map((c) => (
               <li key={c.key}>
@@ -645,6 +647,7 @@ function HomeBigNumber({ sample = [], openTotal, ending = [] }: { sample?: Every
 }
 
 /** "Closes in 14d" in slate, or in amber once a week or less is left (owner 2026-11-30). The date stays in the tooltip. */
+export const HOME_ENDING_AUDIENCE = "For suppliers, primes and sales teams";
 const homeEndingDay = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const homeEndingAmount = (n: number) => (n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(1)} million` : `$${Math.round(n).toLocaleString("en-US")}`);
 

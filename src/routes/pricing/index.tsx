@@ -10,6 +10,7 @@ import { redirectToCheckout } from "~/lib/checkout";
 import { STARTER_FIRST_MONTH_NOTE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { getNearYou, type NearYou } from "~/lib/near-you";
+import { pricingDue, pricingListContext, type PricingListContext } from "~/lib/pricing-context";
 import { trackEvent } from "~/lib/track";
 
 // Owner 2026-10-19 (item 6): descriptive title (prices in the title itself);
@@ -175,6 +176,53 @@ const pricingJsonLd = {
   ],
 };
 
+/**
+ * The list the visitor came from, above everything else on pricing (owner 2026-12-09, "1,2"): its
+ * count, a few real titles with place and due date, and the Starter button. Titles, places and due
+ * dates are what the list page already shows; nothing locked is shown here.
+ */
+function PricingListBox({ list, onStart, href }: { list: PricingListContext; onStart: (e: MouseEvent) => void; href: string }) {
+  const what = `${list.name} ${list.label.toLowerCase()}`;
+  return (
+    <div className="mx-auto mb-10 max-w-2xl overflow-hidden rounded-2xl border-2 border-amber-400 bg-white text-left shadow-md">
+      <div className="bg-[#0a1f44] px-5 py-4 text-white">
+        <p className="text-xs font-bold uppercase tracking-widest text-amber-300">You were just looking at</p>
+        <p className="mt-1 text-xl font-bold leading-tight sm:text-2xl">
+          {list.count.toLocaleString("en-US")} {what} bids open right now
+        </p>
+        <p className="mt-1 text-sm text-slate-200">${STARTER_FIRST_MONTH_PRICE} a month unlocks every one, with the official notice and bid documents.</p>
+      </div>
+      {list.rows.length > 0 ? (
+        <ul className="divide-y divide-slate-200">
+          {list.rows.map((r) => (
+            <li key={`${r.title}|${r.due ?? ""}`} className="flex items-center justify-between gap-3 px-5 py-3">
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-bold text-slate-900">{r.title}</span>
+                {r.place ? <span className="block truncate text-xs text-slate-600">{r.place}</span> : null}
+              </span>
+              {pricingDue(r.due) ? (
+                <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">Due {pricingDue(r.due)}</span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="border-t border-slate-200 bg-slate-50 px-5 py-4">
+        <a
+          href={href}
+          onClick={onStart}
+          className="block w-full rounded-xl bg-amber-400 px-6 py-3.5 text-center text-base font-bold text-slate-950 shadow hover:bg-amber-300 active:scale-[0.98]"
+        >
+          Unlock all {list.count.toLocaleString("en-US")} for ${STARTER_FIRST_MONTH_PRICE} a month →
+        </a>
+        <a href={list.path} className="mt-2 block text-center text-xs font-semibold text-blue-700 underline underline-offset-2">
+          Back to the {what} list
+        </a>
+      </div>
+    </div>
+  );
+}
+
 function PricingPage() {
   // Owner 2026-10-19 (item 3): same Monthly/Yearly switch as /upgrade. The
   // displayed price swaps in place; monthly is the default.
@@ -197,10 +245,17 @@ function PricingPage() {
       alive = false;
     };
   }, []);
+  // Owner 2026-12-09 ("1,2"): the state-and-trade list this visitor was just reading, if any.
+  const [list, setList] = useState<PricingListContext | null>(null);
+  useEffect(() => {
+    setList(pricingListContext());
+  }, []);
   const starterHref = plans.find((p) => p.slug === "starter")?.href ?? "/upgrade?plan=starter";
   // Owner 2026-10-30 ("3"): the button says what $5 opens in the visitor's own
   // state, using the same live count as the line above it.
-  const starterLabel = near
+  const starterLabel = list
+    ? `Unlock all ${list.count.toLocaleString("en-US")} ${list.name} ${list.label.toLowerCase()} bids for $${STARTER_FIRST_MONTH_PRICE} a month`
+    : near
     ? `See all ${near.open.toLocaleString("en-US")} ${STATE_NAMES[near.state] ?? near.state} bids for $${STARTER_FIRST_MONTH_PRICE} a month`
     : `Start Starter for $${STARTER_FIRST_MONTH_PRICE} a month`;
   const startStarter = (where: string) => (e: MouseEvent) => {
@@ -219,17 +274,7 @@ function PricingPage() {
       {/* Hero */}
       <section className="pricing-section py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
-          {/* Owner 2026-11-18: the supplier report is listed first; contractor plans follow. */}
-          <div className="mx-auto mb-12 max-w-3xl rounded-2xl border-2 border-amber-500 bg-amber-50 p-6 text-left sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-amber-700">For businesses that sell to contractors</p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">The weekly supplier report: $199 a month</p>
-            <p className="mt-2 text-sm text-slate-700">
-              The public construction jobs opening in your state, federal awards and who won them, and contracts about to end. The paid step is the Territory plan, month to month (billed as the Contrax Agency plan).
-            </p>
-            <a href="/suppliers" className="mt-4 inline-block rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400">
-              See this week's sample →
-            </a>
-          </div>
+          {list ? <PricingListBox list={list} onStart={startStarter("list_box")} href={starterHref} /> : null}
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">For contractors</p>
             <h1 className="mt-1 text-sm font-semibold uppercase tracking-widest text-amber-600">Pricing</h1>
@@ -374,6 +419,18 @@ function PricingPage() {
 
           {/* Owner 2026-10-27: the visitor's own numbers, next to the Starter price. */}
           <BidValueCalculator />
+
+          {/* Owner 2026-12-09 ("1,2"): the $19 contractor offer leads; the supplier report (first since 2026-11-18) follows it. */}
+          <div className="mx-auto mt-12 max-w-3xl rounded-2xl border-2 border-amber-500 bg-amber-50 p-6 text-left sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-700">For businesses that sell to contractors</p>
+            <p className="mt-2 text-2xl font-bold text-slate-900">The weekly supplier report: $199 a month</p>
+            <p className="mt-2 text-sm text-slate-700">
+              The public construction jobs opening in your state, federal awards and who won them, and contracts about to end. The paid step is the Territory plan, month to month (billed as the Contrax Agency plan).
+            </p>
+            <a href="/suppliers" className="mt-4 inline-block rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400">
+              See this week's sample →
+            </a>
+          </div>
 
           {/* Footer notes */}
           

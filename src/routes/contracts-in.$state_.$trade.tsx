@@ -1,4 +1,5 @@
 import { rememberListPage } from "~/lib/checkout-resume";
+import { rememberListContext } from "~/lib/pricing-context";
 import { useEffect } from "react";
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
 import { ReturnVisitLine } from "~/components/ReturnVisitLine";
@@ -64,6 +65,10 @@ function ContractsInStateTrade() {
     rememberListPage(window.location.pathname);
   }, []);
   const data = Route.useLoaderData();
+  // Owner 2026-12-09 ("1,2"): pricing shows this list's own name, count and a few titles.
+  useEffect(() => {
+    rememberListContext({ path: window.location.pathname, name: data.name, label: data.trade?.label, count: data.count, bids: data.bids });
+  }, [data]);
   const trade = data.trade ? SEO_TRADE_BY_SLUG[data.trade.slug] : undefined;
   const name = data.name ?? "your state";
   const label = data.trade?.label ?? "Government";

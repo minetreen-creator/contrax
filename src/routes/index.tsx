@@ -18,7 +18,7 @@ import { HomeStateMap } from "~/components/HomeStateMap";
 
 import { trackEvent } from "~/lib/track";
 import { BRAND_MESSAGE, BRAND_STEPS } from "~/lib/brand-message";
-import { BID_PREP_DELIVERY, BID_PREP_INCLUDES, BID_PREP_MIN_DAYS, BID_PREP_NO_PROMISE, BID_PREP_PRICE, BID_PREP_YOU_PROVIDE } from "~/lib/bid-prep";
+import { BID_PREP_DELIVERY, BID_PREP_FOUNDER_NOTE, BID_PREP_INCLUDES, BID_PREP_MIN_DAYS, BID_PREP_NO_PROMISE, BID_PREP_PRICE, BID_PREP_YOU_PROVIDE } from "~/lib/bid-prep";
 import { STARTER_PASS_ANCHOR, STARTER_PASS_NOTE } from "~/lib/starter-pass";
 import { SiteHeader } from "~/components/SiteHeader";
 import { AskChatGpt } from "~/components/AskChatGpt";
@@ -821,6 +821,9 @@ function HomeBidPrep() {
         </a>
         <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
           Offered on state, county, city and school bids with {BID_PREP_MIN_DAYS} or more days left. Open the bid and press "Prepare this bid for me".
+        </p>
+        <p className="mt-4 border-l-4 border-emerald-500 pl-3 text-sm text-slate-700 dark:text-slate-200">
+          <span className="font-bold">From Nathaniel, founder of Contrax:</span> {BID_PREP_FOUNDER_NOTE}
         </p>
       </div>
       {/* Owner 2026-11-27 ("on the main page"): the do-it-yourself option, the $19 Public Bid Paperwork Pack. */}

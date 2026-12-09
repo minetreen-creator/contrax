@@ -58,6 +58,85 @@ export function bidPrepOffered(dueDate: string | Date | null | undefined, now: D
   return due - now.getTime() >= BID_PREP_MIN_DAYS * 86_400_000;
 }
 
+// ── Federal Bid Prep (owner 2026-12-09: "we can still do federal", then "ship it with that exact spec") ──
+
+export type BidPrepTier = "standard" | "federal";
+export const BID_PREP_FEDERAL_PRICE = "$495";
+export const BID_PREP_FEDERAL_PRICE_CENTS = 49500;
+/** A full proposal with technical and past-performance volumes. Confirmed after the package is read, never charged up front. */
+export const BID_PREP_FEDERAL_FULL_PRICE = "$950";
+export const BID_PREP_FEDERAL_BALANCE = "$455";
+export const BID_PREP_FEDERAL_DELIVERY = "5 business days";
+/** Five business days for the work and two for the buyer to review, sign and upload. */
+export const BID_PREP_FEDERAL_MIN_BUSINESS_DAYS = 7;
+export const BID_PREP_FEDERAL_GUARANTEE = `On-time delivery guarantee: send us your company details within 24 hours of ordering. If we miss the ${BID_PREP_FEDERAL_DELIVERY} delivery, you get a full refund.`;
+export const BID_PREP_FEDERAL_INCLUDES = [
+  "Compliance checklist and deadline matrix: every required form, attachment, wage determination and submission instruction, in plain English",
+  "Standard federal forms filled in with your company details (SF-1449 or SF-33), and a checklist of the representations and certifications",
+  "Past performance and technical outlines, laid out to the solicitation's evaluation factors (Sections L and M) from your answers, ready for you to review and finish. These are structured outlines, not finished technical proposals",
+  "Submission-ready packet: the files organized and labeled for your signature and upload",
+];
+export const BID_PREP_FEDERAL_BEFORE = [
+  "An active SAM.gov registration and UEI are required. We cannot register your business for you, and a new registration can take weeks",
+  `Most simplified quotes and RFQs are ${BID_PREP_FEDERAL_PRICE}. A complex RFP that needs full technical and past-performance volumes is ${BID_PREP_FEDERAL_FULL_PRICE}. We review the package within 1 business day of your order. If yours is the ${BID_PREP_FEDERAL_FULL_PRICE} kind, you choose: pay the ${BID_PREP_FEDERAL_BALANCE} balance or get your ${BID_PREP_FEDERAL_PRICE} back in full`,
+];
+export const BID_PREP_FEDERAL_YOU_PROVIDE = [
+  "Your prices. We do not price the job or do engineering",
+  "The finished wording of your technical and past performance sections, built on our outlines",
+  "Any bond, insurance certificate or license the agency asks for. We tell you exactly which ones",
+  "Your signature, and uploading the bid",
+];
+
+/** The SAM.gov feeds, all named sam_*. */
+export function bidPrepFederalSource(source: unknown): boolean {
+  const s = String(source ?? "").toLowerCase();
+  return s.startsWith("sam") && !BOARD_ONLY_SOURCES.includes(s);
+}
+
+/** Federal holidays (observed) through 2027: days nobody is working the package. */
+const FEDERAL_HOLIDAYS = new Set([
+  "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-05-31", "2027-06-18", "2027-07-05",
+  "2027-09-06", "2027-10-11", "2027-11-11", "2027-11-25", "2027-12-24", "2027-12-31",
+]);
+const easternDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+
+/** Whole business days left before the due date: weekdays after today, up to and including the due day, less federal holidays. */
+export function businessDaysUntil(dueDate: string | Date | null | undefined, now: Date = new Date()): number {
+  if (!dueDate) return 0;
+  const due = new Date(dueDate);
+  if (!Number.isFinite(due.getTime()) || due.getTime() <= now.getTime()) return 0;
+  const last = easternDay(due);
+  let n = 0;
+  const day = new Date(`${easternDay(now)}T12:00:00Z`);
+  for (let i = 0; i < 400; i++) {
+    day.setUTCDate(day.getUTCDate() + 1);
+    const iso = day.toISOString().slice(0, 10);
+    if (iso > last) break;
+    const dow = day.getUTCDay();
+    if (dow !== 0 && dow !== 6 && !FEDERAL_HOLIDAYS.has(iso)) n++;
+  }
+  return n;
+}
+
+/** A federal bid is offered only with BID_PREP_FEDERAL_MIN_BUSINESS_DAYS or more business days left. */
+export function bidPrepFederalOffered(dueDate: string | Date | null | undefined, now: Date = new Date()): boolean {
+  return businessDaysUntil(dueDate, now) >= BID_PREP_FEDERAL_MIN_BUSINESS_DAYS;
+}
+
+/** Which Bid Prep a source can be sold: state and local, federal, or none. */
+export function bidPrepTier(source: unknown): BidPrepTier | null {
+  return bidPrepSource(source) ? "standard" : bidPrepFederalSource(source) ? "federal" : null;
+}
+export function bidPrepTierOffered(tier: BidPrepTier, dueDate: string | Date | null | undefined, now: Date = new Date()): boolean {
+  return tier === "federal" ? bidPrepFederalOffered(dueDate, now) : bidPrepOffered(dueDate, now);
+}
+export interface BidPrepTerms { tier: BidPrepTier; price: string; cents: number; delivery: string; guarantee: string; includes: readonly string[]; youProvide: readonly string[] }
+export function bidPrepTerms(tier: BidPrepTier | null | undefined): BidPrepTerms {
+  return tier === "federal"
+    ? { tier: "federal", price: BID_PREP_FEDERAL_PRICE, cents: BID_PREP_FEDERAL_PRICE_CENTS, delivery: BID_PREP_FEDERAL_DELIVERY, guarantee: BID_PREP_FEDERAL_GUARANTEE, includes: BID_PREP_FEDERAL_INCLUDES, youProvide: BID_PREP_FEDERAL_YOU_PROVIDE }
+    : { tier: "standard", price: BID_PREP_PRICE, cents: BID_PREP_PRICE_CENTS, delivery: BID_PREP_DELIVERY, guarantee: BID_PREP_GUARANTEE, includes: BID_PREP_INCLUDES, youProvide: BID_PREP_YOU_PROVIDE };
+}
+
 export interface BidPrepOrder {
   email: string;
   company: string;
@@ -66,6 +145,8 @@ export interface BidPrepOrder {
   agency: string;
   /** ISO date the bid is due. */
   due: string;
+  /** Absent on a state or local order. */
+  tier?: BidPrepTier;
 }
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
@@ -91,6 +172,7 @@ export function prepMetadata(o: BidPrepOrder): Record<string, string> {
     prep_bid_title: o.bidTitle.slice(0, 300),
     prep_agency: o.agency.slice(0, 200),
     prep_due: o.due,
+    ...(o.tier === "federal" ? { prep_tier: "federal" } : {}),
   };
 }
 
@@ -98,7 +180,7 @@ export function prepFromMetadata(m: Record<string, string> | null | undefined): 
   if (m?.product !== BID_PREP_PRODUCT) return null;
   const base = cleanPrepRequest({ email: m.prep_email, company: m.prep_company, bidId: Number(m.prep_bid_id) });
   if (!base) return null;
-  return { ...base, bidTitle: text(m.prep_bid_title, 300) || `Bid ${base.bidId}`, agency: text(m.prep_agency, 200), due: text(m.prep_due, 40) };
+  return { ...base, bidTitle: text(m.prep_bid_title, 300) || `Bid ${base.bidId}`, agency: text(m.prep_agency, 200), due: text(m.prep_due, 40), ...(m.prep_tier === "federal" ? { tier: "federal" as const } : {}) };
 }
 
 const longDay = (iso: string) => {
@@ -111,19 +193,24 @@ const bidUrl = (id: number) => `https://www.contrax.company/bid/${id}`;
 /** The Mission Control push. `paid` false means the form was sent but not yet paid. */
 export function prepAlert(o: BidPrepOrder, sessionId: string, paid: boolean): { title: string; body: string; tag: string; url: string } {
   const what = `${o.company}: ${o.bidTitle}`;
+  const t = bidPrepTerms(o.tier);
+  const name = t.tier === "federal" ? "federal bid prep" : "bid prep";
   return paid
-    ? { title: `💵 ${BID_PREP_PRICE} bid prep paid`, body: `${what}. Bid due ${longDay(o.due)}. Send to ${o.email}.`.slice(0, 220), tag: `prep-${sessionId}`.slice(0, 64), url: "/admin/live" }
+    ? { title: `💵 ${t.price} ${name} paid`, body: `${what}. Bid due ${longDay(o.due)}. Send to ${o.email}.`.slice(0, 220), tag: `prep-${sessionId}`.slice(0, 64), url: "/admin/live" }
     : { title: "🧾 Bid prep checkout started", body: `${what} (${o.email}). Not paid yet.`.slice(0, 220), tag: `prep-start-${sessionId}`.slice(0, 64), url: "/admin/live" };
 }
 
 /** What the owner gets the moment an order is paid: everything needed to start. */
 export function prepOwnerNotice(o: BidPrepOrder, sessionId: string): { subject: string; text: string } {
+  const t = bidPrepTerms(o.tier);
+  const fed = t.tier === "federal";
   return {
-    subject: `PAID ${BID_PREP_PRICE} bid prep: ${o.company}, due ${longDay(o.due)}`,
+    subject: `PAID ${t.price} ${fed ? "federal " : ""}bid prep: ${o.company}, due ${longDay(o.due)}`,
     text: [
-      `${o.company} (${o.email}) paid ${BID_PREP_PRICE} for a bid package.`,
+      `${o.company} (${o.email}) paid ${t.price} for a ${fed ? "federal " : ""}bid package.`,
       `Bid: ${o.bidTitle}${o.agency ? `\nAgency: ${o.agency}` : ""}\nDue: ${longDay(o.due)}\nPage: ${bidUrl(o.bidId)}`,
-      `Promised: ${BID_PREP_GUARANTEE}`,
+      `Promised: ${t.guarantee}`,
+      ...(fed ? [`Within 1 business day: read the package and tell the buyer whether it is the ${BID_PREP_FEDERAL_PRICE} kind or a full proposal at ${BID_PREP_FEDERAL_FULL_PRICE} (they pay the ${BID_PREP_FEDERAL_BALANCE} balance or get ${BID_PREP_FEDERAL_PRICE} back).`] : []),
       "The buyer is shown a short form right after paying and is emailed the same questions. Their answers arrive as a second email, or as a reply.",
       PREP_QUESTIONS.map((q, i) => `${i + 1}. ${q}`).join("\n"),
       `Stripe session: ${sessionId}`,
@@ -195,7 +282,7 @@ export function intakeNotice(o: BidPrepOrder, a: BidPrepIntake, sessionId: strin
     text: [
       `${o.company} (${o.email}) sent their company details for:\n${o.bidTitle}\nDue: ${longDay(o.due)}\nPage: ${bidUrl(o.bidId)}`,
       INTAKE_FIELDS.map((f) => `${f.label}:\n${a[f.name] || "(left blank)"}`).join("\n\n"),
-      `The ${BID_PREP_DELIVERY} to deliver start now.`,
+      `The ${bidPrepTerms(o.tier).delivery} to deliver start now.`,
       `Stripe session: ${sessionId}`,
     ].join("\n\n"),
   };
@@ -207,16 +294,17 @@ export function prepBuyerConfirmation(o: BidPrepOrder, sessionId?: string): { su
     subject: `We are preparing your bid: ${o.bidTitle}`.slice(0, 200),
     text: [
       `Thank you. We have your order to prepare a bid package for:\n${o.bidTitle}${o.agency ? `\n${o.agency}` : ""}\nDue ${longDay(o.due)}\n${bidUrl(o.bidId)}`,
-      BID_PREP_GUARANTEE,
+      bidPrepTerms(o.tier).guarantee,
+      ...(o.tier === "federal" ? [BID_PREP_FEDERAL_BEFORE.join(".\n\n") + "."] : []),
       sessionId
         ? `To fill in the forms we need a few things only you know. If you have not sent them yet, the short form is here:\n${intakeUrl(sessionId)}\n\nOr reply to this email with:`
         : "To fill in the forms we need a few things only you know. Please reply to this email with:",
       PREP_QUESTIONS.map((q, i) => `${i + 1}. ${q}`).join("\n"),
       "Do not send tax ID, bank or card numbers by email. We leave those fields for you to fill in.",
       "What we do:",
-      BID_PREP_INCLUDES.map((l) => `- ${l}`).join("\n"),
+      bidPrepTerms(o.tier).includes.map((l) => `- ${l}`).join("\n"),
       "What you provide:",
-      BID_PREP_YOU_PROVIDE.map((l) => `- ${l}`).join("\n"),
+      bidPrepTerms(o.tier).youProvide.map((l) => `- ${l}`).join("\n"),
       BID_PREP_NO_PROMISE,
       "Nathaniel Minetree\nContrax",
     ].join("\n\n"),

@@ -60,7 +60,7 @@ describe("bid prep", () => {
     expect(prepAlert(ORDER, "cs_1", true).title).toContain("$199");
   });
   test("the bid page shows the offer, the webhook handles it and checkout reads the bid itself", () => {
-    expect(readFileSync("src/routes/bid.$bidId.tsx", "utf8")).toContain("<BidPrepOffer bidId={bid.id} dueDate={bid.prep_ok ? bid.due_date : null} />");
+    expect(readFileSync("src/routes/bid.$bidId.tsx", "utf8")).toContain("<BidPrepOffer bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />");
     expect(readFileSync("src/lib/stripe.ts", "utf8")).toContain("handleBidPrepEvent(event)");
     expect(readFileSync("src/routes/radar.tsx", "utf8")).toContain('href="/prep?source=radar"');
     expect(readFileSync("src/lib/email.ts", "utf8")).toContain("https://www.contrax.company/prep?source=bid_email");
@@ -73,8 +73,8 @@ describe("bid prep", () => {
     expect(BID_PREP_YOU_PROVIDE[0]).toContain("We do not price the job");
     const route = readFileSync("src/routes/api/bid-prep/checkout.ts", "utf8");
     expect(route).toContain("FROM bids WHERE id = ${req.bidId}");
-    expect(route).toContain("bidPrepOffered(bid.due_date)");
-    expect(route).toContain("bidPrepSource(bid.source)");
+    expect(route).toContain("bidPrepTierOffered(tier, bid.due_date)");
+    expect(route).toContain("bidPrepTier(bid.source)");
     expect(bidPrepSource("sam_naics_561720")).toBe(false);
     expect(bidPrepSource("sam_gov")).toBe(false);
     expect(bidPrepSource("sba_subnet")).toBe(false);
@@ -82,12 +82,12 @@ describe("bid prep", () => {
     expect(bidPrepSource("fl_vendorlink")).toBe(true);
     expect(bidPrepSource(null)).toBe(false);
     const server = readFileSync("src/lib/bid-prep.server.ts", "utf8");
-    expect(server).toContain("session.amount_total === BID_PREP_PRICE_CENTS");
+    expect(server).toContain("session.amount_total === bidPrepTerms(session.metadata?.prep_tier === \"federal\" ? \"federal\" : \"standard\").cents");
     expect(server).toContain("if (!isPaidBidPrepSession(session)) return \"not_paid\";");
     expect(server).toContain("session={CHECKOUT_SESSION_ID}");
-    expect(server).toContain("product: BID_PREP_STRIPE_PRODUCT,");
-    expect(server).toContain("await ensureBidPrepProduct(stripe);");
-    expect(server).toContain("unit_amount: BID_PREP_PRICE_CENTS,");
+    expect(server).toContain("id: BID_PREP_STRIPE_PRODUCT,");
+    expect(server).toContain("await ensureBidPrepProduct(stripe, terms.tier);");
+    expect(server).toContain("unit_amount: terms.cents,");
   });
 });
 
@@ -96,4 +96,68 @@ test("the founder's note is on the home page", () => {
   expect(BID_PREP_FOUNDER_NOTE).toContain("at least a month");
   expect(BID_PREP_FOUNDER_NOTE).toContain("missing signature");
   expect(require("node:fs").readFileSync("src/routes/index.tsx", "utf8")).toContain("{BID_PREP_FOUNDER_NOTE}");
+});
+
+describe("federal Bid Prep (owner 2026-12-09)", () => {
+  const B = require("./bid-prep");
+  test("$495, five business days, its own terms; state and local stay $199", () => {
+    const f = B.bidPrepTerms("federal");
+    expect(f.price).toBe("$495");
+    expect(f.cents).toBe(49500);
+    expect(f.delivery).toBe("5 business days");
+    expect(f.includes).toHaveLength(4);
+    expect(f.includes.join(" ")).toContain("not finished technical proposals");
+    expect(B.BID_PREP_FEDERAL_BEFORE[0]).toContain("active SAM.gov registration");
+    expect(B.BID_PREP_FEDERAL_BEFORE[1]).toContain("$950");
+    expect(B.BID_PREP_FEDERAL_BEFORE[1]).toContain("$455");
+    expect(f.guarantee).toContain("within 24 hours");
+    expect(f.guarantee).not.toMatch(/disqualif|complian/i);
+    expect(B.bidPrepTerms("standard").cents).toBe(19900);
+    expect(B.bidPrepTerms(undefined).price).toBe("$199");
+  });
+  test("a SAM.gov bid is federal, a state bid is standard, the board and bidder lists are neither", () => {
+    expect(B.bidPrepTier("sam_naics_561720")).toBe("federal");
+    expect(B.bidPrepTier("sam_gov")).toBe("federal");
+    expect(B.bidPrepTier("fl_vendorlink")).toBe("standard");
+    expect(B.bidPrepTier("sba_subnet")).toBe(null);
+    expect(B.bidPrepTier("wi_dot_bidders")).toBe(null);
+    expect(B.bidPrepTier(null)).toBe(null);
+  });
+  test("the cutoff counts business days, skipping weekends and federal holidays", () => {
+    const wed = new Date("2026-12-09T18:00:00Z"); // Wednesday
+    expect(B.businessDaysUntil("2026-12-16T22:00:00Z", wed)).toBe(5);
+    expect(B.bidPrepFederalOffered("2026-12-16T22:00:00Z", wed)).toBe(false);
+    expect(B.businessDaysUntil("2026-12-18T22:00:00Z", wed)).toBe(7);
+    expect(B.bidPrepFederalOffered("2026-12-18T22:00:00Z", wed)).toBe(true);
+    // An order on a Thursday: seven calendar days is only five business days.
+    expect(B.bidPrepFederalOffered("2026-12-17T22:00:00Z", new Date("2026-12-10T18:00:00Z"))).toBe(false);
+    // Christmas Day is not a working day.
+    expect(B.businessDaysUntil("2026-12-28T22:00:00Z", new Date("2026-12-21T18:00:00Z"))).toBe(4);
+    expect(B.businessDaysUntil("2026-12-01T22:00:00Z", wed)).toBe(0);
+    expect(B.businessDaysUntil(null, wed)).toBe(0);
+  });
+  test("the tier rides in the order's metadata and changes the notices", () => {
+    const fed = { ...ORDER, tier: "federal" as const };
+    expect(prepMetadata(fed).prep_tier).toBe("federal");
+    expect(prepMetadata(ORDER).prep_tier).toBeUndefined();
+    expect(prepFromMetadata(prepMetadata(fed))?.tier).toBe("federal");
+    expect(prepFromMetadata(prepMetadata(ORDER))?.tier).toBeUndefined();
+    expect(prepOwnerNotice(fed, "cs_1").subject).toContain("PAID $495 federal bid prep");
+    expect(prepOwnerNotice(fed, "cs_1").text).toContain("$950");
+    expect(prepOwnerNotice(ORDER, "cs_1").subject).toContain("PAID $199 bid prep");
+    expect(prepAlert(fed, "cs_1", true).title).toContain("$495");
+    expect(prepBuyerConfirmation(fed, "cs_1").text).toContain("SAM.gov");
+    expect(prepBuyerConfirmation(ORDER, "cs_1").text).not.toContain("SAM.gov registration and UEI are required");
+  });
+  test("Stripe gets its own federal product and the bid page passes the federal flag", () => {
+    const server = readFileSync("src/lib/bid-prep.server.ts", "utf8");
+    expect(server).toContain('BID_PREP_FEDERAL_STRIPE_PRODUCT = "contrax_bid_prep_federal"');
+    expect(server).toContain('name: "Contrax Federal Bid Prep"');
+    expect(server).toContain("&tier=federal");
+    const page = readFileSync("src/routes/bid.$bidId.tsx", "utf8");
+    expect(page).toContain("prep_federal: bidPrepFederalSource(r.source),");
+    expect(page).toContain("<BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />");
+    // The first-bid steps still key off the state-and-local flag, so federal pages keep their federal guide.
+    expect(page).toContain("federal={!bid.prep_ok}");
+  });
 });

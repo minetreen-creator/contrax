@@ -1,7 +1,7 @@
 import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "./stripe";
-import { intakeNotice, type BidPrepIntake, BID_PREP_DELIVERY, BID_PREP_PRICE_CENTS, BID_PREP_PRODUCT, prepAlert, prepBuyerConfirmation, prepFromMetadata, prepMetadata, prepOwnerNotice, type BidPrepOrder } from "./bid-prep";
+import { intakeNotice, type BidPrepIntake, BID_PREP_DELIVERY, BID_PREP_FEDERAL_DELIVERY, BID_PREP_PRODUCT, bidPrepTerms, type BidPrepTier, prepAlert, prepBuyerConfirmation, prepFromMetadata, prepMetadata, prepOwnerNotice, type BidPrepOrder } from "./bid-prep";
 
 const SITE = "https://www.contrax.company";
 
@@ -13,48 +13,62 @@ export const BID_PREP_STRIPE_PRODUCT = "contrax_bid_prep";
  * Created on first use and reused after, so it shows under Products in the dashboard and every sale
  * is counted against it. The amount is still set here, never read from Stripe.
  */
-export async function ensureBidPrepProduct(stripe: Stripe = getStripe()): Promise<void> {
+/** Federal Bid Prep is its own catalog product (owner 2026-12-09, "make sure it set up on stripe"), so its sales are counted apart. */
+export const BID_PREP_FEDERAL_STRIPE_PRODUCT = "contrax_bid_prep_federal";
+
+const CATALOG: Record<BidPrepTier, { id: string; name: string; description: string }> = {
+  standard: {
+    id: BID_PREP_STRIPE_PRODUCT,
+    name: "Contrax Bid Prep",
+    description: `We prepare your bid package for one state or local bid: the checklist, the forms filled in, a cover letter and qualifications, the price sheet laid out, and the packet assembled. Delivered by email within ${BID_PREP_DELIVERY} of your company details. One-time payment.`,
+  },
+  federal: {
+    id: BID_PREP_FEDERAL_STRIPE_PRODUCT,
+    name: "Contrax Federal Bid Prep",
+    description: `We prepare your bid package for one federal solicitation: the compliance checklist and deadline matrix, the standard federal forms filled in, past performance and technical outlines, and the packet assembled. Delivered by email within ${BID_PREP_FEDERAL_DELIVERY} of your company details. One-time payment.`,
+  },
+};
+
+export async function ensureBidPrepProduct(stripe: Stripe = getStripe(), tier: BidPrepTier = "standard"): Promise<string> {
+  const item = CATALOG[tier];
   try {
-    const found = await stripe.products.retrieve(BID_PREP_STRIPE_PRODUCT);
-    if (!found.active) await stripe.products.update(BID_PREP_STRIPE_PRODUCT, { active: true });
-    return;
+    const found = await stripe.products.retrieve(item.id);
+    if (!found.active) await stripe.products.update(item.id, { active: true });
+    return item.id;
   } catch (e) {
     if ((e as { code?: string }).code !== "resource_missing") throw e;
   }
   try {
     await stripe.products.create(
-      {
-        id: BID_PREP_STRIPE_PRODUCT,
-        name: "Contrax Bid Prep",
-        description: `We prepare your bid package for one state or local bid: the checklist, the forms filled in, a cover letter and qualifications, the price sheet laid out, and the packet assembled. Delivered by email within ${BID_PREP_DELIVERY} of your company details. One-time payment.`,
-        metadata: { product: BID_PREP_PRODUCT },
-      },
-      { idempotencyKey: BID_PREP_STRIPE_PRODUCT },
+      { id: item.id, name: item.name, description: item.description, metadata: { product: BID_PREP_PRODUCT, tier } },
+      { idempotencyKey: item.id },
     );
   } catch (error) {
     if ((error as { code?: string }).code !== "resource_already_exists") throw error;
   }
+  return item.id;
 }
 
 /** A Stripe Checkout page for one bid package. The amount is set here, on the catalog product. */
 export async function createBidPrepCheckout(order: BidPrepOrder, stripe: Stripe = getStripe()): Promise<{ url: string; sessionId: string }> {
   const metadata = prepMetadata(order);
-  await ensureBidPrepProduct(stripe);
+  const terms = bidPrepTerms(order.tier);
+  const product = await ensureBidPrepProduct(stripe, terms.tier);
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     customer_email: order.email,
     metadata,
     // The bid is named on the payment, so each sale reads on its own in Stripe's Payments list.
-    payment_intent_data: { metadata, description: `Bid Prep: ${order.bidTitle}`.slice(0, 500) },
+    payment_intent_data: { metadata, description: `${terms.tier === "federal" ? "Federal Bid Prep" : "Bid Prep"}: ${order.bidTitle}`.slice(0, 500) },
     line_items: [{
       quantity: 1,
       price_data: {
         currency: "usd",
-        unit_amount: BID_PREP_PRICE_CENTS,
-        product: BID_PREP_STRIPE_PRODUCT,
+        unit_amount: terms.cents,
+        product,
       },
     }],
-    success_url: `${SITE}/order-received?kind=bidprep&session={CHECKOUT_SESSION_ID}`,
+    success_url: `${SITE}/order-received?kind=bidprep${terms.tier === "federal" ? "&tier=federal" : ""}&session={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE}/bid/${order.bidId}?prep=cancelled#bid-prep`,
   });
   if (!session.url) throw new Error("Checkout unavailable");
@@ -63,7 +77,8 @@ export async function createBidPrepCheckout(order: BidPrepOrder, stripe: Stripe 
 
 export function isPaidBidPrepSession(session: Stripe.Checkout.Session): boolean {
   return session.metadata?.product === BID_PREP_PRODUCT && session.mode === "payment" && session.payment_status === "paid"
-    && session.amount_total === BID_PREP_PRICE_CENTS && session.currency === "usd";
+    // The tier in the metadata was set by our own checkout, and the amount must match that tier's price.
+    && session.amount_total === bidPrepTerms(session.metadata?.prep_tier === "federal" ? "federal" : "standard").cents && session.currency === "usd";
 }
 
 /**

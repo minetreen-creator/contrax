@@ -5,7 +5,7 @@ import { STATE_NAMES } from "~/lib/contract-map";
 import { SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import { trackEvent } from "~/lib/track";
 import { faqJsonLd, subsBoardFaq, subsBoardSeo, subsStateLinks } from "~/lib/subs-board-seo";
-import { SUBS_PRIME_FINDER_BUTTON, SUBS_PRIME_FINDER_LINE, SUBS_CONCIERGE_HREF, SUBS_CONCIERGE_LEAD, SUBS_CONCIERGE_REST, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
+import { isPlanHoldersList, SUBS_PRIME_FINDER_BUTTON, SUBS_PRIME_FINDER_LINE, SUBS_CONCIERGE_HREF, SUBS_CONCIERGE_LEAD, SUBS_CONCIERGE_REST, SUBS_POST_BUTTON, SUBS_POST_LINE, SUB_WORK_FREE_NOTE, SUB_WORK_HEADING, SUB_WORK_INTRO, subWorkDueText, subWorkTradePatterns } from "~/lib/subs-board";
 
 /**
  * /subs-wanted — the Subs Wanted board (owner 2026-11-10: "build the subs wanted board"). Open Trade
@@ -193,7 +193,11 @@ function BoardPage() {
                     onClick={() => trackEvent("subs_wanted_open", `sub-work-${j.id}`)}
                     className="mt-3 inline-block rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
                   >
-                    {j.primeCount ? `See the ${j.primeCount} ${j.primeCount === 1 ? "prime" : "primes"} and how to reach them →` : "See the official listing and who to contact →"}
+                    {j.primeCount
+                      ? isPlanHoldersList(j.company)
+                        ? `See the ${j.primeCount} ${j.primeCount === 1 ? "company" : "companies"} that took the plans →`
+                        : `See the ${j.primeCount} ${j.primeCount === 1 ? "prime" : "primes"} and how to reach them →`
+                      : "See the official listing and who to contact →"}
                   </a>
                 </li>
               ))}

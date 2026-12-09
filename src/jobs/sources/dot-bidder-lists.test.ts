@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { bidderRow, lettingCloseIso, lettingDay, parseKentucky, parseSouthCarolina, parseWisconsin, PRIMES_LABEL, secondTuesday } from "./dot-bidder-lists";
 
 const WI1 = "Eligible Bidders List Page\nLetting: January 12, 2027\n1\nWisconsin Department of Transportation 12/07/2026 14:30:46\nProposal Number: 001\nSTATE ID FEDERAL ID PROJECT DESCRIPTION HIGHWAY COUNTY\n1007-09-82 N/A Janesville - Portage,\nBr Over Femrite Dr B-13-463\nIH 039 Dane\nVendor Name / Address\nPhone Number Fax NumberVendor\nNumber Email Address\n(608)255-9223R.G. HUSTON COMPANY, INC.\nPo Box 399\nCottage Grove, WI 53527\n(608)839-5936HU30\nestimating@rghuston.com\n(715)257-7901JANKE GENERAL CONTRACTORS, INC.\n1224 Mount View Lane\nAthens, WI 54411\n(715)257-1082JA44\nbids@jankegeneral.com";
@@ -71,4 +71,88 @@ test("Wisconsin's posted-later note is not a list, and a real page is", async ()
   const { wisconsinNotPostedYet } = await import("./dot-bidder-lists");
   expect(wisconsinNotPostedYet(["Eligible Bidders\nA pdf is created with the most current approved eligible bidders for the\nletting. The file is updated and posted each Friday after advertisement, as\nwell as; Monday, Wednesday and Monday before the letting."])).toBe(true);
   expect(wisconsinNotPostedYet([WI1])).toBe(false);
+});
+
+describe("Loudoun County plan holders (owner 2026-12-09)", () => {
+  const L = require("./dot-bidder-lists");
+  const NOW = Date.parse("2026-12-09T20:00:00Z");
+  // The county's own markup shape, with invented documents: links are written without quotes.
+  const PAGE = `<html><head><title>Bid Postings &bull; Sample Road Widening: North Street to South Street, IFB XX00001</title></head><body>
+    <span class="BidListHeader">Closing Date/Time:</span></td></tr><tr><td><span class="BidDetail">12/21/2026 4:00 PM</span>
+    <span class="BidListHeader">Related Documents:</span><div class="relatedDocuments"><a target=_blank href=/DocumentCenter/View/900001>IFB XX00001 (PDF)</a><br>
+    <a target=_blank href=/DocumentCenter/View/900002>Plan Holders List (PDF)</a><br><a target=_blank href=/DocumentCenter/View/900003>Addendum 1 (PDF)</a></div></body></html>`;
+  // Invented companies in the list's layout: "Company Name  Contact  Phone  E-mail", one per line.
+  const LIST = [[
+    "IFB XX00001– Plan Holders List",
+    "Last updated:12:00 p.m. 12/04/2026 ● Page 1 of 1",
+    "IFB XX00001",
+    "Sample Road Widening: North Street to South Street",
+    "Plan Holders List",
+    "Company Name Contact Phone E-mail",
+    "Example Paving Contractors, Inc. Pat Sample 703-555-0101 estimating@example-paving.test",
+    "A&B Concrete Corporation Jordan Example 571-555-0102 bids@ab-concrete.test",
+    "Northside Utilities, LLC Lee A. Placeholder (540) 555-0103 lee@northside-utilities.test",
+    "Plainname Sam Person 703-555-0104 sam@plainname.test",
+  ].join("\n")];
+
+  test("the board's bid ids are read once each", () => {
+    expect(L.loudounBidIds('<a href="bids.aspx?bidID=1113">a</a> <a href="/bids.aspx?bidID=1119">b</a> <a href="bids.aspx?bidID=1113">again</a>')).toEqual(["1113", "1119"]);
+  });
+
+  test("a bid page gives its title, closing day and the unquoted plan holders link", () => {
+    const p = L.parseLoudounBidPage(PAGE);
+    expect(p.title).toBe("Sample Road Widening: North Street to South Street");
+    expect(p.day).toBe("2026-12-21");
+    expect(p.planHref).toBe("/DocumentCenter/View/900002");
+    expect(L.parseLoudounBidPage(PAGE.replace("Plan Holders List (PDF)", "Pricing Page (PDF)")).planHref).toBe(null);
+  });
+
+  test("each line becomes one company with its phone and email, and the contact's name is left off", () => {
+    const list = L.parseLoudounPlanHolders(LIST);
+    expect(list.updated).toBe("2026-12-04");
+    expect(list.emails).toBe(4);
+    expect(list.holders.map((h: { name: string }) => h.name)).toEqual([
+      "Example Paving Contractors, Inc.",
+      "A&B Concrete Corporation",
+      "Northside Utilities, LLC",
+      // No word a company name ends in: kept whole, as the county wrote it.
+      "Plainname Sam Person",
+    ]);
+    expect(list.holders[2]).toEqual({ name: "Northside Utilities, LLC", phone: "(540) 555-0103", email: "lee@northside-utilities.test" });
+  });
+
+  test("the listing says plan holders are not all primes, names them, and closes on the bid's closing day", () => {
+    const row = L.loudounPlanRow("1113", L.parseLoudounBidPage(PAGE), L.parseLoudounPlanHolders(LIST), NOW);
+    expect(row.external_id).toBe("va_loudoun_plan_holders-1113");
+    expect(row.title).toBe("Subcontract: Sample Road Widening: North Street to South Street");
+    expect(row.agency).toBe("4 plan holders");
+    expect(row.location).toBe("Loudoun County, VA");
+    expect(row.source_url).toBe("https://www.loudoun.gov/bids.aspx?bidID=1113");
+    expect(row.description).toContain("4 companies have taken the plans");
+    expect(row.description).toContain("also suppliers and subcontractors");
+    expect(row.description).toContain("as of December 4, 2026");
+    expect(row.description).toContain("Primes bidding: Example Paving Contractors, Inc. | 703-555-0101 | estimating@example-paving.test;");
+    expect(row.notice_type).toBe("Subcontract");
+    expect(Date.parse(row.due_date)).toBeGreaterThan(NOW);
+  });
+
+  test("a list that did not read back whole gives the count only, and a closed or empty bid gives nothing", () => {
+    const partial = { updated: null, holders: [{ name: "Example Paving Contractors, Inc.", phone: "703-555-0101", email: "a@b.test" }], emails: 6 };
+    const row = L.loudounPlanRow("1", L.parseLoudounBidPage(PAGE), partial, NOW);
+    expect(row.agency).toBe("6 plan holders");
+    expect(row.description).not.toContain("Primes bidding:");
+    expect(row.description).toContain("The county's list, linked from the bid page");
+    expect(L.loudounPlanRow("1", L.parseLoudounBidPage(PAGE), L.parseLoudounPlanHolders(LIST), Date.parse("2026-12-22T00:00:00Z"))).toBe(null);
+    expect(L.loudounPlanRow("1", L.parseLoudounBidPage(PAGE), { updated: null, holders: [], emails: 0 }, NOW)).toBe(null);
+  });
+
+  test("it is a board-only Virginia source, and the pages call a plan holders list what it is", () => {
+    const { BOARD_ONLY_SOURCES } = require("../../lib/board-only-sources");
+    const { isPlanHoldersList } = require("../../lib/subs-board");
+    expect(BOARD_ONLY_SOURCES).toContain("va_loudoun_plan_holders");
+    expect(isPlanHoldersList("13 plan holders")).toBe(true);
+    expect(isPlanHoldersList("1 plan holder")).toBe(true);
+    expect(isPlanHoldersList("12 primes bidding")).toBe(false);
+    expect(isPlanHoldersList(null)).toBe(false);
+  });
 });

@@ -113,7 +113,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + VendorLink: the shared Florida board and three agency-run copies, 2026-11-16 (1380 → 1384).
     // + agency_direct: solicitations a government posts with Contrax itself, 2026-12-02 (1429 → 1430).
     // + oh_cleveland: City of Cleveland invitations to bid, 2026-12-03 (1430 → 1431).
-    expect(Object.keys(SOURCE_CLASSES).length).toBe(1489);
+    // + va_loudoun_plan_holders: Loudoun County plan holders lists, 2026-12-09 (1489 → 1490).
+    expect(Object.keys(SOURCE_CLASSES).length).toBe(1490);
   });
 
   test("every registry label is classified (no collector is unclassified)", () => {
@@ -219,7 +220,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + Long Beach Transit, NCTD, Port of Long Beach, Burbank airport (PlanetBids), 2026-11-15 (1292 → 1296).
     // + VendorLink: the shared Florida board and three agency-run copies, 2026-11-16 (1296 → 1300).
     // + City of Cleveland invitations to bid, 2026-12-03 (1343 → 1344).
-    expect(TAIL_SOURCES.length).toBe(1402);
+    // + Loudoun County plan holders lists, 2026-12-09 (1402 → 1403).
+    expect(TAIL_SOURCES.length).toBe(1403);
   });
 
   test("every city registry entry the product fetches is LOCAL with a city name", () => {

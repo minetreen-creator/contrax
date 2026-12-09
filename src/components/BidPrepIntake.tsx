@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { BID_PREP_DELIVERY, INTAKE_FIELDS } from "~/lib/bid-prep";
+import { bidPrepTerms, INTAKE_FIELDS } from "~/lib/bid-prep";
 import { trackEvent } from "~/lib/track";
 
 const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
@@ -8,7 +8,8 @@ const field = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2
  * The company details for a paid Bid Prep order, asked for the moment the buyer returns from
  * Stripe (owner 2026-11-17), so the work can start without an email back-and-forth.
  */
-export function BidPrepIntake({ session }: { session: string }) {
+export function BidPrepIntake({ session, federal = false }: { session: string; federal?: boolean }) {
+  const BID_PREP_DELIVERY = bidPrepTerms(federal ? "federal" : "standard").delivery;
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");

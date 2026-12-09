@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { MANAGED_FIRST_REPORT } from "~/lib/contrax-managed";
 import { REPORT_CREDIT_NOTE, REPORT_DELIVERY } from "~/lib/pipeline-report";
-import { BID_PREP_GUARANTEE } from "~/lib/bid-prep";
+import { BID_PREP_FEDERAL_GUARANTEE, BID_PREP_GUARANTEE } from "~/lib/bid-prep";
 import { BidPrepIntake } from "~/components/BidPrepIntake";
 import { trackEvent } from "~/lib/track";
 
@@ -17,8 +17,9 @@ import { trackEvent } from "~/lib/track";
 type Kind = "report" | "managed" | "bidprep";
 
 export const Route = createFileRoute("/order-received")({
-  validateSearch: (s: Record<string, unknown>): { kind: Kind; session?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { kind: Kind; session?: string; tier?: "federal" } => ({
     kind: s.kind === "managed" ? "managed" : s.kind === "bidprep" ? "bidprep" : "report",
+    ...(s.tier === "federal" ? { tier: "federal" as const } : {}),
     ...(typeof s.session === "string" && /^cs_[A-Za-z0-9_]{10,200}$/.test(s.session) ? { session: s.session } : {}),
   }),
   head: () => ({
@@ -58,8 +59,9 @@ const STEPS: Record<Kind, { title: string; lead: string; steps: string[] }> = {
 };
 
 function OrderReceived() {
-  const { kind, session } = Route.useSearch();
-  const c = STEPS[kind];
+  const { kind, session, tier } = Route.useSearch();
+  const federal = kind === "bidprep" && tier === "federal";
+  const c = federal ? { ...STEPS.bidprep, lead: BID_PREP_FEDERAL_GUARANTEE } : STEPS[kind];
   return (
     <>
       <SiteHeader />
@@ -75,7 +77,7 @@ function OrderReceived() {
             </li>
           ))}
         </ol>
-        {kind === "bidprep" && session ? <BidPrepIntake session={session} /> : null}
+        {kind === "bidprep" && session ? <BidPrepIntake session={session} federal={federal} /> : null}
         {kind === "report" ? (
           <div className="mt-8 rounded-2xl border-2 border-amber-400 bg-amber-50 p-5">
             <h2 className="text-lg font-bold text-slate-900">Want it every month?</h2>

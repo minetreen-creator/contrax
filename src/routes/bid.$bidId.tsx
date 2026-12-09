@@ -5,7 +5,7 @@ import { dueDayText } from "~/lib/deadline-label";
 import { UnlockBidSheet } from "~/components/UnlockBidSheet";
 import { noteNoticeOpen } from "~/lib/notice-open";
 import { BidPrepOffer, BidPrepTopLine } from "~/components/BidPrepOffer";
-import { bidPrepSource } from "~/lib/bid-prep";
+import { bidPrepFederalSource, bidPrepSource } from "~/lib/bid-prep";
 import { openBidsHrefForState } from "~/lib/open-bids-list";
 import { rememberCheckoutBid } from "~/lib/checkout-resume";
 import { createServerFn } from "@tanstack/react-start";
@@ -82,6 +82,8 @@ interface BidDetail {
   due_date: string | null;
   /** Bid Prep is offered on state and local bids only (src/lib/bid-prep.ts). */
   prep_ok?: boolean;
+  /** A SAM.gov bid: sold as federal Bid Prep (owner 2026-12-09). */
+  prep_federal?: boolean;
   estimated_value: string | null;
   source_url: string | null;
   /** Set while the bid is in its paid head start and this viewer is not paid (src/lib/head-start.ts). */
@@ -298,6 +300,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         set_aside: r.set_aside ? String(r.set_aside) : null,
         due_date: r.due_date ? new Date(r.due_date).toISOString() : null,
         prep_ok: bidPrepSource(r.source),
+        prep_federal: bidPrepFederalSource(r.source),
         estimated_value: r.estimated_value ? String(r.estimated_value) : null,
         source_url: null,
         has_link: !!r.source_url,
@@ -388,6 +391,7 @@ const getBid = createServerFn({ method: "GET" })
         set_aside: r.set_aside ? String(r.set_aside) : null,
         due_date: r.due_date ? String(r.due_date) : null,
         prep_ok: bidPrepSource(r.source),
+        prep_federal: bidPrepFederalSource(r.source),
         estimated_value: r.estimated_value ? String(r.estimated_value) : null,
         // Members only (paid plans and active trials); see getPublicBid.
         source_url: open ? source_url : null,
@@ -711,7 +715,7 @@ function BidDetailPage() {
                   </div>
                 )}
                 {/* Owner 2026-12-01: the done-for-you offer in the first screen, for members and visitors alike. */}
-                <BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok ? bid.due_date : null} />
+                <BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />
               </div>
               {primes.length > 0 && (
                 <section aria-label="Primes bidding this project" className="border-b border-slate-800 px-5 py-4">
@@ -855,7 +859,7 @@ function BidDetailPage() {
             <RedFlagScanner noticeText={bid.description} bidId={bid.id} />
 
             {/* Bid Prep (owner 2026-11-17): the $199 done-for-you bid package, on bids with a week or more left. */}
-            <BidPrepOffer bidId={bid.id} dueDate={bid.prep_ok ? bid.due_date : null} />
+            <BidPrepOffer bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />
 
             {/* Owner 2026-11-27 ("1,3"): the $19 paperwork pack, offered where someone is reading a bid. */}
             <a

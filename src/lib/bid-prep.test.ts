@@ -161,3 +161,13 @@ describe("federal Bid Prep (owner 2026-12-09)", () => {
     expect(page).toContain("federal={!bid.prep_ok}");
   });
 });
+
+test("the front page shows Bid Prep with both prices and the founder's note (owner 2026-12-09)", () => {
+  const home = readFileSync("src/routes/index.tsx", "utf8");
+  expect(home).toContain("<HomeBidPrepTeaser />");
+  expect(home).toContain('href="/prep?source=home"');
+  const teaser = home.slice(home.indexOf("function HomeBidPrepTeaser()"), home.indexOf("function HomeBidPrep()"));
+  expect(teaser).toContain("{BID_PREP_PRICE}");
+  expect(teaser).toContain("{BID_PREP_FEDERAL_PRICE}");
+  expect(teaser).toContain("{BID_PREP_FOUNDER_NOTE}");
+});

@@ -284,6 +284,7 @@ function Home() {
         <HomeContractorCard />
         <HomeSubsWanted jobs={subsBoard.jobs} total={subsBoard.total} />
       <section aria-label="More for contractors" className="border-b border-white/10 bg-[#07162e] px-4 pb-8 text-center text-sm text-slate-300 sm:px-8">
+        <HomeBidPrepTeaser />
         <a href="/contractors" className="font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300">
           Bid Prep, Starter at $19 a month and everything else for contractors →
         </a>
@@ -778,6 +779,38 @@ function HomeSupplierHero({ samples }: { samples: SupplierSample[] }) {
         <SupplierRequestForm where="home_hero" listHref="#list" />
       </div>
     </section>
+  );
+}
+
+/**
+ * Bid Prep on the front page (owner 2026-12-09, "add it"): both prices and the owner's note, in the
+ * contractor lane. The full offer and its details stay on /contractors and on each bid page.
+ */
+function HomeBidPrepTeaser() {
+  return (
+    <div id="home-bid-prep" className="mx-auto mb-6 max-w-[760px] rounded-2xl border-2 border-emerald-500/70 bg-slate-900 p-5 text-left sm:p-6">
+      <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">Done-for-you Bid Prep</p>
+      <h2 className="mt-1 text-xl font-bold leading-tight text-white sm:text-2xl">Found a bid but hate the paperwork? We prepare it for you.</h2>
+      <ul className="mt-3 space-y-1.5 text-sm text-slate-200">
+        <li>
+          <span className="font-bold text-white">State, county, city and school bids: {BID_PREP_PRICE}.</span> Delivered in {BID_PREP_DELIVERY}.
+        </li>
+        <li>
+          <span className="font-bold text-white">Federal bids: {BID_PREP_FEDERAL_PRICE}.</span> Delivered in {BID_PREP_FEDERAL_DELIVERY}, for bids with{" "}
+          {BID_PREP_FEDERAL_MIN_BUSINESS_DAYS} or more business days left.
+        </li>
+      </ul>
+      <p className="mt-4 border-l-4 border-emerald-500 pl-3 text-sm text-slate-300">
+        <span className="font-bold text-white">From Nathaniel, founder of Contrax:</span> {BID_PREP_FOUNDER_NOTE}
+      </p>
+      <a
+        href="/prep?source=home"
+        onClick={() => trackEvent("home_bid_prep_click", "teaser")}
+        className="mt-4 inline-block rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400"
+      >
+        See how Bid Prep works →
+      </a>
+    </div>
   );
 }
 

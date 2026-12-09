@@ -10,7 +10,7 @@ import {
   isPostingDay,
   pickPostsFromLists,
   postCloses,
-  postTitle,
+  postPublicTitle,
   type DailyPost,
   type ListRow,
   type TradeList,
@@ -37,7 +37,7 @@ async function handler({ request }: { request: Request }) {
     await db`ALTER TABLE daily_post_picks ADD COLUMN IF NOT EXISTS trade_slug TEXT`;
     await db`ALTER TABLE daily_post_picks ADD COLUMN IF NOT EXISTS list_count INTEGER`;
     const stored = (await db`
-      SELECT b.id, b.title, b.normalized_state AS state, b.location, b.due_date, b.source, b.closed_at, p.trade_slug, p.list_count
+      SELECT b.id, b.title, b.agency, b.normalized_state AS state, b.location, b.due_date, b.source, b.closed_at, p.trade_slug, p.list_count
       FROM daily_post_picks p JOIN bids b ON b.id = p.bid_id WHERE p.day = ${today} AND p.trade_slug IS NOT NULL ORDER BY p.created_at, b.id`) as (ListRow & { closed_at: string | null; trade_slug: string; list_count: number })[];
     if (stored.length > 0) {
       const posts: DailyPost[] = stored
@@ -45,7 +45,7 @@ async function handler({ request }: { request: Request }) {
         .map((c) => {
           const row = { ...c, id: Number(c.id) };
           const list: TradeList = { state: c.state, tradeSlug: c.trade_slug, count: Number(c.list_count), rows: [] };
-          return { bidId: row.id, trade: c.trade_slug, state: c.state, title: postTitle(c.title), closes: postCloses(c.due_date), text: fancyPostText(row, list), listCount: list.count };
+          return { bidId: row.id, trade: c.trade_slug, state: c.state, title: postPublicTitle(c), closes: postCloses(c.due_date), text: fancyPostText(row, list), listCount: list.count };
         });
       return Response.json({ day: today, weekend: false, posts }, { headers: { "Cache-Control": "no-store" } });
     }
@@ -72,9 +72,12 @@ async function handler({ request }: { request: Request }) {
     const lists: TradeList[] = scanned.filter((l): l is TradeList => !!l);
     // Radar rows carry no source; a spotlight must be the agency's own state or local listing.
     const ids = [...new Set(lists.flatMap((l) => l.rows.map((r) => r.id)))].filter((n) => Number.isFinite(n));
-    const src = ids.length ? ((await db`SELECT id, source FROM bids WHERE id = ANY(${ids})`) as { id: number | string; source: string }[]) : [];
+    const src = ids.length ? ((await db`SELECT id, source, agency FROM bids WHERE id = ANY(${ids})`) as { id: number | string; source: string; agency: string | null }[]) : [];
     const sourceOf = new Map(src.map((r) => [Number(r.id), String(r.source ?? "")]));
     for (const l of lists) for (const r of l.rows) r.source = sourceOf.get(r.id) ?? "sam_unknown";
+    // The buyer, so a post can print the title without its name.
+    const agencyOf = new Map(src.map((r) => [Number(r.id), r.agency ? String(r.agency) : null]));
+    for (const l of lists) for (const r of l.rows) r.agency = agencyOf.get(r.id) ?? null;
     const rested = (await db`SELECT bid_id FROM daily_post_picks WHERE day >= CURRENT_DATE - ${DAILY_POST_REST_DAYS}::int AND day < ${today}`) as { bid_id: number | string }[];
     const posts = pickPostsFromLists(lists, new Set(rested.map((r) => Number(r.bid_id))), Date.now());
     if (posts.length > 0) {

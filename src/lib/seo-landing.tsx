@@ -15,7 +15,7 @@
 import { biddableFirst } from "~/lib/biddable-first";
 import { AskChatGpt } from "~/components/AskChatGpt";
 import { publicAgency, publicPlace, publicTitle, scrubAgencyName } from "~/lib/public-bid";
-import { agencyCardLabel, jobSummary, publicJobText, valueLabel } from "~/lib/bid-job-summary";
+import { agencyCardLabel, jobSummary, valueLabel } from "~/lib/bid-job-summary";
 import { displayTitle } from "~/lib/bid-title";
 import { agencyAnswers, answerDay, faqLd, placeAnswers, regionTradeAnswers, stateAnswers, type QA } from "~/lib/region-trade-answers";
 import { createServerFn } from "@tanstack/react-start";
@@ -155,8 +155,9 @@ export function mapSeoBid(r: any): SeoBid {
     // own numbers are out of the title (src/lib/public-bid.ts). Members see the real ones on the bid page.
     title: publicTitle(String(r.title ?? ""), r.agency ? String(r.agency) : null, r.solicitation_number ? String(r.solicitation_number) : null, r.location ? String(r.location) : null),
     agency: publicAgency(r.agency ? String(r.agency) : null, seoBidStateName(r), r.source ? String(r.source) : null),
-    // Public pages: no agency numbers, no "where the documents are" notes (src/lib/bid-job-summary.ts).
-    description: publicJobText(r.description ? String(r.description) : null, r.solicitation_number ? String(r.solicitation_number) : null),
+    // Owner 2026-12-08 ("I need to stop showing bid information"): list pages carry no description
+    // either. Its text could name the buyer in other words, enough to find the notice with a search.
+    description: null,
     due_date: r.due_date ? String(r.due_date) : null,
     estimated_value: r.estimated_value ? String(r.estimated_value) : null,
     naics_code: r.naics_code ? String(r.naics_code) : null,

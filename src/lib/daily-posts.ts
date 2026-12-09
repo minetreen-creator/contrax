@@ -6,6 +6,7 @@
  */
 import { BID_PREP_PRICE } from "~/lib/bid-prep";
 import { displayTitle } from "~/lib/bid-title";
+import { publicTitle } from "~/lib/public-bid";
 import { STATE_NAMES } from "~/lib/contract-map";
 
 export const DAILY_POST_COUNT = 5;
@@ -48,6 +49,8 @@ export interface PostCandidate {
   state: string;
   location: string | null;
   due_date: string | Date;
+  /** The buyer, used only to take its name out of the title a post prints. */
+  agency?: string | null;
 }
 export interface DailyPost {
   bidId: number;
@@ -75,6 +78,16 @@ export function postTitle(raw: string): string {
   return t.replace(/\s+/g, " ").trim();
 }
 
+/**
+ * The title a post prints (owner 2026-12-08: "yes"). A post used to quote the full title, buyer's
+ * name and all ("Hampton Regional Medical Center Roof Replacement"), which is enough to find the
+ * notice with a search. It now prints what the free bid page shows: the work, without the buyer. PURE.
+ */
+export function postPublicTitle(c: Pick<PostCandidate, "title" | "agency" | "location">): string {
+  const shown = postTitle(publicTitle(c.title, c.agency ?? null, null, c.location));
+  return shown || postTitle(c.title);
+}
+
 /** "Richmond, VA" when the bid names a town and its state, else the state's name. PURE. */
 export function postPlace(location: string | null, state: string): string {
   const m = /^([A-Za-z .'-]{3,30}),\s*([A-Z]{2})$/.exec((location ?? "").trim());
@@ -90,7 +103,7 @@ export function postCloses(due: string | Date): string {
 /** The post itself. The link is bare, as Facebook posts from this page always are. PURE. */
 export function postText(c: PostCandidate, trade: PostTrade): string {
   return (
-    `${trade.audience} in ${postPlace(c.location, c.state)}: "${postTitle(c.title)}" is open for bids until ${postCloses(c.due_date)}. ` +
+    `${trade.audience} in ${postPlace(c.location, c.state)}: "${postPublicTitle(c)}" is open for bids until ${postCloses(c.due_date)}. ` +
     `No time for the paperwork? We prepare the bid for you for ${BID_PREP_PRICE}. ` +
     "This is a government contract for a business to bid on, not a job listing. " +
     `www.contrax.company/bid/${c.id}`
@@ -187,7 +200,7 @@ export function fancyPostText(r: ListRow, list: TradeList): string {
   return [
     `${t.emoji} ${t.audience} · ${stateName.toUpperCase()}`,
     "",
-    `📋 "${postTitle(r.title)}"`,
+    `📋 "${postPublicTitle(r)}"`,
     `📍 ${postPlace(r.location, list.state)}`,
     `⏰ Bids due ${postCloses(r.due_date)}`,
     "",
@@ -231,7 +244,7 @@ export function pickPostsFromLists(lists: readonly TradeList[], rested: Readonly
     taken.add(key);
     perState.set(l.state, (perState.get(l.state) ?? 0) + 1);
     perTrade.set(l.tradeSlug, (perTrade.get(l.tradeSlug) ?? 0) + 1);
-    out.push({ bidId: r.id, trade: l.tradeSlug, state: l.state, title: postTitle(r.title), closes: postCloses(r.due_date), text: fancyPostText(r, l), listCount: l.count });
+    out.push({ bidId: r.id, trade: l.tradeSlug, state: l.state, title: postPublicTitle(r), closes: postCloses(r.due_date), text: fancyPostText(r, l), listCount: l.count });
     return true;
   };
   for (const state of DAILY_POST_LIST_STATES) for (const l of ranked.filter((x) => x.state === state)) if (take(l)) break;

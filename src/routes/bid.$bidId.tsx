@@ -281,7 +281,11 @@ const getPublicBid = createServerFn({ method: "GET" })
         agency: publicAgency(agency, code ? (STATE_CODE_TO_NAME[code] ?? null) : null, r.source ? String(r.source) : null),
         // The free page's data is readable in the browser: the agency's numbers and the "where the
         // documents are" notes are removed here, on the server (owner 2026-11-12).
-        description: publicJobText(r.description ? String(r.description) : null, r.solicitation_number ? String(r.solicitation_number) : null),
+        // Owner 2026-12-08 ("I need to stop showing bid information, nobody is paying"): the public
+        // page carries no description at all. Even scrubbed, its text named the buyer in other words
+        // ("Hampton Regional…") and was enough to find the notice with a search. A paying member's
+        // own fetch (getBid) brings the description.
+        description: null,
         location,
         set_aside: r.set_aside ? String(r.set_aside) : null,
         due_date: r.due_date ? new Date(r.due_date).toISOString() : null,

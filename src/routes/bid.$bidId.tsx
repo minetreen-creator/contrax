@@ -53,6 +53,7 @@ import { trackEvent } from "~/lib/track";
 import { redirectToCheckout } from "~/lib/checkout";
 import { LOW_CONTENT_SQL } from "~/lib/low-content";
 import { AWARD_EXCLUSION_SQL, SAMPLE_EXCLUSION_SQL } from "~/lib/source-class";
+import { INSURANCE_REFERRAL_BUTTON, INSURANCE_REFERRAL_DISCLOSURE, INSURANCE_REFERRAL_EVENT, INSURANCE_REFERRAL_HEADING, INSURANCE_REFERRAL_LINE, insuranceReferralFor, insuranceReferralLabel } from "~/lib/insurance-referral";
 import { isSameJob, SIMILAR_BIDS_LIMIT, similarNaicsPrefixes, similarRadarHref } from "~/lib/similar-bids";
 import { bidBreadcrumbs, bidKeyFacts, breadcrumbJsonLd } from "~/lib/bid-facts";
 import { BidBreadcrumbs, BidKeyFacts } from "~/components/BidKeyFacts";
@@ -145,6 +146,8 @@ interface PublicBid extends Omit<BidDetail, "learned" | "contact" | "signed_in">
   wm: string | null;
   /** Free facts for the page and for search engines (src/lib/bid-facts.ts, owner 2026-11-11). */
   category: string | null;
+  /** The insurance partner link for this bid, or null when the referral row is off (src/lib/insurance-referral.ts). */
+  insurance_url?: string | null;
   posted_at: string | null;
   /** NAICS name or category in plain words. */
   work_type: string | null;
@@ -307,6 +310,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         // Owner 2026-11-05 ("Do all"): traces copied listings back to the visit (src/lib/bid-watermark.ts).
         wm: await (await import("~/lib/bid-watermark.server")).recordBidWatermark(Number(r.id)),
         category: r.category ? String(r.category) : null,
+        insurance_url: insuranceReferralFor(r.category ? String(r.category) : null, process.env.INSURANCE_REFERRAL_URL),
         posted_at: r.created_at ? new Date(r.created_at).toISOString() : null,
         ...(await loadBidFacts(code ?? null, r.naics_code ? String(r.naics_code) : null, r.category ? String(r.category) : null)),
       };
@@ -744,6 +748,27 @@ function BidDetailPage() {
                 <div className="px-5 py-4">
                   <NoticeLock bidId={bid.id} signedIn={signedIn} isNew={locked} pass={pass} onUnlock={unlock} />
                 </div>
+              )}
+              {/* Owner 2026-12-08: an insurance partner row under the paywall block. Hidden until a partner link is set. */}
+              {bid.insurance_url && (
+                <aside aria-label={INSURANCE_REFERRAL_HEADING} className="border-t border-slate-800 px-5 py-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h2 className="text-sm font-semibold text-slate-200">{INSURANCE_REFERRAL_HEADING}</h2>
+                      <p className="mt-1 text-sm text-slate-400">{INSURANCE_REFERRAL_LINE}</p>
+                    </div>
+                    <a
+                      href={bid.insurance_url}
+                      target="_blank"
+                      rel="sponsored noopener noreferrer"
+                      onClick={() => trackEvent(INSURANCE_REFERRAL_EVENT, insuranceReferralLabel(bid.id, bid.category))}
+                      className="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-100 hover:border-slate-400"
+                    >
+                      {INSURANCE_REFERRAL_BUTTON} →
+                    </a>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">{INSURANCE_REFERRAL_DISCLOSURE}</p>
+                </aside>
               )}
               {sourceUrl && (
                 <div className="px-5 py-3">

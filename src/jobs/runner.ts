@@ -59,7 +59,7 @@ import { fetchOhDaytonBids } from "./sources/oh-dayton";
 import { fetchVaColonialHeightsBids } from "./sources/va-colonial-heights";
 import { fetchOhWorthingtonBids } from "./sources/oh-worthington";
 import { fetchSbaSubnetBids } from "./sources/sba-subnet";
-import { fetchKyDotBidders, fetchScDotPlanHolders, fetchWiDotBidders } from "./sources/dot-bidder-lists";
+import { fetchKyDotBidders, fetchScDotPlanHolders, fetchVaLoudounPlanHolders, fetchWiDotBidders } from "./sources/dot-bidder-lists";
 import { fetchTxSanAntonioBids } from "./sources/tx-san-antonio";
 import { fetchFlDestinBeaconBids, fetchTxHoustonBeaconBids } from "./sources/tx-houston-beacon";
 import { fetchTnChattanoogaBids, fetchTnNashvilleBids } from "./sources/oracle-abstracts";
@@ -640,6 +640,7 @@ export const TAIL_SOURCES: SyncSource[] = [
   { name: "wi_dot_bidders", fetchFn: () => fetchWiDotBidders() },
   { name: "ky_dot_bidders", fetchFn: () => fetchKyDotBidders() },
   { name: "sc_dot_plan_holders", fetchFn: () => fetchScDotPlanHolders() },
+  { name: "va_loudoun_plan_holders", fetchFn: () => fetchVaLoudounPlanHolders() },
   // City of San Antonio's own bid list (owner 2026-11-03).
   { name: "tx_san_antonio", fetchFn: () => fetchTxSanAntonioBids() },
   // City of Houston's open solicitations on Beacon (owner 2026-11-03).

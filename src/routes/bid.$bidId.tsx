@@ -44,7 +44,7 @@ import { hasPaidBidAccess } from "~/lib/head-start.server";
 import { FIRST_BID_HEADING, FIRST_BID_NOTE, SUBCONTRACT_NOTE, firstBidSteps, getPortalRegistrationGuide, isSubcontractTitle, portalNote, type PortalGuide } from "~/lib/first-bid-steps";
 import { bidAnswers } from "~/lib/bid-answers";
 import { BOARD_ONLY_SOURCES } from "~/lib/board-only-sources";
-import { primesFromDescription, type ListedPrime } from "~/lib/subs-board";
+import { isPlanHoldersList, primesFromDescription, type ListedPrime } from "~/lib/subs-board";
 import { faqLd } from "~/lib/region-trade-answers";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
 import { watermarkText } from "~/lib/bid-watermark";
@@ -719,8 +719,13 @@ function BidDetailPage() {
               </div>
               {primes.length > 0 && (
                 <section aria-label="Primes bidding this project" className="border-b border-slate-800 px-5 py-4">
-                  <h2 className="text-sm font-semibold text-slate-200">Primes bidding this project</h2>
-                  <p className="mt-1 text-xs text-slate-400">From the state's own bidder list. Send your quote to them before the letting.</p>
+                  {/* Owner 2026-12-09: a county plan holders list names everyone who took the plans, not only primes. */}
+                  <h2 className="text-sm font-semibold text-slate-200">{isPlanHoldersList(bid.agency) ? "Companies that took the plans for this job" : "Primes bidding this project"}</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {isPlanHoldersList(bid.agency)
+                      ? "From the county's own plan holders list. It includes the primes that will bid, and also suppliers and subcontractors. Send your quote to the primes before bids are due."
+                      : "From the state's own bidder list. Send your quote to them before the letting."}
+                  </p>
                   <ul className="mt-3 space-y-2 text-sm">
                     {primes.map((p) => (
                       <li key={p.name} className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2">

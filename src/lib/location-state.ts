@@ -1054,6 +1054,7 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   wi_dot_bidders: "WI",
   ky_dot_bidders: "KY",
   sc_dot_plan_holders: "SC",
+  va_loudoun_plan_holders: "VA",
   tx_san_antonio: "TX",
   tx_houston_beacon: "TX",
   tn_nashville: "TN",

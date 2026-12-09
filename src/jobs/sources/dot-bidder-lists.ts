@@ -7,6 +7,8 @@
  *   ky_dot_bidders       Kentucky "Eligible Bidders List" PDF per letting: prime names per project.
  *   sc_dot_plan_holders  South Carolina "Potential Plan Holders List" PDF: one listing per letting that
  *                        links to the state's own list (its table does not read back cleanly as text).
+ *   va_loudoun_plan_holders  Loudoun County, Virginia (owner 2026-12-09): the "Plan Holders List" PDF
+ *                        the county attaches to each open construction bid. One listing per bid.
  *
  * Every site's robots.txt is read first and the reader stops where the path is disallowed. One request
  * every 2.5 seconds. A list that is not posted yet (404) is not an error: the next sync looks again.
@@ -301,5 +303,134 @@ export function fetchScDotPlanHolders(now = Date.now()): Promise<FetchResult> {
       solicitation_number: null,
       notice_type: "Subcontract",
     }];
+  });
+}
+
+
+// ── Loudoun County, Virginia: plan holders per open construction bid (owner 2026-12-09) ──────────────
+// A Virginia visitor looking for subcontract work found two listings. Loudoun attaches a "Plan Holders
+// List" PDF to each open construction bid under Related Documents: every company that took the plans,
+// one per line as "Company Name  Contact  Phone  E-mail". Measured 2026-12-09: robots.txt allows
+// /bids.aspx and /DocumentCenter; four construction bids open; one list read back as 13 lines, 13 emails.
+// Plan holders are not all primes (suppliers and subs take plans too), and the listing says so.
+
+export const VA_LOUDOUN_PLAN_HOLDERS_SOURCE = "va_loudoun_plan_holders";
+const LOUDOUN_BASE = "https://www.loudoun.gov";
+/** No more than this many bid pages are opened in one run. */
+const LOUDOUN_MAX_BIDS = 25;
+
+export interface LoudounBidPage { title: string; day: string | null; planHref: string | null }
+
+/** The open bids' ids, in the board's order. PURE. */
+export function loudounBidIds(boardHtml: string): string[] {
+  return [...new Set([...boardHtml.matchAll(/bids\.aspx\?bidID=(\d{1,7})/gi)].map((m) => m[1]))];
+}
+
+const unescapeHtml = (t: string) => t.replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&ndash;|&#8211;/g, "–").replace(/&nbsp;/g, " ");
+
+/** One bid page: its title, closing day and the plan holders link, when it has one. PURE. */
+export function parseLoudounBidPage(html: string): LoudounBidPage {
+  const rawTitle = /<title>\s*Bid Postings\s*(?:•|&bull;|&#8226;)\s*([^<]+)<\/title>/i.exec(html)?.[1] ?? "";
+  // "Route 15 North Widening: Battlefield Parkway to Montresor Road, IFB NG00004" → the job's own name.
+  const title = unescapeHtml(rawTitle).replace(/,\s*(?:IFB|RFQ|RFP|ITB)\b.*$/i, "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const close = /Closing Date[\s\S]{0,300}?(\d{1,2}\/\d{1,2}\/\d{4})/i.exec(html)?.[1] ?? "";
+  // Loudoun writes the links without quotes: <a target=_blank href=/DocumentCenter/View/222699>Plan Holders List (PDF)</a>
+  const planHref = /<a\b[^>]*\bhref\s*=\s*["']?(\/DocumentCenter\/View\/\d+)[^>]*>\s*Plan\s*Holders?\s*List[^<]*<\/a>/i.exec(html)?.[1] ?? null;
+  return { title, day: close ? lettingDay(close) : null, planHref };
+}
+
+const COMPANY_END = /\b(?:inc|llc|l\.l\.c|corp|corporation|company|co|ltd|lp|llp|pllc|pc|contractors?|contracting|construction|constructors?|builders?|group|services|enterprises|associates|industries|paving|excavating|utilities|electric|mechanical|plumbing|roofing|concrete|masonry|landscaping)\b[.,]*/gi;
+const PHONE = /\(?\d{3}\)?[-. ]\s?\d{3}[-. ]\d{4}(?:\s*(?:x|ext\.?)\s*\d{1,6})?/;
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+
+/**
+ * The company's own name from "Company Name  Contact Name": cut after the last word a company name
+ * ends in, when one to four words (the contact) follow it. When no such word is found the text is
+ * kept whole, as the county wrote it. PURE.
+ */
+export function companyFromPlanLine(left: string): string {
+  const t = left.replace(/\s+/g, " ").trim();
+  let cut = -1;
+  for (const m of t.matchAll(COMPANY_END)) cut = (m.index ?? 0) + m[0].length;
+  if (cut > 0) {
+    const rest = t.slice(cut).trim();
+    const words = rest ? rest.split(" ").length : 0;
+    if (words >= 1 && words <= 4 && !/\d/.test(rest)) return t.slice(0, cut).replace(/[\s,]+$/, "").trim();
+  }
+  return t;
+}
+
+export interface LoudounPlanList { updated: string | null; holders: BidderPrime[]; emails: number }
+
+/** A plan holders list as text: one company per line, phone and email at the end of the line. PURE. */
+export function parseLoudounPlanHolders(pages: string[]): LoudounPlanList {
+  const all = pages.join("\n");
+  const updated = /Last updated:\s*[\d:]*\s*[ap]\.?m\.?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i.exec(all)?.[1] ?? null;
+  const emails = (all.match(new RegExp(EMAIL.source, "g")) ?? []).length;
+  const holders: BidderPrime[] = [];
+  const seen = new Set<string>();
+  for (const raw of all.split("\n")) {
+    const line = raw.replace(/\s+/g, " ").trim();
+    const email = EMAIL.exec(line)?.[0];
+    const phone = PHONE.exec(line);
+    if (!email || !phone || (phone.index ?? 0) < 3) continue;
+    const name = companyFromPlanLine(line.slice(0, phone.index)).slice(0, 120);
+    const key = name.toLowerCase();
+    if (name.length < 2 || seen.has(key)) continue;
+    seen.add(key);
+    holders.push({ name: name.replace(/[|;]/g, " "), phone: phone[0].replace(/\s+/g, " "), email: email.toLowerCase() });
+  }
+  return { updated: updated ? lettingDay(updated) : null, holders, emails };
+}
+
+/** One board listing for one Loudoun bid. Null when the closing day has passed or the list is empty. PURE. */
+export function loudounPlanRow(bidId: string, page: LoudounBidPage, list: LoudounPlanList, now: number): RawBid | null {
+  if (!page.day || !page.title) return null;
+  const due = lettingCloseIso(page.day);
+  if (Date.parse(due) <= now) return null;
+  // Every line with an email has to have read back as a company. When some did not, the listing
+  // gives the count and sends the reader to the county's own list instead of naming a partial set.
+  const complete = list.holders.length > 0 && list.holders.length >= list.emails;
+  const n = complete ? list.holders.length : Math.max(list.emails, list.holders.length);
+  if (!n) return null;
+  const asOf = list.updated ? ` as of ${longDay(list.updated)}` : "";
+  const lead = `Loudoun County construction bid, due ${longDay(page.day)}. ${n} ${n === 1 ? "company has" : "companies have"} taken the plans for this job, from the county's own plan holders list${asOf}. Plan holders include the primes that will bid and also suppliers and subcontractors. If you want part of this job, send your quote to the primes before bids are due.`;
+  return {
+    external_id: `${VA_LOUDOUN_PLAN_HOLDERS_SOURCE}-${bidId}`,
+    title: `Subcontract: ${page.title}`.slice(0, 240),
+    agency: `${n} plan ${n === 1 ? "holder" : "holders"}`,
+    location: "Loudoun County, VA",
+    description: complete ? `${lead} ${primesText(list.holders)}` : `${lead} The county's list, linked from the bid page, has a contact, phone and email for each.`,
+    category: mapCategory("", page.title, "construction"),
+    due_date: due,
+    estimated_value: "",
+    source_url: `${LOUDOUN_BASE}/bids.aspx?bidID=${bidId}`,
+    set_aside: null,
+    naics_code: null,
+    psc: null,
+    solicitation_number: null,
+    notice_type: "Subcontract",
+  };
+}
+
+export function fetchVaLoudounPlanHolders(now = Date.now()): Promise<FetchResult> {
+  return run(VA_LOUDOUN_PLAN_HOLDERS_SOURCE, async () => {
+    const board = await get(`${LOUDOUN_BASE}/bids.aspx`);
+    if (!board) throw new Error("bid board missing");
+    const ids = loudounBidIds(await board.text());
+    if (!ids.length) throw new Error("no bids read from the board");
+    const rows: RawBid[] = [];
+    for (const id of ids.slice(0, LOUDOUN_MAX_BIDS)) {
+      const res = await get(`${LOUDOUN_BASE}/bids.aspx?bidID=${id}`);
+      if (!res) continue;
+      const page = parseLoudounBidPage(await res.text());
+      // Most bids have no list (it is only kept for construction), and a closed bid is not opened further.
+      if (!page.planHref || !page.day || Date.parse(lettingCloseIso(page.day)) <= now) continue;
+      const pages = await pdfPages(`${LOUDOUN_BASE}${page.planHref}`);
+      if (!pages) continue;
+      const row = loudounPlanRow(id, page, parseLoudounPlanHolders(pages), now);
+      if (row) rows.push(row);
+    }
+    return rows;
   });
 }

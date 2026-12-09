@@ -43,6 +43,14 @@ export interface SubWork {
   primeCount: number;
 }
 
+/**
+ * True for a listing built from a county plan holders list (its company line reads "13 plan holders"):
+ * the companies named took the plans, and are not all primes (owner 2026-12-09). PURE.
+ */
+export function isPlanHoldersList(company: string | null | undefined): boolean {
+  return /\bplan holders?$/i.test(String(company ?? "").trim());
+}
+
 /** A prime contractor named on a state bidder list. */
 export interface ListedPrime { name: string; phone: string; email: string }
 const PRIMES_LABEL = "Primes bidding:";

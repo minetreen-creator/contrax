@@ -261,6 +261,9 @@ function StateSubcontractsPage() {
                 What Las Vegas is buying
               </a>
             ) : null}
+            <a href={`/subs-wanted?state=${d.state.code}`} className="rounded-xl bg-white/10 px-5 py-2.5 font-bold text-white">
+              Subs wanted in {name}
+            </a>
             <a href="/subcontracts" className="rounded-xl bg-white/10 px-5 py-2.5 font-bold text-white">
               All subcontract notices
             </a>

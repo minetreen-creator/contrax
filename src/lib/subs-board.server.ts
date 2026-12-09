@@ -20,3 +20,15 @@ export async function subWorkJobs(q: { patterns?: string[] | null; state?: strin
     return { jobs: [], total: 0 };
   }
 }
+
+/** Open board listings per state, for the "by state" links and the sitemap. Empty on any failure. */
+export async function subWorkStateCounts(): Promise<{ state: string | null; n: number }[]> {
+  try {
+    const s = sql();
+    const rows = (await s`SELECT normalized_state AS state, COUNT(*)::int AS n FROM bids WHERE source = ANY(${[...BOARD_ONLY_SOURCES]}) AND due_date > NOW() GROUP BY 1`) as { state: string | null; n: number }[];
+    return rows.map((r) => ({ state: r.state, n: Number(r.n) }));
+  } catch (e) {
+    console.error("[subs-board] state counts failed (none shown):", (e as Error).message);
+    return [];
+  }
+}

@@ -20,6 +20,13 @@ async function handler() {
       openBidsHref(NATIONWIDE_SLUG),
       ...LOCAL_PLACES.filter((p) => p.agencies.some((a) => (counts[a.slug] ?? 0) > 0)).map(placeHref),
       ...RESOLVED_AGENCIES.filter((a) => (counts[a.slug] ?? 0) > 0).map(agencyHref),
+      // The Subs Wanted board and one page per state with enough open listings (src/lib/subs-board-seo.ts).
+      "/subs-wanted",
+      ...(await (async () => {
+        const { subWorkStateCounts } = await import("~/lib/subs-board.server");
+        const { subsStateLinks } = await import("~/lib/subs-board-seo");
+        return subsStateLinks(await subWorkStateCounts()).map((l) => l.href);
+      })()),
       "/mega-projects",
       ...MEGA_PROJECTS.map(megaProjectHref),
       // Private megaprojects: the list, one page per state and per project (owner 2026-11-08).

@@ -210,6 +210,8 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        {/* Impact site verification tag (owner supplied 2026-12-08). Impact reads the "value" attribute, not "content". */}
+        <meta name="impact-site-verification" {...({ value: "ef01e6db-5b10-41f6-bd58-4fa4564e01f8" } as Record<string, string>)} />
         {/* Impact publisher website verification (owner supplied). */}
         <script
           type="text/javascript"

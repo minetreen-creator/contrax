@@ -98,7 +98,7 @@ export const STARTER_PASS_PRODUCT_DESCRIPTION =
 
 /** Shown under Stripe's pay button on every plan checkout (owner item 3). */
 export const CHECKOUT_SUBMIT_MESSAGE =
-  "Pick your trade and states on the next screen and your first bid email arrives the next morning at 6 AM. Questions? Reply to any Contrax email and Nathaniel answers.";
+  "Every locked bid on Contrax opens right after you pay, including any you were just reading. Pick your trade and states on the next screen and new bids arrive by email every morning at 6 AM. Questions? Reply to any Contrax email and Nathaniel answers.";
 
 /**
  * The offer, said one way everywhere (owner 2026-11-09, "Priority 1 — fix the customer journey"):

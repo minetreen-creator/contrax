@@ -43,6 +43,9 @@ describe("Starter $9 30-day pass (owner 2026-10-30)", () => {
     expect(m.text).toContain("you won't be charged");
     expect(m.html).toContain(PASS_RENEW_URL);
     expect(CHECKOUT_SUBMIT_MESSAGE).toContain("6 AM");
+    // The page a buyer sees last says the bid opens now, not only that an email comes tomorrow.
+    expect(CHECKOUT_SUBMIT_MESSAGE).toContain("opens right after you pay");
+    expect(CHECKOUT_SUBMIT_MESSAGE).not.toContain("the next morning");
   });
 
   test("a finished pass never restarts as a free trial", () => {

@@ -211,6 +211,16 @@ async function run(source: string, work: () => Promise<RawBid[]>): Promise<Fetch
   }
 }
 
+/**
+ * Wisconsin puts a note at the list's address weeks before the list itself ("A pdf is created with
+ * the most current approved eligible bidders… posted each Friday after advertisement", seen
+ * 2026-12-08 for the January letting). A file that names no proposal at all is that note, not a
+ * list the reader failed to read. PURE.
+ */
+export function wisconsinNotPostedYet(pages: string[]): boolean {
+  return !pages.some((p) => /Proposal Number/i.test(p));
+}
+
 export const WI_BIDDERS_SOURCE = "wi_dot_bidders";
 export function fetchWiDotBidders(now = Date.now()): Promise<FetchResult> {
   return run(WI_BIDDERS_SOURCE, async () => {
@@ -224,6 +234,8 @@ export function fetchWiDotBidders(now = Date.now()): Promise<FetchResult> {
       const url = `https://wisconsindot.gov/hccidocs/bid-let/${ymd.slice(0, 4)}/${ymd}/eligiblebidders.pdf`;
       const pages = await pdfPages(url);
       if (!pages) continue; // not posted yet
+      // Before the first list is out, the address holds a one-page note saying when it will be posted.
+      if (wisconsinNotPostedYet(pages)) continue;
       const parsed = parseWisconsin(pages);
       if (!parsed.projects.length) throw new Error(`no projects read from ${ymd}/eligiblebidders.pdf`);
       for (const p of parsed.projects) { const r = bidderRow(WI_BIDDERS_SOURCE, "Wisconsin", parsed.day ?? day, p, url, now); if (r) rows.push(r); }

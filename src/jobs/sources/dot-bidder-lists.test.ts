@@ -66,3 +66,9 @@ test("a project becomes a board listing that names the primes, until the letting
   expect(row.source_url).toBe(url);
   expect(bidderRow("wi_dot_bidders", "Wisconsin", "2027-01-12", p, url, Date.parse("2027-01-12T15:00:00Z"))).toBeNull();
 });
+
+test("Wisconsin's posted-later note is not a list, and a real page is", async () => {
+  const { wisconsinNotPostedYet } = await import("./dot-bidder-lists");
+  expect(wisconsinNotPostedYet(["Eligible Bidders\nA pdf is created with the most current approved eligible bidders for the\nletting. The file is updated and posted each Friday after advertisement, as\nwell as; Monday, Wednesday and Monday before the letting."])).toBe(true);
+  expect(wisconsinNotPostedYet([WI1])).toBe(false);
+});

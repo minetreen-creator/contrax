@@ -50,6 +50,23 @@ export function bidPrepSource(source: unknown): boolean {
   return s !== "" && !s.startsWith("sam") && !BOARD_ONLY_SOURCES.includes(s);
 }
 
+/**
+ * Shown to a member the moment they open a bid's official notice (owner 2026-12-10: "do 3 now").
+ * That click is when a contractor has decided the bid is worth a look and is about to meet the
+ * paperwork. The words name the price and the delivery time of the tier the bid falls under. PURE.
+ */
+export function prepAfterNotice(tier: BidPrepTier): { heading: string; body: string; button: string } {
+  const t = bidPrepTerms(tier);
+  return {
+    heading: "Going after this one? We can prepare the bid for you.",
+    body:
+      tier === "federal"
+        ? `The notice just opened in a new tab. If the paperwork looks like a lot, hand it to us: the forms filled in, the compliance checklist and a submission-ready packet in ${t.delivery}. You set your price, sign and upload.`
+        : `The notice just opened in a new tab. If the paperwork looks like a lot, hand it to us: the checklist, the forms filled in and the packet assembled within ${t.delivery}. You set your price, sign and submit.`,
+    button: `Prepare this bid for me · ${t.price}`,
+  };
+}
+
 /** Offered only on an open bid with at least BID_PREP_MIN_DAYS left. */
 export function bidPrepOffered(dueDate: string | Date | null | undefined, now: Date = new Date()): boolean {
   if (!dueDate) return false;

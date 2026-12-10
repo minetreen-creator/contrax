@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { BID_PREP_FEDERAL_BEFORE, BID_PREP_FEDERAL_MIN_BUSINESS_DAYS, BID_PREP_NO_PROMISE, bidPrepTerms, bidPrepTierOffered } from "~/lib/bid-prep";
+import { BID_PREP_FEDERAL_BEFORE, BID_PREP_FEDERAL_MIN_BUSINESS_DAYS, BID_PREP_NO_PROMISE, bidPrepTerms, bidPrepTierOffered, prepAfterNotice } from "~/lib/bid-prep";
 import { trackEvent } from "~/lib/track";
 
 /** Fired by the first-screen line to open the offer further down the page. */
@@ -26,6 +26,37 @@ export function BidPrepTopLine({ bidId, dueDate, federal = false }: { bidId: num
       <span className="text-sm font-semibold text-emerald-100">{BID_PREP_TOP_LINE}</span>
       <span className="shrink-0 rounded-lg bg-emerald-500 px-3 py-1.5 text-sm font-bold text-slate-950">{t.price} →</span>
     </a>
+  );
+}
+
+/**
+ * The offer at the moment a member opens the official notice (owner 2026-12-10). The notice opens in
+ * a new tab; this is what they find on the bid page when they come back to it. One button, which
+ * opens the full offer further down. Nothing shows on a bid too close to its deadline.
+ */
+export function BidPrepAfterNotice({ bidId, dueDate, federal = false, shown }: { bidId: number; dueDate: string | null; federal?: boolean; shown: boolean }) {
+  const tier = federal ? "federal" : "standard";
+  const offered = bidPrepTierOffered(tier, dueDate);
+  useEffect(() => {
+    if (shown && offered) trackEvent("bid_prep_notice_shown", String(bidId));
+  }, [shown, offered, bidId]);
+  if (!shown || !offered) return null;
+  const w = prepAfterNotice(tier);
+  return (
+    <div className="mx-5 mb-3 rounded-xl border-2 border-emerald-500/70 bg-emerald-500/10 p-4">
+      <p className="text-base font-bold text-white">{w.heading}</p>
+      <p className="mt-1 text-sm text-emerald-100">{w.body}</p>
+      <a
+        href="#bid-prep"
+        onClick={() => {
+          trackEvent("bid_prep_notice_click", String(bidId));
+          window.dispatchEvent(new Event(OPEN_EVENT));
+        }}
+        className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-400 sm:w-auto"
+      >
+        {w.button} →
+      </a>
+    </div>
   );
 }
 

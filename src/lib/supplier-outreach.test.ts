@@ -23,6 +23,7 @@ describe("supplier email", () => {
     expect(text).not.toContain('Reply "report"');
     expect(text).not.toMatch(/\bfree\b/i);
     expect(text).toContain("$199 a month, month to month");
+    expect(text).not.toMatch(/cancel anytime/i);
     expect(text).toContain("$199 a month");
     // No phone number or email address of the winner is in the email.
     expect(text).not.toMatch(/\(\d{3}\)|\d{3}-\d{3}-\d{4}|@/);

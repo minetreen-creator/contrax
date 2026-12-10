@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~/lib/bid-prep";
 import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
@@ -16,10 +16,10 @@ const TILES: readonly { key: string; title: string; lines: readonly string[]; hr
 
 /**
  * The simplified homepage body (owner 2026-12-10): light blue page, navy cards, amber for the one
- * button. `children` is the real trade-and-state search, which the button scrolls to. Every number
+ * button. The real trade-and-state search sits under the hero, and the button scrolls to it. Every number
  * and bid on it comes from the page's own data; nothing is invented.
  */
-export function HomeV2({ sample, openTotal, children }: { sample: EverydaySampleBid[]; openTotal: number; children?: ReactNode }) {
+export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; openTotal: number }) {
   const count = bigNumber(openTotal);
   const featured = homeV2Featured(sample);
   return (
@@ -69,7 +69,7 @@ export function HomeV2({ sample, openTotal, children }: { sample: EverydaySample
         ) : null}
       </section>
 
-      {children}
+      <HomeContractFinder sample={sample} openTotal={openTotal} heading="h2" underBand />
 
       <section aria-label="From the founder" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8">
         <div className="grid gap-5 rounded-3xl bg-[#0a1f44] p-7 text-white sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8 sm:p-9">

@@ -250,9 +250,7 @@ function Home() {
       <Navbar />
       {HOME_V2_LIVE || previewV2 ? (
         <>
-          <HomeV2 sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0}>
-            <HomeContractFinder sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} heading="h2" underBand />
-          </HomeV2>
+          <HomeV2 sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} />
           <Footer />
         </>
       ) : (

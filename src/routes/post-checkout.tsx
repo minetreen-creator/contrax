@@ -12,18 +12,12 @@
  */
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import type Stripe from "stripe";
-import { setCookie } from "@tanstack/react-start/server";
 import { useEffect, useState, useCallback } from "react";
-import { hashPassword } from "~/lib/password";
 import { checkoutBidToOpen, clearCheckoutBid, clearCheckoutStarted, checkoutListToOpen, clearCheckoutList } from "~/lib/checkout-resume";
 import { REPORT_DELIVERY, REPORT_PRICE } from "~/lib/pipeline-report";
 import { trackEvent } from "~/lib/track";
 import { PASS_CONTINUE_BUTTON, PASS_CONTINUE_OFFER_BODY, PASS_CONTINUE_OFFER_HEAD } from "~/lib/starter-pass";
 
-const SESSION_TTL_DAYS = 30;
-const SESSION_COOKIE = "contrax_session";
 
 // ── Plan Display Helpers ───────────────────────────────────────────────────────
 
@@ -48,205 +42,26 @@ function getRedirectTarget(plan: string | undefined | null): string {
   return "/dashboard?onboarding=true";
 }
 
-// ── Server Function: Resolve checkout session ──────────────────────────────────
+// ── After payment: /api/post-checkout does the work (src/lib/post-checkout.server.ts) ──────────
 
-interface ResolveResult {
-  email: string;
-  plan: string;
-  /** The email already had an account before this checkout: the plan is on
-   *  it, but the buyer must sign in the normal way (starter-offer.ts). */
-  signInRequired?: boolean;
-  /** The $5 pass's end date (ISO), so the confirmation can say when it ends. */
-  passEndsAt?: string | null;
-  /** A signed link that opens the monthly checkout for this pass buyer (owner 2026-11-22). */
-  passContinueUrl?: string | null;
-  /** Starter at $9 a month: the next charge date (ISO), so the confirmation can say it (owner 2026-11-22). */
-  monthlyNextChargeAt?: string | null;
-  /** A one-hour link to set a password, only for an account this checkout created (owner 2026-11-23). */
-  setPasswordUrl?: string | null;
-}
+type ResolveResult = import("~/lib/post-checkout.server").ResolveResult;
 
-const resolveCheckoutSession = createServerFn({ method: "POST" })
-  .validator((data: unknown) => {
-    if (typeof data !== "object" || data === null) {
-      throw new Error("Invalid request");
-    }
-    const { sessionId } = data as { sessionId: string };
-    if (!sessionId || typeof sessionId !== "string") {
-      throw new Error("Session ID is required");
-    }
-    return { sessionId };
-  })
-  .handler(async ({ data }): Promise<ResolveResult> => {
-    const stripeKey = process.env.STRIPE_SECRET_KEY;
-    if (!stripeKey) throw new Error("Stripe is not configured");
-
-    // Dynamic import so Stripe stays out of the client bundle
-    const StripeModule = await import("stripe");
-    const Stripe = StripeModule.default;
-    const stripe = new Stripe(stripeKey, {
-      apiVersion: "2025-06-16.acacia" as Stripe.LatestApiVersion,
-    }) as {
-      checkout: {
-        sessions: {
-          retrieve(
-            id: string,
-          ): Promise<{
-            status?: string | null;
-            created: number;
-            customer_details?: { email?: string | null } | null;
-            metadata?: Record<string, string> | null;
-          }>;
-        };
-      };
-    };
-
-    // Retrieve the Stripe Checkout Session
-    const session = await stripe.checkout.sessions.retrieve(data.sessionId);
-
-    // Only a finished checkout signs anyone in.
-    if (session.status !== "complete") throw new Error("This checkout is not complete yet.");
-
-    const email = session.customer_details?.email?.trim().toLowerCase();
-    if (!email) throw new Error("No customer email found in checkout session");
-
-    const planTier = session.metadata?.plan_tier ?? null;
-
-    // Look up or create user (idempotent — webhook may have already fired)
-    const dbModule = await import("~/db");
-    const db = dbModule.sql();
-    const { postCheckoutAccess } = await import("~/lib/starter-offer");
-
-    const metaId = Number(session.metadata?.user_id);
-    const metadataUserId = Number.isInteger(metaId) && metaId > 0 ? metaId : null;
-    const existing = (await db`
-      SELECT id, plan_tier, created_at FROM users WHERE email = ${email}
-    `) as { id: number; plan_tier: string | null; created_at: Date | string }[];
-    const byId = metadataUserId
-      ? ((await db`SELECT id FROM users WHERE id = ${metadataUserId}`) as { id: number }[])
-      : [];
-
-    // Who may be signed in (starter-offer.ts): the account that started the
-    // checkout, or an account this pay-first checkout created — never an older
-    // account that merely shares the email typed on Stripe's page.
-    const access = postCheckoutAccess({
-      metadataUserId,
-      sessionCreatedMs: session.created * 1000,
-      account: existing[0] ? { id: existing[0].id, createdAtMs: new Date(existing[0].created_at).getTime() } : null,
-      metadataAccount: byId[0] ?? null,
-    });
-
-    if (access.kind === "sign_in_required") {
-      return { email, plan: planTier ?? "starter", signInRequired: true };
-    }
-
-    let userId: number;
-    if (access.kind === "login") {
-      userId = access.userId;
-      // Update plan_tier if the webhook didn't set it yet
-      const row = access.userId === existing[0]?.id ? existing[0] : null;
-      if (planTier && row && !row.plan_tier) {
-        await db`
-          UPDATE users SET plan_tier = ${planTier}, subscription_status = 'active', trial_started_at = NULL
-          WHERE id = ${userId}
-        `;
-      }
-    } else {
-      // Webhook hasn't fired yet — create user now
-      const passwordHash = await hashPassword(
-        crypto.randomUUID() + crypto.randomUUID(),
-      );
-      const inserted = (await db`
-        INSERT INTO users (email, password_hash, subscription_status, plan_tier, trial_started_at)
-        VALUES (${email}, ${passwordHash}, 'active', ${planTier}, NULL)
-        ON CONFLICT (email) DO NOTHING
-        RETURNING id
-      `) as { id: number }[];
-      // The webhook created it a moment ago (same checkout): use that row.
-      const row = inserted[0] ?? ((await db`SELECT id FROM users WHERE email = ${email}`) as { id: number }[])[0];
-      if (!row) throw new Error("Could not set up your account. Please contact support.");
-      userId = row.id;
-    }
-
-    // Starter 30-day pass dates (idempotent; the webhook records the same).
-    if (userId != null) {
-      const { recordCheckoutPass } = await import("~/lib/starter-pass.server");
-      await recordCheckoutPass(userId, session);
-    }
-
-    // Owner 2026-11-04: a guest who paid with one email and then signs up with
-    // another in this browser keeps the pass (src/lib/pass-claim.ts).
-    if (userId != null && metadataUserId == null && session.metadata?.starter_pass === "true") {
-      try {
-        const { createPassClaim } = await import("~/lib/pass-claim.server");
-        const { PASS_CLAIM_COOKIE, PASS_CLAIM_TTL_SECONDS } = await import("~/lib/pass-claim");
-        const claim = await createPassClaim(userId);
-        setCookie(PASS_CLAIM_COOKIE, claim, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: PASS_CLAIM_TTL_SECONDS });
-      } catch (e) {
-        console.error("[post-checkout] pass claim not set:", (e as Error).message);
-      }
-    }
-
-    // Create session token
-    const token = crypto.randomUUID();
-    const expiresAt = new Date(
-      Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
-    );
-
-    await db`
-      INSERT INTO sessions (user_id, token, expires_at)
-      VALUES (${userId}, ${token}, ${expiresAt.toISOString()})
-    `;
-
-    // Set the session cookie
-    setCookie(SESSION_COOKIE, token, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "lax",
-      path: "/",
-      maxAge: SESSION_TTL_DAYS * 24 * 60 * 60,
-    });
-
-    // The $5 pass: its end date, shown on the confirmation (owner 2026-11-09).
-    const passEndsAt = session.metadata?.starter_pass === "true" ? new Date(session.created * 1000 + 30 * 24 * 60 * 60 * 1000).toISOString() : null;
-    // Owner 2026-11-22: a pass buyer can switch on Starter at $9 a month here; the signed link names this account.
-    let passContinueUrl: string | null = null;
-    if (passEndsAt && userId != null) {
-      try {
-        const { passRenewUrl } = await import("~/lib/starter-pass.server");
-        passContinueUrl = passRenewUrl(Number(userId), new Date(passEndsAt));
-      } catch (e) {
-        console.error("[post-checkout] continue link unavailable:", (e as Error).message);
-      }
-    }
-    let monthlyNextChargeAt: string | null = null;
-    if (session.metadata?.starter_monthly === "true") {
-      const { starterNextChargeAt } = await import("~/lib/starter-pass");
-      monthlyNextChargeAt = starterNextChargeAt(session.created).toISOString();
-    }
-    // Owner 2026-11-23 ("add it"): the first monthly buyer paid, then went signup, login, forgot
-    // password and reset before he could set a password. An account this checkout made (bought
-    // signed out; an older account sharing the email was turned away above) gets the button here.
-    // The emailed link still works; this one lasts an hour.
-    let setPasswordUrl: string | null = null;
-    if (metadataUserId == null) {
-      try {
-        const { issuePasswordResetToken } = await import("~/lib/password-reset-tokens");
-        const resetToken = await issuePasswordResetToken(email, 60 * 60 * 1000);
-        setPasswordUrl = `/reset-password?token=${encodeURIComponent(resetToken)}`;
-      } catch (e) {
-        console.error("[post-checkout] set-password link unavailable:", (e as Error).message);
-      }
-    }
-    return {
-      email,
-      plan: planTier ?? "starter",
-      passEndsAt,
-      passContinueUrl,
-      monthlyNextChargeAt,
-      setPasswordUrl,
-    };
+/**
+ * Owner 2026-12-09: asks the API route to finish the checkout. A plain HTTP request, so the session
+ * cookie arrives on an ordinary response (the browser-called server function this replaces left ten
+ * of twelve buyers on the login or signup page).
+ */
+async function resolveCheckoutSession({ data }: { data: { sessionId: string } }): Promise<ResolveResult> {
+  const res = await fetch("/api/post-checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ sessionId: data.sessionId }),
   });
+  const body = (await res.json().catch(() => null)) as (ResolveResult & { error?: string }) | null;
+  if (!res.ok || !body || body.error) throw new Error(body?.error || "We could not finish setting up your account.");
+  return body;
+}
 
 // ── Route ─────────────────────────────────────────────────────────────────────
 
@@ -385,9 +200,11 @@ function PostCheckoutPage() {
         // Started from a bid's "Open this bid: $5"? Land back on that bid, unlocked (owner 2026-11-08).
         const bidToOpen = result.signInRequired ? null : checkoutBidToOpen();
         if (result.signInRequired) {
+          trackEvent("post_checkout_status", "signin");
           setStatus("signin");
           return;
         }
+        trackEvent("post_checkout_status", "success");
         setStatus("success");
 
         // Auto-redirect after 1.5s
@@ -409,6 +226,8 @@ function PostCheckoutPage() {
         }, passEnd || monthlyNext ? PASS_REDIRECT_MS : 1500);
       } catch (err) {
         if (cancelled) return;
+        // Owner 2026-12-09: which message a paying buyer was shown, so a failure here is never silent again.
+        trackEvent("post_checkout_status", `error:${err instanceof Error ? err.message.slice(0, 60) : "unknown"}`);
         setStatus("error");
         setErrorMessage(
           err instanceof Error
@@ -634,22 +453,29 @@ function PostCheckoutPage() {
                   />
                 </svg>
               </div>
+              {/* Owner 2026-12-09: a buyer who reaches this page from Stripe has paid. The page says so,
+                  and sends them to set a password, never to pay again or make a second account. */}
               <h1 className="text-xl font-bold text-slate-900">
-                Something went wrong
+                {session_id ? "Your payment went through" : "Something went wrong"}
               </h1>
-              <p className="mt-2 text-sm text-gray-500">{errorMessage}</p>
+              <p className="mt-2 text-sm text-gray-500">
+                {session_id
+                  ? "We could not sign you in automatically. Your account uses the email you paid with. Set a password and you are in. You do not need to pay again."
+                  : errorMessage}
+              </p>
               <div className="mt-6 space-y-3">
                 <a
-                  href="/login"
+                  href={session_id ? "/forgot-password" : "/login"}
+                  onClick={() => trackEvent("post_checkout_error_click", session_id ? "set_password" : "login")}
                   className="block w-full rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
-                  Go to login
+                  {session_id ? "Set my password" : "Go to login"}
                 </a>
                 <a
-                  href="/signup"
+                  href={session_id ? "/login" : "/signup"}
                   className="block w-full rounded-xl border border-gray-300 bg-white px-6 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 >
-                  Create account manually
+                  {session_id ? "I already have a password: sign in" : "Create account manually"}
                 </a>
                 <p className="text-xs text-gray-400">
                   Need help? Email us at{" "}

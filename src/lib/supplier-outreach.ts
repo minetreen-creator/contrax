@@ -84,7 +84,8 @@ export function supplierPitchBody(business: string, stateName: string, p: Suppli
     "This week's sample is here:",
     sampleLink,
     "",
-    `The weekly report is ${SUPPLIER_PRICE} a month, month to month. Cancel anytime.`,
+    // Owner 2026-12-10 ("remove it"): the email no longer says "Cancel anytime".
+    `The weekly report is ${SUPPLIER_PRICE} a month, month to month.`,
     "",
     "I'm Nathaniel, and I run Contrax.",
   ];

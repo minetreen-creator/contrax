@@ -83,6 +83,7 @@ import { fetchNjHarrisonBids } from "./sources/nj-harrison";
 import { fetchVaLoudounBids } from "./sources/va-loudoun";
 import { fetchVaSuffolkBids } from "./sources/va-suffolk";
 import { fetchVaLynchburgBids } from "./sources/va-lynchburg";
+import { fetchVaHenricoBids } from "./sources/va-henrico";
 import { fetchVaCharlottesvilleBids } from "./sources/va-charlottesville";
 import { fetchVirginiaBeachBids } from "./sources/va-virginia-beach-oracle";
 import { fetchLouisvilleBonfireBids } from "./sources/ky-louisville-bonfire";
@@ -691,6 +692,8 @@ export const TAIL_SOURCES: SyncSource[] = [
   { name: "va_loudoun", fetchFn: fetchVaLoudounBids },
   { name: "va_suffolk", fetchFn: fetchVaSuffolkBids },
   { name: "va_lynchburg", fetchFn: fetchVaLynchburgBids },
+  // Henrico County's own Bids and Proposals page (owner 2026-12-10: fill the Richmond-area gap).
+  { name: "va_henrico", fetchFn: () => fetchVaHenricoBids() },
   { name: "va_charlottesville", fetchFn: fetchVaCharlottesvilleBids },
   // Virginia locality BONFIRE portals (owner green-light 2026-10-08, dispatch B):
   // Fairfax County's own Bonfire tenant and the City of Alexandria's. Same

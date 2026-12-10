@@ -653,6 +653,13 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
+  va_henrico: {
+    class: "local",
+    city: "Henrico County",
+    scopeState: "VA",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
   va_lynchburg: {
     class: "local",
     city: "Lynchburg",

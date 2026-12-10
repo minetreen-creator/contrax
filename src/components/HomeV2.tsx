@@ -4,6 +4,7 @@ import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~
 import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
 import { HOME_V2_BUTTON, HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE, HOME_V2_REST, HOME_V2_WHAT, HOME_V2_WHERE, HOME_V2_WHO, homeV2Featured } from "~/lib/home-v2";
 import type { EverydaySampleBid } from "~/lib/sample-bids";
+import { SUPPLIER_PRICE } from "~/lib/supplier-report";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { trackEvent } from "~/lib/track";
 
@@ -11,7 +12,7 @@ const TILES: readonly { key: string; title: string; lines: readonly string[]; hr
   { key: "prep", title: "We prepare your bid for you", lines: [`${BID_PREP_PRICE} state and local`, `${BID_PREP_FEDERAL_PRICE} federal`], href: "/prep?source=home" },
   { key: "subs", title: "Subs Wanted board", lines: ["Primes looking for subs", "Free to read and post"], href: "/subs-wanted" },
   { key: "agencies", title: "For agencies", lines: ["Post your bids free", "Reach local contractors"], href: AGENCY_POST_PATH },
-  { key: "suppliers", title: "For suppliers", lines: ["Weekly report of who won", "$199 a month"], href: "/suppliers" },
+  { key: "suppliers", title: "For suppliers", lines: ["Weekly list of jobs opening in your state", `${SUPPLIER_PRICE} a month`], href: "/suppliers" },
 ];
 
 /**

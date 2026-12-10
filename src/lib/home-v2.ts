@@ -1,12 +1,12 @@
 /**
  * The simplified homepage (owner 2026-12-10, "yes" to the light blue mockup with navy cards): one
  * line on who it is for, the live count, one real bid shown large, one button, the founder's note,
- * and everything else in four tiles. Built switched OFF. The live homepage does not change until
- * HOME_V2_LIVE is true; until then the owner reviews it at /?preview=v2. PURE.
+ * and everything else in four tiles. Live since 2026-12-10 (owner: "make it live").
+ * Set HOME_V2_LIVE to false to put the earlier homepage back; /?preview=v2 always shows this one. PURE.
  */
 import type { EverydaySampleBid } from "./sample-bids";
 
-export const HOME_V2_LIVE = false;
+export const HOME_V2_LIVE = true;
 export const HOME_V2_PREVIEW_QUERY = "preview=v2";
 
 export const HOME_V2_WHO = "For contractors who want city, county, school and state work";

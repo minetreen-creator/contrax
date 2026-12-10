@@ -56,7 +56,7 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "nc_gaston_county", slug: "gaston-county", name: "Gaston County" },
   { source: "va_suffolk", slug: "city-of-suffolk", name: "City of Suffolk" },
   { source: "va_lynchburg", slug: "city-of-lynchburg", name: "City of Lynchburg" },
-  { source: "va_henrico", slug: "henrico-county", name: "Henrico County" },
+  { source: "va_henrico", slug: "henrico-county-purchasing", name: "Henrico County Purchasing" },
   { source: "va_charlottesville", slug: "city-of-charlottesville", name: "City of Charlottesville" },
   { source: "va_fairfax_bonfire", slug: "fairfax-county", name: "Fairfax County" },
   { source: "va_alexandria_bonfire", slug: "city-of-alexandria", name: "City of Alexandria" },

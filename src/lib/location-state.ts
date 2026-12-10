@@ -1217,6 +1217,7 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   va_loudoun: "VA",
   va_suffolk: "VA",
   va_lynchburg: "VA",
+  va_henrico: "VA",
   va_charlottesville: "VA",
   // Virginia locality Bonfire portals (owner green-light 2026-10-08, dispatch B —
   // src/jobs/sources/va-fairfax-bonfire.ts, va-alexandria-bonfire.ts): each is a

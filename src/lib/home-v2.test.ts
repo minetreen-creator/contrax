@@ -37,5 +37,8 @@ describe("simplified homepage", () => {
     expect(v2).not.toMatch(/cancel (monthly )?anytime/i);
     expect(v2).toContain("BID_PREP_FOUNDER_NOTE");
     expect(v2).toContain("NOT_A_JOB_BOARD");
+    // The supplier tile names only what the report holds: winners are federal only, so it does not say "who won".
+    expect(v2).not.toMatch(/who won/i);
+    expect(v2).toContain("SUPPLIER_PRICE");
   });
 });

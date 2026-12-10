@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { dueDayText } from "~/lib/deadline-label";
 import { UnlockBidSheet } from "~/components/UnlockBidSheet";
 import { noteNoticeOpen } from "~/lib/notice-open";
-import { BidPrepOffer, BidPrepTopLine } from "~/components/BidPrepOffer";
+import { BidPrepAfterNotice, BidPrepOffer, BidPrepTopLine } from "~/components/BidPrepOffer";
 import { bidPrepFederalSource, bidPrepSource } from "~/lib/bid-prep";
 import { openBidsHrefForState } from "~/lib/open-bids-list";
 import { rememberCheckoutBid } from "~/lib/checkout-resume";
@@ -583,6 +583,7 @@ function BidDetailPage() {
   const stateHref = stateLandingPath(bid?.state_name);
   const crumbs = bid ? bidBreadcrumbs({ title: displayTitle(bid.title), state_name: bid.state_name, naics_code: bid.naics_code, category: bid.category }) : [];
   const sourceUrl = bid?.source_url ?? unlockedUrl;
+  const [noticeOpened, setNoticeOpened] = useState(false);
   const locked = !!bid?.head_start_until && !sourceUrl;
   const membersOnly = !!bid?.has_link && !locked && !sourceUrl && checked;
   const lockShown = locked || membersOnly;
@@ -785,7 +786,10 @@ function BidDetailPage() {
                     href={sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => noteNoticeOpen(bid.id)}
+                    onClick={() => {
+                      noteNoticeOpen(bid.id);
+                      setNoticeOpened(true);
+                    }}
                     className="text-sm font-semibold text-amber-400 hover:text-amber-300"
                   >
                     Open original notice ↗
@@ -793,6 +797,8 @@ function BidDetailPage() {
                   {portalNote(portalGuide) && <p className="mt-1 text-xs text-slate-400">{portalNote(portalGuide)}</p>}
                 </div>
               )}
+              {/* Owner 2026-12-10 ("do 3 now"): the Bid Prep offer at the moment the member opens the notice. */}
+              {sourceUrl && <BidPrepAfterNotice bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} shown={noticeOpened} />}
               {/* Owner 2026-12-06 ("1 through 3"): the steps to send this bid, for the member who opened it. */}
               {sourceUrl && <FirstBidSteps federal={!bid.prep_ok} subcontract={isSubcontractTitle(bid.title)} guide={portalGuide} />}
               {bid.has_contact && contact !== undefined && <BidContactPanel contact={contact} bidId={bid.id} pass={pass} onUnlock={unlock} />}

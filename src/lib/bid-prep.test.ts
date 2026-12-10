@@ -177,3 +177,24 @@ test("the contracts-ending list on the front page says who it is for (owner 2026
   expect(home).toContain('HOME_ENDING_AUDIENCE = "For suppliers, primes and sales teams"');
   expect(home).toContain("{HOME_ENDING_AUDIENCE}");
 });
+
+describe("prepAfterNotice", () => {
+  test("names the tier's own price and delivery time", async () => {
+    const { prepAfterNotice, BID_PREP_PRICE, BID_PREP_DELIVERY, BID_PREP_FEDERAL_PRICE, BID_PREP_FEDERAL_DELIVERY } = await import("./bid-prep");
+    const s = prepAfterNotice("standard");
+    expect(s.button).toContain(BID_PREP_PRICE);
+    expect(s.body).toContain(BID_PREP_DELIVERY);
+    const f = prepAfterNotice("federal");
+    expect(f.button).toContain(BID_PREP_FEDERAL_PRICE);
+    expect(f.body).toContain(BID_PREP_FEDERAL_DELIVERY);
+    expect(f.body).not.toContain(BID_PREP_DELIVERY + " ");
+  });
+  test("never promises a win or a price", async () => {
+    const { prepAfterNotice } = await import("./bid-prep");
+    for (const t of ["standard", "federal"] as const) {
+      const w = prepAfterNotice(t);
+      expect(`${w.heading} ${w.body}`).not.toMatch(/guarantee|win |we price/i);
+      expect(w.body).toContain("You set your price");
+    }
+  });
+});

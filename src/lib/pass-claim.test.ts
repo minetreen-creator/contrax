@@ -34,9 +34,11 @@ describe("pass claim", () => {
   });
 
   test("post-checkout sets the claim for guest pass checkouts and says which email has the pass", () => {
+    // The after-payment work moved to post-checkout.server.ts on 2026-12-09; the page keeps the wording.
+    const work = readFileSync("src/lib/post-checkout.server.ts", "utf8");
+    expect(work).toContain("metadataUserId == null && session.metadata?.starter_pass === \"true\"");
+    expect(work).toContain("createPassClaim(userId)");
     const src = readFileSync("src/routes/post-checkout.tsx", "utf8");
-    expect(src).toContain("metadataUserId == null && session.metadata?.starter_pass === \"true\"");
-    expect(src).toContain("createPassClaim(userId)");
     expect(src).toContain('{passEndsAt ? "pass" : "plan"} is on');
   });
 

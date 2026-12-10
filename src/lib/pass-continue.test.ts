@@ -106,7 +106,7 @@ describe("Starter for a new buyer: $19 a month since 2026-11-29 ($9 from 2026-11
   test("after paying, the page says it renews and where to cancel", () => {
     const page = read("../routes/post-checkout.tsx");
     expect(page).toContain("Starter renews at <span className=\"font-semibold\">$19 each month</span> until you cancel");
-    expect(page).toContain('session.metadata?.starter_monthly === "true"');
+    expect(read("./post-checkout.server.ts")).toContain('session.metadata?.starter_monthly === "true"');
   });
 });
 

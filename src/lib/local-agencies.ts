@@ -56,7 +56,6 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "nc_gaston_county", slug: "gaston-county", name: "Gaston County" },
   { source: "va_suffolk", slug: "city-of-suffolk", name: "City of Suffolk" },
   { source: "va_lynchburg", slug: "city-of-lynchburg", name: "City of Lynchburg" },
-  { source: "va_henrico", slug: "henrico-county-purchasing", name: "Henrico County Purchasing" },
   { source: "va_charlottesville", slug: "city-of-charlottesville", name: "City of Charlottesville" },
   { source: "va_fairfax_bonfire", slug: "fairfax-county", name: "Fairfax County" },
   { source: "va_alexandria_bonfire", slug: "city-of-alexandria", name: "City of Alexandria" },
@@ -1313,6 +1312,7 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "va_eva", agencyName: "Richmond Redevelopment Housing Authority", slug: "richmond-redevelopment-housing-authority", name: "Richmond Redevelopment and Housing Authority", place: "Richmond", stateCode: "VA", via: "eVA, Virginia's procurement portal" },
   // More Virginia buyers on eVA (owner 2026-10-12), same exact-name match.
   { source: "va_eva", agencyName: "Henrico County Government", slug: "henrico-county", name: "Henrico County", place: "Henrico County", stateCode: "VA", via: "eVA, Virginia's procurement portal" },
+  { source: "va_henrico", slug: "henrico-county-purchasing", name: "Henrico County Purchasing" },
   { source: "va_eva", agencyName: "City of Norfolk", slug: "city-of-norfolk", name: "City of Norfolk", place: "Norfolk", stateCode: "VA", via: "eVA, Virginia's procurement portal" },
   { source: "va_eva", agencyName: "Norfolk Airport Authority", slug: "norfolk-airport-authority", name: "Norfolk Airport Authority", place: "Norfolk", stateCode: "VA", via: "eVA, Virginia's procurement portal" },
   { source: "va_eva", agencyName: "Norfolk Redevelopment Housing Authority", slug: "norfolk-redevelopment-housing-authority", name: "Norfolk Redevelopment and Housing Authority", place: "Norfolk", stateCode: "VA", via: "eVA, Virginia's procurement portal" },

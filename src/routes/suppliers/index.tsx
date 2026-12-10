@@ -245,7 +245,7 @@ function PrimeAccess({ selling, signedIn }: { selling: boolean; signedIn: boolea
             </button>
             {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
             <p className="mt-3 text-xs text-slate-500">
-              Cancel anytime.{signedIn ? "" : " You’ll need a free Contrax account first."}
+              {signedIn ? "Month to month." : "Month to month. You’ll need a free Contrax account first."}
             </p>
           </>
         ) : (

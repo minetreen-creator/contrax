@@ -215,7 +215,7 @@ function SuppliersPage() {
             >
               Start the {SUPPLIER_PLAN_NAME}: $199 a month →
             </a>
-            <p className="mt-2 text-xs text-slate-500">Month to month. Cancel anytime. Or $1,990 a year. {SUPPLIER_PLAN_BILLED_AS}</p>
+            <p className="mt-2 text-xs text-slate-500">Month to month. Or $1,990 a year. {SUPPLIER_PLAN_BILLED_AS}</p>
             <p className="mt-1 text-xs text-slate-500">{SUPPLIER_MULTI_STATE}</p>
             <p className="mt-1 text-xs text-slate-600">
               {WINNERS_SUPPLIER_LINE}{" "}

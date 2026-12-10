@@ -9,7 +9,7 @@ export const PARTNER_PRODUCT = "association_partner";
 export const PARTNER_CENTS = 14_900;
 export const PARTNER_PRODUCT_NAME = "Contrax Association Partner — weekly member bid list";
 export const PARTNER_PRODUCT_DESCRIPTION =
-  "Every week: a ready-to-send list of open public bids for your region, sorted by trade, with due dates and links, under your association's name. Cancel anytime.";
+  "Every week: a ready-to-send list of open public bids for your region, sorted by trade, with due dates and links, under your association's name.";
 
 export interface PartnerForm {
   organization: string;

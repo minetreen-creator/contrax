@@ -91,7 +91,7 @@ function ConsultantsPage() {
             >
               Start the Agency plan: $199 a month →
             </a>
-            <p className="mt-2 text-xs text-slate-400">Month to month. Cancel anytime. Or $1,990 a year.</p>
+            <p className="mt-2 text-xs text-slate-400">Month to month. Or $1,990 a year.</p>
           </div>
         </section>
 

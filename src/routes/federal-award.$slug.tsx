@@ -141,7 +141,7 @@ function AwardPage() {
           </p>
           {onFile ? <p className="mt-2 text-sm font-semibold text-slate-900">{onFile} It comes with the report.</p> : null}
           <p className="mt-2 text-sm text-slate-800">
-            It is {SUPPLIER_PRICE} a month, and you can cancel anytime.
+            It is {SUPPLIER_PRICE} a month.
           </p>
         </section>
 

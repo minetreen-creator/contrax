@@ -72,7 +72,7 @@ function Resellers() {
 
           <div id="order" className="mt-10 scroll-mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-6">
             <h2 className="text-xl font-bold text-slate-900">Start with your first clients</h2>
-            <p className="mt-1 text-sm text-slate-700">Pay by card through Stripe. Cancel any time.</p>
+            <p className="mt-1 text-sm text-slate-700">Pay by card through Stripe.</p>
             <ResellerOrder />
           </div>
           <p className="mt-6 text-sm text-slate-600">

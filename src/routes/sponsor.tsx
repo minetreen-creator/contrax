@@ -9,7 +9,7 @@ import { CURRENT_SPONSOR, SPONSOR_HONEST_NOTE, SPONSOR_INCLUDES, SPONSOR_NEXT_ST
  * One business at a time, $99 a month, paid by card on Stripe. The page promises placement only.
  */
 const TITLE = "Sponsor Contrax: one spot, on every page | Contrax";
-const DESCRIPTION = `One business at a time is named at the foot of the pages of Contrax, the government bid site for contractors. ${SPONSOR_PRICE} a month, cancel anytime.`;
+const DESCRIPTION = `One business at a time is named at the foot of the pages of Contrax, the government bid site for contractors. ${SPONSOR_PRICE} a month.`;
 
 export const Route = createFileRoute("/sponsor")({
   validateSearch: (s: Record<string, unknown>): { paid?: "1" | "cancelled" } => (String(s.paid) === "1" ? { paid: "1" } : s.paid === "cancelled" ? { paid: "cancelled" } : {}),

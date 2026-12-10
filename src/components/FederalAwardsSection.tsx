@@ -104,7 +104,7 @@ export function FederalAwardsSection({ data }: { data: FederalAwardsData }) {
               >
                 See them all: ${STARTER_FIRST_MONTH_PRICE} a month
               </a>
-              <p className="mt-2 text-xs text-slate-500">Renews each month. Cancel anytime.</p>
+              <p className="mt-2 text-xs text-slate-500">Renews each month.</p>
             </div>
           ) : null}
           <p className="mt-3 text-xs text-slate-500">

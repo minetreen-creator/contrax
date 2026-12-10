@@ -6,8 +6,8 @@ const bid = (id: number, due: string | null, title = `Job ${id}`) => ({ id, titl
 const NOW = Date.UTC(2026, 11, 10, 15, 0);
 
 describe("simplified homepage", () => {
-  test("is switched off until the owner says go", () => {
-    expect(HOME_V2_LIVE).toBe(false);
+  test("is live (owner 2026-12-10: make it live)", () => {
+    expect(HOME_V2_LIVE).toBe(true);
   });
   test("only the owner's preview address turns the preview on", () => {
     expect(homeV2Preview("?preview=v2")).toBe(true);

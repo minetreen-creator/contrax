@@ -18,6 +18,7 @@ import {
   sdDotContractNumber,
   sdDotDateKey,
   sdDotDetailShapeOk,
+  sdDotLettingOver,
   sdDotDueMs,
   sdDotIndexShapeOk,
   sdDotLettingDate,
@@ -183,5 +184,23 @@ describe("sd_dot — helpers", () => {
       searchScope: "state-portal",
       recordType: "opportunity",
     });
+  });
+});
+
+describe("sdDotLettingOver", () => {
+  const dec10 = Date.UTC(2026, 11, 10, 14, 0);
+  test("is true for a letting whose day has ended, from the index text", () => {
+    expect(sdDotLettingOver("December 9, 2026", "<html></html>", dec10)).toBe(true);
+  });
+  test("is false on the letting day itself and for a later letting", () => {
+    expect(sdDotLettingOver("December 10, 2026", "<html></html>", dec10)).toBe(false);
+    expect(sdDotLettingOver("January 6, 2027", "<html></html>", dec10)).toBe(false);
+  });
+  test("prefers the date the detail page prints", () => {
+    const html = '<span id="ctl00_cpSubContent_lblLettingDate">12/16/2026 Letting</span>';
+    expect(sdDotLettingOver("December 9, 2026", html, dec10)).toBe(false);
+  });
+  test("is never over when no date can be read", () => {
+    expect(sdDotLettingOver("soon", "<html></html>", dec10)).toBe(false);
   });
 });

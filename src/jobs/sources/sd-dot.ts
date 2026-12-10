@@ -165,6 +165,26 @@ export function sdDotDetailShapeOk(html: string): boolean {
   return /id="ctl00_cpSubContent_itemtable"/.test(html) && /Projects Available for Bidding/.test(html);
 }
 
+/**
+ * True when a letting's day has ended (Central time), read from the date the
+ * detail page prints or, failing that, the index link text ("December 9, 2026").
+ * An unreadable date is never "over".
+ */
+export function sdDotLettingOver(dateText: string, html: string, now: number): boolean {
+  let end = NaN;
+  const printed = sdDotLettingDate(html);
+  if (printed) end = sdDotDueMs(printed);
+  if (!Number.isFinite(end)) {
+    const t = Date.parse(`${dateText.trim()} UTC`);
+    if (Number.isFinite(t)) {
+      const d = new Date(t);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      end = sdDotDueMs(`${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())}/${d.getUTCFullYear()}`);
+    }
+  }
+  return Number.isFinite(end) && end < now;
+}
+
 /** The contract rows of a letting detail page, in the page's own order. */
 export function parseSdDotContracts(html: string): SdDotContract[] {
   const at = html.indexOf('id="ctl00_cpSubContent_itemtable"');
@@ -348,7 +368,13 @@ export async function fetchSdDotBids(now: number = Date.now()): Promise<FetchRes
     links = parseSdDotIndex(index);
     for (const link of links) {
       const html = await getHtml(sdDotLettingUrl(link.args), controller.signal);
-      if (!sdDotDetailShapeOk(html)) fail(`page shape changed: letting ${link.dateText} has no projects table`);
+      if (!sdDotDetailShapeOk(html)) {
+        // The day after a letting SDDOT keeps it on the index but takes its
+        // projects table down (2026-12-10 alarm). A letting that is over holds
+        // nothing to bid on, so skip it; a current one without a table still fails.
+        if (sdDotLettingOver(link.dateText, html, now)) continue;
+        fail(`page shape changed: letting ${link.dateText} has no projects table`);
+      }
       const detail = parseSdDotDetail(link.args, html);
       if (!detail) fail(`page shape changed: letting ${link.dateText} prints no letting date`);
       listed += detail.contracts.length;

@@ -8,6 +8,19 @@ import { YEARLY_ALSO_TEXT, YEARLY_NO_REFUND } from "~/lib/unlock-plan-choice";
 import { PLAN_COPY, upgradeFeatures } from "~/lib/plan-features";
 import { redirectToCheckout } from "~/lib/checkout";
 import { STARTER_FIRST_MONTH_NOTE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+import {
+  PRICING_YEARLY_FIRST,
+  YEARLY_FIRST_BADGE,
+  YEARLY_FIRST_HERO,
+  YEARLY_FIRST_HREF,
+  YEARLY_FIRST_LIST_LINE,
+  YEARLY_FIRST_MONTHLY_LINK,
+  YEARLY_FIRST_NOTE,
+  YEARLY_FIRST_PRICE,
+  YEARLY_FIRST_PRICE_TAIL,
+  starterButtonLabel,
+  starterPriceWords,
+} from "~/lib/pricing-yearly-first";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { getNearYou, type NearYou } from "~/lib/near-you";
 import { pricingDue, pricingListContext, type PricingListContext } from "~/lib/pricing-context";
@@ -181,7 +194,7 @@ const pricingJsonLd = {
  * count, a few real titles with place and due date, and the Starter button. Titles, places and due
  * dates are what the list page already shows; nothing locked is shown here.
  */
-function PricingListBox({ list, onStart, href }: { list: PricingListContext; onStart: (e: MouseEvent) => void; href: string }) {
+function PricingListBox({ list, onStart, href, yearlyFirst }: { list: PricingListContext; onStart: (e: MouseEvent) => void; href: string; yearlyFirst: boolean }) {
   const what = `${list.name} ${list.label.toLowerCase()}`;
   return (
     <div className="mx-auto mb-10 max-w-2xl overflow-hidden rounded-2xl border-2 border-amber-400 bg-white text-left shadow-md">
@@ -190,7 +203,7 @@ function PricingListBox({ list, onStart, href }: { list: PricingListContext; onS
         <p className="mt-1 text-xl font-bold leading-tight sm:text-2xl">
           {list.count.toLocaleString("en-US")} {what} bids open right now
         </p>
-        <p className="mt-1 text-sm text-slate-200">${STARTER_FIRST_MONTH_PRICE} a month unlocks every one, with the official notice and bid documents.</p>
+        <p className="mt-1 text-sm text-slate-200">{yearlyFirst ? YEARLY_FIRST_LIST_LINE : `$${STARTER_FIRST_MONTH_PRICE} a month unlocks every one, with the official notice and bid documents.`}</p>
       </div>
       {list.rows.length > 0 ? (
         <ul className="divide-y divide-slate-200">
@@ -213,7 +226,7 @@ function PricingListBox({ list, onStart, href }: { list: PricingListContext; onS
           onClick={onStart}
           className="block w-full rounded-xl bg-amber-400 px-6 py-3.5 text-center text-base font-bold text-slate-950 shadow hover:bg-amber-300 active:scale-[0.98]"
         >
-          Unlock all {list.count.toLocaleString("en-US")} for ${STARTER_FIRST_MONTH_PRICE} a month →
+          Unlock all {list.count.toLocaleString("en-US")} for {starterPriceWords(yearlyFirst)} →
         </a>
         <a href={list.path} className="mt-2 block text-center text-xs font-semibold text-blue-700 underline underline-offset-2">
           Back to the {what} list
@@ -250,18 +263,20 @@ function PricingPage() {
   useEffect(() => {
     setList(pricingListContext());
   }, []);
-  const starterHref = plans.find((p) => p.slug === "starter")?.href ?? "/upgrade?plan=starter";
+  // Owner 2026-12-10 ("2,3"): the yearly plan leads once the switch is on (off until the price read).
+  const yearlyFirst = PRICING_YEARLY_FIRST;
+  const starterHref = yearlyFirst ? YEARLY_FIRST_HREF : plans.find((p) => p.slug === "starter")?.href ?? "/upgrade?plan=starter";
   // Owner 2026-10-30 ("3"): the button says what $5 opens in the visitor's own
   // state, using the same live count as the line above it.
-  const starterLabel = list
-    ? `Unlock all ${list.count.toLocaleString("en-US")} ${list.name} ${list.label.toLowerCase()} bids for $${STARTER_FIRST_MONTH_PRICE} a month`
-    : near
-    ? `See all ${near.open.toLocaleString("en-US")} ${STATE_NAMES[near.state] ?? near.state} bids for $${STARTER_FIRST_MONTH_PRICE} a month`
-    : `Start Starter for $${STARTER_FIRST_MONTH_PRICE} a month`;
+  const starterLabel = starterButtonLabel(yearlyFirst, {
+    list: list ? { count: list.count, what: `${list.name} ${list.label.toLowerCase()}` } : null,
+    near: near ? { open: near.open, stateName: STATE_NAMES[near.state] ?? near.state } : null,
+  });
   const startStarter = (where: string) => (e: MouseEvent) => {
-    trackEvent("pricing_starter_click", where);
+    trackEvent("pricing_starter_click", yearlyFirst ? `${where}:year` : where);
     e.preventDefault();
-    void redirectToCheckout("starter");
+    if (yearlyFirst) void redirectToCheckout("starter", { interval: "year" });
+    else void redirectToCheckout("starter");
   };
   return (
     <div className="min-h-screen bg-white">
@@ -274,7 +289,7 @@ function PricingPage() {
       {/* Hero */}
       <section className="pricing-section py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-6">
-          {list ? <PricingListBox list={list} onStart={startStarter("list_box")} href={starterHref} /> : null}
+          {list ? <PricingListBox list={list} onStart={startStarter("list_box")} href={starterHref} yearlyFirst={yearlyFirst} /> : null}
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-500">For contractors</p>
             <h1 className="mt-1 text-sm font-semibold uppercase tracking-widest text-amber-600">Pricing</h1>
@@ -282,7 +297,7 @@ function PricingPage() {
               Never miss a bid in your trade again
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Most businesses start with Starter: every new bid in your trade and states, in your inbox at 6 AM. It is $19 a month.
+              {yearlyFirst ? YEARLY_FIRST_HERO : "Most businesses start with Starter: every new bid in your trade and states, in your inbox at 6 AM. It is $19 a month."}
             </p>
             {near && (
               <p className="mt-5 text-base font-semibold text-slate-900">
@@ -321,7 +336,7 @@ function PricingPage() {
               >
                 {plan.featured && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-md">
-                    {plan.slug === "starter" && interval === "month" ? "$19 a month" : "Recommended"}
+                    {plan.slug === "starter" && yearlyFirst ? YEARLY_FIRST_BADGE : plan.slug === "starter" && interval === "month" ? "$19 a month" : "Recommended"}
                   </div>
                 )}
                 <div className="mb-6">
@@ -337,6 +352,27 @@ function PricingPage() {
                   {plan.description && <p className="mt-1 text-sm text-gray-500">{plan.description}</p>}
                 </div>
                 <div className={plan.slug === "agency" ? "mb-6" : "mb-2"}>
+                  {plan.slug === "starter" && yearlyFirst ? (
+                    <>
+                      <span className="text-4xl font-extrabold text-slate-900">{YEARLY_FIRST_PRICE}</span>
+                      <span className="text-gray-500">{YEARLY_FIRST_PRICE_TAIL}</span>
+                      <p className="mt-1 text-sm font-semibold text-emerald-700">{YEARLY_FIRST_NOTE}</p>
+                      <p className="mt-2 text-sm text-slate-700">
+                        <a
+                          href="/upgrade?plan=starter"
+                          onClick={(e) => {
+                            trackEvent("pricing_monthly_click", "card");
+                            e.preventDefault();
+                            void redirectToCheckout("starter");
+                          }}
+                          className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-600"
+                        >
+                          {YEARLY_FIRST_MONTHLY_LINK}
+                        </a>
+                      </p>
+                    </>
+                  ) : (
+                    <>
                   <span className="text-4xl font-extrabold text-slate-900">
                     ${interval === "month" ? plan.price : plan.yearly.toLocaleString("en-US")}
                   </span>
@@ -357,6 +393,8 @@ function PricingPage() {
                       <span className="text-slate-500">{YEARLY_NO_REFUND}</span>
                     </p>
                   )}
+                    </>
+                  )}
                   {interval === "year" && (
                     <p className="mt-1 text-sm text-emerald-700">
                       ${(plan.price * 12).toLocaleString("en-US")} if paid monthly. You save $
@@ -368,7 +406,7 @@ function PricingPage() {
                     never means scrolling past the whole feature list. */}
                 {plan.slug === "starter" && interval === "month" && (
                   <a
-                    href={plan.href}
+                    href={plan.slug === "starter" ? starterHref : plan.href}
                     onClick={startStarter("card_top")}
                     className="mb-4 block w-full rounded-xl bg-amber-500 px-6 py-3 text-center text-sm font-semibold text-white transition-all active:scale-[0.98] md:hidden"
                   >
@@ -396,13 +434,16 @@ function PricingPage() {
                   ))}
                 </ul>
                 <a
-                  href={plan.href}
+                  href={plan.slug === "starter" ? starterHref : plan.href}
                   onClick={(e) => {
                     // Pay first, account after (CEO 2026-10-22): monthly Starter
                     // opens Stripe directly; the link stays as the no-script path.
                     if (plan.slug !== "starter" || interval !== "month") return;
                     e.preventDefault();
-                    void redirectToCheckout("starter");
+                    if (yearlyFirst) {
+                      trackEvent("pricing_starter_click", "card_bottom:year");
+                      void redirectToCheckout("starter", { interval: "year" });
+                    } else void redirectToCheckout("starter");
                   }}
                   className={`block w-full rounded-xl px-6 py-3 text-center text-sm font-semibold transition-all active:scale-[0.98] ${
                     plan.featured
@@ -410,7 +451,7 @@ function PricingPage() {
                       : "border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white"
                   }`}
                 >
-                  {plan.slug === "starter" && interval === "month" ? `Start Starter for $${STARTER_FIRST_MONTH_PRICE} a month` : plan.cta}
+                  {plan.slug === "starter" && interval === "month" ? starterButtonLabel(yearlyFirst, {}) : plan.cta}
                 </a>
                 {plan.slug === "starter" && interval === "month" ? <CheckoutTrust className="mt-2 text-center" /> : null}
               </div>

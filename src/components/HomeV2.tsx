@@ -1,0 +1,110 @@
+import type { ReactNode } from "react";
+import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
+import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~/lib/bid-prep";
+import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
+import { HOME_V2_BUTTON, HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE, HOME_V2_REST, HOME_V2_WHAT, HOME_V2_WHERE, HOME_V2_WHO, homeV2Featured } from "~/lib/home-v2";
+import type { EverydaySampleBid } from "~/lib/sample-bids";
+import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+import { trackEvent } from "~/lib/track";
+
+const TILES: readonly { key: string; title: string; lines: readonly string[]; href: string }[] = [
+  { key: "prep", title: "We prepare your bid for you", lines: [`${BID_PREP_PRICE} state and local`, `${BID_PREP_FEDERAL_PRICE} federal`], href: "/prep?source=home" },
+  { key: "subs", title: "Subs Wanted board", lines: ["Primes looking for subs", "Free to read and post"], href: "/subs-wanted" },
+  { key: "agencies", title: "For agencies", lines: ["Post your bids free", "Reach local contractors"], href: AGENCY_POST_PATH },
+  { key: "suppliers", title: "For suppliers", lines: ["Weekly report of who won", "$199 a month"], href: "/suppliers" },
+];
+
+/**
+ * The simplified homepage body (owner 2026-12-10): light blue page, navy cards, amber for the one
+ * button. `children` is the real trade-and-state search, which the button scrolls to. Every number
+ * and bid on it comes from the page's own data; nothing is invented.
+ */
+export function HomeV2({ sample, openTotal, children }: { sample: EverydaySampleBid[]; openTotal: number; children?: ReactNode }) {
+  const count = bigNumber(openTotal);
+  const featured = homeV2Featured(sample);
+  return (
+    <div className="bg-gradient-to-b from-[#c4e0fc] to-[#e2f0ff] text-[#0f172a]">
+      <section aria-labelledby="home-v2-title" className="mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:pt-14">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#3e5478] sm:text-sm">{HOME_V2_WHO}</p>
+          <p className="mt-1 text-sm text-[#3e5478]">{HOME_V2_WHERE}</p>
+          <h1 id="home-v2-title" className="mt-6 font-extrabold tracking-tight text-[#0f172a]">
+            {count ? <span className="block text-7xl leading-none text-[#0a1f44] sm:text-8xl lg:text-9xl">{count}</span> : null}
+            <span className="mt-3 block text-3xl leading-tight sm:text-5xl">
+              {HOME_V2_REST[0]} <span className="lg:block">{HOME_V2_REST[1]}</span>
+            </span>
+          </h1>
+          <p className="mt-4 max-w-xl text-base text-[#3e5478] sm:text-lg">{HOME_V2_WHAT}</p>
+          <a
+            href="#find-bids"
+            onClick={() => trackEvent("home_v2_click", "button")}
+            className="mt-7 inline-flex min-h-[56px] w-full items-center justify-center rounded-full bg-amber-400 px-8 py-4 text-center text-base font-extrabold uppercase tracking-wide text-slate-950 shadow-md transition hover:bg-amber-300 sm:w-auto sm:text-lg"
+          >
+            {HOME_V2_BUTTON}
+          </a>
+          <p className="mt-3 text-sm text-[#3e5478] sm:text-base">${STARTER_FIRST_MONTH_PRICE} a month unlocks every bid, notice and document.</p>
+        </div>
+        {featured ? (
+          <a
+            href={`/bid/${featured.id}?source=home_v2`}
+            onClick={() => trackEvent("home_v2_click", "featured")}
+            className="block overflow-hidden rounded-[28px] bg-gradient-to-br from-[#080e22] to-[#0c346e] pb-7 pt-8 text-white shadow-xl transition hover:shadow-2xl"
+          >
+            <p className="inline-block bg-amber-400 py-2.5 pl-7 pr-10 text-sm font-extrabold uppercase tracking-wide text-slate-950 [clip-path:polygon(0_0,calc(100%-22px)_0,100%_50%,calc(100%-22px)_100%,0_100%)] sm:text-base">
+              Open right now{featured.trade ? ` · ${featured.trade}` : ""}
+            </p>
+            <p className="mt-7 px-7 text-3xl font-extrabold uppercase leading-tight sm:text-4xl">{featured.title}</p>
+            {featured.place ? <p className="mt-2 px-7 text-lg font-medium text-amber-400">{featured.place}</p> : null}
+            <div className="mx-7 mt-8 grid grid-cols-2 divide-x divide-white/30 rounded-2xl border border-[#78a0d7] bg-[#1e3a68]">
+              <div className="px-5 py-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-200">Bids due</p>
+                <p className="mt-1 text-4xl font-extrabold leading-none sm:text-5xl">{featured.due || "See notice"}</p>
+              </div>
+              <div className="px-5 py-4">
+                <p className="text-3xl font-extrabold leading-none text-amber-400 sm:text-4xl">1 of {count ?? "many"}</p>
+                <p className="mt-2 text-xs text-slate-200 sm:text-sm">government contracts open today</p>
+              </div>
+            </div>
+          </a>
+        ) : null}
+      </section>
+
+      {children}
+
+      <section aria-label="From the founder" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8">
+        <div className="grid gap-5 rounded-3xl bg-[#0a1f44] p-7 text-white sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8 sm:p-9">
+          <div className="flex items-center gap-5">
+            <span aria-hidden="true" className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-amber-400 text-3xl font-extrabold text-[#0a1f44]">NM</span>
+            <span>
+              <span className="block text-xl font-bold sm:text-2xl">{HOME_V2_FOUNDER}</span>
+              <span className="block text-sm text-slate-300 sm:text-base">{HOME_V2_FOUNDER_PLACE}</span>
+            </span>
+          </div>
+          <p className="text-base leading-relaxed text-slate-100 sm:text-lg">&ldquo;{BID_PREP_FOUNDER_NOTE}&rdquo;</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="home-v2-more" className="mx-auto max-w-7xl px-5 pb-14 pt-10 sm:px-8">
+        <h2 id="home-v2-more" className="text-sm font-bold uppercase tracking-wider text-[#3e5478]">More from Contrax</h2>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TILES.map((t) => (
+            <li key={t.key}>
+              <a
+                href={t.href}
+                onClick={() => trackEvent("home_v2_click", t.key)}
+                className="block h-full rounded-2xl bg-[#0a1f44] p-6 text-white transition hover:bg-[#12306a]"
+              >
+                <span aria-hidden="true" className="block h-1.5 w-12 rounded bg-amber-400" />
+                <span className="mt-4 block text-lg font-bold">{t.title}</span>
+                {t.lines.map((l) => (
+                  <span key={l} className="mt-1 block text-sm text-slate-300">{l}</span>
+                ))}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-sm text-[#3e5478]">{NOT_A_JOB_BOARD}</p>
+      </section>
+    </div>
+  );
+}

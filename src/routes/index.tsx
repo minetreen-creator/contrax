@@ -14,6 +14,8 @@ import { readFile } from "node:fs/promises";
 import { ArrowRight } from "lucide-react";
 import { HomeBidPreview } from "~/components/HomeBidPreview";
 import { HomeContractFinder } from "~/components/HomeContractFinder";
+import { HomeV2 } from "~/components/HomeV2";
+import { HOME_V2_LIVE, homeV2Preview } from "~/lib/home-v2";
 import { HomeStateMap } from "~/components/HomeStateMap";
 
 import { trackEvent } from "~/lib/track";
@@ -220,6 +222,11 @@ function Home() {
 
   const { contractMap } = Route.useLoaderData();
   const { sample, supplierSamples, subsBoard, ending } = Route.useLoaderData();
+  // The simplified homepage (owner 2026-12-10), switched off: only the owner's preview address
+  // (/?preview=v2) shows it until HOME_V2_LIVE is turned on. Read after load, so the page every
+  // visitor and search engine gets is unchanged.
+  const [previewV2, setPreviewV2] = useState(false);
+  useEffect(() => setPreviewV2(homeV2Preview(window.location.search)), []);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -241,6 +248,15 @@ function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Navbar />
+      {HOME_V2_LIVE || previewV2 ? (
+        <>
+          <HomeV2 sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0}>
+            <HomeContractFinder sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} heading="h2" underBand />
+          </HomeV2>
+          <Footer />
+        </>
+      ) : (
+      <>
       {/* Homepage cleanup (owner 2026-11-10: "follow your recommendations"): five sections, one path
           down the page. Search → the one message (subs folded into its step 2) → the AI assistant's
           proof → the $9 pass → the state map. The the
@@ -319,6 +335,8 @@ function Home() {
       </div>
       {/* Owner 2026-12-08 ("get rid of post a private project"): two lanes, contractors and suppliers. */}
       <Footer />
+      </>
+      )}
     </div>
   );
 }

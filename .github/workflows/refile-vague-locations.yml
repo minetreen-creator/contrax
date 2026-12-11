@@ -1,0 +1,30 @@
+name: Re-file notices stored as United States
+# Owner 2026-12-11 ("yes"): give open federal notices stored as "United States" their real location
+# (src/jobs/refile-vague-locations.ts). Run by hand. Without apply it only counts. With apply it
+# writes the location on rows that still say "United States"; nothing else is touched.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write the changes (leave off for a count only)"
+        type: boolean
+        default: false
+concurrency:
+  group: refile-vague-locations
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  refile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - name: Re-file
+        run: bun run src/jobs/refile-vague-locations.ts ${{ inputs.apply && '--apply' || '' }}

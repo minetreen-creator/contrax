@@ -111,8 +111,8 @@ async function defaultPlaceFetcher(noticeId: string): Promise<string | null> {
 }
 
 /**
- * A location that names a state, for a summary that named none: the title first (free), then the
- * notice's place of performance (one request). Unchanged when neither names a state. PURE apart
+ * A location that names a state, for a summary that named none: the notice's place of performance
+ * (one request), then the place the title names. Unchanged when neither names a state. PURE apart
  * from the injected fetcher.
  */
 export async function resolveVagueLocation(
@@ -122,14 +122,16 @@ export async function resolveVagueLocation(
   placeFetcher: ((noticeId: string) => Promise<string | null>) | null,
 ): Promise<string> {
   if (!isVagueLocation(location)) return location;
-  const fromTitle = titlePlace(title);
-  if (fromTitle) return fromTitle;
-  if (!noticeId || !placeFetcher) return location;
-  try {
-    return (await placeFetcher(noticeId)) ?? location;
-  } catch {
-    return location;
+  // The notice's own place of performance first; the title is the fallback (the federal reader's order).
+  if (noticeId && placeFetcher) {
+    try {
+      const place = await placeFetcher(noticeId);
+      if (place) return place;
+    } catch {
+      // fall through to the title
+    }
   }
+  return titlePlace(title) ?? location;
 }
 
 /** The real v1 page fetch. A failed request THROWS (see fetch-failure.ts):

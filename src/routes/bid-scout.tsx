@@ -55,7 +55,6 @@ const BULLETS = [
   "Deadlines that won't sneak up on you",
   "Major risks called out before you invest time",
   "Recommended next steps for every match",
-  "Cancel anytime",
 ];
 
 const INPUT_CLASS =
@@ -204,7 +203,7 @@ function BidScoutPage() {
                   </span>
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  The discount is applied automatically at checkout. Cancel anytime.
+                  The discount is applied automatically at checkout.
                 </p>
               </>
             ) : (
@@ -215,7 +214,7 @@ function BidScoutPage() {
                   </span>
                   <span className="text-sm font-medium text-slate-500">/month</span>
                 </p>
-                <p className="mt-1 text-xs text-slate-500">Cancel anytime.</p>
+                <p className="mt-1 text-xs text-slate-500">Billed monthly.</p>
               </>
             )}
             <ul className="mt-6 space-y-2.5">
@@ -391,7 +390,7 @@ function BidScoutPage() {
                     : "Start Bid Scout — $99/month"}
               </button>
               <p className="text-center text-xs text-slate-400">
-                Secure checkout · Cancel anytime · First report by the Friday
+                Secure checkout · First report by the Friday
                 after we review your capabilities
               </p>
             </form>

@@ -70,7 +70,7 @@ function PartnersPage() {
             <h2 className="text-2xl font-bold">Association Partner</h2>
             <p className="text-2xl font-bold">$149<span className="text-base font-medium text-slate-500">/month</span></p>
           </div>
-          <p className="mt-1 text-sm text-slate-600">Billed monthly. Cancel anytime.</p>
+          <p className="mt-1 text-sm text-slate-600">Billed monthly.</p>
           {checkout === "canceled" && <p className="mt-3 text-sm text-slate-600">Checkout was canceled. Nothing was charged.</p>}
           <form onSubmit={submit} className="mt-6 space-y-4">
             <input type="text" name="company_site" value={form.company_site} onChange={set("company_site")} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />

@@ -73,11 +73,11 @@ export const SUPPLIER_AUDIENCE = "Written for outside sales reps, estimators and
 export const SUPPLIER_FORWARD_NOTE = "Need a manager's sign-off? The report arrives as a plain email you can forward.";
 /**
  * Under the send button (review note 2026-11-21): the same four facts as before, as three labelled
- * lines a skimmer can read. [label, text]. Nothing here is new: the price, "cancel anytime" and the
+ * lines a skimmer can read. [label, text]. Nothing here is new: the price and the
  * 10 territories are what /suppliers and the plan already say.
  */
 export const SUPPLIER_FORM_POINTS: readonly (readonly [string, string])[] = [
-  ["Month to month", `The ${SUPPLIER_PLAN_NAME} is ${SUPPLIER_PRICE} a month. Cancel anytime.`],
+  ["Month to month", `The ${SUPPLIER_PLAN_NAME} is ${SUPPLIER_PRICE} a month.`],
   ["More than one state", `Up to 10 territories, each with its own states and trades, for the same ${SUPPLIER_PRICE} a month.`],
   ["On your receipt", SUPPLIER_PLAN_BILLED_AS],
 ];

@@ -28,7 +28,7 @@ export const SPONSOR_INCLUDES = [
   "Your business name, one line in your own words and a link to your website",
   "Shown at the foot of every page of contrax.company, apart from sign-in and checkout",
   "One sponsor at a time: the spot is yours alone while you hold it",
-  "Month to month. Cancel anytime and the spot opens at the end of the month you paid for",
+  "Month to month. When you stop, the spot opens at the end of the month you paid for",
 ] as const;
 export const SPONSOR_WHO = "For businesses that sell to contractors: equipment rental, suppliers, insurance and bonding, bookkeeping, trucks and tools.";
 /** Said on the page so nobody buys a promise of clicks. */
@@ -92,7 +92,7 @@ export function sponsorPitchBody(business: string, region: string): string[] {
     "- Your business name, one line in your own words and a link to your website",
     "- Shown at the foot of the pages of contrax.company",
     "- One sponsor at a time. While you hold the spot, nobody else is on it",
-    `- ${SPONSOR_PRICE} a month. Month to month, cancel anytime`,
+    `- ${SPONSOR_PRICE} a month. Month to month`,
     "",
     "You would be buying the placement, not a promised number of visitors or clicks.",
     "",

@@ -157,7 +157,7 @@ function TeamsPage() {
             >
               Start Professional: $79 a month →
             </a>
-            <p className="mt-2 text-xs text-slate-400">Month to month. Cancel anytime. Or $790 a year.</p>
+            <p className="mt-2 text-xs text-slate-400">Month to month. Or $790 a year.</p>
             {/* Owner 2026-11-14: visitors sent here for the reports should not have to hunt past the $79 button. */}
             <p className="mt-5 text-sm text-slate-300">
               Want it prepared for you?{" "}
@@ -245,7 +245,7 @@ function TeamsPage() {
             </ul>
             <ManagedOrder price={MANAGED_PRICE} />
             <p className="mt-2 text-xs text-slate-600">
-              Month to month, paid by card through Stripe. Cancel anytime by email. Bought the one-time report first? {REPORT_CREDIT_NOTE} The
+              Month to month, paid by card through Stripe. Bought the one-time report first? {REPORT_CREDIT_NOTE} The
               credit is applied at checkout when you use the same email.
             </p>
             <a

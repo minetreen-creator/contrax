@@ -25,7 +25,15 @@
  * and set_aside (owner-gated cert-matching decision, option E).
  */
 
-import { canonicalNoticeId, extractNoticeType, type RawBid } from "./sam-gov";
+import {
+  canonicalNoticeId,
+  extractNoticeType,
+  fetchOpportunityDetailFull,
+  isVagueLocation,
+  placeLocation,
+  type RawBid,
+} from "./sam-gov";
+import { titlePlace } from "~/lib/title-place";
 import {
   failureDetail,
   FetchFailures,
@@ -87,6 +95,41 @@ export interface CitiesDeps {
   fetchJson?: (url: string) => Promise<any>;
   /** Override the inter-keyword politeness delay (tests use 0). */
   delayMs?: number;
+  /**
+   * Where the work is, for a notice whose summary names no state (owner 2026-12-11: a Richmond
+   * restroom renovation was stored as "United States", so no Virginia search showed it). Returns
+   * the notice's own place of performance. Injected in tests; with a test page fetcher and no
+   * detail fetcher, no detail request is made.
+   */
+  placeFetcher?: (noticeId: string) => Promise<string | null>;
+}
+
+/** The notice's own place of performance, from its detail page; null when it names no US state. */
+async function defaultPlaceFetcher(noticeId: string): Promise<string | null> {
+  const detail = await fetchOpportunityDetailFull(noticeId);
+  return placeLocation(detail.placeOfPerformance);
+}
+
+/**
+ * A location that names a state, for a summary that named none: the title first (free), then the
+ * notice's place of performance (one request). Unchanged when neither names a state. PURE apart
+ * from the injected fetcher.
+ */
+export async function resolveVagueLocation(
+  location: string,
+  title: string,
+  noticeId: string | null,
+  placeFetcher: ((noticeId: string) => Promise<string | null>) | null,
+): Promise<string> {
+  if (!isVagueLocation(location)) return location;
+  const fromTitle = titlePlace(title);
+  if (fromTitle) return fromTitle;
+  if (!noticeId || !placeFetcher) return location;
+  try {
+    return (await placeFetcher(noticeId)) ?? location;
+  } catch {
+    return location;
+  }
 }
 
 /** The real v1 page fetch. A failed request THROWS (see fetch-failure.ts):
@@ -135,7 +178,7 @@ async function fetchKeyword(
         const agency =
           deepestOrg?.name || orgs[0]?.name || "Municipal Agency";
 
-        const location = extractLocation(orgs, description);
+        let location = extractLocation(orgs, description);
         const category = mapCategory(extractNoticeType(item), item.title || "", description);
 
         const dueDate = item.responseDate || item.responseDateActual || null;
@@ -153,6 +196,14 @@ async function fetchKeyword(
           String(item.solicitationNumber).trim() === ""
             ? null
             : String(item.solicitationNumber).trim();
+
+        // The detail page is keyed by the notice's own id. A test page fetcher with no place
+        // fetcher means no network at all.
+        const placeFetcher = deps.placeFetcher ?? (deps.fetchJson ? null : defaultPlaceFetcher);
+        const detailId = item._id ? String(item._id) : null;
+        const wasVague = isVagueLocation(location);
+        location = await resolveVagueLocation(location, String(item.title ?? ""), detailId, placeFetcher);
+        if (wasVague && placeFetcher && !deps.fetchJson) await new Promise((r) => setTimeout(r, 120));
 
         const sourceUrl = noticeId
           ? `https://sam.gov/opp/${noticeId}/view`

@@ -207,7 +207,7 @@ export function TrialStartCard({
           </span>
         </div>
         <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-          {TRIAL_START_COPY.noCard} {TRIAL_START_COPY.body}
+          {TRIAL_START_COPY.noCard}
         </p>
         <p className="mt-2 inline-block rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
           {TRIAL_START_COPY.whatYouGet}

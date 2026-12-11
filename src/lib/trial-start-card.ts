@@ -62,14 +62,13 @@ export interface TrialStartCardData {
  * no card is collected, no billing language beyond the true offer; every figure
  * (14 days, per-trial caps) is derived from the live ledgers (TRIAL_DAYS /
  * TRIAL_CHECKLIST), never invented; and the copy truthfully says the trial
- * starts when the user upgrades (the hard Pro gate ends lazy-start) and that
- * the user can cancel anytime during the trial.
+ * starts when the user upgrades (the hard Pro gate ends lazy-start). Owner
+ * 2026-12-10: the card no longer says "cancel anytime".
  */
 export const TRIAL_START_COPY = {
   heading: "Your 7-day Professional trial is ready",
   badge: `${TRIAL_DAYS}-day free trial`,
   noCard: `Your ${TRIAL_DAYS}-day trial starts when you create your account. No credit card.`,
-  body: "Cancel anytime during your trial.",
   primary: "Run my first Executive Brief",
   // HONESTY FIX (owner gating map, 2026-09-26): the Executive Brief is a Radar
   // Pro feature behind a HARD Pro gate, and that gate deliberately does NOT

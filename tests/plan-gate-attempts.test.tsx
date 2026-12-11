@@ -812,7 +812,8 @@ describe("(g2) the dashboard trial card never sells proposal drafting on Profess
     );
     // The #456 owner-ratified honest-copy sentences are untouched.
     expect(TRIAL_START_COPY.noCard).toBe("Your 7-day trial starts when you create your account. No credit card.");
-    expect(TRIAL_START_COPY.body).toBe("Cancel anytime during your trial.");
+    // Owner 2026-12-10: the card no longer carries a "cancel anytime" line.
+    expect("body" in TRIAL_START_COPY).toBe(false);
     // The ledger's server-side caps are untouched: drafting is simply no longer
     // SOLD as a trial inclusion (no gate changed).
     expect(TRIAL_CAPS.drafts).toBe(1);

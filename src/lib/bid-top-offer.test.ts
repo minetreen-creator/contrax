@@ -15,12 +15,13 @@ test("the first screen of a locked bid says what is locked and shows one full-wi
   expect(bidTopLockLine(false)).not.toContain("contact");
   expect(BID_TOP_ALSO).not.toContain("Cancel anytime");
   expect(page).toContain("{bidTopLockLine(!!bid.has_contact)}");
-  expect(page).toContain("{BID_TOP_BUTTON_LEAD}");
+  // Owner 2026-12-11: the button now names what is bought and its price (src/lib/bid-urgent-lock.ts).
+  expect(page).toContain("{urgentButton(price)}");
   expect(page).toContain("{BID_TOP_ALSO}");
   // Same event and same confirm step as before, so the console's money panel still counts it.
   expect(page).toContain('trackEvent("bid_top_starter_click", locked ? "new" : "members");');
   // The button comes before the job summary.
-  expect(page.indexOf("{BID_TOP_BUTTON_LEAD}")).toBeLessThan(page.indexOf('aria-label="What the job is"'));
+  expect(page.indexOf("{urgentButton(price)}")).toBeLessThan(page.indexOf('aria-label="What the job is"'));
 });
 
 test("the paperwork pack is offered on the bid page, with the real price and file count", () => {

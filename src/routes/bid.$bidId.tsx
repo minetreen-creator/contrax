@@ -22,7 +22,8 @@ import { deriveWinnerPrice } from "~/lib/winner-price";
 import type { FPDSIntel } from "~/lib/fpds";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { YEARLY_ALSO_PICK } from "~/lib/unlock-plan-choice";
-import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, BID_TOP_BUTTON_LEAD, PRICE_AGAINST_OTHERS, BID_TOP_HEADLINE, bidTopClosing, bidTopLockLine, bidTopTerms } from "~/lib/bid-top-offer";
+import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, PRICE_AGAINST_OTHERS, BID_TOP_HEADLINE, bidTopLockLine, bidTopTerms } from "~/lib/bid-top-offer";
+import { URGENT_NEED_LINE, urgentButton, urgentCountdown, urgentLossLine, urgentNewInStateLine, urgentPostedLine, urgentValueLine } from "~/lib/bid-urgent-lock";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
 import { STARTER_PASS_CONTINUE_PRICE } from "~/lib/starter-pass";
 import { useCallback, useEffect, useState } from "react";
@@ -151,6 +152,8 @@ interface PublicBid extends Omit<BidDetail, "learned" | "contact" | "signed_in">
   /** The insurance partner link for this bid, or null when the referral row is off (src/lib/insurance-referral.ts). */
   insurance_url?: string | null;
   posted_at: string | null;
+  /** Open bids in the same state first seen in the last 7 days (the lock's "N new bids in Virginia this week"); null when unknown. */
+  new_in_state_week?: number | null;
   /** NAICS name or category in plain words. */
   work_type: string | null;
   /** Typical size of similar federal contracts: two rounded percentiles, no winner, no single award. */
@@ -172,6 +175,17 @@ interface SimilarBids {
 }
 
 const NO_SIMILAR: SimilarBids = { scope: null, total: 0, bids: [] };
+
+/** Open bids in a state first seen in the last 7 days; null when the state is unknown or the count fails. */
+async function loadNewInState(state: string | null): Promise<number | null> {
+  if (!state) return null;
+  try {
+    const rows = (await sql()`SELECT COUNT(*)::int AS n FROM bids WHERE normalized_state = ${state} AND created_at > NOW() - INTERVAL '7 days' AND due_date > NOW()`) as any[];
+    return Number(rows[0]?.n ?? 0);
+  } catch {
+    return null;
+  }
+}
 
 /** Up to three real open bids in the same state, closest NAICS match first. */
 async function loadSimilar(id: number, state: string | null, naics: string | null, self: { title: string | null; agency: string | null; due: string | Date | null } = { title: null, agency: null, due: null }): Promise<SimilarBids> {
@@ -315,6 +329,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         category: r.category ? String(r.category) : null,
         insurance_url: insuranceReferralFor(r.category ? String(r.category) : null, process.env.INSURANCE_REFERRAL_URL),
         posted_at: r.created_at ? new Date(r.created_at).toISOString() : null,
+        new_in_state_week: await loadNewInState(code ?? null),
         ...(await loadBidFacts(code ?? null, r.naics_code ? String(r.naics_code) : null, r.category ? String(r.category) : null)),
       };
       // The buyer's name is taken out of the description too.
@@ -690,9 +705,25 @@ function BidDetailPage() {
                     on a phone the lock's button sat below the first screen. */}
                 {/* Owner 2026-11-27 ("1,3"): what is locked, one full-width button with the price, and
                     what else comes with it, in the first screen (it was one thin line). */}
-                {lockShown && (
+                {/* Owner 2026-12-11 ("do 1 through 6", "just go live with it"): every reader saw this box
+                    and 4 of 65 tapped it. It now leads with the bid's own countdown, sets the job's
+                    published size beside the price, says what is lost after the deadline and why the
+                    documents are needed, shows how fresh the bid and the state's list are, and the
+                    button names what is bought (src/lib/bid-urgent-lock.ts). All of it is this bid's facts. */}
+                {lockShown && (() => {
+                  const price = pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE;
+                  const countdown = urgentCountdown(bid.due_date);
+                  const valueLine = urgentValueLine(valueLabel(bid.estimated_value), price);
+                  const lossLine = urgentLossLine(dueDayText(bid.due_date, { year: false }));
+                  const fresh = [urgentPostedLine(bid.posted_at), urgentNewInStateLine(bid.new_in_state_week, bid.state_name)].filter(Boolean);
+                  return (
                   <div className="mt-4 rounded-xl border border-amber-500/50 bg-amber-500/10 p-3">
-                    <p className="text-base font-extrabold text-white">🔒 {BID_TOP_HEADLINE}</p>
+                    {countdown && (
+                      <p className={`text-2xl font-black tracking-tight sm:text-3xl ${countdown.soon ? "text-red-400" : "text-amber-300"}`}>⏰ {countdown.text}</p>
+                    )}
+                    <p className="mt-1 text-base font-extrabold text-white">🔒 {BID_TOP_HEADLINE}</p>
+                    {valueLine && <p className="mt-1 text-base font-bold text-white">{valueLine}</p>}
+                    <p className="mt-1 text-sm font-semibold text-white">{URGENT_NEED_LINE}</p>
                     <p className="mt-1 text-sm text-amber-100">{bidTopLockLine(!!bid.has_contact)}</p>
                     <a
                       href={bidStarterHref(bid.id, signedIn)}
@@ -701,20 +732,22 @@ function BidDetailPage() {
                         trackEvent("bid_top_starter_click", locked ? "new" : "members");
                         unlock();
                       }}
-                      className="mt-3 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-3 text-center text-base font-bold text-slate-950 hover:bg-amber-300"
+                      className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-4 py-3 text-center text-base font-extrabold text-slate-950 hover:bg-amber-300 sm:text-lg"
                     >
-                      <span>{BID_TOP_BUTTON_LEAD}</span>
+                      <span>{urgentButton(price)}</span>
                       <span aria-hidden="true">→</span>
                     </a>
+                    {lossLine && <p className="mt-2 text-center text-sm font-bold text-amber-200">{lossLine}</p>}
                     <p className="mt-2 text-center text-sm font-semibold text-white">
-                      {bidTopClosing(daysLeftLabel(bid.due_date)) && <span className="text-amber-300">{bidTopClosing(daysLeftLabel(bid.due_date))} · </span>}
                       {bidTopTerms(pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE)}
                     </p>
                     <p className="mt-1 text-center text-sm text-amber-100">{PRICE_AGAINST_OTHERS}</p>
+                    {fresh.length > 0 && <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wide text-amber-200">{fresh.join(" · ")}</p>}
                     <p className="mt-2 text-sm font-semibold text-amber-200">{YEARLY_ALSO_PICK}</p>
                     <p className="mt-1 text-xs text-slate-300">{BID_TOP_ALSO}</p>
                   </div>
-                )}
+                  );
+                })()}
                 {/* Owner 2026-12-01: the done-for-you offer in the first screen, for members and visitors alike. */}
                 <BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />
               </div>

@@ -9,7 +9,6 @@
  * unlocking shows, the button, and the terms under it. Contact is named only when the bid has one.
  * Compare taps per bid reader before and after this date (it was about 1 in 25).
  */
-import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 /**
  * Owner 2026-12-06 ("1 through 3"): the box says what the buyer ends up able to do (send this bid),
  * not what we hold. The step-by-step guide is real: src/lib/first-bid-steps.ts, shown to members.
@@ -29,9 +28,12 @@ export function bidTopClosing(daysLeft: string | null | undefined): string {
   const m = /^(\d+) days? left$/i.exec(d);
   return m ? `Closes in ${m[1]} ${m[1] === "1" ? "day" : "days"}` : d.charAt(0).toUpperCase() + d.slice(1);
 }
-/** "$19/month · No annual commitment". PURE. */
+/**
+ * What the monthly price opens (owner 2026-12-12). It names bids only: the larger plans and Bid
+ * Prep hold more, so it never says "everything". PURE.
+ */
 export function bidTopTerms(monthlyPrice: number | string): string {
-  return `$${monthlyPrice}/month · No annual commitment`;
+  return `$${monthlyPrice} a month opens every bid in every state and every trade. One price, no extra fees.`;
 }
 export const BID_TOP_ALSO = "You also get every new bid in your trade by email at 6 AM.";
 
@@ -45,4 +47,4 @@ export const BID_PAGE_PACK_DETAIL = "Capability statement, bid cover letter, bid
  * Periscope S2G from $109 a month (national $274), BidPrime $99 to $199, BidSparq $249,
  * ConstructionBids.ai $59, Bid Banana $49.99. "Most", never "all": two of them have a limited $0 plan.
  */
-export const PRICE_AGAINST_OTHERS = `Every state, every trade, $${STARTER_FIRST_MONTH_PRICE} a month. Most bid services charge $50 to $275.`;
+export const PRICE_AGAINST_OTHERS = "Most bid services charge $50 to $275.";

@@ -2005,5 +2005,32 @@
       "url": "https://www.wric.com/news/local-news/henrico-county/ric-plans-880-million-improvements/"
     },
     "checked": "2026-12-04"
+  },
+  {
+    "slug": "rdu-terminal-2-expansion-nc",
+    "company": "Raleigh-Durham International Airport (RDU)",
+    "project": "Terminal 2 Expansion",
+    "city": "Morrisville",
+    "state": "NC",
+    "sector": "infrastructure",
+    "amount": 138800000,
+    "amountNote": "$138.8 million contract for the north end, preliminarily approved by the airport board in December 2026 with a final vote expected the following week",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "North addition to start January 2027 and finish by the end of 2030; the south end is expected to be finished by the end of 2032",
+    "summary": "The ticketing side of Terminal 2 is being extended at both ends. The north end grows about 400 feet first, adding an island of ticket counters, two baggage carousels for international flights and more room for Customs and Border Protection. The south end follows with another security checkpoint. Demolition at the north end is already done. The trade work is bid out in packages to contractors who prequalify.",
+    "generalContractor": {
+      "name": "Balfour Beatty / Metcon",
+      "url": "https://www.balfourbeattyus.com"
+    },
+    "supplierUrl": {
+      "label": "RDU Business Opportunities (prequalification notices and vendor registration)",
+      "url": "https://www.rdu.com/?p=136"
+    },
+    "source": {
+      "name": "The News & Observer, Dec 2026",
+      "url": "https://amp.newsobserver.com/news/local/article318495370.html"
+    },
+    "checked": "2026-12-11"
   }
 ]

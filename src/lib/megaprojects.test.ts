@@ -93,10 +93,11 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // Owner 2026-12-04 ("add this to megaprojects"): Andover Commons is the newest entry, so it leads,
     // ahead of the Petersburg casino added the day before.
     // Owner 2026-12-04 (WRIC link): the Richmond airport program, checked the same day and larger, leads.
-    expect(slugs[0]).toBe("richmond-airport-capital-program-va");
-    expect(slugs[1]).toBe("andover-commons-lexington-ky");
-    expect(slugs[2]).toBe("live-casino-hotel-petersburg-va");
-    expect(slugs[3]).toBe("honda-ohio-assembly-oh");
+    // Owner 2026-12-11 ("yes"): the RDU Terminal 2 expansion is the newest entry, so it leads.
+    expect(slugs[0]).toBe("rdu-terminal-2-expansion-nc");
+    expect(slugs[1]).toBe("richmond-airport-capital-program-va");
+    expect(slugs[2]).toBe("andover-commons-lexington-ky");
+    expect(slugs[3]).toBe("live-casino-hotel-petersburg-va");
     // The I-70 project left the top four when the casino was added; it is still listed (checked below).
     expect(slugs).not.toContain("modot-improve-i70-kingdom-city-warrenton-mo");
     const i70 = MEGAPROJECTS.find((p) => p.slug === "modot-improve-i70-kingdom-city-warrenton-mo")!;
@@ -117,6 +118,14 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     expect([c.city, c.state, c.sector, c.amount, c.jobs]).toEqual(["Petersburg", "VA", "entertainment", 1400000000, null]);
     expect(c.generalContractor?.name).toBe("AnderCorp");
     expect(c.source.url).toBe("https://richmondbizsense.com/2026/10/09/petersburg-casino-places-final-beam-announces-new-restaurants-for-1-4b-project");
+  });
+
+  test("RDU's Terminal 2 expansion (owner 2026-12-11) is listed with its source and who is building it", () => {
+    const r = MEGAPROJECTS.find((p) => p.slug === "rdu-terminal-2-expansion-nc")!;
+    expect([r.city, r.state, r.sector, r.amount, r.jobs]).toEqual(["Morrisville", "NC", "infrastructure", 138800000, null]);
+    expect(r.generalContractor?.name).toBe("Balfour Beatty / Metcon");
+    expect(r.amountNote).toContain("preliminarily approved");
+    expect(r.source.url).toBe("https://amp.newsobserver.com/news/local/article318495370.html");
   });
 
   test("Andover Commons in Lexington (owner 2026-12-04) is listed with its source", () => {

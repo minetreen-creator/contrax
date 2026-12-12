@@ -8,13 +8,14 @@
  * button), links to the $5 Starter checkout, and "×" hides it for a week on this device.
  */
 import { useEffect, useState } from "react";
+import { LIST_BAR_DELAY_MS, LIST_BAR_SCROLL_PX } from "~/lib/list-unlock-bar";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { trackEvent } from "~/lib/track";
 
 const DISMISS_KEY = "contrax_offer_bar_dismissed";
 const SNOOZE_MS = 7 * 86_400_000;
 
-export function StickyOfferBar({ text, source }: { text: string; source: string }) {
+export function StickyOfferBar({ text, source, early = false, icon = "📧" }: { text: string; source: string; /** Show after a short scroll or a few seconds (bid lists, owner 2026-12-11). */ early?: boolean; icon?: string }) {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   useEffect(() => {
@@ -24,21 +25,29 @@ export function StickyOfferBar({ text, source }: { text: string; source: string 
     } catch {
       setDismissed(false);
     }
-    const onScroll = () => setVisible(window.scrollY > Math.min(600, window.innerHeight * 0.8));
+    const onScroll = () => {
+      if (window.scrollY > (early ? LIST_BAR_SCROLL_PX : Math.min(600, window.innerHeight * 0.8))) setVisible(true);
+      else if (!early) setVisible(false);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    // On a bid list a visitor who reads the first screen and never scrolls still meets the offer.
+    const timer = early ? window.setTimeout(() => setVisible(true), LIST_BAR_DELAY_MS) : null;
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (timer != null) window.clearTimeout(timer);
+    };
+  }, [early]);
   const shown = visible && !dismissed;
   useEffect(() => {
     if (shown) trackEvent("offer_bar_shown", source);
   }, [shown, source]);
   if (!shown) return null;
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-500/40 bg-slate-950/95 px-3 py-2.5 text-white shadow-2xl backdrop-blur print:hidden" role="region" aria-label="Daily bid email offer">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-amber-500/40 bg-slate-950/95 px-3 py-2.5 text-white shadow-2xl backdrop-blur print:hidden" role="region" aria-label="Starter offer">
       <div className="mx-auto flex max-w-5xl items-center gap-3">
         <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
-          📧 {text}
+          {icon} {text}
           <span className="hidden font-normal text-slate-400 sm:inline"> · ${STARTER_FIRST_MONTH_PRICE} a month</span>
         </p>
         <a

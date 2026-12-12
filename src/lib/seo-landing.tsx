@@ -55,6 +55,7 @@ import { resolveBidState, STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { RELATED_SEO_TRADES, SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import type { TradeHub } from "~/lib/trade-hub";
 import { SiteHeader } from "~/components/SiteHeader";
+import { listUnlockText } from "~/lib/list-unlock-bar";
 import { StickyOfferBar } from "~/components/StickyOfferBar";
 import { HeadStartLock } from "~/components/HeadStartLock";
 import { applyHeadStart } from "~/lib/head-start";
@@ -654,6 +655,8 @@ export function SeoLanding(props: {
    * on to read a bid; twelve tapped this button and were sent to the search and its lock).
    */
   listCta?: { href: string; label: string } | null;
+  /** A bid list's own count and name ("Virginia construction"); the bottom bar then offers that list's documents. */
+  unlockBar?: { count: number; what: string } | null;
 }) {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -709,6 +712,15 @@ export function SeoLanding(props: {
       </div>
 
       {/* Daily-email offer worded for this page (owner 2026-11-08). */}
+      {/* Owner 2026-12-11: on a trade-and-state list the bar says what the plan opens for this list. */}
+      {listUnlockText(props.unlockBar?.count, props.unlockBar?.what) ? (
+        <StickyOfferBar
+          text={listUnlockText(props.unlockBar?.count, props.unlockBar?.what) as string}
+          source={props.signupState ? `list-unlock-${props.signupState}` : "list-unlock"}
+          early
+          icon="🔒"
+        />
+      ) : (
       <StickyOfferBar
         text={
           props.signupState && STATE_NAMES[props.signupState]
@@ -717,6 +729,7 @@ export function SeoLanding(props: {
         }
         source={props.signupState ? `seo-bar-${props.signupState}` : "seo-bar"}
       />
+      )}
 
       {/* Footer */}
       <footer className="border-t border-gray-800 bg-slate-900 py-10 text-gray-300">

@@ -9,7 +9,8 @@ test("the first screen of a locked bid says what is locked and shows one full-wi
   expect(BID_TOP_HEADLINE).toBe("Get What You Need to Bid on This Contract");
   expect(bidTopLockLine(false)).toContain("step-by-step guide to submitting your bid");
   expect(bidTopLockLine(true)).toContain("agency contact information");
-  expect(bidTopTerms(19)).toBe("$19/month · No annual commitment");
+  expect(bidTopTerms(19)).toBe("$19 a month opens every bid in every state and every trade. One price, no extra fees.");
+  expect(bidTopTerms(19)).not.toMatch(/everything|fine print|cancel anytime/i);
   expect(page).toContain("{BID_TOP_HEADLINE}");
   expect(page).toContain("{bidTopTerms(pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE)}");
   expect(bidTopLockLine(false)).not.toContain("contact");
@@ -34,6 +35,6 @@ test("the paperwork pack is offered on the bid page, with the real price and fil
 });
 
 test("the price line says most, never all, and carries today's price", () => {
-  expect(PRICE_AGAINST_OTHERS).toBe("Every state, every trade, $19 a month. Most bid services charge $50 to $275.");
+  expect(PRICE_AGAINST_OTHERS).toBe("Most bid services charge $50 to $275.");
   expect(PRICE_AGAINST_OTHERS.toLowerCase()).not.toContain("cheapest");
 });

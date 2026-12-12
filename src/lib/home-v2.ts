@@ -10,7 +10,7 @@ export const HOME_V2_LIVE = true;
 export const HOME_V2_PREVIEW_QUERY = "preview=v2";
 
 export const HOME_V2_WHO = "For contractors who want city, county, school and state work";
-export const HOME_V2_WHERE = "All 50 states · Based in Colonial Heights, Virginia";
+export const HOME_V2_WHERE = "All 50 states · Based in Virginia";
 export const HOME_V2_REST = ["government contracts", "open for bids right now"] as const;
 export const HOME_V2_WHAT = "Every open bid from about 1,400 public sources in one list. Pick your trade and state, and new ones arrive in your inbox at 6 every morning.";
 export const HOME_V2_BUTTON = "Find bids in my trade and state";

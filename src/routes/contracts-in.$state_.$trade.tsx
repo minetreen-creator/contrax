@@ -93,6 +93,7 @@ function ContractsInStateTrade() {
       radarHref={radarHref}
       listCta={data.count > 0 && !endingFirst ? { href: `#${REGION_BIDS_ANCHOR}`, label: listCtaLabel(data.count) } : null}
       signupState={data.code}
+      unlockBar={data.count > 0 ? { count: data.count, what: `${name} ${label.toLowerCase()}` } : null}
       radarLabel={`Search ${label.toLowerCase()} contracts in ${name} with Contract Radar`}
       honesty={
         <>

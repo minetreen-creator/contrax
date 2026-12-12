@@ -79,3 +79,13 @@ describe("what a bid shows without a pass (owner 2026-11-18: no more freebies)",
     expect(buyerPlaceNames("Lancaster County School District", "South Carolina")).toEqual(["lancaster"]);
   });
 });
+
+describe("a federal feed's buyer is federal", () => {
+  test("describes a job from the SAM keyword pass as federal, not as a state agency", () => {
+    expect(agencyKind("Defense Logistics Agency Aviation", "cities")).toBe("federal");
+    expect(publicAgency("Defense Logistics Agency Aviation", "Virginia", "cities")).toBe("A federal agency");
+  });
+  test("leaves state and local sources alone", () => {
+    expect(agencyKind("Department of General Services", "va_eva")).toBe("state");
+  });
+});

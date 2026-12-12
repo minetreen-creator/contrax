@@ -12,6 +12,7 @@ import { agencyDisplay, stripAgencyNumbers, isGroupBuyerLabel } from "./bid-job-
 import { STATE_NAMES } from "./contract-map";
 import { tidyNoticeTitle } from "./bid-title";
 import { BOARD_ONLY_SOURCES } from "./board-only-sources";
+import { isFederalLabel } from "./source-class";
 
 export type AgencyKind = "college" | "school" | "county" | "city" | "federal" | "state" | "public";
 
@@ -27,6 +28,10 @@ const KIND_LABEL: Record<AgencyKind, string> = {
 
 export function agencyKind(agency: string | null | undefined, source?: string | null): AgencyKind {
   const a = String(agency ?? "");
+  // A notice from a federal feed has a federal buyer whatever its office is called: the SAM
+  // keyword pass ("cities") files Defense Logistics Agency jobs that read like a state office.
+  // Subcontract postings come from the prime contractor, so they keep the name-based read.
+  if (source && source !== "sba_subnet" && isFederalLabel(source)) return "federal";
   if (/\b(university|college|institute of technology)\b/i.test(a)) return "college";
   if (/\b(schools?|board of education|isd|unified|academy)\b/i.test(a)) return "school";
   if (/\b(county|parish|borough)\b/i.test(a)) return "county";

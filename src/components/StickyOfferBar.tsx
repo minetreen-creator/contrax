@@ -15,7 +15,7 @@ import { trackEvent } from "~/lib/track";
 const DISMISS_KEY = "contrax_offer_bar_dismissed";
 const SNOOZE_MS = 7 * 86_400_000;
 
-export function StickyOfferBar({ text, source, early = false, icon = "📧" }: { text: string; source: string; /** Show after a short scroll or a few seconds (bid lists, owner 2026-12-11). */ early?: boolean; icon?: string }) {
+export function StickyOfferBar({ text, source, early = false, icon = "📧", button }: { text: string; source: string; /** Button wording for a bid list; the plain price otherwise. */ button?: string | null; /** Show after a short scroll or a few seconds (bid lists, owner 2026-12-11). */ early?: boolean; icon?: string }) {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   useEffect(() => {
@@ -48,14 +48,14 @@ export function StickyOfferBar({ text, source, early = false, icon = "📧" }: {
       <div className="mx-auto flex max-w-5xl items-center gap-3">
         <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
           {icon} {text}
-          <span className="hidden font-normal text-slate-400 sm:inline"> · ${STARTER_FIRST_MONTH_PRICE} a month</span>
+          {button ? null : <span className="hidden font-normal text-slate-400 sm:inline"> · ${STARTER_FIRST_MONTH_PRICE} a month</span>}
         </p>
         <a
           href={`/upgrade?plan=starter&source=${encodeURIComponent(source)}`}
           onClick={() => trackEvent("offer_bar_click", source)}
           className="shrink-0 rounded-lg bg-amber-500 px-3 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400"
         >
-          ${STARTER_FIRST_MONTH_PRICE} a month →
+          {button ?? `$${STARTER_FIRST_MONTH_PRICE} a month`} →
         </a>
         <button
           type="button"

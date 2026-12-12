@@ -55,7 +55,7 @@ import { resolveBidState, STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { RELATED_SEO_TRADES, SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import type { TradeHub } from "~/lib/trade-hub";
 import { SiteHeader } from "~/components/SiteHeader";
-import { listUnlockText } from "~/lib/list-unlock-bar";
+import { listUnlockButton, listUnlockText } from "~/lib/list-unlock-bar";
 import { StickyOfferBar } from "~/components/StickyOfferBar";
 import { HeadStartLock } from "~/components/HeadStartLock";
 import { applyHeadStart } from "~/lib/head-start";
@@ -719,6 +719,7 @@ export function SeoLanding(props: {
           source={props.signupState ? `list-unlock-${props.signupState}` : "list-unlock"}
           early
           icon="🔒"
+          button={listUnlockButton(props.unlockBar?.count, STARTER_FIRST_MONTH_PRICE)}
         />
       ) : (
       <StickyOfferBar

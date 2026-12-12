@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { listUnlockText } from "./list-unlock-bar";
+import { listUnlockButton, listUnlockText } from "./list-unlock-bar";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -9,6 +9,12 @@ describe("the bar on a trade-and-state list", () => {
     expect(listUnlockText(272, "Virginia construction")).toBe("Open the documents for all 272 Virginia construction bids");
     expect(listUnlockText(1204, "Texas janitorial")).toBe("Open the documents for all 1,204 Texas janitorial bids");
     expect(listUnlockText(1, "Wyoming security")).toBe("Open the documents for the 1 Wyoming security bid");
+  });
+  test("the button names the action and keeps the price monthly", () => {
+    expect(listUnlockButton(274, 19)).toBe("Open all 274 bids: $19 a month");
+    expect(listUnlockButton(1, 19)).toBe("Open this bid: $19 a month");
+    expect(listUnlockButton(0, 19)).toBeNull();
+    expect(read("./seo-landing.tsx")).toContain("button={listUnlockButton(props.unlockBar?.count, STARTER_FIRST_MONTH_PRICE)}");
   });
   test("says nothing for an empty list or a missing name", () => {
     expect(listUnlockText(0, "Virginia construction")).toBeNull();

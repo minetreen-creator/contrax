@@ -14,6 +14,13 @@ export function listUnlockText(count: number | null | undefined, what: string | 
   return n === 1 ? `Open the documents for the 1 ${w} bid` : `Open the documents for all ${n.toLocaleString("en-US")} ${w} bids`;
 }
 
+/** The bar's button names the action and keeps the price monthly: "Open all 274 bids: $19 a month". */
+export function listUnlockButton(count: number | null | undefined, price: number | string): string | null {
+  const n = Number(count);
+  if (!Number.isInteger(n) || n < 1) return null;
+  return n === 1 ? `Open this bid: $${price} a month` : `Open all ${n.toLocaleString("en-US")} bids: $${price} a month`;
+}
+
 /** How soon the bar may show on a list: a short scroll, or this long on the page. */
 export const LIST_BAR_SCROLL_PX = 150;
 export const LIST_BAR_DELAY_MS = 5000;

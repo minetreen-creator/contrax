@@ -151,7 +151,11 @@ export function parseSdDotIndex(html: string): SdDotLettingLink[] {
  * honest-empty and still has the shape.
  */
 export function sdDotIndexShapeOk(html: string): boolean {
-  return /Lettings Currently Advertised for Bids/.test(html) && /repCurLettings_ctl\d+_LettingId/.test(html);
+  if (!/Lettings Currently Advertised for Bids/.test(html)) return false;
+  // Between lettings the "Currently Advertised" list is empty (read 2026-12-11: nothing advertised
+  // until the January 20, 2027 letting), and the reader failed because it also asked for a row.
+  // The page is still itself when the heading that follows the list is there.
+  return /repCurLettings_ctl\d+_LettingId/.test(html) || /Status of Lettings Post Bid Opening/.test(html);
 }
 
 /** The letting date the detail page prints (`10/21/2026 Letting`), or null. */

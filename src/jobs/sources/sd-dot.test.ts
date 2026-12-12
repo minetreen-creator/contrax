@@ -204,3 +204,15 @@ describe("sdDotLettingOver", () => {
     expect(sdDotLettingOver("soon", "<html></html>", dec10)).toBe(false);
   });
 });
+
+describe("sd_dot between lettings (2026-12-11)", () => {
+  test("an index with nothing advertised is still the right page, and reads as no lettings", () => {
+    const html = `<h2>SDEBS Lettings</h2><b>Lettings Currently Advertised for Bids:</b><br><b>Status of Lettings Post Bid Opening:</b><a id="ctl00_cpSubContent_repPostLettings_ctl00_LettingId">December 10, 2026</a>`;
+    expect(sdDotIndexShapeOk(html)).toBe(true);
+    expect(parseSdDotIndex(html)).toEqual([]);
+  });
+  test("a page with neither the list nor the heading after it is still a shape change", () => {
+    expect(sdDotIndexShapeOk("<html><body>Site maintenance</body></html>")).toBe(false);
+    expect(sdDotIndexShapeOk("<b>Lettings Currently Advertised for Bids:</b>")).toBe(false);
+  });
+});

@@ -34,7 +34,7 @@ describe("bid-page $9 confirm step", () => {
     expect(page).toContain('await import("~/lib/starter-pass.server")');
     const sheet = readFileSync(new URL("../components/UnlockBidSheet.tsx", import.meta.url), "utf8");
     // Owner 2026-11-28: the price lines moved to ~/lib/unlock-plan-choice (monthly or yearly).
-    expect(sheet).toContain("UNLOCK_PLANS.map(");
+    expect(sheet).toContain("unlockPlans(holidaySaleOn()).map(");
     expect(sheet).toContain("rememberCheckoutBid(bidId);");
   });
 

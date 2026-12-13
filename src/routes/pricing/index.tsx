@@ -4,7 +4,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { BidValueCalculator } from "~/components/BidValueCalculator";
 import { EmailSample } from "~/components/EmailSample";
 import { SiteHeader } from "~/components/SiteHeader";
-import { YEARLY_ALSO_TEXT, YEARLY_NO_REFUND } from "~/lib/unlock-plan-choice";
+import { yearlyAlsoText, YEARLY_NO_REFUND } from "~/lib/unlock-plan-choice";
+import { holidaySaleOn } from "~/lib/holiday-sale";
+import { HolidaySaleBanner } from "~/components/HolidaySaleBanner";
 import { PLAN_COPY, upgradeFeatures } from "~/lib/plan-features";
 import { redirectToCheckout } from "~/lib/checkout";
 import { STARTER_FIRST_MONTH_NOTE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
@@ -285,6 +287,7 @@ function PricingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingJsonLd) }}
       />
       <SiteHeader />
+      <HolidaySaleBanner where="pricing" />
 
       {/* Hero */}
       <section className="pricing-section py-16 sm:py-20">
@@ -388,7 +391,7 @@ function PricingPage() {
                         onClick={() => trackEvent("pricing_yearly_click", "card")}
                         className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-600"
                       >
-                        {YEARLY_ALSO_TEXT}
+                        {yearlyAlsoText(holidaySaleOn())}
                       </a>{" "}
                       <span className="text-slate-500">{YEARLY_NO_REFUND}</span>
                     </p>

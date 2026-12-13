@@ -13,6 +13,7 @@ import { handleBidScoutSubscriptionEvent } from "~/lib/bid-scout";
 import { sendWelcomeEmail } from "~/lib/email";
 import { hashPassword } from "~/lib/password";
 import { issuePasswordResetToken, SET_PASSWORD_TOKEN_TTL_MS } from "~/lib/password-reset-tokens";
+import { HOLIDAY_AMOUNT_OFF, HOLIDAY_COUPON, HOLIDAY_END_MS, HOLIDAY_SUBMIT_MESSAGE, holidaySaleApplies } from "~/lib/holiday-sale";
 import { STARTER_ANNUAL_PRICE, STARTER_MONTHLY_CENTS, VAD_STARTER_MONTHLY_CENTS,
   checkoutCreatedAccount,
   STARTER_FIRST_MONTH_AMOUNT_OFF,
@@ -494,6 +495,40 @@ export const PROBE_SESSION_SECONDS = 31 * 60;
  * on first use and checked on every use so a hand-edited coupon can never
  * discount more than intended.
  */
+/**
+ * The holiday sale coupon (holiday-sale.ts): $21 off the first yearly Starter invoice, so the year
+ * is $69 and renews at $90. Created on first use, cannot be redeemed after the sale ends, and
+ * checked on every use so a hand-edited coupon can never discount more than intended.
+ */
+async function ensureHolidayCoupon(): Promise<void> {
+  const stripe = getStripe();
+  let coupon: Stripe.Coupon;
+  try {
+    coupon = await stripe.coupons.retrieve(HOLIDAY_COUPON);
+  } catch (e) {
+    if ((e as { code?: string }).code !== "resource_missing") throw e;
+    try {
+      coupon = await stripe.coupons.create(
+        {
+          id: HOLIDAY_COUPON,
+          amount_off: HOLIDAY_AMOUNT_OFF,
+          currency: "usd",
+          duration: "once",
+          redeem_by: Math.floor(HOLIDAY_END_MS / 1000),
+          name: "Holiday sale: $69 first year",
+        },
+        { idempotencyKey: HOLIDAY_COUPON },
+      );
+    } catch (error) {
+      if ((error as { code?: string }).code !== "resource_already_exists") throw error;
+      coupon = await stripe.coupons.retrieve(HOLIDAY_COUPON);
+    }
+  }
+  if (coupon.amount_off !== HOLIDAY_AMOUNT_OFF || coupon.currency !== "usd" || coupon.duration !== "once" || !coupon.valid) {
+    throw new Error("Holiday sale coupon does not match the offer.");
+  }
+}
+
 async function ensureStarterFirstMonthCoupon(): Promise<void> {
   const stripe = getStripe();
   let coupon: Stripe.Coupon;
@@ -701,12 +736,19 @@ export async function createCheckoutSession(
       await ensureStarterFirstMonthCoupon();
     }
 
+    // Holiday sale (owner 2026-12-13): the yearly Starter plan is $69 for the first year, then $90.
+    const holiday = !isVad && !founding && holidaySaleApplies({ planTier, interval, mode });
+    if (holiday) {
+      metadata.holiday_sale = HOLIDAY_COUPON;
+      await ensureHolidayCoupon();
+    }
+
     const session = await getStripe().checkout.sessions.create({
       mode: sessionMode,
       line_items: [lineItem],
       // Owner 2026-10-30 (item 3): what happens next, under the pay button.
-      ...(planTier !== "savings_premium" ? { custom_text: { submit: { message: starterPass ? STARTER_PASS_SUBMIT_MESSAGE : passContinue ? passContinueSubmitMessage(trialEnd ? passEndDateLabel(new Date(trialEnd * 1000)) : null) : CHECKOUT_SUBMIT_MESSAGE } } } : {}),
-      ...(firstMonth ? { discounts: [{ coupon: STARTER_FIRST_MONTH_COUPON }] } : {}),
+      ...(planTier !== "savings_premium" ? { custom_text: { submit: { message: starterPass ? STARTER_PASS_SUBMIT_MESSAGE : passContinue ? passContinueSubmitMessage(trialEnd ? passEndDateLabel(new Date(trialEnd * 1000)) : null) : holiday ? HOLIDAY_SUBMIT_MESSAGE : CHECKOUT_SUBMIT_MESSAGE } } } : {}),
+      ...(firstMonth ? { discounts: [{ coupon: STARTER_FIRST_MONTH_COUPON }] } : holiday ? { discounts: [{ coupon: HOLIDAY_COUPON }] } : {}),
       metadata,
       ...(opts.userId == null && opts.customerEmail ? { customer_email: opts.customerEmail } : {}),
       ...(opts.probe

@@ -13,8 +13,8 @@ test("the yearly lines name $90 and what it works out to a month, and never say 
 });
 
 test("the yearly price sits beside the $9 buttons", () => {
-  expect(read("../routes/index.tsx")).toContain("{BIG_NUMBER_PRICE_NOTE} {YEARLY_ALSO_TEXT}");
-  expect(read("../routes/bid.$bidId.tsx").split("{YEARLY_ALSO_PICK}").length).toBe(3);
+  expect(read("../routes/index.tsx")).toContain("{BIG_NUMBER_PRICE_NOTE} {yearlyAlsoText(holidaySaleOn())}");
+  expect(read("../routes/bid.$bidId.tsx").split("{yearlyAlsoPick(holidaySaleOn())}").length).toBe(3);
   expect(read("./seo-landing.tsx")).toContain('where="landing_trade_year"');
   expect(read("../components/HomeContractFinder.tsx")).toContain('<YearlyOption where="home_results"');
 });
@@ -27,5 +27,5 @@ test("a state and trade page offers the year for that trade and state, and says 
   expect(tradeYearLabel("security guard", "Illinois")).toBe("Every security guard bid in Illinois for a year: $90");
   expect(TRADE_YEAR_NOTE).toContain("every other trade and state is included");
   expect(TRADE_YEAR_NOTE).toContain("Renews each year");
-  expect(read("./seo-landing.tsx")).toContain("label={tradeYearLabel(trade, stateName)}");
+  expect(read("./seo-landing.tsx")).toContain("label={tradeYearLabel(trade, stateName, holidaySaleOn())}");
 });

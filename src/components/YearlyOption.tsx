@@ -1,6 +1,7 @@
 import { trackEvent } from "~/lib/track";
 import { redirectToCheckout } from "~/lib/checkout";
-import { YEARLY_ALSO_LINK } from "~/lib/unlock-plan-choice";
+import { yearlyAlsoLink } from "~/lib/unlock-plan-choice";
+import { holidaySaleOn } from "~/lib/holiday-sale";
 
 /**
  * A link to the yearly Starter checkout under a button that goes straight to the monthly one.
@@ -26,7 +27,7 @@ export function YearlyOption({ where, className = "", label, note }: { where: st
   return (
     <p className={`text-sm text-slate-300 ${className}`}>
       <a href="/pricing" onClick={go} className="underline decoration-dotted hover:text-white">
-        {YEARLY_ALSO_LINK} →
+        {yearlyAlsoLink(holidaySaleOn())} →
       </a>
     </p>
   );

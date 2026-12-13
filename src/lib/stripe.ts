@@ -829,6 +829,11 @@ export async function handleStripeWebhook(
   const { handleBidPrepEvent } = await import("~/lib/bid-prep.server");
   if (await handleBidPrepEvent(event)) return { success: true };
 
+  // Contrax Bid Desk, $299 a month (owner 2026-12-13): product "contrax_bid_desk"; its checkout,
+  // subscription and invoice events tell the owner and never reach the plan tiers.
+  const { handleBidDeskEvent } = await import("~/lib/bid-desk.server");
+  if (await handleBidDeskEvent(event)) return { success: true };
+
   // Contrax Managed, $499 a month (owner 2026-11-14: "make it a stripe payment"): its own product
   // line, owned by metadata.product === "contrax_managed"; its events never reach the plan tiers.
   const { handleManagedEvent } = await import("~/lib/contrax-managed.server");

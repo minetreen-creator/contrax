@@ -44,5 +44,8 @@ describe("simplified homepage", () => {
     expect(v2).toContain("href={`${REGISTER_PATH}?source=home`}");
     expect(v2).toContain("{REGISTER_PRICE} one time");
     expect(v2).toContain("HOME_V2_REGISTER_FREE");
+    // The Bid Desk card links its own page and shows the product's price.
+    expect(v2).toContain("href={`${BID_DESK_PATH}?source=home`}");
+    expect(v2).toContain("{BID_DESK_PRICE} a month");
   });
 });

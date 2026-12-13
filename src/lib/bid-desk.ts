@@ -16,7 +16,7 @@ export const BID_DESK_FIRST_LIST = "2 business days";
 export const BID_DESK_INCLUDES: readonly { name: string; what: string }[] = [
   { name: "Your jobs, found for you", what: "Every Monday: the open city, county, school, state and federal jobs in your trade inside the distance you set." },
   { name: "Checked before you see them", what: "Each job is read for set-asides, prequalification rules and size, so you are not sent work you cannot bid." },
-  { name: "One bid prepared each month", what: "Pick a state or local job from your list and we prepare the bid paperwork. You set your price and submit. More bids are $199 each." },
+  { name: "One bid prepared each month", what: "Pick a state or local job from your list and we prepare the bid paperwork. You set your price and submit. More state or local bids are $199 each; federal bids start at $495." },
   { name: "Every bid's documents", what: "A login that opens the official notice and documents on every bid on Contrax." },
 ];
 

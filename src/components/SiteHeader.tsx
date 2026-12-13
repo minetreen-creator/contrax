@@ -14,7 +14,7 @@ type HeaderUser = { id: number; email: string; is_admin?: boolean } | null;
  * and hydration agree.
  */
 const WIN_WORK_LINKS = [
-  { href: "/bid-desk", label: "Bid Desk", note: "Jobs near you found, checked and prepared, $299 a month" },
+  { href: "/bid-desk", label: "Bid Desk", note: "Jobs near you found, checked and prepared, $249 a month" },
   { href: "/get-registered", label: "Get registered to bid", note: "Your state and federal registration prepared, $99" },
   { href: "/pathway", label: "The Contrax Pathway", note: "How the five steps fit together" },
   { href: "/gap-map", label: "Gap Map", note: "Where your trade's federal money is" },

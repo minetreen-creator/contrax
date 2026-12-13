@@ -9,9 +9,9 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 const order = { email: "office@example.com", company: "Acme Roofing", trade: "Roofing", area: "Chester, VA, within 50 miles" };
 
 describe("Contrax Bid Desk", () => {
-  test("the price is $299 a month, in words and in cents", () => {
-    expect(BID_DESK_PRICE).toBe("$299");
-    expect(BID_DESK_PRICE_CENTS).toBe(29900);
+  test("the price is $249 a month, in words and in cents", () => {
+    expect(BID_DESK_PRICE).toBe("$249");
+    expect(BID_DESK_PRICE_CENTS).toBe(24900);
     const server = read("./bid-desk.server.ts");
     expect(server).toContain('mode: "subscription"');
     expect(server).toContain('recurring: { interval: "month" }');

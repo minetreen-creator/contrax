@@ -40,5 +40,9 @@ describe("simplified homepage", () => {
     // The supplier tile names only what the report holds: winners are federal only, so it does not say "who won".
     expect(v2).not.toMatch(/who won/i);
     expect(v2).toContain("SUPPLIER_PRICE");
+    // The $99 card links its own page, shows the product's price and says registering is free.
+    expect(v2).toContain("href={`${REGISTER_PATH}?source=home`}");
+    expect(v2).toContain("{REGISTER_PRICE} one time");
+    expect(v2).toContain("HOME_V2_REGISTER_FREE");
   });
 });

@@ -385,7 +385,7 @@
     "amountNote": null,
     "jobs": 650,
     "jobsNote": "permanent, plus about 1,800 construction jobs",
-    "status": "Announced September 2025; completion within about five years",
+    "status": "Broke ground October 22, 2026; construction expected to be complete by 2030",
     "summary": "A new medicine plant at West Creek Business Park, west of Richmond.",
     "generalContractor": null,
     "supplierUrl": {
@@ -393,10 +393,10 @@
       "url": "https://www.lilly.com/suppliers"
     },
     "source": {
-      "name": "Lilly press release, Sep 2025",
-      "url": "https://investor.lilly.com/news-releases/news-release-details/lilly-announces-plans-build-5-billion-manufacturing-facility"
+      "name": "Virginia Business, Oct 2026",
+      "url": "https://virginiabusiness.com/eli-lilly-5b-virginia-manufacturing-site-groundbreaking/"
     },
-    "checked": "2026-10-25"
+    "checked": "2026-12-13"
   },
   {
     "slug": "rivian-stanton-springs-ga",
@@ -1837,18 +1837,18 @@
     "state": "TX",
     "sector": "energy",
     "amount": 320500000,
-    "amountNote": "purchase price; restart cost not disclosed",
+    "amountNote": "final purchase price; restart cost not disclosed",
     "jobs": null,
     "jobsNote": null,
-    "status": "Purchase expected to close in late 2026; restart of 165,000 barrels a day targeted by the end of 2027",
-    "summary": "Valero is buying LyondellBasell's idled refinery on the Houston Ship Channel, about 700 acres with 13.5 million barrels of storage, docks, rail and truck racks, and plans to bring it back online.",
+    "status": "Purchase closed December 4, 2026; restart of 165,000 barrels a day targeted by the end of 2027",
+    "summary": "Valero bought LyondellBasell's idled refinery on the Houston Ship Channel, about 700 acres with 13.5 million barrels of storage, docks, rail and truck racks, and plans to bring it back online.",
     "generalContractor": null,
     "supplierUrl": null,
     "source": {
-      "name": "Oil & Gas Journal, Oct 2026",
-      "url": "https://www.ogj.com/general-interest/companies/news/55415528/valero-to-acquire-former-lyondellbasell-houston-oil-refinery-restart-165000-b-d-by-end-2027"
+      "name": "Oil & Gas Journal, Dec 2026",
+      "url": "https://www.ogj.com/refining-processing/news/55423719/valero-closes-deal-for-former-lyondellbasell-houston-refinery"
     },
-    "checked": "2026-11-02"
+    "checked": "2026-12-13"
   },
   {
     "slug": "kyec-chip-testing-fort-worth-tx",
@@ -1930,7 +1930,7 @@
     "amountNote": "possible investment, per the city's incentive notice",
     "jobs": 450,
     "jobsNote": "at least 450 full-time jobs paying above the Davidson County average, a condition of the incentives",
-    "status": "Proposed: Lexington City Council public hearing on incentives in November 2026; the company has not been named and Lexington is still in the running",
+    "status": "Proposed: Lexington City Council voted in November 2026 to offer incentives and Davidson County commissioners approved theirs on November 23; the company has not been named and no decision has been announced",
     "summary": "A possible $1 billion advanced manufacturing plant in Lexington, NC, code-named Project Emerald. The city is weighing incentives that would require at least 450 jobs paying above the county average.",
     "generalContractor": null,
     "supplierUrl": null,
@@ -1938,7 +1938,7 @@
       "name": "Greensboro News & Record (also reported by Triad Business Journal)",
       "url": "https://greensboro.com/news/local/business/development/article_9bc996d5-b627-5731-8129-633b06f6be5f.html"
     },
-    "checked": "2026-11-07"
+    "checked": "2026-12-13"
   },
   {
     "slug": "live-casino-hotel-petersburg-va",

@@ -6,6 +6,8 @@ import { TRADEMARK_LINE } from "~/lib/trademark";
 import { WARM_SUBJECT, warmLeadLines } from "~/lib/warm-leads";
 import { supplierPitchBody, unpackSupplierPitch } from "~/lib/supplier-outreach";
 import { SPONSOR_PITCH_SUBJECT, sponsorPitchBody } from "~/lib/sponsor";
+import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+import { PLAN_HOLDER_LIST_PATH, PLAN_HOLDER_MIN_LIST, PLAN_HOLDER_SUBJECT, planHolderBody } from "~/lib/plan-holder-outreach";
 import { prepOutreachBody, prepOutreachSubject } from "~/lib/bid-prep";
 /**
  * Daily bid outreach (owner 2026-10-23: "I need something that brings in leads
@@ -254,7 +256,7 @@ export function outreachRoomToday(sentToday: number, cap: number = DAILY_OUTREAC
 }
 
 /** "pack" (owner 2026-11-14): a construction first email that offers a free Bid Pack, not the $5 pass. */
-export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor" | "bidprep" | "rebid";
+export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor" | "bidprep" | "rebid" | "planholder";
 
 /**
  * Holder emails (owner 2026-11-16: "we need to reach agencies" = bigger contractors, "go with the
@@ -512,6 +514,11 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
     const place = (i.place ?? "").trim() || "your state";
     subject = i.bidTitle.slice(0, 140);
     body = rebidBody({ sentence: cut > 0 ? (i.buyer ?? "").slice(cut + 1) : (i.buyer ?? ""), tradeLabel: i.tradeLabel, place, listUrl: link(path, i.kind, i.contactId), endingUrl: link("/recompetes", i.kind, i.contactId) });
+  } else if (i.kind === "planholder") {
+    // Owner 2026-12-13 ("yes"): a company on a county's public plan holders list. buyer = the county,
+    // place = the open-bid count rounded down, written when the draft was queued.
+    subject = PLAN_HOLDER_SUBJECT;
+    body = planHolderBody({ county: (i.buyer ?? "").trim() || "the county", floor: Number(i.place) || PLAN_HOLDER_MIN_LIST, listUrl: link(PLAN_HOLDER_LIST_PATH, i.kind, i.contactId), price: STARTER_FIRST_MONTH_PRICE });
   } else if (i.kind === "sponsor") {
     // Owner 2026-11-30: the sitewide sponsor spot, offered to local businesses. place = the region.
     subject = SPONSOR_PITCH_SUBJECT;

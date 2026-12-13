@@ -320,6 +320,20 @@ export async function queueSupplier(p: { email: string; business: string; websit
   return rows.length > 0;
 }
 
+/**
+ * Queue a plan-holder draft (owner 2026-12-13). `county` is whose public list the company is on and
+ * `floor` the open-bid count rounded down. False when the address is already known or on Do not contact.
+ */
+export async function queuePlanHolder(p: { email: string; business: string; county: string; floor: number }): Promise<boolean> {
+  if (!(await isNewAddress(p.email))) return false;
+  const rows = (await sql()`
+    INSERT INTO outreach_contacts (email, kind, business, website, bid_id, bid_title, buyer, due_date, trade_label, place)
+    VALUES (${p.email.trim().toLowerCase()}, 'planholder', ${p.business}, ${null}, 0, ${"Plan holders"}, ${p.county},
+            CURRENT_DATE + 10, ${"construction"}, ${String(p.floor)})
+    ON CONFLICT DO NOTHING RETURNING id`) as unknown[];
+  return rows.length > 0;
+}
+
 /** Queue a sponsor-spot draft (owner 2026-11-30). `place` is the sender's region ("Central Virginia"). */
 export async function queueSponsor(p: { email: string; business: string; website: string | null; typeLabel: string; place: string }): Promise<boolean> {
   if (!(await isNewAddress(p.email))) return false;
@@ -569,7 +583,7 @@ export async function trimDraftsToCap(cap: number = DAILY_OUTREACH_CAP): Promise
     WITH ranked AS (
       SELECT id, ROW_NUMBER() OVER (ORDER BY
         (due_date < CURRENT_DATE + 2) ASC,
-        CASE kind WHEN 'first' THEN 0 WHEN 'pack' THEN 0 WHEN 'buyer' THEN 1 WHEN 'teams' THEN 1 WHEN 'holder' THEN 1 WHEN 'supplier' THEN 1 WHEN 'sponsor' THEN 1 WHEN 'bidprep' THEN 1 WHEN 'rebid' THEN 1 WHEN 'leads' THEN 1 WHEN 'prime' THEN 2 ELSE 3 END,
+        CASE kind WHEN 'first' THEN 0 WHEN 'pack' THEN 0 WHEN 'buyer' THEN 1 WHEN 'teams' THEN 1 WHEN 'holder' THEN 1 WHEN 'supplier' THEN 1 WHEN 'sponsor' THEN 1 WHEN 'bidprep' THEN 1 WHEN 'rebid' THEN 1 WHEN 'planholder' THEN 1 WHEN 'leads' THEN 1 WHEN 'prime' THEN 2 ELSE 3 END,
         due_date ASC, id ASC) AS rn
       FROM outreach_contacts WHERE status = 'draft'
     )
@@ -648,7 +662,7 @@ export async function sendDrafts(ids: number[]): Promise<{ sent: number; failed:
     }
     const row = normalize(claimed[0]!);
     // Prime and Award Leads rows have no bid behind bid_id: no posting lookup.
-    const posting = row.kind === "prime" || row.kind === "leads" || row.kind === "teams" || row.kind === "warm" || row.kind === "partner" || row.kind === "holder" || row.kind === "supplier" || row.kind === "sponsor" || row.kind === "bidprep" || row.kind === "rebid" ? null : (await postingUrls([row.bid_id])).get(row.bid_id) ?? null;
+    const posting = row.kind === "prime" || row.kind === "leads" || row.kind === "teams" || row.kind === "warm" || row.kind === "partner" || row.kind === "holder" || row.kind === "supplier" || row.kind === "sponsor" || row.kind === "bidprep" || row.kind === "rebid" || row.kind === "planholder" ? null : (await postingUrls([row.bid_id])).get(row.bid_id) ?? null;
     const mail = renderContact(row, postal!, posting);
     const unsub = unsubscribeUrl(row.email);
     try {

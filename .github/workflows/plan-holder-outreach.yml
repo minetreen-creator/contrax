@@ -1,0 +1,46 @@
+name: Plan-holder outreach
+
+# Owner 2026-12-13 ("yes"): one email to each company on Loudoun County's open plan holders lists,
+# sent Monday morning. This queues the drafts; the weekday sender (outreach-send, 14:07 UTC) sends
+# them. The one scheduled run is Monday Dec 14, 2026 at 12:30 UTC (7:30 AM Eastern). A manual run
+# counts only unless apply is ticked. The job never queues on a Sunday.
+
+on:
+  schedule:
+    - cron: "30 12 14 12 *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Queue the drafts (leave off to count only)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: plan-holder-outreach
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  queue:
+    name: Plan-holder outreach
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      APPLY: ${{ (github.event_name == 'schedule' || inputs.apply) && '1' || '0' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Plan-holder outreach
+        run: bun run plan-holder-outreach

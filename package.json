@@ -52,6 +52,7 @@
     "award-check": "bun run src/jobs/check-awards.ts",
     "crm-reminders": "bun run src/jobs/crm-reminder-send.ts",
     "click-alert": "bun run src/jobs/click-alert.ts",
+    "plan-holder-outreach": "bun run src/jobs/plan-holder-outreach.ts",
     "purge-network-identifiers": "bun run src/jobs/purge-network-identifiers.ts",
     "sync-far": "bun run src/jobs/far-sync.ts",
     "check:routes": "bun run scripts/check-routes.mjs",

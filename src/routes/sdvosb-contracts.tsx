@@ -24,7 +24,7 @@ function SdvosbContractsPage() {
     <SeoLanding
       eyebrow="⚡ LIVE SDVOSB SET-ASIDE CONTRACTS"
       headline="SDVOSB government contracts open now"
-      subhead="Service-disabled veteran-owned small businesses (SDVOSB) can compete for contracts set aside under the VA verified program. These are the real SDVOSB solicitations open this week."
+      subhead="Service-disabled veteran-owned small businesses (SDVOSB) certified by the U.S. Small Business Administration can compete for federal contracts set aside for them. These are the real SDVOSB solicitations open this week."
       radarHref="/radar?cert=sdvosb"
       radarLabel="Or explore live set-aside bids free with Contract Radar"
       honesty={

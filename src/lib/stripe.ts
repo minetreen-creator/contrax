@@ -820,6 +820,11 @@ export async function handleStripeWebhook(
   const { handleBidPackEvent } = await import("~/lib/bid-pack.server");
   if (await handleBidPackEvent(event)) return { success: true };
 
+  // Get Registered to Bid, $99 one time (owner 2026-12-13): product "get_registered_to_bid"; a paid
+  // one emails the owner and sends the buyer the questions. Its events never reach the plan flow.
+  const { handleRegisterEvent } = await import("~/lib/get-registered.server");
+  if (await handleRegisterEvent(event)) return { success: true };
+
   // Bid Prep, $199 one time (owner 2026-11-17): product "bid_prep"; a paid one emails the owner and the buyer.
   const { handleBidPrepEvent } = await import("~/lib/bid-prep.server");
   if (await handleBidPrepEvent(event)) return { success: true };

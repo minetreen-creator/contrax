@@ -147,6 +147,7 @@ function BidPackPage() {
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
           <a href="/radar" className="text-blue-700 hover:text-blue-800">Search open government bids by trade and state →</a>
           <a href="/pricing" className="text-blue-700 hover:text-blue-800">See the $19 a month plan →</a>
+          <a href="/get-registered" className="text-blue-700 hover:text-blue-800">Not registered to bid yet? We prepare it, $99 →</a>
         </div>
       </div>
     </main>

@@ -1,4 +1,5 @@
 import { HomeContractFinder } from "~/components/HomeContractFinder";
+import { HolidaySaleBanner } from "~/components/HolidaySaleBanner";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~/lib/bid-prep";
 import { BID_DESK_NAME, BID_DESK_PATH, BID_DESK_PRICE } from "~/lib/bid-desk";
@@ -27,6 +28,7 @@ export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
   const featured = homeV2Featured(sample);
   return (
     <div className="bg-gradient-to-b from-[#c4e0fc] to-[#e2f0ff] text-[#0f172a]">
+      <HolidaySaleBanner where="home" />
       <section aria-labelledby="home-v2-title" className="mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:pt-14">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-[#3e5478] sm:text-sm">{HOME_V2_WHO}</p>

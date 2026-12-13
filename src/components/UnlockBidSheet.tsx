@@ -7,7 +7,8 @@ import { redirectToCheckout } from "~/lib/checkout";
 import { rememberCheckoutBid } from "~/lib/checkout-resume";
 import { trackEvent } from "~/lib/track";
 import { CheckoutTrust } from "~/components/CheckoutTrust";
-import { UNLOCK_PLANS, unlockButtonLabel, type UnlockInterval } from "~/lib/unlock-plan-choice";
+import { unlockPlans, unlockButtonLabel, type UnlockInterval } from "~/lib/unlock-plan-choice";
+import { holidaySaleOn } from "~/lib/holiday-sale";
 
 /**
  * The bid-page $5 confirm step (owner 2026-11-08, "yes 2"): 4 of the day's 6 Stripe checkouts came
@@ -91,7 +92,7 @@ export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: U
         {/* Owner 2026-11-28: two ways to pay. This box used to say the plan "simply ends" on day 30,
             which was the old one-time pass; Starter renews, and both lines now say so. */}
         <div className="mt-4 grid gap-2" role="radiogroup" aria-label="How to pay">
-          {UNLOCK_PLANS.map((p) => (
+          {unlockPlans(holidaySaleOn()).map((p) => (
             <button
               key={p.interval}
               type="button"
@@ -118,7 +119,7 @@ export function UnlockBidSheet({ bidId, bid, onClose }: { bidId: number; bid?: U
           disabled={opening}
           className="mt-4 w-full rounded-xl bg-amber-400 px-4 py-3 text-base font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
         >
-          {opening ? "Opening secure checkout…" : unlockButtonLabel(interval)}
+          {opening ? "Opening secure checkout…" : unlockButtonLabel(interval, holidaySaleOn())}
         </button>
         <CheckoutTrust className="mt-2 text-center" />
         <p className="mt-1 text-center text-xs text-slate-500">You&apos;ll come right back to this bid.</p>

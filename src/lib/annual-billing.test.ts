@@ -6,6 +6,11 @@
  */
 import { beforeAll, describe, expect, mock, test } from "bun:test";
 import { recurringMonthlyAmount } from "./finance-mrr";
+import { HOLIDAY_AMOUNT_OFF, HOLIDAY_COUPON, holidaySaleOn } from "./holiday-sale";
+
+// The holiday sale (holiday-sale.ts) discounts the first yearly Starter invoice until it ends.
+const sale = holidaySaleOn();
+let holidayAmountOff = HOLIDAY_AMOUNT_OFF;
 
 const created: any[] = [];
 // Founding-member spot count (live subscription search), driven per test.
@@ -45,7 +50,7 @@ mock.module("stripe", () => ({
     coupons = {
       retrieve: async (id: string) => {
         if (couponMissing) throw Object.assign(new Error("No such coupon"), { code: "resource_missing" });
-        return { id, amount_off: couponAmountOff, currency: "usd", duration: "once", valid: true };
+        return { id, amount_off: id === HOLIDAY_COUPON ? holidayAmountOff : couponAmountOff, currency: "usd", duration: "once", valid: true };
       },
       create: async (params: any) => {
         couponsCreated.push(params);
@@ -82,8 +87,26 @@ describe("yearly checkout", () => {
     expect(params.line_items).toEqual([
       { price_data: { currency: "usd", product: "prod_starter", unit_amount: 9000, recurring: { interval: "year" } }, quantity: 1 },
     ]);
-    expect(params.metadata).toEqual({ plan_tier: "starter", user_id: "42", billing_interval: "year" });
+    // The plan is $90 either way; during the holiday sale a one-time coupon takes $21 off the first year.
+    expect(params.metadata).toEqual({ plan_tier: "starter", user_id: "42", billing_interval: "year", ...(sale ? { holiday_sale: HOLIDAY_COUPON } : {}) });
     expect(params.subscription_data.metadata).toEqual(params.metadata);
+    expect(params.discounts).toEqual(sale ? [{ coupon: HOLIDAY_COUPON }] : undefined);
+  });
+
+  test("the holiday sale is yearly Starter only, and a coupon edited to discount more fails closed", async () => {
+    created.length = 0;
+    await stripeLib.createCheckoutSession("professional", { userId: 7, interval: "year" });
+    expect(created[0].discounts).toBeUndefined();
+    expect(created[0].metadata.holiday_sale).toBeUndefined();
+    if (!sale) return;
+    created.length = 0;
+    holidayAmountOff = 9000;
+    try {
+      expect((await stripeLib.createCheckoutSession("starter", { userId: 42, interval: "year" })).success).toBe(false);
+      expect(created.length).toBe(0);
+    } finally {
+      holidayAmountOff = HOLIDAY_AMOUNT_OFF;
+    }
   });
 
   test("monthly checkout is unchanged: the catalog price, no interval metadata", async () => {
@@ -192,7 +215,8 @@ describe("Starter $9 first month", () => {
     ] as const) {
       created.length = 0;
       expect((await stripeLib.createCheckoutSession(tier, options)).success).toBe(true);
-      expect(created[0].discounts).toBeUndefined();
+      // Yearly Starter may carry the holiday sale coupon, never the first-month one.
+      expect(created[0].discounts).toEqual(sale && tier === "starter" ? [{ coupon: HOLIDAY_COUPON }] : undefined);
       expect(created[0].metadata.first_month_offer).toBeUndefined();
     }
   });

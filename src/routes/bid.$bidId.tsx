@@ -21,7 +21,8 @@ import { typicalRangeText } from "~/lib/area-awards";
 import { deriveWinnerPrice } from "~/lib/winner-price";
 import type { FPDSIntel } from "~/lib/fpds";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
-import { YEARLY_ALSO_PICK } from "~/lib/unlock-plan-choice";
+import { yearlyAlsoPick } from "~/lib/unlock-plan-choice";
+import { holidaySaleOn } from "~/lib/holiday-sale";
 import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, PRICE_AGAINST_OTHERS, BID_TOP_HEADLINE, bidTopLockLine, bidTopTerms } from "~/lib/bid-top-offer";
 import { URGENT_NEED_LINE, urgentButton, urgentCountdown, urgentLossLine, urgentNewInStateLine, urgentPostedLine, urgentValueLine } from "~/lib/bid-urgent-lock";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
@@ -743,7 +744,7 @@ function BidDetailPage() {
                     </p>
                     <p className="mt-1 text-center text-sm text-amber-100">{PRICE_AGAINST_OTHERS}</p>
                     {fresh.length > 0 && <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wide text-amber-200">{fresh.join(" · ")}</p>}
-                    <p className="mt-2 text-sm font-semibold text-amber-200">{YEARLY_ALSO_PICK}</p>
+                    <p className="mt-2 text-sm font-semibold text-amber-200">{yearlyAlsoPick(holidaySaleOn())}</p>
                     <p className="mt-1 text-xs text-slate-300">{BID_TOP_ALSO}</p>
                   </div>
                   );
@@ -1185,7 +1186,7 @@ function NoticeLock({ bidId, signedIn, isNew = false, pass, onUnlock }: { bidId:
       >
         {pass ? `Open this bid + every new one: $${STARTER_FIRST_MONTH_PRICE} a month` : `Open this bid with Starter: $${STARTER_PASS_CONTINUE_PRICE}/month`}
       </a>
-      <p className="mt-2 text-sm text-amber-200">{YEARLY_ALSO_PICK}</p>
+      <p className="mt-2 text-sm text-amber-200">{yearlyAlsoPick(holidaySaleOn())}</p>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { CheckoutTrust } from "~/components/CheckoutTrust";
 import { PRICE_AGAINST_OTHERS, bidTopTerms } from "~/lib/bid-top-offer";
 import { BID_PREP_PRICE } from "~/lib/bid-prep";
 import { trackEvent } from "~/lib/track";
+import { HOLIDAY_SHORT, HOLIDAY_YEAR_PRICE, holidaySaleOn } from "~/lib/holiday-sale";
 import { daysLeftLabel, type UpgradeBidContext } from "~/lib/upgrade-bid-context";
 
 const getStatus = createServerFn({ method: "GET" }).handler(async () => {
@@ -83,6 +84,7 @@ function Upgrade() {
   const showBid = Boolean(bidContext) && !signedIn && checkout !== "cancelled";
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [interval, setInterval] = useState<"month" | "year">(startInterval ?? "month");
+  const sale = holidaySaleOn();
   const endsLabel =
     status?.active && status.endsAt
       ? new Date(status.endsAt).toLocaleDateString("en-US", {
@@ -138,7 +140,7 @@ function Upgrade() {
           {!signedIn && plan === "starter" && checkout !== "cancelled"
             ? "Starter is $19 a month."
             : !signedIn
-            ? "Starter is $19 a month, or $90 a year."
+            ? sale ? "Starter is $19 a month. Holiday sale: $69 for the first year, then $90 a year." : "Starter is $19 a month, or $90 a year."
             : plan && checkout !== "cancelled" ? "Continue with your selected plan, or explore Contrax first." : status?.active
             ? `Your trial ends in ${status.daysLeft} day${status.daysLeft === 1 ? "" : "s"}${
                 endsLabel ? ` (${endsLabel})` : ""
@@ -243,13 +245,14 @@ function Upgrade() {
                 ) : (
                   <>
                     <p className="mt-4 text-4xl font-extrabold text-slate-900">
-                      ${p.yearly.toLocaleString("en-US")}
-                      <span className="text-sm font-normal text-slate-500">/yr</span>
+                      ${(sale && p.id === "starter" ? HOLIDAY_YEAR_PRICE : p.yearly).toLocaleString("en-US")}
+                      <span className="text-sm font-normal text-slate-500">{sale && p.id === "starter" ? " first year" : "/yr"}</span>
                     </p>
+                    {sale && p.id === "starter" ? <p className="mt-1 text-sm font-semibold text-amber-700">{HOLIDAY_SHORT} Then ${p.yearly} a year.</p> : null}
                     {/* The saving is only stated where paying yearly really costs less (Starter: $90 against $228). */}
                     {p.yearly < p.price * 12 ? (
                       <p className="mt-1 text-sm text-emerald-700">
-                        ${(p.price * 12).toLocaleString("en-US")} if paid monthly. You save ${(p.price * 12 - p.yearly).toLocaleString("en-US")}.
+                        ${(p.price * 12).toLocaleString("en-US")} if paid monthly. You save ${(p.price * 12 - (sale && p.id === "starter" ? HOLIDAY_YEAR_PRICE : p.yearly)).toLocaleString("en-US")}{sale && p.id === "starter" ? " the first year" : ""}.
                       </p>
                     ) : (
                       <p className="mt-1 text-sm text-slate-600">Paying monthly costs less: ${p.price} a month.</p>

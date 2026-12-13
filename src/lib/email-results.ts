@@ -22,6 +22,7 @@ export interface EmailBatch {
 
 export const EMAIL_KIND_LABELS: Readonly<Record<string, string>> = {
   bidprep: "Bid Prep: one open bid",
+  planholder: "Plan holders",
   sponsor: "Sponsor spot",
   supplier: "Supplier report",
   holder: "Contract holder",

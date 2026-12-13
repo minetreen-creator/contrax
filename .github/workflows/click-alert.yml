@@ -1,0 +1,40 @@
+name: Click alert
+
+# Owner 2026-12-12: twice a day, email the owner the companies that clicked an outreach email
+# (src/jobs/click-alert.ts). It emails the owner only and sends nothing to those companies.
+# 15:23 and 21:23 UTC are mid-morning and late afternoon Eastern.
+
+on:
+  schedule:
+    - cron: "23 15,21 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: click-alert
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  alert:
+    name: Click alert
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Click alert
+        run: bun run click-alert

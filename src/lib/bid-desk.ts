@@ -13,10 +13,16 @@ export const BID_DESK_NAME = "Contrax Bid Desk";
 export const BID_DESK_PATH = "/bid-desk";
 export const BID_DESK_FIRST_LIST = "2 business days";
 
+/** What we do after a bid we prepared is opened. Email and public postings only; never a promise of an answer by a date. */
+export const BID_DESK_FOLLOW_UP = "On a bid we prepared, we look for the result and the bid tabulation, the public sheet of every bidder and price. If it is not posted we ask the purchasing office for it by email. You get who won, at what price and where your number landed.";
+export const BID_DESK_FOLLOW_UP_LIMIT = "Some agencies take weeks to award, and some never publish a tabulation. We chase it and tell you what we find.";
+
 export const BID_DESK_INCLUDES: readonly { name: string; what: string }[] = [
   { name: "Your jobs, found for you", what: "Every Monday: the open city, county, school, state and federal jobs in your trade inside the distance you set." },
   { name: "Checked before you see them", what: "Each job is read for set-asides, prequalification rules and size, so you are not sent work you cannot bid." },
   { name: "One bid prepared each month", what: "Pick a state or local job from your list and we prepare the bid paperwork. You set your price and submit. More state or local bids are $199 each; federal bids start at $495." },
+  // Owner 2026-12-13 ("yes"): the paperwork only helps if someone owns what happens after the opening.
+  { name: "We follow up after the opening", what: BID_DESK_FOLLOW_UP },
   { name: "Every bid's documents", what: "A login that opens the official notice and documents on every bid on Contrax." },
 ];
 
@@ -71,6 +77,7 @@ export function bidDeskNotice(o: BidDeskOrder, moment: BidDeskMoment, ref: strin
         `Area: ${o.area}`,
         `First list promised within ${BID_DESK_FIRST_LIST}, then every Monday. Ask Claude to prepare it.`,
         "Also owed: a login that opens every bid, and one prepared bid a month when they pick a job.",
+        "After each prepared bid is opened: find the result and the bid tabulation (ask the purchasing office by email if it is not posted) and send the client who won, the price and where their number landed.",
         `Stripe: ${ref}`,
       ].join("\n\n"),
       title: `💰 ${BID_DESK_NAME} started: ${BID_DESK_PRICE} a month`,
@@ -103,6 +110,8 @@ export function bidDeskWelcome(o: BidDeskOrder): { subject: string; text: string
       "3. Whether you are bonded, and any licenses or certifications you hold.",
       "",
       "When you see a job you want, reply with it and I will prepare the bid paperwork. One prepared bid is included each month.",
+      "",
+      `After you submit, tell me. ${BID_DESK_FOLLOW_UP} ${BID_DESK_FOLLOW_UP_LIMIT}`,
       "",
       BID_DESK_LIMITS,
       "",

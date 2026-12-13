@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import {
-  BID_DESK_BILLING, BID_DESK_FIRST_LIST, BID_DESK_INCLUDES, BID_DESK_LIMITS, BID_DESK_NAME, BID_DESK_PATH, BID_DESK_PRICE,
+  BID_DESK_BILLING, BID_DESK_FIRST_LIST, BID_DESK_FOLLOW_UP_LIMIT, BID_DESK_INCLUDES, BID_DESK_LIMITS, BID_DESK_NAME, BID_DESK_PATH, BID_DESK_PRICE,
 } from "~/lib/bid-desk";
 import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
@@ -135,6 +135,7 @@ function BidDeskPage() {
 
         <h2 className="mt-10 text-xl font-bold">What it is not</h2>
         <p className="mt-3 text-slate-700">{BID_DESK_LIMITS} Contrax is a private company, not a government agency.</p>
+        <p className="mt-2 text-sm text-slate-600">On follow-up: {BID_DESK_FOLLOW_UP_LIMIT}</p>
 
         <div className="mt-8">
           <OrderForm />

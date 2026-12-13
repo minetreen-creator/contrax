@@ -44,3 +44,16 @@ describe("Contrax Bid Desk", () => {
     expect(stripe.indexOf("handleBidDeskEvent(event)")).toBeLessThan(stripe.indexOf("handleManagedEvent(event)"));
   });
 });
+
+test("the Bid Desk owns the follow-up after the opening, without promising an answer", () => {
+  const { BID_DESK_FOLLOW_UP, BID_DESK_FOLLOW_UP_LIMIT, bidDeskWelcome, bidDeskNotice } = require("./bid-desk");
+  expect(BID_DESK_INCLUDES.map((f) => f.name)).toContain("We follow up after the opening");
+  expect(BID_DESK_FOLLOW_UP).toContain("bid tabulation");
+  expect(BID_DESK_FOLLOW_UP).toContain("by email");
+  expect(BID_DESK_FOLLOW_UP.toLowerCase()).not.toContain("call");
+  expect(BID_DESK_FOLLOW_UP_LIMIT).toContain("never publish");
+  const o = { email: "a@b.co", company: "Acme Roofing", trade: "roofing", area: "Chester, VA, within 50 miles" };
+  expect(bidDeskWelcome(o).text).toContain(BID_DESK_FOLLOW_UP);
+  expect(bidDeskWelcome(o).text).toContain(BID_DESK_FOLLOW_UP_LIMIT);
+  expect(bidDeskNotice(o, "started", "sub_1").text).toContain("bid tabulation");
+});

@@ -22,7 +22,7 @@ export const HOME_V2_REGISTER_WHAT = "We write out your state and federal regist
 export const HOME_V2_REGISTER_FREE = "Back to you within 3 business days of your answers. Registering with the government is free; we do the legwork. Contrax is not a government agency.";
 
 /** The Bid Desk card (owner 2026-12-13). */
-export const HOME_V2_DESK_WHAT = "Every Monday we send the public jobs in your trade near you, already checked for set-asides and size. Pick one and we prepare the bid.";
+export const HOME_V2_DESK_WHAT = "Every Monday we send the public jobs in your trade near you, already checked for set-asides and size. Pick one and we prepare the bid, then follow up on the result.";
 export const HOME_V2_DESK_NOTE = "One state or local bid prepared each month; more are $199 each, federal bids from $495. You set your price and submit. We cannot promise you will win.";
 
 /** True for the owner's preview address (/?preview=v2). */

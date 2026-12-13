@@ -134,3 +134,13 @@ describe("one-page Linux desktop Chrome crawler (owner 2026-12-04)", () => {
     expect(blockedUserAgent(ua)).toBeNull();
   });
 });
+
+test("the Claude desktop app's browser pane is not counted, and Claude's crawlers are untouched by that rule", async () => {
+  const { BOT_EXCLUSION_SQL } = await import("./bot-exclusion");
+  expect(BOT_EXCLUSION_SQL).toContain("user_agent LIKE '%Claude/%'");
+  const pane = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.9903.1 Chrome/156.0.8078.129 Safari/537.36 MSIX";
+  expect(pane.includes("Claude/")).toBe(true);
+  for (const other of ["ClaudeBot/1.0", "Claude-User/1.0", "Claude-SearchBot/1.0", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Safari/604.1"]) {
+    expect(other.includes("Claude/")).toBe(false);
+  }
+});

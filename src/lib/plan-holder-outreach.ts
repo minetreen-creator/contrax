@@ -19,8 +19,8 @@ export function planHolderFloor(count: number): number {
 /** A list under this many bids is not worth the email. */
 export const PLAN_HOLDER_MIN_LIST = 50;
 
-/** The email body, above the automatic signature and footer. PURE. */
-export function planHolderBody(i: { county: string; floor: number; listUrl: string; price: number | string }): string {
+/** The email body as lines, above the automatic signature and footer. PURE. */
+export function planHolderBody(i: { county: string; floor: number; listUrl: string; price: number | string }): string[] {
   return [
     "Hi,",
     "",
@@ -32,7 +32,7 @@ export function planHolderBody(i: { county: string; floor: number; listUrl: stri
     i.listUrl,
     "",
     `It's $${i.price} a month to open the documents on every one of them.`,
-  ].join("\n");
+  ];
 }
 
 /** No outreach goes out on a Sunday (owner rule). `now` in ms; the day is Eastern. PURE. */

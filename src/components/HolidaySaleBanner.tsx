@@ -1,7 +1,7 @@
 import { trackEvent } from "~/lib/track";
 import { redirectToCheckout } from "~/lib/checkout";
 import {
-  HOLIDAY_BUTTON, HOLIDAY_HEADLINE, HOLIDAY_TAG, HOLIDAY_TERMS, HOLIDAY_WAS, HOLIDAY_WHAT, holidaySaleOn,
+  HOLIDAY_BUTTON, HOLIDAY_COMPARE, HOLIDAY_HEADLINE, HOLIDAY_TAG, HOLIDAY_TERMS, HOLIDAY_WAS, HOLIDAY_WHAT, holidaySaleOn,
 } from "~/lib/holiday-sale";
 
 /**
@@ -60,6 +60,7 @@ export function HolidaySaleBanner({ where, className = "" }: { where: string; cl
           <p className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">
             {HOLIDAY_HEADLINE} <span className="block text-base font-semibold text-amber-200 sm:inline sm:text-lg">{HOLIDAY_WAS}</span>
           </p>
+          <p className="mt-1 text-sm font-semibold text-amber-200">{HOLIDAY_COMPARE}</p>
           <p className="mt-1 max-w-3xl text-sm text-slate-200">{HOLIDAY_WHAT}</p>
           <p className="mt-1 text-xs text-slate-300">{HOLIDAY_TERMS}</p>
         </div>

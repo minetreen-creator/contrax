@@ -5,7 +5,7 @@
  * the sale ends on its own. Monthly Starter, the Bid Desk and Get Registered are not discounted.
  * PURE and client-safe; the coupon is created in stripe.ts.
  */
-import { STARTER_ANNUAL_PRICE } from "./starter-offer";
+import { STARTER_ANNUAL_PRICE, STARTER_FIRST_MONTH_PRICE } from "./starter-offer";
 
 export const HOLIDAY_YEAR_PRICE = 69;
 /** $90 less $69, in cents. */
@@ -29,8 +29,12 @@ export function holidaySaleApplies(
 
 export const HOLIDAY_TAG = "Holiday sale";
 export const HOLIDAY_HEADLINE = `A full year of Contrax for $${HOLIDAY_YEAR_PRICE}`;
+/** What the sale year works out to per month ("$5.75"), from the sale price itself. */
+export const HOLIDAY_PER_MONTH = `$${(HOLIDAY_YEAR_PRICE / 12).toFixed(2)}`;
 export const HOLIDAY_WAS = `Regularly $${STARTER_ANNUAL_PRICE}. Ends ${HOLIDAY_END_LABEL}.`;
-export const HOLIDAY_WHAT = "Every open bid in every state and every trade, with the official notice and bid documents, and new bids in your inbox at 6 AM.";
+/** For a visitor who thinks in the monthly price: one payment for the year, compared with paying by the month. */
+export const HOLIDAY_COMPARE = `One payment that works out to ${HOLIDAY_PER_MONTH} a month, compared to $${STARTER_FIRST_MONTH_PRICE} paid monthly.`;
+export const HOLIDAY_WHAT = "Every open bid in every state and every trade, with the official notice and bid documents, and new bids in your inbox at 6 AM Eastern.";
 export const HOLIDAY_TERMS = `$${HOLIDAY_YEAR_PRICE} today for the first year, then $${STARTER_ANNUAL_PRICE} a year until you cancel. Yearly plans are not refunded.`;
 export const HOLIDAY_BUTTON = `Get the year for $${HOLIDAY_YEAR_PRICE}`;
 /** One line for tight spots (the unlock box row, the bid page). */

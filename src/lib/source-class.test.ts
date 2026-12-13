@@ -115,7 +115,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + oh_cleveland: City of Cleveland invitations to bid, 2026-12-03 (1430 → 1431).
     // + va_loudoun_plan_holders: Loudoun County plan holders lists, 2026-12-09 (1489 → 1490).
     // + va_henrico: Henrico County's own bid page, 2026-12-10 (1490 → 1491).
-    expect(Object.keys(SOURCE_CLASSES).length).toBe(1491);
+    // + md_baltimore: the City of Baltimore's own bid page, 2026-12-13 (1491 → 1492).
+    expect(Object.keys(SOURCE_CLASSES).length).toBe(1492);
   });
 
   test("every registry label is classified (no collector is unclassified)", () => {
@@ -223,7 +224,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + City of Cleveland invitations to bid, 2026-12-03 (1343 → 1344).
     // + Loudoun County plan holders lists, 2026-12-09 (1402 → 1403).
     // + Henrico County, 2026-12-10 (1403 → 1404).
-    expect(TAIL_SOURCES.length).toBe(1404);
+    // + City of Baltimore, 2026-12-13 (1404 → 1405).
+    expect(TAIL_SOURCES.length).toBe(1405);
   });
 
   test("every city registry entry the product fetches is LOCAL with a city name", () => {

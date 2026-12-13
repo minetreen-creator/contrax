@@ -81,6 +81,7 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "md_hagerstown", slug: "city-of-hagerstown", name: "City of Hagerstown" },
   { source: "md_queen_annes", slug: "queen-annes-county-md", name: "Queen Anne's County, Maryland" },
   { source: "md_college_park", slug: "city-of-college-park", name: "City of College Park" },
+  { source: "md_baltimore", slug: "city-of-baltimore", name: "City of Baltimore" },
   { source: "nc_high_point", slug: "city-of-high-point", name: "City of High Point" },
   { source: "nc_pitt_county", slug: "pitt-county-nc", name: "Pitt County, North Carolina" },
   { source: "fl_bay_county", slug: "bay-county-fl", name: "Bay County, Florida" },

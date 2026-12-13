@@ -1248,6 +1248,7 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   md_hagerstown: "MD",
   md_queen_annes: "MD",
   md_college_park: "MD",
+  md_baltimore: "MD",
   nc_high_point: "NC",
   nc_pitt_county: "NC",
   fl_bay_county: "FL",

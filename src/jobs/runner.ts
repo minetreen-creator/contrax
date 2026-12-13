@@ -57,6 +57,7 @@ import { createStateKeywordSource, STATE_NAMES } from "./sources/state-keyword";
 import { fetchPennBidOpen } from "./sources/pennbid";
 import { fetchOhDaytonBids } from "./sources/oh-dayton";
 import { fetchVaColonialHeightsBids } from "./sources/va-colonial-heights";
+import { fetchMdBaltimoreBids } from "./sources/md-baltimore";
 import { fetchOhWorthingtonBids } from "./sources/oh-worthington";
 import { fetchSbaSubnetBids } from "./sources/sba-subnet";
 import { fetchKyDotBidders, fetchScDotPlanHolders, fetchVaLoudounPlanHolders, fetchWiDotBidders } from "./sources/dot-bidder-lists";
@@ -634,6 +635,8 @@ export const TAIL_SOURCES: SyncSource[] = [
   // (`loudoun-` / `suffolk-` / `lynchburg-` / `charlottesville-`) because CivicEngage
   // bidIDs are only unique PER SITE — an id can never collide across boards.
   { name: "va_colonial_heights", fetchFn: fetchVaColonialHeightsBids },
+  // City of Baltimore's own public bid page (owner 2026-12-13). One GET per sync.
+  { name: "md_baltimore", fetchFn: fetchMdBaltimoreBids },
   { name: "oh_worthington", fetchFn: fetchOhWorthingtonBids },
   // Subcontracting work posted by prime contractors on the SBA list (owner 2026-12-07).
   { name: "sba_subnet", fetchFn: () => fetchSbaSubnetBids() },

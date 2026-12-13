@@ -51,6 +51,7 @@ export const COUNTDOWN_SUPPRESSED_SOURCES = [
   "nc_wayne_county",
   "va_eva",
   "va_colonial_heights",
+  "md_baltimore",
   "va_loudoun",
   "va_suffolk",
   "va_lynchburg",

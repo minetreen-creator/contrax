@@ -839,6 +839,14 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
+  // City of Baltimore's own public bid page (owner 2026-12-13; src/jobs/sources/md-baltimore.ts).
+  md_baltimore: {
+    class: "local",
+    city: "Baltimore",
+    scopeState: "MD",
+    searchScope: "city-open-data",
+    recordType: "opportunity",
+  },
   md_college_park: {
     class: "local",
     city: "College Park",

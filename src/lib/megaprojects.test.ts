@@ -94,10 +94,12 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // ahead of the Petersburg casino added the day before.
     // Owner 2026-12-04 (WRIC link): the Richmond airport program, checked the same day and larger, leads.
     // Owner 2026-12-11 ("yes"): the RDU Terminal 2 expansion is the newest entry, so it leads.
-    expect(slugs[0]).toBe("rdu-terminal-2-expansion-nc");
-    expect(slugs[1]).toBe("richmond-airport-capital-program-va");
-    expect(slugs[2]).toBe("andover-commons-lexington-ky");
-    expect(slugs[3]).toBe("live-casino-hotel-petersburg-va");
+    // 2026-12-13: three entries were re-checked against new reports (Lilly broke ground, the Lexington
+    // incentives passed, Valero closed its purchase), so they are the most recently checked, largest first.
+    expect(slugs[0]).toBe("lilly-goochland-va");
+    expect(slugs[1]).toBe("project-emerald-lexington-nc");
+    expect(slugs[2]).toBe("valero-houston-refinery-restart-tx");
+    expect(slugs[3]).toBe("rdu-terminal-2-expansion-nc");
     // The I-70 project left the top four when the casino was added; it is still listed (checked below).
     expect(slugs).not.toContain("modot-improve-i70-kingdom-city-warrenton-mo");
     const i70 = MEGAPROJECTS.find((p) => p.slug === "modot-improve-i70-kingdom-city-warrenton-mo")!;

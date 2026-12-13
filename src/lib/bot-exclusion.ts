@@ -34,6 +34,11 @@ export const BOT_EXCLUSION_SQL = `
     -- was removed 2026-10-20 (owner: count household visits);
     -- the owner's own browsing stays out through the admin-email exclusion.
     ip IN ('34.214.71.218')
+    -- The browser pane inside the Claude desktop app (owner 2026-12-13, "thats me"): Claude's own
+    -- site checks run from the owner's computer, so they arrive from his home address and showed
+    -- in Mission Control as a Colonial Heights visitor. The pane names itself "Claude/<version>" in
+    -- its user agent. Never blocked: it only stops counting. His own browsing in Chrome still counts.
+    OR user_agent LIKE '%Claude/%'
     -- Anthropic's outbound range 160.79.104.0/21 (160.79.104.x–160.79.111.x):
     -- Claude's own site checks (owner 2026-10-06: a "Columbus, OH" Pixel 7
     -- signup abandon was a Claude Code mobile screenshot run). Never a customer.

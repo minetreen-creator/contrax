@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { clickedText, clickWindows, emailCampaign, emailKindLabel } from "./email-results";
+import { readFileSync } from "node:fs";
+import { CLICK_RECIPIENT_SQL, clickedText, clickWindows, emailCampaign, emailKindLabel } from "./email-results";
 
 describe("Mission Control email results (owner 2026-12-01)", () => {
   test("a batch reads plainly", () => {
@@ -25,5 +26,14 @@ describe("Mission Control email results (owner 2026-12-01)", () => {
     expect(api).toContain("json_build_object('business', c.business, 'place', c.place)");
     expect(api).not.toContain("'email', c.email");
     expect(readFileSync("src/routes/admin/live.tsx", "utf8")).toContain("<EmailResults />");
+  });
+});
+
+describe("a click is counted per recipient", () => {
+  test("the recipient number in the link comes first, the visitor second", () => {
+    expect(CLICK_RECIPIENT_SQL.indexOf("oc=")).toBeGreaterThan(-1);
+    expect(CLICK_RECIPIENT_SQL.indexOf("oc=")).toBeLessThan(CLICK_RECIPIENT_SQL.indexOf("visitor_id"));
+    const route = readFileSync(new URL("../routes/api/admin/email-results.ts", import.meta.url), "utf8");
+    expect(route).toContain("COUNT(DISTINCT ${db.unsafe(CLICK_RECIPIENT_SQL)})");
   });
 });

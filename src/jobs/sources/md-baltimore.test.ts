@@ -79,3 +79,10 @@ describe("Baltimore bid page", () => {
     expect(gone.statedOpen).toBeNull();
   });
 });
+
+test("the stored deadline shows as the city's own due day, not the day after", async () => {
+  const { dueDayText, isCountdownSuppressed } = await import("~/lib/deadline-label");
+  expect(isCountdownSuppressed("md_baltimore")).toBe(false);
+  expect(dueDayText(baltimoreDueDate("12/16/2026"))).toContain("16");
+  expect(dueDayText(baltimoreDueDate("12/16/2026"))).not.toContain("17");
+});

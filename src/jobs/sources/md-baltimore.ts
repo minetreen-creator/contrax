@@ -8,8 +8,10 @@
  *
  * DEADLINE: the page gives a date and no time. A date alone parses as the START of that day, which
  * would close a bid the evening before it is due, so the deadline is stored as the last minute of
- * that day in Eastern time and the countdown is suppressed (deadline-label.ts). Parse or NULL:
- * an unreadable date is stored as NULL, never guessed.
+ * that day in Eastern time. The site prints a stored time in Eastern, so the bid shows its own due
+ * day. (It is deliberately NOT in the countdown-suppressed set: those sources print the stored
+ * value's UTC day, which here would be the day after.) Parse or NULL: an unreadable date is stored
+ * as NULL, never guessed.
  */
 import type { FetchResult } from "../runner";
 import { httpFailureDetail, requestFailureDetail, SourceUnreachableError } from "../fetch-failure";
@@ -22,8 +24,6 @@ export const MD_BALTIMORE_DETAIL_BASE = "https://cityservices.baltimorecity.gov/
 export const MD_BALTIMORE_AGENCY = "City of Baltimore";
 export const MD_BALTIMORE_LOCATION = "Baltimore, MD";
 export const MD_BALTIMORE_MIN_BODY_BYTES = 5_000;
-/** The date is known, the hour is not. */
-export const MD_BALTIMORE_DUE_DATE_ZONE_UNVERIFIED = true;
 
 const OPEN_PANEL = 'id="panel-current"';
 const NEXT_PANEL = /id="panel-(?:closed|all)"/;

@@ -89,7 +89,6 @@ describe("the pinned set is derived from the flag-bearing connectors", () => {
       "va-suffolk.ts",
       "va-lynchburg.ts",
       "va-charlottesville.ts",
-      "md-baltimore.ts",
     ].sort();
     expect(Object.values(flags).filter((f) => f !== "civicengage-bids.ts").sort()).toEqual(expectedFlagFiles);
 

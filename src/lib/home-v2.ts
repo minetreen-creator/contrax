@@ -17,6 +17,10 @@ export const HOME_V2_BUTTON = "Find bids in my trade and state";
 export const HOME_V2_FOUNDER = "Nathaniel Minetree, founder";
 export const HOME_V2_FOUNDER_PLACE = "Colonial Heights, Virginia";
 
+/** The $99 card (owner 2026-12-13). It says registering is free, as the product's own page does. */
+export const HOME_V2_REGISTER_WHAT = "We write out your state and federal registrations, check your certifications and write your capability statement. You copy in the answers and submit.";
+export const HOME_V2_REGISTER_FREE = "Registering with the government is free. We do the legwork. Contrax is not a government agency.";
+
 /** True for the owner's preview address (/?preview=v2). */
 export function homeV2Preview(search: string): boolean {
   return new URLSearchParams(search).get("preview") === "v2";

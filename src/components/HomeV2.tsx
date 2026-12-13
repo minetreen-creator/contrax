@@ -1,9 +1,10 @@
 import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~/lib/bid-prep";
+import { BID_DESK_NAME, BID_DESK_PATH, BID_DESK_PRICE } from "~/lib/bid-desk";
 import { REGISTER_NAME, REGISTER_PATH, REGISTER_PRICE } from "~/lib/get-registered";
 import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
-import { HOME_V2_BUTTON, HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE, HOME_V2_REGISTER_FREE, HOME_V2_REGISTER_WHAT, HOME_V2_REST, HOME_V2_WHAT, HOME_V2_WHERE, HOME_V2_WHO, homeV2Featured } from "~/lib/home-v2";
+import { HOME_V2_BUTTON, HOME_V2_FOUNDER, HOME_V2_DESK_NOTE, HOME_V2_DESK_WHAT, HOME_V2_FOUNDER_PLACE, HOME_V2_REGISTER_FREE, HOME_V2_REGISTER_WHAT, HOME_V2_REST, HOME_V2_WHAT, HOME_V2_WHERE, HOME_V2_WHO, homeV2Featured } from "~/lib/home-v2";
 import type { EverydaySampleBid } from "~/lib/sample-bids";
 import { SUPPLIER_PRICE } from "~/lib/supplier-report";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
@@ -87,6 +88,23 @@ export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
             <span className="mt-2 block text-sm text-slate-400">{HOME_V2_REGISTER_FREE}</span>
           </span>
           <span className="inline-block rounded-xl bg-amber-400 px-6 py-3 text-center text-lg font-bold text-[#0a1f44]">{REGISTER_PRICE} one time →</span>
+        </a>
+      </section>
+
+      {/* Owner 2026-12-13 ("and make a card on the homepage"): the done-for-you service. */}
+      <section aria-label={BID_DESK_NAME} className="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
+        <a
+          href={`${BID_DESK_PATH}?source=home`}
+          onClick={() => trackEvent("home_v2_click", "bid-desk")}
+          className="grid gap-5 rounded-3xl border-2 border-amber-400 bg-[#0a1f44] p-7 text-white no-underline transition hover:bg-[#12306a] sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:p-9"
+        >
+          <span>
+            <span className="block text-xs font-bold uppercase tracking-wider text-amber-400">Want the work without the searching?</span>
+            <span className="mt-1 block text-2xl font-extrabold sm:text-3xl">{BID_DESK_NAME}</span>
+            <span className="mt-2 block text-base text-slate-200 sm:text-lg">{HOME_V2_DESK_WHAT}</span>
+            <span className="mt-2 block text-sm text-slate-400">{HOME_V2_DESK_NOTE}</span>
+          </span>
+          <span className="inline-block rounded-xl bg-amber-400 px-6 py-3 text-center text-lg font-bold text-[#0a1f44]">{BID_DESK_PRICE} a month →</span>
         </a>
       </section>
 

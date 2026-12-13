@@ -1,13 +1,13 @@
 /**
- * Contrax Bid Desk (owner 2026-12-13: "and make a card on the homepage"). $299 a month. For a
+ * Contrax Bid Desk (owner 2026-12-13: "and make a card on the homepage"). $249 a month (owner the same day: "what about making bid desk $249 a month"). For a
  * contractor who wants public work and does not want to search for it: every week we send the open
  * jobs inside their area in their trade, each already checked for set-asides, prequalification and
  * size, and we prepare the paperwork for one bid a month. It is the service the owner gave one local
  * contractor by hand. A Stripe subscription with an inline price, so nothing is set up in Stripe.
  * Pure and client-safe: price, wording, the order shape and the notices.
  */
-export const BID_DESK_PRICE = "$299";
-export const BID_DESK_PRICE_CENTS = 29900;
+export const BID_DESK_PRICE = "$249";
+export const BID_DESK_PRICE_CENTS = 24900;
 export const BID_DESK_PRODUCT = "contrax_bid_desk";
 export const BID_DESK_NAME = "Contrax Bid Desk";
 export const BID_DESK_PATH = "/bid-desk";

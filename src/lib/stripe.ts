@@ -829,7 +829,7 @@ export async function handleStripeWebhook(
   const { handleBidPrepEvent } = await import("~/lib/bid-prep.server");
   if (await handleBidPrepEvent(event)) return { success: true };
 
-  // Contrax Bid Desk, $299 a month (owner 2026-12-13): product "contrax_bid_desk"; its checkout,
+  // Contrax Bid Desk, $249 a month (owner 2026-12-13, first set at $299): product "contrax_bid_desk"; its checkout,
   // subscription and invoice events tell the owner and never reach the plan tiers.
   const { handleBidDeskEvent } = await import("~/lib/bid-desk.server");
   if (await handleBidDeskEvent(event)) return { success: true };

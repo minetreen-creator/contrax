@@ -20,7 +20,7 @@ export const Route = createFileRoute("/bid-desk")({
     seoHead({
       title: "Contrax Bid Desk: Government Bids Found, Checked and Prepared for You | Contrax",
       description:
-        "We find the public jobs in your trade near you, check each one for set-asides and size, and prepare the paperwork for one bid a month. $299 a month. You set your price and submit.",
+        "We find the public jobs in your trade near you, check each one for set-asides and size, and prepare the paperwork for one bid a month. $249 a month. You set your price and submit.",
       canonical: `https://www.contrax.company${BID_DESK_PATH}`,
     }),
   component: BidDeskPage,

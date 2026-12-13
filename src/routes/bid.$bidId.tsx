@@ -23,6 +23,7 @@ import type { FPDSIntel } from "~/lib/fpds";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { yearlyAlsoPick } from "~/lib/unlock-plan-choice";
 import { holidaySaleOn } from "~/lib/holiday-sale";
+import { BID_INSIDE_HEADING, bidInside } from "~/lib/bid-inside";
 import { BID_PAGE_PACK_DETAIL, BID_PAGE_PACK_LEAD, BID_TOP_ALSO, PRICE_AGAINST_OTHERS, BID_TOP_HEADLINE, bidTopLockLine, bidTopTerms } from "~/lib/bid-top-offer";
 import { URGENT_NEED_LINE, urgentButton, urgentCountdown, urgentLossLine, urgentNewInStateLine, urgentPostedLine, urgentValueLine } from "~/lib/bid-urgent-lock";
 import { BID_PACK_NAME, BID_PACK_PATH, BID_PACK_PRICE } from "~/lib/bid-pack";
@@ -142,6 +143,8 @@ interface PublicBid extends Omit<BidDetail, "learned" | "contact" | "signed_in">
   naics_code: string | null;
   /** True when a point of contact is on file — the details themselves are paid-only. */
   has_contact: boolean;
+  /** Labels for what the locked notice holds (src/lib/bid-inside.ts). Labels only, never its text. */
+  inside?: string[];
   /** True when the bid has an official notice link — the link itself is members-only. */
   has_link: boolean;
   /** Open bids like this one in the same state (src/lib/similar-bids.ts). */
@@ -324,6 +327,9 @@ const getPublicBid = createServerFn({ method: "GET" })
         state_code: code ?? null,
         naics_code: r.naics_code ? String(r.naics_code) : null,
         has_contact: (await loadContact(id)) !== null,
+        // Owner 2026-12-13 ("yes"): what the lock holds, named but not shown. Read here on the server
+        // from the description this page never sends.
+        inside: bidInside({ description: r.description ? String(r.description) : null, hasContact: (await loadContact(id)) !== null, hasLink: !!r.source_url }),
         similar: await loadSimilar(Number(r.id), code ?? null, r.naics_code ? String(r.naics_code) : null, { title: r.title ? String(r.title) : null, agency, due: r.due_date ?? null }),
         // Owner 2026-11-05 ("Do all"): traces copied listings back to the visit (src/lib/bid-watermark.ts).
         wm: await (await import("~/lib/bid-watermark.server")).recordBidWatermark(Number(r.id)),
@@ -726,6 +732,16 @@ function BidDetailPage() {
                     {valueLine && <p className="mt-1 text-base font-bold text-white">{valueLine}</p>}
                     <p className="mt-1 text-sm font-semibold text-white">{URGENT_NEED_LINE}</p>
                     <p className="mt-1 text-sm text-amber-100">{bidTopLockLine(!!bid.has_contact)}</p>
+                    {bid.inside && bid.inside.length > 0 && (
+                      <div className="mt-3 rounded-lg border border-white/15 bg-black/20 p-3">
+                        <p className="text-xs font-bold uppercase tracking-wide text-amber-200">{BID_INSIDE_HEADING}</p>
+                        <ul className="mt-1.5 space-y-1 text-sm text-white">
+                          {bid.inside.map((line) => (
+                            <li key={line} className="flex gap-2"><span aria-hidden="true">🔒</span><span>{line}</span></li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     <a
                       href={bidStarterHref(bid.id, signedIn)}
                       onClick={(e) => {

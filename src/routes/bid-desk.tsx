@@ -105,7 +105,7 @@ function BidDeskPage() {
         <p className="text-xs font-bold uppercase tracking-widest text-amber-600">For contractors who want public work without the searching</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{BID_DESK_NAME}</h1>
         <p className="mt-3 max-w-2xl text-lg text-slate-700">
-          Cities, counties, schools and the state all post their jobs in different places, and half of them turn out to be reserved for
+          Cities, counties, schools and the state all post their jobs in different places, and many of them turn out to be reserved for
           someone else or too big to bond. We read them all for you. Every Monday you get the ones you can bid, and when you pick one we
           prepare the paperwork.
         </p>

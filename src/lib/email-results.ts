@@ -42,6 +42,14 @@ export const emailCampaign = (kind: string): string => `bid_outreach_${kind}`;
 /** The sponsor email links the sponsor page with no tag, so its clicks are that page's visits. */
 export const UNTAGGED_KIND_PATHS: Readonly<Record<string, string>> = { sponsor: "/sponsor" };
 
+/**
+ * Who a click belongs to (owner 2026-12-12). Every outreach link carries its recipient's number
+ * (`oc=`), so one company opening the same email on a phone and a desktop, or a link preview
+ * fetched beside it, counts once. On Dec 3 one recipient's link was opened nine times and the panel
+ * read "8 of 22". Without the number the visitor is counted, as before.
+ */
+export const CLICK_RECIPIENT_SQL = "COALESCE(substring(referrer from 'oc=([0-9]+)'), substring(path from 'oc=([0-9]+)'), visitor_id::text, ip::text)";
+
 /** "3 of 47 (6%)", or "0 of 47". PURE. */
 export function clickedText(clicked: number, sent: number): string {
   if (sent <= 0) return "0";

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "~/db";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
-import { clickWindows, emailCampaign, emailKindLabel, UNTAGGED_KIND_PATHS, type EmailBatch } from "~/lib/email-results";
+import { CLICK_RECIPIENT_SQL, clickWindows, emailCampaign, emailKindLabel, UNTAGGED_KIND_PATHS, type EmailBatch } from "~/lib/email-results";
 import { ensureOutreach } from "~/lib/outreach.server";
 
 const DAYS = 14;
@@ -36,7 +36,7 @@ async function handler({ request }: { request: Request }) {
       const [c] = (untagged
         ? await db`SELECT COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS n FROM page_views
             WHERE created_at >= ${b.firstSentAt} AND created_at < ${b.until} AND path LIKE ${untagged + "%"} AND NOT ${db.unsafe(BOT_EXCLUSION_SQL)}`
-        : await db`SELECT COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS n FROM page_views
+        : await db`SELECT COUNT(DISTINCT ${db.unsafe(CLICK_RECIPIENT_SQL)})::int AS n FROM page_views
             WHERE created_at >= ${b.firstSentAt} AND created_at < ${b.until} AND campaign = ${emailCampaign(b.kind)} AND NOT ${db.unsafe(BOT_EXCLUSION_SQL)}`) as { n: number }[];
       const recipients = typeof b.recipients === "string" ? (JSON.parse(b.recipients) as { business: string; place: string | null }[]) : b.recipients;
       batches.push({ kind: b.kind, label: emailKindLabel(b.kind), day: b.day, firstSentAt: b.firstSentAt, sent: b.sent, failed: b.failed, clicked: c?.n ?? 0, unsubscribed: b.unsubscribed, recipients: recipients.slice(0, 80) });

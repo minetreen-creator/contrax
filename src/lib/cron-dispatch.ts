@@ -70,3 +70,23 @@ export const DAILY_EMAILS_REPO = "minetreen-creator/contrax";
 export const DAILY_EMAILS_WORKFLOW = "daily-emails.yml";
 export const SYNC_BIDS_WORKFLOW = "sync-bids.yml";
 export const SAM_CSV_WORKFLOW = "sync-sam-csv.yml";
+export const OUTREACH_SEND_WORKFLOW = "outreach-send.yml";
+
+/**
+ * The outreach sender's working hours, Eastern (owner 2026-12-14). GitHub's own schedule ran this
+ * job 12 to 17 hours late for days, so approved emails went out around 2 AM. The site's timer now
+ * starts it on time, and a late GitHub schedule run that lands outside these hours sends nothing
+ * and leaves the drafts for the morning. A run started by the site or by hand always sends. PURE.
+ */
+export const OUTREACH_SEND_FIRST_HOUR = 8;
+export const OUTREACH_SEND_LAST_HOUR = 17;
+export function outreachSendHourOk(nowMs: number = Date.now()): boolean {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hour12: false, weekday: "short" }).formatToParts(new Date(nowMs));
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "-1") % 24;
+  const day = parts.find((p) => p.type === "weekday")?.value ?? "";
+  return !["Sat", "Sun"].includes(day) && hour >= OUTREACH_SEND_FIRST_HOUR && hour <= OUTREACH_SEND_LAST_HOUR;
+}
+/** Should this run of the sender send? Only GitHub's own schedule is held to the hours. PURE. */
+export function outreachSendAllowed(eventName: string | undefined, nowMs: number = Date.now()): boolean {
+  return eventName !== "schedule" || outreachSendHourOk(nowMs);
+}

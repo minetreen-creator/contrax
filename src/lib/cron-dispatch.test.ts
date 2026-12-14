@@ -62,6 +62,8 @@ describe("wiring", () => {
       { path: "/api/cron/checkout-followup", schedule: "23 */3 * * *" },
       { path: "/api/cron/starter-pass", schedule: "41 14 * * *" },
       { path: "/api/cron/autopilot", schedule: "*/30 8-10 * * *" },
+      // Owner 2026-12-14: GitHub's schedule ran the outreach sender 12 to 17 hours late.
+      { path: "/api/cron/outreach-send", schedule: "7 14 * * 1-5" },
     ]);
   });
   test("the GitHub workflow is a backup that runs the same once-a-day runner", () => {
@@ -77,5 +79,31 @@ describe("wiring", () => {
     expect(wf).toContain("if: needs.gate.outputs.run == 'true'");
     // The sync job keeps its name: the gate script looks it up by name.
     expect(wf).toContain("name: Run bid sync");
+  });
+});
+
+describe("the outreach sender runs on time and never in the night (owner 2026-12-14)", () => {
+  const { outreachSendAllowed, outreachSendHourOk } = require("./cron-dispatch");
+  const at = (iso: string) => Date.parse(iso);
+  test("working hours are 8 AM to 6 PM Eastern on weekdays", () => {
+    expect(outreachSendHourOk(at("2026-12-14T14:07:00Z"))).toBe(true); // Monday 9:07 AM
+    expect(outreachSendHourOk(at("2026-12-15T07:00:00Z"))).toBe(false); // Tuesday 2 AM
+    expect(outreachSendHourOk(at("2026-12-14T22:59:00Z"))).toBe(true); // Monday 5:59 PM
+    expect(outreachSendHourOk(at("2026-12-14T23:00:00Z"))).toBe(false); // Monday 6 PM
+    expect(outreachSendHourOk(at("2026-12-12T15:00:00Z"))).toBe(false); // Saturday 10 AM
+    expect(outreachSendHourOk(at("2026-07-06T12:30:00Z"))).toBe(true); // a summer Monday 8:30 AM
+  });
+  test("only GitHub's own late schedule is held back; the site's timer and a hand start always send", () => {
+    const night = at("2026-12-15T07:00:00Z");
+    expect(outreachSendAllowed("schedule", night)).toBe(false);
+    expect(outreachSendAllowed("workflow_dispatch", night)).toBe(true);
+    expect(outreachSendAllowed(undefined, night)).toBe(true);
+    expect(outreachSendAllowed("schedule", at("2026-12-14T14:07:00Z"))).toBe(true);
+  });
+  test("the job checks before it sends, and the site starts the workflow", () => {
+    const job = readFileSync("src/jobs/outreach-send.ts", "utf8");
+    expect(job.indexOf("outreachSendAllowed(process.env.GITHUB_EVENT_NAME)")).toBeGreaterThan(0);
+    expect(job.indexOf("outreachSendAllowed(process.env.GITHUB_EVENT_NAME)")).toBeLessThan(job.indexOf("issueSendTicket()"));
+    expect(readFileSync("src/routes/api/cron/outreach-send.ts", "utf8")).toContain("OUTREACH_SEND_WORKFLOW");
   });
 });

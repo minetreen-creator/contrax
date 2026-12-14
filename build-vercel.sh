@@ -108,7 +108,8 @@ cat > .vercel/output/config.json <<'JSON'
   { "path": "/api/cron/sam-csv", "schedule": "17 5 * * *" },
   { "path": "/api/cron/checkout-followup", "schedule": "23 */3 * * *" },
   { "path": "/api/cron/starter-pass", "schedule": "41 14 * * *" },
-  { "path": "/api/cron/autopilot", "schedule": "*/30 8-10 * * *" }
+  { "path": "/api/cron/autopilot", "schedule": "*/30 8-10 * * *" },
+  { "path": "/api/cron/outreach-send", "schedule": "7 14 * * 1-5" }
 ] }
 JSON
 

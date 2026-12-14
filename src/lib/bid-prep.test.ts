@@ -198,3 +198,33 @@ describe("prepAfterNotice", () => {
     }
   });
 });
+
+describe("a bid that names its contractor license is not offered to a stranger (owner 2026-12-14)", () => {
+  const { namesALicenseClass, PREP_OUTREACH_LICENSE } = require("./bid-prep");
+  test("the reply that prompted it, and the usual ways notices say it", () => {
+    for (const t of [
+      "This solicitation requires a General B license.",
+      "Contractor must hold a valid Class A Contractor license at the time of bid.",
+      "Bidders shall possess a C-20 license issued by the CSLB.",
+      "A California contractor's license, Class B, is required.",
+      "License classification: C-10",
+      "Requires a class 'A' general engineering contractor license",
+    ]) expect(namesALicenseClass(t)).toBe(true);
+  });
+  test("ordinary wording is left alone", () => {
+    for (const t of [
+      "HVAC split system replacement at the public works building.",
+      "Contractor must be licensed and insured in the State of Virginia.",
+      "Provide a copy of your business license.",
+      "Building B roof replacement, Phase C-2 of the campus plan.",
+      "Class A office space cleaning.",
+      "",
+    ]) expect(namesALicenseClass(t)).toBe(false);
+    expect(namesALicenseClass(null)).toBe(false);
+  });
+  test("the pattern uses nothing Postgres and JavaScript read differently, and the job applies it", () => {
+    expect(PREP_OUTREACH_LICENSE).not.toMatch(/\\\\[bBmMyYdws]/);
+    const job = require("node:fs").readFileSync("src/jobs/prep-outreach.ts", "utf8");
+    expect(job).toContain("!~* ${PREP_OUTREACH_LICENSE}");
+  });
+});

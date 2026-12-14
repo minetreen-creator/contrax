@@ -19,7 +19,7 @@
  */
 import { sql } from "~/db";
 import { STATE_NAMES } from "~/lib/contract-map";
-import { bidPrepSource, PREP_HOLDER_MAX_TOTAL, PREP_HOLDER_MIN_TOTAL, PREP_OUTREACH_MIN_DAYS, PREP_OUTREACH_NOT, PREP_OUTREACH_TRADES, notAFit } from "~/lib/bid-prep";
+import { bidPrepSource, PREP_HOLDER_MAX_TOTAL, PREP_HOLDER_MIN_TOTAL, PREP_OUTREACH_MIN_DAYS, PREP_OUTREACH_NOT, PREP_OUTREACH_TRADES, notAFit, PREP_OUTREACH_LICENSE } from "~/lib/bid-prep";
 import { ensureFederalTradeTables } from "~/lib/federal-trade-data.server";
 import { emailFitsSite } from "~/lib/outreach";
 import { ensureOutreach, isNewAddress, queuePrepOffer } from "~/lib/outreach.server";
@@ -56,6 +56,7 @@ async function main() {
       FROM bids
       WHERE due_date >= CURRENT_DATE + ${PREP_OUTREACH_MIN_DAYS}::int AND due_date <= CURRENT_DATE + 45
         AND title ~* ${trade.title} AND title !~* ${PREP_OUTREACH_NOT} AND length(title) >= 20
+        AND (' ' || title || ' ' || COALESCE(description, '') || ' ') !~* ${PREP_OUTREACH_LICENSE}
         AND source NOT LIKE 'sam%' AND normalized_state IS NOT NULL AND closed_at IS NULL
       ORDER BY normalized_state, due_date ASC`) as (OpenBid & { st: string })[];
     const bidFor = new Map(bids.filter((b) => bidPrepSource(b.source)).map((b) => [b.st, b]));

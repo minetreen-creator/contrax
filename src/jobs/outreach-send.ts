@@ -10,10 +10,16 @@
  */
 import { AUTO_SEND_MAX_CALLS, autoSendDone } from "~/lib/outreach";
 import { issueSendTicket } from "~/lib/outreach.server";
+import { outreachSendAllowed } from "~/lib/cron-dispatch";
 
 const SITE = "https://www.contrax.company";
 
 async function main() {
+  // A late run of GitHub's own schedule must not send in the night (src/lib/cron-dispatch.ts).
+  if (!outreachSendAllowed(process.env.GITHUB_EVENT_NAME)) {
+    console.log("Outside sending hours (8 AM to 6 PM Eastern, weekdays): nothing sent. Waiting drafts go out with the next on-time run.");
+    process.exit(0);
+  }
   let sent = 0, failed = 0, skipped = 0, left = 0, room = 0;
   for (let call = 1; call <= AUTO_SEND_MAX_CALLS; call++) {
     const ticket = await issueSendTicket();

@@ -19,6 +19,10 @@ import { CheckoutTrust } from "~/components/CheckoutTrust";
 import { redirectToCheckout } from "~/lib/checkout";
 import { ADDRESS_TIP, ADDRESS_TIP_ES, isKnownTrade, looksLikeAddress, notATradeLine } from "~/lib/trade-input";
 import { splitTradeAndPlace } from "~/lib/trade-place";
+import {
+  safeWebsiteUrl, WEBSITE_FIT_BAD_ADDRESS, WEBSITE_FIT_BUTTON, WEBSITE_FIT_LABEL, WEBSITE_FIT_NOTE, WEBSITE_FIT_NOTHING,
+  WEBSITE_FIT_NOT_READ, WEBSITE_FIT_PLACEHOLDER, websiteFitMessage,
+} from "~/lib/website-fit";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { YearlyOption } from "~/components/YearlyOption";
 
@@ -160,6 +164,43 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const [site, setSite] = useState("");
+  const [siteBusy, setSiteBusy] = useState(false);
+  const [siteNote, setSiteNote] = useState<{ text: string; ok: boolean }>({ text: "", ok: false });
+
+  /** Read the visitor's own front page once and fill the trade and state boxes from it. */
+  async function readSite() {
+    if (siteBusy) return;
+    if (!safeWebsiteUrl(site)) {
+      setSiteNote({ text: WEBSITE_FIT_BAD_ADDRESS, ok: false });
+      return;
+    }
+    setSiteBusy(true);
+    setSiteNote({ text: "", ok: false });
+    trackEvent("home_website_fit", "start");
+    try {
+      const r = await fetch("/api/website-fit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: site }) });
+      const j = (await r.json().catch(() => ({}))) as { trade?: string; state?: string; error?: string };
+      if (j.error === "bad_address") {
+        setSiteNote({ text: WEBSITE_FIT_BAD_ADDRESS, ok: false });
+      } else if (!r.ok || j.error) {
+        setSiteNote({ text: WEBSITE_FIT_NOT_READ, ok: false });
+        trackEvent("home_website_fit", "not_read");
+      } else {
+        const fit = { trade: String(j.trade ?? ""), state: String(j.state ?? "") };
+        if (fit.trade) setTrade(fit.trade);
+        if (fit.state) setState(fit.state);
+        const text = websiteFitMessage(fit, fit.state ? (STATE_NAMES[fit.state] ?? fit.state) : null);
+        setSiteNote(text ? { text, ok: !!fit.trade } : { text: WEBSITE_FIT_NOTHING, ok: false });
+        setError("");
+        trackEvent("home_website_fit", fit.trade ? (fit.state ? "trade_and_state" : "trade_only") : fit.state ? "state_only" : "nothing");
+      }
+    } catch {
+      setSiteNote({ text: WEBSITE_FIT_NOT_READ, ok: false });
+    } finally {
+      setSiteBusy(false);
+    }
+  }
 
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -383,6 +424,43 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                   ))}
                 </select>
               </div>
+            </div>
+            {/* Owner 2026-12-14 ("yes"): paste your website and we fill the two boxes (src/lib/website-fit.ts). */}
+            <div className="rounded-xl border border-slate-200 bg-white/70 p-3">
+              <label htmlFor="home-website" className="block text-xs font-semibold text-slate-700">
+                {WEBSITE_FIT_LABEL}
+              </label>
+              <div className="mt-1.5 flex gap-2">
+                <input
+                  id="home-website"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  maxLength={200}
+                  disabled={busy || siteBusy}
+                  value={site}
+                  onChange={(e) => setSite(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void readSite();
+                    }
+                  }}
+                  placeholder={WEBSITE_FIT_PLACEHOLDER}
+                  className={FIELD}
+                />
+                <button
+                  type="button"
+                  disabled={busy || siteBusy || !site.trim()}
+                  onClick={() => void readSite()}
+                  className="shrink-0 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:border-amber-400 disabled:opacity-50"
+                >
+                  {siteBusy ? "Reading…" : WEBSITE_FIT_BUTTON}
+                </button>
+              </div>
+              <p role="status" className={`mt-1.5 text-xs ${siteNote.ok ? "font-semibold text-emerald-700" : "text-slate-600"}`}>
+                {siteNote.text || WEBSITE_FIT_NOTE}
+              </p>
             </div>
             <button
               disabled={busy}

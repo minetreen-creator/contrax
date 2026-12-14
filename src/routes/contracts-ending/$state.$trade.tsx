@@ -220,13 +220,13 @@ function ContractsEnding() {
   const { full } = Route.useSearch();
   if (!m) {
     return (
-      <>
+      <div className="min-h-screen bg-slate-50 text-slate-900">
         <SiteHeader />
         <main className="mx-auto max-w-3xl px-4 py-16">
           <h1 className="text-2xl font-bold text-slate-900">We do not have a page for that state and trade</h1>
           <p className="mt-3 text-slate-700"><a href="/contracts-ending" className="font-semibold text-blue-700 hover:underline">See every state and trade we cover →</a></p>
         </main>
-      </>
+      </div>
     );
   }
   const lower = m.tradeLabel.toLowerCase();

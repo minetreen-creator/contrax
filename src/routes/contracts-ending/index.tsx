@@ -18,7 +18,9 @@ export const Route = createFileRoute("/contracts-ending/")({
 
 function EndingHub() {
   return (
-    <>
+    // Owner 2026-12-14 ("hard to read"): the site's body is dark, and this page set dark text with no
+    // background of its own. It now sits on the same light page as the other landing pages.
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <SiteHeader />
       <main className="mx-auto max-w-5xl px-4 py-12">
         <h1 className="text-3xl font-extrabold text-slate-900">Expiring federal contracts by state and trade</h1>
@@ -29,14 +31,14 @@ function EndingHub() {
         {ENDING_TRADES.map((t) => (
           <section key={t} className="mt-10">
             <h2 className="text-xl font-bold text-slate-900">{SEO_TRADE_BY_SLUG[t].label}</h2>
-            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 md:grid-cols-4">
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-base sm:grid-cols-3 md:grid-cols-4">
               {ENDING_STATES.map((s) => (
-                <li key={s}><a href={endingPath(s, t)} className="text-blue-700 hover:underline">{s}</a></li>
+                <li key={s}><a href={endingPath(s, t)} className="font-medium text-blue-800 underline decoration-blue-300 underline-offset-2 hover:decoration-blue-800">{s}</a></li>
               ))}
             </ul>
           </section>
         ))}
       </main>
-    </>
+    </div>
   );
 }

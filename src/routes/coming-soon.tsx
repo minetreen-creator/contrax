@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { STATE_NAMES } from "~/lib/contract-map";
 import { getPlannedTotals } from "~/lib/planned-bids-read";
-import { COMING_SOON_HONEST, COMING_SOON_PATH, COMING_SOON_REST, COMING_SOON_TAG, PLANNED_UNLOCK_HREF, type PlannedTotals } from "~/lib/planned-bids";
+import { COMING_SOON_HONEST, COMING_SOON_PATH, COMING_SOON_REST, COMING_SOON_TAG, ENDING_SOON_PATH, PLANNED_UNLOCK_HREF, type PlannedTotals } from "~/lib/planned-bids";
 import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
 
@@ -16,9 +16,9 @@ import { trackEvent } from "~/lib/track";
 export const Route = createFileRoute("/coming-soon")({
   head: () =>
     seoHead({
-      title: "Government Contracts Coming Soon: Planned Before They Open for Bids | Contrax",
+      title: "Early Warning: Government Contracts Planned and Ending Soon, Before the Bid Opens | Contrax",
       description:
-        "Federal agencies announce many contracts months before they post them for bids. See how many are planned in each state, and get ready before the bid opens. Plans can change or be cancelled.",
+        "Federal agencies announce many contracts months before they post them, and contracts that are about to end are usually bid again. See both for your state, and get ready before the bid opens. Plans can change or be cancelled.",
       canonical: `https://www.contrax.company${COMING_SOON_PATH}`,
     }),
   component: ComingSoonPage,
@@ -42,7 +42,7 @@ function ComingSoonPage() {
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <SiteHeader />
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-600">{COMING_SOON_TAG}</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Early warning · {COMING_SOON_TAG}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
           {totals && totals.total > 0 ? `${totals.total.toLocaleString("en-US")} ${COMING_SOON_REST}` : "Government contracts planned, not yet open for bids"}
         </h1>
@@ -85,6 +85,20 @@ function ComingSoonPage() {
             ))}
           </ul>
         )}
+
+        <h2 className="mt-12 text-xl font-bold">Contracts ending soon, coming up for rebid</h2>
+        <p className="mt-2 max-w-2xl text-slate-700">
+          The other early sign is a contract that is about to end. The agency still needs the work done, so it is usually bid again,
+          and the company holding it now is the one to beat. We track federal contracts ending in every state for six trades:
+          janitorial, HVAC, construction, landscaping, security guard and IT services.
+        </p>
+        <a
+          href={ENDING_SOON_PATH}
+          onClick={() => trackEvent("coming_soon_click", "page_ending")}
+          className="mt-4 inline-flex min-h-[48px] items-center justify-center rounded-full border-2 border-[#0a1f44] px-6 py-3 text-sm font-extrabold uppercase tracking-wide text-[#0a1f44] transition hover:bg-[#0a1f44] hover:text-white"
+        >
+          See contracts ending in your state →
+        </a>
 
         <div className="mt-10 rounded-2xl bg-[#0a1f44] p-6 text-white">
           <p className="text-lg font-bold">See the plans themselves</p>

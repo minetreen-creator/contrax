@@ -121,6 +121,10 @@ export const COMING_SOON_HONEST = "These are agency plans, not open bids. Detail
 /** True as written: the planned-bids job runs once each weekday (.github/workflows/planned-bids.yml). */
 export const COMING_SOON_FRESH = "Updated every weekday";
 export const COMING_SOON_BUTTON = "See what's coming";
+/** Owner 2026-12-14 ("yes"): early warning is the headline. The second half is contracts about to end, which are usually bid again. */
+export const ENDING_SOON_PATH = "/contracts-ending";
+export const ENDING_SOON_LINE = "Also see federal contracts ending soon in your state. When a contract ends, the work is usually bid again.";
+export const ENDING_SOON_LINK = "Contracts ending soon";
 
 export interface PlannedTotals {
   total: number;

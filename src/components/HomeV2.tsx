@@ -1,4 +1,5 @@
 import { HomeContractFinder } from "~/components/HomeContractFinder";
+import { HomeComingSoon } from "~/components/HomeComingSoon";
 import { HolidaySaleBanner } from "~/components/HolidaySaleBanner";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~/lib/bid-prep";
@@ -73,6 +74,9 @@ export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
           </a>
         ) : null}
       </section>
+
+      {/* Owner 2026-12-14: "the coming soon card should be right underneath the hero about current bids". */}
+      <HomeComingSoon />
 
       <HomeContractFinder sample={sample} openTotal={openTotal} heading="h2" underBand />
 

@@ -394,6 +394,27 @@ export const PREP_OUTREACH_TRADES: Readonly<Record<string, { label: string; titl
 };
 /** Titles that are not a bid to prepare. */
 export const PREP_OUTREACH_NOT = "addendum|award|cancel|notice of intent|software|information security|cyber";
+/**
+ * A notice that names the contractor license it requires is not offered to a stranger (owner
+ * 2026-12-14). A California HVAC company holding a C-20 license was sent a bid that required a
+ * General B license and wrote back to say so: the email had matched the trade and not the license.
+ * We cannot know what license a company holds, so a bid whose text names a license class is left
+ * out. Matched against the bid's title and description, case-insensitive; written to mean the same
+ * in Postgres and in JavaScript (no word-boundary escapes).
+ *
+ * LIMIT: this only sees the text Contrax holds. A requirement that is only inside the bid documents
+ * is not caught.
+ */
+export const PREP_OUTREACH_LICENSE =
+  "(class(ification)?[ ]+['\"]?[abc]['\"]?[ ]+(general[ ]+)?(engineering[ ]+|building[ ]+)?(contractor|licen[sc]e))" +
+  "|(general[ ]+(building[ ]+|engineering[ ]+)?['\"]?[ab]['\"]?[ ]+(contractor|licen[sc]e))" +
+  "|([^a-z0-9][abc]-[0-9]{1,2}[^a-z0-9][^.]{0,40}licen[sc]e)" +
+  "|(licen[sc]e[^.]{0,60}[^a-z0-9](c-[0-9]{1,2}|class[ ]+[abc])([^a-z0-9]|$))" +
+  "|(licen[sc]e[ ]+classification)";
+/** The pure twin of the SQL test, for the tests. */
+export function namesALicenseClass(text: string | null | undefined): boolean {
+  return new RegExp(PREP_OUTREACH_LICENSE, "i").test(` ${String(text ?? "")} `);
+}
 /** A bid offered to a stranger needs more room than BID_PREP_MIN_DAYS: the email is sent a day or more after it is queued. */
 export const PREP_OUTREACH_MIN_DAYS = 11;
 /** Holders with this much in public contracts: big enough to bid again, small enough to have no bid department. */

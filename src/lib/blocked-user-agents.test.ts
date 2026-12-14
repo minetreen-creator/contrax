@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL, blockedUserAgent, isLegacyEdgeScanner, isLinuxDesktopChrome, LINUX_SEARCH_CRAWLER_SQL } from "./blocked-user-agents";
+import { STALE_CHROME_SCANNER_SQL, isStaleChromeOutreachScanner, BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL, blockedUserAgent, isLegacyEdgeScanner, isLinuxDesktopChrome, LINUX_SEARCH_CRAWLER_SQL } from "./blocked-user-agents";
 import { BOT_EXCLUSION_SQL } from "./bot-exclusion";
 import { automationMarker } from "./scraper-watch";
 
@@ -143,4 +143,22 @@ test("the Claude desktop app's browser pane is not counted, and Claude's crawler
   for (const other of ["ClaudeBot/1.0", "Claude-User/1.0", "Claude-SearchBot/1.0", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) Safari/604.1"]) {
     expect(other.includes("Claude/")).toBe(false);
   }
+});
+
+describe("mail scanner on an old desktop Chrome (owner 2026-12-14)", () => {
+  const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36";
+  test("counted out only on an outreach link and only when the Chrome is that old", () => {
+    expect(isStaleChromeOutreachScanner(ua, "outreach")).toBe(true);
+    expect(isStaleChromeOutreachScanner(ua.replace("153", "141"), "outreach")).toBe(true);
+    expect(isStaleChromeOutreachScanner(ua.replace("153", "159"), "outreach")).toBe(false); // a recipient on a current browser
+    expect(isStaleChromeOutreachScanner(ua.replace("153", "154"), "outreach")).toBe(false);
+    expect(isStaleChromeOutreachScanner(ua, "cpc")).toBe(false); // the same old Chrome from an ad is a person
+    expect(isStaleChromeOutreachScanner(ua, null)).toBe(false);
+    expect(isStaleChromeOutreachScanner("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Mobile Safari/537.36", "outreach")).toBe(false);
+  });
+  test("the SQL says the same thing", () => {
+    expect(STALE_CHROME_SCANNER_SQL).toContain("COALESCE(medium,'') = 'outreach'");
+    expect(STALE_CHROME_SCANNER_SQL).toContain("Chrome/(1[0-4][0-9]|15[0-3])");
+    expect(STALE_CHROME_SCANNER_SQL).toContain("Windows NT 10");
+  });
 });

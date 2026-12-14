@@ -96,3 +96,23 @@ export function isLinuxDesktopChrome(userAgent: string | null | undefined): bool
 
 /** The same visits as a SQL predicate on `user_agent` and `referrer` (for BOT_EXCLUSION_SQL). */
 export const LINUX_SEARCH_CRAWLER_SQL = `(COALESCE(user_agent,'') ~ '^Mozilla/5\\.0 \\(X11; Linux x86_64\\) AppleWebKit/537\\.36 \\(KHTML, like Gecko\\) Chrome/[0-9]+\\.0\\.0\\.0 Safari/537\\.36$' AND COALESCE(referrer,'') ~* '^https?://([a-z0-9-]+\\.)*google\\.[a-z.]+(/|$)')`;
+
+/**
+ * A third mail scanner (owner 2026-12-14, "ok"). Within two minutes of a batch of 46 outreach
+ * emails, Mission Control showed "a person" in Santa Clara and another in Boston, each on one page
+ * that matched one link in the same email, both with the identical browser string: desktop Chrome
+ * 153 on Windows, six versions behind the Chrome real visitors had that day. A mail filter checking
+ * the links, from two of its locations. Counted out only when the visit arrived on an outreach link
+ * AND the browser is that old: a real recipient on a current Chrome still counts, and so does an
+ * old Chrome that came from anywhere else. Never blocked: blocking a mail filter can get the email
+ * itself flagged. Raise the number as real browsers move on. PURE.
+ */
+export const STALE_CHROME_SCANNER_MAX = 153;
+export function isStaleChromeOutreachScanner(userAgent: string | null | undefined, medium: string | null | undefined): boolean {
+  if (String(medium ?? "") !== "outreach") return false;
+  const m = /^Mozilla\/5\.0 \(Windows NT 10\.0; Win64; x64\) AppleWebKit\/537\.36 \(KHTML, like Gecko\) Chrome\/(\d+)\.0\.0\.0 Safari\/537\.36$/.exec(String(userAgent ?? ""));
+  return !!m && Number(m[1]) <= STALE_CHROME_SCANNER_MAX;
+}
+
+/** The same visits as a SQL predicate on `user_agent` and `medium` (for BOT_EXCLUSION_SQL). Covers Chrome 100 to 153. */
+export const STALE_CHROME_SCANNER_SQL = `(COALESCE(medium,'') = 'outreach' AND COALESCE(user_agent,'') ~ '^Mozilla/5\\.0 \\(Windows NT 10\\.0; Win64; x64\\) AppleWebKit/537\\.36 \\(KHTML, like Gecko\\) Chrome/(1[0-4][0-9]|15[0-3])\\.0\\.0\\.0 Safari/537\\.36$')`;

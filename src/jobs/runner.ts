@@ -395,6 +395,13 @@ const STATE_KEYWORD_SOURCES: SyncSource[] = US_STATES.map((code) => ({
  * the owner's word ("go and add ionwave for Florida", 2026-11-14).
  * They are public bid boards read a few pages at a time, one board after another
  * (src/jobs/sources/ionwave-throttle.ts). No new IonWave board is added without the owner's word.
+ *
+ * Bonfire boards (owner decision 2026-12-14): every *.bonfirehub.com tenant answers the same
+ * "User-agent: * / Disallow: /" in robots.txt (read that day on a board we have and one we do not).
+ * Nobody had checked it before; the boards had been read since October at the pace Bonfire's own
+ * rate limit sets (src/jobs/sources/bonfire-public.ts) and never refused. Asked whether to keep
+ * reading the boards already in the sync, the owner said "do it". They stay, as with IonWave.
+ * No new Bonfire board is added without the owner's word, and a 403 from Bonfire is still a stop.
  */
 export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // Knox County, TN (2026-11-13): knoxcounty.org answered HTTP 403 two syncs in a row, so it is a block

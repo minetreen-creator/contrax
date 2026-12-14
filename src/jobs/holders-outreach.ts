@@ -149,7 +149,7 @@ async function main() {
     const agency = h.sub_agency ?? h.agency;
     if (!apply) {
       queued++;
-      console.log(`   would queue [${tier}, ${count} ${mode === "open" ? "open bids" : "ending"}] → ${h.name} — ${email} · ${size} · ${agency ?? "agency not listed"}, ${place}, ends ${h.end_date}`);
+      console.log(`   would queue [${tier}, ${count} ${mode === "open" ? "open bids" : "ending"}] → ${h.name} · ${size} · ${agency ?? "agency not listed"}, ${place}, ends ${h.end_date}`);
       continue;
     }
     if (await queueHolder({ email, business: h.name, website: url, headline, packed: packHolder(`trade=${trade}&state=${h.pop_state}`, tier, agency, mode), endDate: h.end_date, tradeLabel: tradeRow.label, place })) {

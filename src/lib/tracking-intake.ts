@@ -789,6 +789,11 @@ export async function handleIntake(request: Request, kindOverride?: IntakeKind, 
       const { checkScraperBurst } = await import("~/lib/scraper-alarm.server");
       await checkScraperBurst();
     }
+    // Slow tripwire (owner 2026-12-14): one-page visitors on any page across six hours. Alerts only.
+    if (kind === "page") {
+      const { checkSlowScrape } = await import("~/lib/scraper-alarm.server");
+      await checkSlowScrape();
+    }
 
     // Mission Control live alert (issue #788): one iPhone push per real visit.
     // Runs after the page view is stored and the bot/QA filters above; the

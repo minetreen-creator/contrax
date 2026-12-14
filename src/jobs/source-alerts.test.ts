@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { alertNewlyDeadSources, deadSourceEmail, isDeadRun, likelyCause, newlyDeadTwice, onePerSync } from "./source-alerts";
+import { alertNewlyDeadSources, bidNetRefusalEmail, bidNetRefusalIsNews, isBidNetRefusal, deadSourceEmail, isDeadRun, likelyCause, newlyDeadTwice, onePerSync } from "./source-alerts";
 
 // Owner 2026-11-03: "what can we do to stop the source dropoff?" → "yes".
 const dead = { fetched: 0, errors: "HTTP 403 for https://www.wallnj.gov/bids.aspx" };
@@ -97,5 +97,29 @@ describe("a retry at the end of a long sync is the same sync (owner 2026-11-15, 
       { fetched: 10, errors: null, created_at: "2026-11-14T20:10:00Z" },
     ];
     expect(newlyDeadTwice(onePerSync(history))).toBe(true);
+  });
+});
+
+describe("BidNet refusing as a whole is one event (owner 2026-12-14)", () => {
+  const refused = { source: "ak_bidnet", error: "Source error for ak_bidnet: ak_bidnet unreachable: HTTP 202 for https://www.bidnetdirect.com/alaska/solicitations/open-bids" };
+  test("a BidNet state turned away with HTTP 202 is the refusal; other failures are not", () => {
+    expect(isBidNetRefusal(refused)).toBe(true);
+    expect(isBidNetRefusal({ source: "ak_bidnet", error: "HTTP 500" })).toBe(false);
+    expect(isBidNetRefusal({ source: "in_westfield", error: "request failed: certificate has expired" })).toBe(false);
+  });
+  test("reported on the second sync in a row, and never again while it continues", () => {
+    expect(bidNetRefusalIsNews(0, 0)).toBe(false); // first refused sync: may be a hiccup
+    expect(bidNetRefusalIsNews(1, 0)).toBe(true);
+    expect(bidNetRefusalIsNews(1, 3)).toBe(false); // already going for days
+  });
+  test("the email names BidNet, not a state, and says nothing is worked around", () => {
+    const m = bidNetRefusalEmail();
+    expect(m.subject).toBe("Contrax: BidNet is refusing our reader");
+    expect(m.text).not.toContain("ak_bidnet");
+    expect(m.text).toContain("not worked around");
+  });
+  test("plain words for a browser check and an expired certificate", () => {
+    expect(likelyCause(refused.error)).toContain("browser check");
+    expect(likelyCause("in_westfield unreachable: request failed: certificate has expired")).toContain("certificate expired");
   });
 });

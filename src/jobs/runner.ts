@@ -443,6 +443,10 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // to the city's DemandStar page, a JavaScript app. Nothing is left on the city's site to read, so the
   // daily read stops. No DemandStar reader is built without the owner's word; remove this line if one is.
   "mo_republic",
+  // City of Williamsburg, VA (2026-12-14): www.williamsburgva.gov/bids.aspx answered HTTP 403 two syncs in
+  // a row, so it is a block we respect (owner rule: "403 = stop"). The reader stays; remove this line if
+  // the city allows it again.
+  "va_williamsburg",
 ]);
 
 /** The registry without the paused sources: what a sync actually reads. PURE. */

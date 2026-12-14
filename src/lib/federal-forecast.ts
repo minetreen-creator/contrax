@@ -61,6 +61,8 @@ const TBD = /^(to be determined|tbd|unknown|n\/a|none)?$/i;
 /** Already posted, in evaluation, awarded or cancelled: no longer something that is coming. */
 const PAST_PLANNING = /solicitation issued|evaluation|award|cancel|closed|complete/i;
 
+const ALABAMA_WORDS = /alabama|huntsville|redstone|birmingham|montgomery|maxwell|mobile bay|mobile,|tuskegee|anniston|dothan|decatur|tuscaloosa|auburn|gadsden|selma|fort novosel|fort rucker|wheeler|bankhead|talladega|conecuh|guntersville/i;
+
 /**
  * One forecast record as a planned bid, or null when it is not one we show. `listedDate` is the
  * last day the plan can still be current (the end of its award fiscal year, or its listed
@@ -77,6 +79,13 @@ export function mapForecast(row: ForecastRow, now: number): PlannedBid | null {
   const rawPlace = String(row.field_place_of_performance ?? "");
   const code = (rawPlace.match(/administrative-area"?>\s*([A-Z]{2})\s*</) ?? forecastText(rawPlace, 120).match(/\b([A-Z]{2})\s+United States$/))?.[1] ?? "";
   if (!(US_PLACES as readonly string[]).includes(code)) return null;
+
+  // Owner 2026-12-14: 1,180 food-commodity purchases were all filed under Alabama, the first state
+  // in the tool's list. They are national purchases, not Alabama work, and not contractor work.
+  if (/agricultural marketing service/i.test(bureau) && /procurement of commodities/i.test(title)) return null;
+  // The same default shows on other records, so an Alabama plan is kept only when its own words
+  // place it in Alabama. A real Alabama plan that never names the state is lost; a wrong one is worse.
+  if (code === "AL" && !ALABAMA_WORDS.test(`${title} ${forecastText(row.body, 2000)}`) && !/\bAL\b/.test(`${title} ${forecastText(row.body, 2000)}`)) return null;
 
   const fy = Number(forecastText(row.field_estimated_award_fy, 10));
   const hasFy = Number.isInteger(fy) && fy > 2000 && fy < 2100;

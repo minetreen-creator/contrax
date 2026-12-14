@@ -57,6 +57,15 @@ describe("federal planned contracts (owner 2026-12-14)", () => {
     expect(mapForecast({ ...row, field_result_id: "" }, now)).toBeNull();
     expect(mapForecast({ ...row, nid: "abc" }, now)).toBeNull();
   });
+  test("the tool's default state is not trusted: national food purchases and unplaced Alabama records are dropped", () => {
+    const al = '<span class="administrative-area">AL</span> <span class="country">United States</span>';
+    const food = { ...row, field_place_of_performance: al, field_funding_organization: "Agricultural Marketing Service", field_result_id: "Department of Agriculture", title: "Procurement of commodities and services for market support USDA nutrition programs", body: "" };
+    expect(mapForecast(food, now)).toBeNull();
+    expect(mapForecast({ ...row, field_place_of_performance: al, title: "National Highway Institute Learning Management System", body: "<p>Software for course delivery.</p>" }, now)).toBeNull();
+    expect(mapForecast({ ...row, field_place_of_performance: al, title: "Roof replacement, Wheeler National Wildlife Refuge", body: "" }, now)!.state).toBe("AL");
+    expect(mapForecast({ ...row, field_place_of_performance: al, title: "Dock repairs", body: "<p>Repairs at the Decatur, AL boat ramp.</p>" }, now)!.state).toBe("AL");
+    expect(mapForecast({ ...row, field_place_of_performance: al, title: "Cultural survey", body: "<p>Survey of final parcels.</p>" }, now)).toBeNull();
+  });
   test("'to be determined' is left out instead of shown as a value or a set-aside", () => {
     const p = mapForecast({ ...row, field_estimated_contract_v_max: "To Be Determined", field_acquisition_strategy: "To Be Determined" }, now)!;
     expect([p.value, p.setAside]).toEqual([null, null]);

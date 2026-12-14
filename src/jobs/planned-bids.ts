@@ -38,6 +38,36 @@ export async function ensurePlannedBidsTable(): Promise<void> {
 
 const FORECAST_UA = "ContraxBot/1.0 (+https://www.contrax.company; public bid listings)";
 
+type ForecastPage = { listing?: { total?: unknown; data?: { nid?: unknown; render?: ForecastRow }[] } };
+
+/**
+ * One page of the feed. A page is a few megabytes and the server is sometimes slow, so a timeout
+ * or a 5xx is tried again, twice, after a pause. Any other answer is a refusal: no retry.
+ */
+async function forecastPage(page: number): Promise<ForecastPage> {
+  let last = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 8000 * attempt));
+    const started = Date.now();
+    try {
+      const resp = await fetch(`${FORECAST_ENDPOINT}?range=${FORECAST_PAGE_SIZE}&page=${page}`, {
+        headers: { "user-agent": FORECAST_UA, accept: "application/json" },
+        signal: AbortSignal.timeout(150000),
+      });
+      if (resp.status >= 500) { last = `answered ${resp.status}`; continue; }
+      if (resp.status !== 200) throw new Error(`the forecast feed answered ${resp.status} on page ${page}`);
+      const j = (await resp.json()) as ForecastPage;
+      if (page % 5 === 0) console.log(`planned-bids: forecast page ${page} read in ${Math.round((Date.now() - started) / 1000)}s`);
+      return j;
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (/answered \d+ on page/.test(msg)) throw e;
+      last = `${msg} after ${Math.round((Date.now() - started) / 1000)}s`;
+    }
+  }
+  throw new Error(`the forecast feed failed three times on page ${page}: ${last}`);
+}
+
 /**
  * Every page of the public federal forecast, one polite request at a time. The feed's paging
  * repeats a page now and then, so a page with nothing new is skipped, not treated as the end;
@@ -49,12 +79,7 @@ async function readForecast(): Promise<{ rows: Map<string, ForecastRow>; feedTot
   let limit = 4;
   let stale = 0;
   for (let page = 0; page < limit; page++) {
-    const resp = await fetch(`${FORECAST_ENDPOINT}?range=${FORECAST_PAGE_SIZE}&page=${page}`, {
-      headers: { "user-agent": FORECAST_UA, accept: "application/json" },
-      signal: AbortSignal.timeout(60000),
-    });
-    if (resp.status !== 200) throw new Error(`the forecast feed answered ${resp.status} on page ${page}`);
-    const j = (await resp.json()) as { listing?: { total?: unknown; data?: { nid?: unknown; render?: ForecastRow }[] } };
+    const j = await forecastPage(page);
     const data = j?.listing?.data;
     if (!Array.isArray(data)) throw new Error("the forecast feed's shape changed: no data array");
     if (page === 0) {

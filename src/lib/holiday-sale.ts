@@ -43,3 +43,11 @@ export const HOLIDAY_SHORT = `Holiday sale: $${HOLIDAY_YEAR_PRICE} for the first
 export const HOLIDAY_ROW_DETAIL = `Holiday sale, through ${HOLIDAY_END_LABEL}. Regularly $${STARTER_ANNUAL_PRICE}. Renews at $${STARTER_ANNUAL_PRICE} a year until you cancel. Yearly plans are not refunded.`;
 /** Under Stripe's pay button on a sale checkout. */
 export const HOLIDAY_SUBMIT_MESSAGE = `Holiday sale: $${HOLIDAY_YEAR_PRICE} today for your first year. It renews at $${STARTER_ANNUAL_PRICE} a year until you cancel in Settings. Yearly plans are not refunded.`;
+
+/**
+ * The founder's holiday message on the homepage (owner 2026-12-14, "wider one"): his own choice of
+ * wording, shown in the founder card in place of the usual quote until the sale's end date, then
+ * the usual quote returns by itself.
+ */
+export const HOLIDAY_FOUNDER_NOTE =
+  "To every contractor who used Contrax this year: thank you. I hope the season gives you time with the people you work so hard for. Happy holidays, and here's to more work won in 2027.";

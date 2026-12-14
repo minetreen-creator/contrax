@@ -144,6 +144,12 @@ export function marketResult(m: McpMarket): Json {
 
 const SITE = "https://www.contrax.company";
 const stateSlug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
+/** A stored due date as an exact UTC time an assistant can convert ("2026-12-22T04:59:00Z"); the stored text when it cannot be read. */
+export function dueUtc(due: string | null): string | null {
+  if (!due) return null;
+  const t = Date.parse(due);
+  return Number.isNaN(t) ? due : new Date(t).toISOString().replace(".000Z", "Z");
+}
 
 /** The public shape of an open-bid list: the count, the soonest rows as the list page shows them, and where the rest is. */
 export function openBidsResult(o: McpOpenBids): Json {
@@ -153,7 +159,7 @@ export function openBidsResult(o: McpOpenBids): Json {
     line_of_work: o.tradeLabel,
     open_bids_in_state: o.count,
     open_to_any_state: o.nationwideCount,
-    bids: o.bids.slice(0, MCP_BID_ROWS).map((b) => ({ job: b.title, where: b.place, buyer: b.buyer, set_aside: b.setAside, bids_due: b.due, link: `${SITE}/bid/${b.id}` })),
+    bids: o.bids.slice(0, MCP_BID_ROWS).map((b) => ({ job: b.title, where: b.place, buyer: b.buyer, set_aside: b.setAside, bids_due_utc: dueUtc(b.due), link: `${SITE}/bid/${b.id}` })),
     full_list: list,
     what_is_not_here: "The buyer's name, the full description, the official notice and the bid documents. They open on each linked page with a Contrax Starter plan ($19 a month).",
     caution: "Due dates and details come from each agency's notice and can change. Check the official notice before bidding.",

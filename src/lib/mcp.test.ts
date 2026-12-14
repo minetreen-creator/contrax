@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { MCP_BID_ROWS, MCP_PROTOCOLS, MCP_ROWS, MCP_TOOLS, handleMcp, type McpMarket, type McpOpenBids } from "./mcp";
+import { dueUtc, MCP_BID_ROWS, MCP_PROTOCOLS, MCP_ROWS, MCP_TOOLS, handleMcp, type McpMarket, type McpOpenBids } from "./mcp";
 
 // Owner 2026-11-14 (competitor review, idea 7): let customers ask an AI assistant about Contrax data.
 const market: McpMarket = {
@@ -106,7 +106,7 @@ test("open bids come back as the count and a few rows, each with its Contrax lin
   expect(d.open_bids_in_state).toBe(23);
   expect(d.open_to_any_state).toBe(4);
   expect(d.bids.length).toBe(MCP_BID_ROWS);
-  expect(d.bids[0]).toEqual({ job: "Chiller replacement 0", where: "Chesterfield County, VA", buyer: "A county government in Virginia", set_aside: null, bids_due: "2027-01-20", link: "https://www.contrax.company/bid/100" });
+  expect(d.bids[0]).toEqual({ job: "Chiller replacement 0", where: "Chesterfield County, VA", buyer: "A county government in Virginia", set_aside: null, bids_due_utc: "2027-01-20T00:00:00Z", link: "https://www.contrax.company/bid/100" });
   expect(d.full_list).toBe("https://www.contrax.company/contracts-in/virginia/hvac");
   expect(d.what_is_not_here).toContain("$19 a month");
   // No description, no official notice link and no document link ever leaves through this tool.
@@ -143,4 +143,11 @@ test("the route reads open bids through the public list form", async () => {
   expect(route).toContain("mapSeoBid(r)");
   expect(route).toContain("filterBidsToState(");
   expect(route).toContain("getPlannedTotals()");
+});
+
+test("a due date leaves as an exact UTC time, whatever form it was stored in", () => {
+  expect(dueUtc("Tue Dec 22 2026 04:59:00 GMT+0000 (Coordinated Universal Time)")).toBe("2026-12-22T04:59:00Z");
+  expect(dueUtc("2027-01-13")).toBe("2027-01-13T00:00:00Z");
+  expect(dueUtc("see notice")).toBe("see notice");
+  expect(dueUtc(null)).toBeNull();
 });

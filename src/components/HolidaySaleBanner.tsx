@@ -17,7 +17,7 @@ const LIGHT_COUNT = 28;
  * hidden from screen readers, and the gentle twinkle stops for visitors who ask for reduced motion.
  * Narrow screens show fewer bulbs so they never crowd.
  */
-function HolidayLights({ flip = false }: { flip?: boolean }) {
+export function HolidayLights({ flip = false }: { flip?: boolean }) {
   return (
     <div aria-hidden="true" className={`holiday-lights relative mx-auto flex max-w-7xl justify-between px-3 sm:px-6 ${flip ? "rotate-180" : ""}`}>
       <span className="absolute inset-x-0 top-0 h-px bg-slate-500" />

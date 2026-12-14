@@ -1,6 +1,7 @@
 import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { HomeComingSoon } from "~/components/HomeComingSoon";
-import { HolidaySaleBanner } from "~/components/HolidaySaleBanner";
+import { HolidayLights, HolidaySaleBanner } from "~/components/HolidaySaleBanner";
+import { HOLIDAY_FOUNDER_NOTE, holidaySaleOn } from "~/lib/holiday-sale";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~/lib/bid-prep";
 import { BID_DESK_NAME, BID_DESK_PATH, BID_DESK_PRICE } from "~/lib/bid-desk";
@@ -27,6 +28,7 @@ const TILES: readonly { key: string; title: string; lines: readonly string[]; hr
 export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; openTotal: number }) {
   const count = bigNumber(openTotal);
   const featured = homeV2Featured(sample);
+  const holiday = holidaySaleOn();
   return (
     <div className="bg-gradient-to-b from-[#c4e0fc] to-[#e2f0ff] text-[#0f172a]">
       <HolidaySaleBanner where="home" />
@@ -115,7 +117,9 @@ export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
       </section>
 
       <section aria-label="From the founder" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8">
-        <div className="grid gap-5 rounded-3xl bg-[#0a1f44] p-7 text-white sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8 sm:p-9">
+        {/* Owner 2026-12-14: his holiday message takes the founder card through the sale's end date. */}
+        {holiday ? <div className="overflow-hidden rounded-t-3xl bg-[#0a1f44] pt-2"><HolidayLights /></div> : null}
+        <div className={`grid gap-5 bg-[#0a1f44] p-7 text-white sm:grid-cols-[auto_1fr] sm:items-center sm:gap-8 sm:p-9 ${holiday ? "rounded-b-3xl" : "rounded-3xl"}`}>
           <div className="flex items-center gap-5">
             <span aria-hidden="true" className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-amber-400 text-3xl font-extrabold text-[#0a1f44]">NM</span>
             <span>
@@ -123,7 +127,7 @@ export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
               <span className="block text-sm text-slate-300 sm:text-base">{HOME_V2_FOUNDER_PLACE}</span>
             </span>
           </div>
-          <p className="text-base leading-relaxed text-slate-100 sm:text-lg">&ldquo;{BID_PREP_FOUNDER_NOTE}&rdquo;</p>
+          <p className="text-base leading-relaxed text-slate-100 sm:text-lg">&ldquo;{holiday ? HOLIDAY_FOUNDER_NOTE : BID_PREP_FOUNDER_NOTE}&rdquo;</p>
         </div>
       </section>
 

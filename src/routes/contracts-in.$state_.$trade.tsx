@@ -1,4 +1,5 @@
 import { rememberListPage } from "~/lib/checkout-resume";
+import { tradePainLine } from "~/lib/trade-pain";
 import { rememberListContext } from "~/lib/pricing-context";
 import { useEffect } from "react";
 import { PrivateBidsBlock } from "~/components/PrivateBidsBlock";
@@ -77,6 +78,8 @@ function ContractsInStateTrade() {
   // says mowing) and lead with what is open now and what comes next.
   const spoken = data.trade?.slug === "landscaping" ? "mowing & landscaping" : label.toLowerCase();
   // Trades where long contracts make open bids thin (src/lib/ending-pages.ts ENDING_FIRST_TRADES).
+  // Owner 2026-12-14: on three trades the page opens with the contractor's own problem (src/lib/trade-pain.ts).
+  const pain = tradePainLine(data.trade?.slug);
   const endingFirst = Boolean(data.trade && (ENDING_FIRST_TRADES as readonly string[]).includes(data.trade.slug) && data.federal?.ending?.count);
   const federalFacts = data.code && data.trade ? (
     <FederalTradeFacts data={data.federal} tradeSlug={data.trade.slug} tradeLabel={data.trade.label} stateCode={data.code} stateName={name} />
@@ -85,11 +88,12 @@ function ContractsInStateTrade() {
     <SeoLanding
       eyebrow={`Live government bids · ${name}`}
       headline={`${name} ${spoken} bids`}
-      subhead={
-        data.count === 0 && data.nationwideCount > 0
+      subhead={<>
+        {pain ? <span className="mb-2 block font-semibold text-white">{pain}</span> : null}
+        {data.count === 0 && data.nationwideCount > 0
           ? `None posted in ${name} today, and ${data.nationwideCount.toLocaleString("en-US")} nationwide ${data.nationwideCount === 1 ? "one" : "ones"} open to ${name} businesses. New bids every weekday morning from cities, counties, school districts, the state and federal agencies.`
           : `${data.count > 0 ? `${data.count.toLocaleString("en-US")} open now` : "New bids post every week"} from cities, counties, school districts, the state and federal agencies in ${name}. New ones every weekday morning.`
-      }
+      }</>}
       radarHref={radarHref}
       listCta={data.count > 0 && !endingFirst ? { href: `#${REGION_BIDS_ANCHOR}`, label: listCtaLabel(data.count) } : null}
       signupState={data.code}

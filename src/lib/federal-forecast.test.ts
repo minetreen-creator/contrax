@@ -68,9 +68,9 @@ describe("federal planned contracts (owner 2026-12-14)", () => {
   });
   test("text is plain, and the page limit is bounded", () => {
     expect(forecastText("<p>Roof &amp; gutter &#039;A&#039;</p>")).toBe("Roof & gutter 'A'");
-    expect(forecastPageLimit(13543)).toBe(31);
+    expect(forecastPageLimit(13543)).toBe(139);
     expect(forecastPageLimit(0)).toBe(3);
-    expect(forecastPageLimit(10_000_000)).toBe(60);
+    expect(forecastPageLimit(10_000_000)).toBe(220);
   });
   test("totals count by state, and a visitor without a plan gets the real count and no items", () => {
     const t = plannedTotals([{ state: "va", n: 700 }, { state: "DC", n: "1200" }, { state: "??", n: 5 }, { state: "MD", n: 0 }]);

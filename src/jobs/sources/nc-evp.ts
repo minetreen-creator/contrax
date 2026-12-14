@@ -203,7 +203,9 @@ function fail(detail: string): never {
 /** Fetch eVP's open solicitations and return one bid per open listing. */
 export async function fetchNcEvpBids(now: number = Date.now()): Promise<FetchResult> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 120000);
+  // The state's site can be very slow: on 2026-12-14 a full, successful read of 240 listings took 114
+  // seconds and two syncs in a row ran past the old 2-minute limit. Five minutes leaves room for that.
+  const timer = setTimeout(() => controller.abort(), 300000);
   const jar = new Map<string, string>();
   const records: NcEvpRecord[] = [];
   try {

@@ -44,3 +44,45 @@ export function scraperAlarmPush(
     url: "/admin/live",
   };
 }
+
+/**
+ * Slow tripwire (owner 2026-12-14: "ok", after one-page visits from rented addresses that the
+ * 10-minute alarm cannot see). A careful scraper reads a few pages an hour from fresh addresses and
+ * never fills a 10-minute window, and the fast alarm counts bid pages only. This one counts one-page
+ * visitors who are not signed in, on any page, across six hours.
+ *
+ * Thresholds come from the 30 days to 2026-12-14: the busiest six hours had 50 such visitors from 43
+ * addresses (99 in 100 windows had 37 or fewer). 80 from 60 is well clear of a normal busy day, and a
+ * scrape of 15 pages an hour reaches it. It alerts only; it never blocks anyone.
+ */
+export const SLOW_WINDOW_MINUTES = 360;
+export const SLOW_MIN_SINGLE_PAGE_VISITORS = 80;
+export const SLOW_MIN_ADDRESSES = 60;
+/** One push per window; a running slow scrape is one incident. */
+export const SLOW_COOLDOWN_MINUTES = 360;
+
+export interface SlowStats {
+  /** Visitors in the window, not signed in, who read exactly one page (any page). */
+  singlePageVisitors: number;
+  /** Distinct addresses among them. */
+  addresses: number;
+}
+
+export function isSlowScrape(s: SlowStats): boolean {
+  return s.singlePageVisitors >= SLOW_MIN_SINGLE_PAGE_VISITORS && s.addresses >= SLOW_MIN_ADDRESSES;
+}
+
+export function slowScrapePush(
+  s: SlowStats,
+  sections: { section: string; n: number }[],
+  browsers: { browser: string; n: number }[],
+): { title: string; body: string; tag: string; url: string } {
+  const where = sections.slice(0, 4).map((c) => `${c.section} ${c.n}`).join(", ");
+  const top = browsers[0] ? ` Top browser: ${browsers[0].browser}.` : "";
+  return {
+    title: `Slow scrape watch: ${s.singlePageVisitors} one-page visitors in ${SLOW_WINDOW_MINUTES / 60} hours`,
+    body: `From ${s.addresses} addresses${where ? ` (pages: ${where})` : ""}.${top} Nobody is blocked; open Live to look.`,
+    tag: "slow-scrape",
+    url: "/admin/live",
+  };
+}

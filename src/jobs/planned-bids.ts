@@ -7,6 +7,7 @@
 import { sql } from "~/db";
 import { EVA_HEADERS, EVA_MIN_BODY_BYTES, EVA_SOLR_ENDPOINT, evaDetailUrl, fixMojibake, type EvaDoc } from "./sources/va-eva";
 import { EVA_PLANNED_QUERY, PLANNED_SOURCE, mapEvaPlanned, type PlannedBid, type PlannedDoc } from "~/lib/planned-bids";
+import { FORECAST_ENDPOINT, FORECAST_MIN_ROWS, FORECAST_PAGE_SIZE, FORECAST_SOURCE, forecastPageLimit, mapForecast, type ForecastRow } from "~/lib/federal-forecast";
 
 export async function ensurePlannedBidsTable(): Promise<void> {
   await sql()`
@@ -28,6 +29,97 @@ export async function ensurePlannedBidsTable(): Promise<void> {
       PRIMARY KEY (source, external_id)
     )
   `;
+  // Owner 2026-12-14: federal forecast plans carry a value range, timing words and a set-aside.
+  await sql()`ALTER TABLE planned_bids ADD COLUMN IF NOT EXISTS est_value TEXT`;
+  await sql()`ALTER TABLE planned_bids ADD COLUMN IF NOT EXISTS timing TEXT`;
+  await sql()`ALTER TABLE planned_bids ADD COLUMN IF NOT EXISTS set_aside TEXT`;
+  await sql()`CREATE INDEX IF NOT EXISTS planned_bids_state_live ON planned_bids (state, listed_date) WHERE active`;
+}
+
+const FORECAST_UA = "ContraxBot/1.0 (+https://www.contrax.company; public bid listings)";
+
+/**
+ * Every page of the public federal forecast, one polite request at a time. The feed's paging
+ * repeats a page now and then, so a page with nothing new is skipped, not treated as the end;
+ * three in a row, an empty page, or the page limit ends the read. Throws on a refused request.
+ */
+async function readForecast(): Promise<{ rows: Map<string, ForecastRow>; feedTotal: number }> {
+  const rows = new Map<string, ForecastRow>();
+  let feedTotal = 0;
+  let limit = 4;
+  let stale = 0;
+  for (let page = 0; page < limit; page++) {
+    const resp = await fetch(`${FORECAST_ENDPOINT}?range=${FORECAST_PAGE_SIZE}&page=${page}`, {
+      headers: { "user-agent": FORECAST_UA, accept: "application/json" },
+      signal: AbortSignal.timeout(60000),
+    });
+    if (resp.status !== 200) throw new Error(`the forecast feed answered ${resp.status} on page ${page}`);
+    const j = (await resp.json()) as { listing?: { total?: unknown; data?: { nid?: unknown; render?: ForecastRow }[] } };
+    const data = j?.listing?.data;
+    if (!Array.isArray(data)) throw new Error("the forecast feed's shape changed: no data array");
+    if (page === 0) {
+      feedTotal = Number(j?.listing?.total) || 0;
+      limit = forecastPageLimit(feedTotal);
+    }
+    let fresh = 0;
+    for (const d of data) {
+      const id = String(d?.nid ?? "");
+      if (id && d.render && !rows.has(id)) {
+        rows.set(id, { ...d.render, nid: id });
+        fresh++;
+      }
+    }
+    stale = fresh === 0 ? stale + 1 : 0;
+    if (data.length === 0 || stale >= 3) break;
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+  return { rows, feedTotal };
+}
+
+/**
+ * Federal planned contracts into `planned_bids` (src/lib/federal-forecast.ts). A short or failed
+ * read changes nothing. A plan the agency has since posted, awarded or let lapse is switched off
+ * at once; one that simply was not in today's read is kept for three days, because the feed's
+ * paging can miss a record on a given day.
+ */
+export async function syncFederalForecast(now: number = Date.now()): Promise<{ read: number; kept: number }> {
+  const { rows, feedTotal } = await readForecast();
+  console.log(`planned-bids: federal forecast read ${rows.size} of ${feedTotal} record(s)`);
+  if (rows.size < FORECAST_MIN_ROWS || (feedTotal > 0 && rows.size < feedTotal * 0.5)) {
+    console.log("planned-bids: federal forecast read looks short; the stored list is left as it is");
+    return { read: rows.size, kept: 0 };
+  }
+  const keep: PlannedBid[] = [];
+  const drop: string[] = [];
+  for (const [nid, row] of rows) {
+    const p = mapForecast(row, now);
+    if (p) keep.push(p);
+    else drop.push(`AG${nid}`);
+  }
+  if (keep.length === 0) {
+    console.log("planned-bids: no federal plan passed the checks; the stored list is left as it is");
+    return { read: rows.size, kept: 0 };
+  }
+  await ensurePlannedBidsTable();
+  const s = sql();
+  for (let i = 0; i < keep.length; i += 400) {
+    const batch = JSON.stringify(keep.slice(i, i + 400));
+    await s`
+      INSERT INTO planned_bids (source, external_id, state, title, agency, category, place, listed_date, description, posted_at, source_url, est_value, timing, set_aside, active, last_seen)
+      SELECT ${FORECAST_SOURCE}, x."externalId", x.state, x.title, x.agency, x.category, x.place, x."listedDate"::timestamptz, x.description, x."postedAt"::timestamptz, x."sourceUrl", x.value, x.timing, x."setAside", TRUE, NOW()
+      FROM jsonb_to_recordset(${batch}::jsonb) AS x("externalId" text, state text, title text, agency text, category text, place text, "listedDate" text, description text, "postedAt" text, "sourceUrl" text, value text, timing text, "setAside" text)
+      ON CONFLICT (source, external_id) DO UPDATE SET
+        state = EXCLUDED.state, title = EXCLUDED.title, agency = EXCLUDED.agency, category = EXCLUDED.category,
+        listed_date = EXCLUDED.listed_date, description = EXCLUDED.description, posted_at = EXCLUDED.posted_at,
+        source_url = EXCLUDED.source_url, est_value = EXCLUDED.est_value, timing = EXCLUDED.timing, set_aside = EXCLUDED.set_aside,
+        active = TRUE, last_seen = NOW()
+    `;
+  }
+  for (let i = 0; i < drop.length; i += 2000) {
+    await s`UPDATE planned_bids SET active = FALSE WHERE source = ${FORECAST_SOURCE} AND active AND external_id = ANY(${drop.slice(i, i + 2000)}::text[])`;
+  }
+  await s`UPDATE planned_bids SET active = FALSE WHERE source = ${FORECAST_SOURCE} AND active AND last_seen < NOW() - INTERVAL '3 days'`;
+  return { read: rows.size, kept: keep.length };
 }
 
 async function readPlanned(): Promise<PlannedDoc[]> {
@@ -73,7 +165,23 @@ export async function syncPlannedBids(now: number = Date.now()): Promise<{ read:
 }
 
 if (import.meta.main) {
-  syncPlannedBids()
-    .then((r) => { console.log(`planned-bids: stored ${r.kept}`); process.exit(0); })
-    .catch((e) => { console.error("planned-bids: failed; the stored list is left as it is:", (e as Error).message); process.exit(1); });
+  // The two lists are independent: one failing must not stop the other.
+  (async () => {
+    let failed = false;
+    try {
+      const r = await syncPlannedBids();
+      console.log(`planned-bids: Virginia stored ${r.kept}`);
+    } catch (e) {
+      failed = true;
+      console.error("planned-bids: Virginia failed; its stored list is left as it is:", (e as Error).message);
+    }
+    try {
+      const r = await syncFederalForecast();
+      console.log(`planned-bids: federal forecast stored ${r.kept}`);
+    } catch (e) {
+      failed = true;
+      console.error("planned-bids: federal forecast failed; its stored list is left as it is:", (e as Error).message);
+    }
+    process.exit(failed ? 1 : 0);
+  })();
 }

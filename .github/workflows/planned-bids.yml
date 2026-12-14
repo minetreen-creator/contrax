@@ -3,6 +3,8 @@ name: Planned Bids
 # Owner 2026-12-04: Virginia agencies' planned bids (eVA "Future Procurement"), read once each
 # weekday from the public listing the site already reads. Stored apart from open bids
 # (src/jobs/planned-bids.ts). One request per run.
+# Owner 2026-12-14: the same run also reads the federal government's public forecast of planned
+# contracts (src/lib/federal-forecast.ts), about thirty paced requests.
 
 on:
   schedule:
@@ -20,7 +22,7 @@ jobs:
   planned:
     name: Planned bids
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:

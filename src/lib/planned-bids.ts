@@ -45,6 +45,12 @@ export interface PlannedBid {
   description: string | null;
   postedAt: string | null;
   sourceUrl: string | null;
+  /** The agency's estimated value range, when it gives one (federal forecast). */
+  value?: string | null;
+  /** When the agency expects it, in words. Shown in place of the listed date when present. */
+  timing?: string | null;
+  /** The agency's planned set-aside, when it has decided one. */
+  setAside?: string | null;
 }
 
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -97,10 +103,35 @@ export interface PlannedBidsView {
 }
 
 /** What a visitor may see: the whole list for a member, the count alone for everyone else. PURE. */
-export function plannedForViewer(state: string, rows: readonly PlannedBid[], member: boolean): PlannedBidsView {
-  return { state, count: rows.length, locked: !member, items: member ? [...rows] : [] };
+export function plannedForViewer(state: string, rows: readonly PlannedBid[], member: boolean, total?: number): PlannedBidsView {
+  return { state, count: Math.max(rows.length, total ?? 0), locked: !member, items: member ? [...rows] : [] };
 }
 
 export const PLANNED_HEADING = "Planned bids, not yet posted";
 export const PLANNED_NOTE = "Agencies announce these before opening them for bids. Nothing here is open yet, and an agency can change or cancel a planned bid.";
+/** The most a member's list shows for one state, newest first. */
+export const PLANNED_LIST_LIMIT = 60;
+
+/** Owner 2026-12-14: the homepage card under the hero, and the page it opens. */
+export const COMING_SOON_PATH = "/coming-soon";
+export const COMING_SOON_TAG = "Coming soon";
+export const COMING_SOON_REST = "government contracts planned, not yet open for bids";
+export const COMING_SOON_WHAT = "Agencies list these months before they post them. See what is coming in your state and get ready before the bid opens.";
+export const COMING_SOON_HONEST = "These are plans, not open bids. An agency can change or cancel one, and none of them is counted in the open-bid number above.";
+export const COMING_SOON_BUTTON = "See what's coming";
+
+export interface PlannedTotals {
+  total: number;
+  /** State code and how many planned bids it has, most first. */
+  states: { code: string; count: number }[];
+}
+/** Totals from grouped rows. Unknown codes and empty groups are dropped. PURE. */
+export function plannedTotals(rows: readonly { state: unknown; n: unknown }[]): PlannedTotals {
+  const states = rows
+    .map((r) => ({ code: String(r.state ?? "").toUpperCase(), count: Math.max(0, Math.floor(Number(r.n) || 0)) }))
+    .filter((s) => /^[A-Z]{2}$/.test(s.code) && s.count > 0)
+    .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+  return { total: states.reduce((n, s) => n + s.count, 0), states };
+}
+
 export const PLANNED_UNLOCK_HREF = "/upgrade?plan=starter&from=planned_bids";

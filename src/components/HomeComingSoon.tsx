@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getPlannedTotals } from "~/lib/planned-bids-read";
-import { COMING_SOON_BUTTON, COMING_SOON_HONEST, COMING_SOON_PATH, COMING_SOON_REST, COMING_SOON_TAG, COMING_SOON_WHAT } from "~/lib/planned-bids";
+import { COMING_SOON_BUTTON, COMING_SOON_FRESH, COMING_SOON_HONEST, COMING_SOON_PATH, COMING_SOON_REST, COMING_SOON_TAG, COMING_SOON_WHAT } from "~/lib/planned-bids";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -33,7 +33,10 @@ export function HomeComingSoon() {
         className="block rounded-[28px] border-2 border-amber-400 bg-white p-6 shadow-md transition hover:shadow-lg sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-10"
       >
         <div>
-          <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-950 sm:text-sm">{COMING_SOON_TAG}</p>
+          <p className="flex flex-wrap items-center gap-3">
+            <span className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-950 sm:text-sm">{COMING_SOON_TAG}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#3e5478]">{COMING_SOON_FRESH}</span>
+          </p>
           <h2 id="home-coming-soon" className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[#0a1f44] sm:text-4xl">
             <span className="text-4xl sm:text-5xl">{total.toLocaleString("en-US")}</span> {COMING_SOON_REST}
           </h2>

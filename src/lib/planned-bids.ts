@@ -116,8 +116,10 @@ export const PLANNED_LIST_LIMIT = 60;
 export const COMING_SOON_PATH = "/coming-soon";
 export const COMING_SOON_TAG = "Coming soon";
 export const COMING_SOON_REST = "government contracts planned, not yet open for bids";
-export const COMING_SOON_WHAT = "Agencies list these months before they post them. See what is coming in your state and get ready before the bid opens.";
-export const COMING_SOON_HONEST = "These are plans, not open bids. An agency can change or cancel one, and none of them is counted in the open-bid number above.";
+export const COMING_SOON_WHAT = "Agencies list these months before they post them. See what is coming in your state, and line up bonding, equipment and pricing before anyone else sees the bid.";
+export const COMING_SOON_HONEST = "These are agency plans, not open bids. Details can change, and none are counted in the open-bid number above.";
+/** True as written: the planned-bids job runs once each weekday (.github/workflows/planned-bids.yml). */
+export const COMING_SOON_FRESH = "Updated every weekday";
 export const COMING_SOON_BUTTON = "See what's coming";
 
 export interface PlannedTotals {

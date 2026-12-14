@@ -60,6 +60,8 @@ export interface DeadSource {
 /** Plain words for the usual causes, so the email says what to do. */
 export function likelyCause(error: string): string {
   const e = error.toLowerCase();
+  if (/\bhttp 202\b/.test(e)) return "the site is holding our reader at a browser check, so it is refusing automated reading";
+  if (/certificate has expired|cert_has_expired/.test(e)) return "the site's security certificate expired; it should come back when the agency renews it";
   if (/\b403\b|forbidden/.test(e)) return "the site is refusing our reader (blocked or a firewall change)";
   if (/\b404\b|not found/.test(e)) return "the page moved or was removed";
   if (/\b429\b|too many requests|rate limit/.test(e)) return "the site is rate-limiting us";
@@ -89,6 +91,40 @@ export function deadSourceEmail(dead: readonly DeadSource[]): {
     tag: "source-dead",
   };
   return { subject, text, push };
+}
+
+// ── BidNet refuses as a whole, not one state at a time (owner 2026-12-13/14) ─────────────────────────
+// BidNet is read a dozen states per sync; when it refuses the first one (HTTP 202) the rest wait. Each
+// sync a different state went first, so the owner got "pa_bidnet has stopped working", then al_bidnet,
+// then ak_bidnet: one refusal, reported as a new broken source every few hours.
+
+/** A BidNet state source turned away by BidNet's own screening. PURE. */
+export function isBidNetRefusal(d: DeadSource): boolean {
+  return /_bidnet$/.test(d.source) && /\bhttp 202\b/i.test(d.error);
+}
+
+/** One email for the whole refusal. PURE. */
+export function bidNetRefusalEmail(): { subject: string; text: string; push: { title: string; body: string; tag: string } } {
+  return {
+    subject: "Contrax: BidNet is refusing our reader",
+    text:
+      "BidNet has turned away our reader on two syncs in a row (HTTP 202, a browser check), whichever state went first.\n\n" +
+      "- New BidNet bids are not coming in for any state.\n" +
+      "- BidNet bids already on the site stay until their deadlines.\n" +
+      "- State portals, federal and city and county sources are not affected.\n\n" +
+      "This is BidNet's choice, not a fault on our side, and it is not worked around. " +
+      "You will not get this email again while the refusal continues.",
+    push: { title: "BidNet is refusing our reader", body: "No new BidNet bids for any state. Other sources are not affected.", tag: "bidnet-refused" },
+  };
+}
+
+/**
+ * Should the one BidNet email go out now? Yes when BidNet refused an earlier sync within the last
+ * day (so this is the second in a row) and the refusal is not older than that (already reported).
+ * `earlier` and `older` are counts of refusal rows 2-26 hours ago and 26-96 hours ago. PURE.
+ */
+export function bidNetRefusalIsNews(earlier: number, older: number): boolean {
+  return earlier > 0 && older === 0;
 }
 
 const OWNER_EMAIL = "contrax.companyllc@gmail.com";
@@ -124,8 +160,31 @@ export async function alertNewlyDeadSources(sql: any, failedThisRun: readonly st
     console.error("[source-alerts] history read failed:", (e as Error).message);
     return [];
   }
-  if (dead.length === 0) return [];
-  const msg = deadSourceEmail(dead);
+  // BidNet's refusal is one event: take its states out of the list and report it once.
+  const bidnet = dead.filter(isBidNetRefusal);
+  dead = dead.filter((d) => !isBidNetRefusal(d));
+  let bidnetNews = false;
+  if (bidnet.length > 0 || failedThisRun.some((n) => /_bidnet$/.test(n))) {
+    try {
+      const c = (await sql`
+        SELECT
+          COUNT(*) FILTER (WHERE created_at <= NOW() - INTERVAL '2 hours' AND created_at > NOW() - INTERVAL '26 hours')::int AS earlier,
+          COUNT(*) FILTER (WHERE created_at <= NOW() - INTERVAL '26 hours')::int AS older,
+          COUNT(*) FILTER (WHERE created_at > NOW() - INTERVAL '2 hours')::int AS now
+        FROM sync_logs
+        WHERE source LIKE '%\_bidnet' AND fetched = 0 AND errors ILIKE '%HTTP 202%' AND created_at > NOW() - INTERVAL '96 hours'
+      `) as { earlier: number; older: number; now: number }[];
+      bidnetNews = Number(c[0]?.now ?? 0) > 0 && bidNetRefusalIsNews(Number(c[0]?.earlier ?? 0), Number(c[0]?.older ?? 0));
+    } catch (e) {
+      console.error("[source-alerts] BidNet history read failed:", (e as Error).message);
+    }
+  }
+  if (dead.length === 0 && !bidnetNews) return [];
+  const msg = dead.length > 0 ? deadSourceEmail(dead) : bidNetRefusalEmail();
+  if (dead.length > 0 && bidnetNews) {
+    const b = bidNetRefusalEmail();
+    msg.text += `\n\nAlso: ${b.text}`;
+  }
   console.error(`🚨 ${msg.subject}`);
   try {
     const { alertOwner } = await import("~/lib/live-push.server");

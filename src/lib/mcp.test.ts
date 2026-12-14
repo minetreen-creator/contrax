@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { MCP_PROTOCOLS, MCP_ROWS, MCP_TOOLS, handleMcp, type McpMarket } from "./mcp";
+import { MCP_BID_ROWS, MCP_PROTOCOLS, MCP_ROWS, MCP_TOOLS, handleMcp, type McpMarket, type McpOpenBids } from "./mcp";
 
 // Owner 2026-11-14 (competitor review, idea 7): let customers ask an AI assistant about Contrax data.
 const market: McpMarket = {
@@ -12,7 +12,12 @@ const market: McpMarket = {
   holders: Array.from({ length: 10 }, (_, i) => ({ recipient_name: `Co ${i}`, n: 5, total: 1e8 })),
   openBids: [{ id: 7, title: "General IT Services", agency: "Town of Bridgewater", due: "2026-11-30" }],
 };
-const deps = { market: async () => market };
+// Owner 2026-12-14 ("yes" to answering inside AI assistants): open bids, as the public list pages show them.
+const open: McpOpenBids = {
+  state: "VA", stateName: "Virginia", trade: "hvac", tradeLabel: "HVAC", count: 23, nationwideCount: 4,
+  bids: Array.from({ length: 12 }, (_, i) => ({ id: 100 + i, title: `Chiller replacement ${i}`, buyer: "A county government in Virginia", place: "Chesterfield County, VA", due: "2027-01-20", setAside: null })),
+};
+const deps = { market: async () => market, openBids: async () => open, planned: async () => ({ inState: 241, total: 4520 }) };
 const call = (method: string, params?: unknown, id: unknown = 1) => handleMcp({ jsonrpc: "2.0", id, method, params }, deps) as Promise<any>;
 
 test("initialize agrees a protocol version and offers tools only", async () => {
@@ -30,10 +35,11 @@ test("notifications get no reply; ping and unknown methods answer properly", asy
   expect((await handleMcp("nope", deps) as any).error.code).toBe(-32600);
 });
 
-test("two read-only tools are listed with schemas", async () => {
+test("four read-only tools are listed with schemas", async () => {
   const tools = (await call("tools/list")).result.tools;
-  expect(tools.map((t: any) => t.name)).toEqual(["contracts_ending_soon", "list_trades"]);
+  expect(tools.map((t: any) => t.name)).toEqual(["open_bids", "contracts_coming_soon", "contracts_ending_soon", "list_trades"]);
   expect(tools[0].inputSchema.required).toEqual(["state", "trade"]);
+  expect(tools[1].inputSchema.required).toEqual(["state"]);
   expect(MCP_TOOLS.every((t) => t.annotations.readOnlyHint)).toBe(true);
 });
 
@@ -91,4 +97,50 @@ test("state pages name both prepared reports at the site's prices", async () => 
   expect(block).toContain('export const MANAGED_PRICE_LINE = "$499 a month"');
   expect(readFileSync("src/routes/teams.tsx", "utf8")).toContain('export const MANAGED_PRICE = "$499"');
   expect(readFileSync("src/routes/contracts-in.$state.tsx", "utf8")).toContain("<PreparedForYou stateName={data.name} />");
+});
+
+test("open bids come back as the count and a few rows, each with its Contrax link and nothing a member pays for", async () => {
+  const r = await call("tools/call", { name: "open_bids", arguments: { state: "va", trade: "hvac" } });
+  const d = r.result.structuredContent;
+  expect(r.result.isError).toBeUndefined();
+  expect(d.open_bids_in_state).toBe(23);
+  expect(d.open_to_any_state).toBe(4);
+  expect(d.bids.length).toBe(MCP_BID_ROWS);
+  expect(d.bids[0]).toEqual({ job: "Chiller replacement 0", where: "Chesterfield County, VA", buyer: "A county government in Virginia", set_aside: null, bids_due: "2027-01-20", link: "https://www.contrax.company/bid/100" });
+  expect(d.full_list).toBe("https://www.contrax.company/contracts-in/virginia/hvac");
+  expect(d.what_is_not_here).toContain("$19 a month");
+  // No description, no official notice link and no document link ever leaves through this tool.
+  expect(JSON.stringify(d)).not.toMatch(/description"|source_url|official_link/);
+});
+
+test("planned contracts come back as counts only, with the plain warning", async () => {
+  const d = (await call("tools/call", { name: "contracts_coming_soon", arguments: { state: "VA" } })).result.structuredContent;
+  expect(d).toMatchObject({ state: "Virginia", planned_not_yet_open_in_state: 241, planned_not_yet_open_nationwide: 4520, where_to_see_them: "https://www.contrax.company/coming-soon" });
+  expect(d.caution).toContain("not open bids");
+});
+
+test("the new tools check their input, obey the rate limit and fail softly", async () => {
+  expect((await call("tools/call", { name: "open_bids", arguments: { state: "ZZ", trade: "hvac" } })).result.isError).toBe(true);
+  expect((await call("tools/call", { name: "open_bids", arguments: { state: "VA", trade: "plumbing" } })).result.isError).toBe(true);
+  expect((await call("tools/call", { name: "contracts_coming_soon", arguments: { state: "ZZ" } })).result.isError).toBe(true);
+  const limited = await handleMcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "open_bids", arguments: { state: "VA", trade: "hvac" } } }, deps, async () => false) as any;
+  expect(limited.result.isError).toBe(true);
+  expect(limited.result.content[0].text).toContain("/contracts-in/virginia/hvac");
+  const broken = await handleMcp({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "open_bids", arguments: { state: "VA", trade: "hvac" } } }, { market: async () => market, openBids: async () => { throw new Error("db"); } }) as any;
+  expect(broken.result.isError).toBe(true);
+});
+
+test("an open bid inside the contracts-ending answer describes its buyer and never names it (owner 2026-11-18)", async () => {
+  const d = (await call("tools/call", { name: "contracts_ending_soon", arguments: { state: "VA", trade: "it-services" } })).result.structuredContent;
+  expect(d.open_bids_that_fit[0].agency).toBeUndefined();
+  expect(JSON.stringify(d.open_bids_that_fit)).not.toContain("Bridgewater");
+  expect(d.open_bids_that_fit[0].link).toBe("https://www.contrax.company/bid/7");
+});
+
+test("the route reads open bids through the public list form", async () => {
+  const { readFileSync } = await import("node:fs");
+  const route = readFileSync("src/routes/api/mcp.ts", "utf8");
+  expect(route).toContain("mapSeoBid(r)");
+  expect(route).toContain("filterBidsToState(");
+  expect(route).toContain("getPlannedTotals()");
 });

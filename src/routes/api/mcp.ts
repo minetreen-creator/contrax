@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { handleMcp, type McpDeps } from "~/lib/mcp";
+import { MCP_BID_ROWS, handleMcp, type McpDeps } from "~/lib/mcp";
 import { checkIpLimit } from "~/lib/rate-limit";
 import { isBlockedIp } from "~/lib/request-ip";
 
@@ -14,6 +14,33 @@ const deps: McpDeps = {
   market: async (state, trade) => {
     const { reportData } = await import("~/lib/pipeline-report-data.server");
     return reportData(state, trade, 12);
+  },
+  // The same rows, in the same public form, as /contracts-in/{state}/{trade}: Radar's matches in the
+  // state, the buyer described and not named, no description and no official link.
+  openBids: async (state, trade) => {
+    const { sql } = await import("~/db");
+    const { stateRadarMatches } = await import("~/lib/radar-candidates");
+    const { mapSeoBid, filterBidsToState } = await import("~/lib/seo-landing");
+    const { biddableFirst } = await import("~/lib/biddable-first");
+    const { SEO_TRADE_BY_SLUG } = await import("~/lib/seo-trades");
+    const { STATE_NAMES } = await import("~/lib/contract-map");
+    const row = SEO_TRADE_BY_SLUG[trade];
+    const split = await stateRadarMatches(sql, { trade: row.radarTerm, state });
+    const local = filterBidsToState(split.local.map((r: any) => mapSeoBid(r)), state);
+    return {
+      state,
+      stateName: STATE_NAMES[state],
+      trade,
+      tradeLabel: row.label,
+      count: local.length,
+      nationwideCount: split.nationwide.length,
+      bids: biddableFirst(local).slice(0, MCP_BID_ROWS).map((b) => ({ id: b.id, title: b.title, buyer: b.agency, place: b.location, due: b.due_date, setAside: b.set_aside })),
+    };
+  },
+  planned: async (state) => {
+    const { getPlannedTotals } = await import("~/lib/planned-bids-read");
+    const totals = await getPlannedTotals();
+    return { inState: totals.states.find((s) => s.code === state)?.count ?? 0, total: totals.total };
   },
 };
 

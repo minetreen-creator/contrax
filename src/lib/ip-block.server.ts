@@ -1,5 +1,5 @@
 import { sql } from "../db";
-import { BLOCKED_IPS } from "./request-ip";
+import { BLOCKED_IPS, isBlockedNetwork } from "./request-ip";
 
 /**
  * Site-wide IP block (owner 2026-10-26: "block that last IP address too").
@@ -52,6 +52,7 @@ export async function blockedIps(): Promise<Set<string>> {
 export async function isIpBlocked(ip: string | null | undefined): Promise<boolean> {
   const v = String(ip ?? "").trim();
   if (!v) return false;
+  if (isBlockedNetwork(v)) return true;
   return (await blockedSet()).has(v);
 }
 

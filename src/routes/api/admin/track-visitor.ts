@@ -61,11 +61,12 @@ async function GET({ request }: { request: Request }) {
              MAX(created_at) AS last_at,
              BOOL_OR(user_id IS NOT NULL) AS signed_in,
              (ARRAY_AGG(user_agent ORDER BY created_at DESC))[1] AS ua,
+             (ARRAY_AGG(medium ORDER BY created_at ASC))[1] AS medium,
              (ARRAY_AGG(ip ORDER BY created_at DESC))[1] AS ip,
              (ARRAY_AGG(city ORDER BY created_at DESC))[1] AS city,
              (ARRAY_AGG(region ORDER BY created_at DESC))[1] AS region
       FROM page_views WHERE visitor_id = ${vid}
-    `) as { total: number; first_at: string | null; last_at: string | null; signed_in: boolean | null; ua: string | null; ip: string | null; city: string | null; region: string | null }[];
+    `) as { total: number; first_at: string | null; last_at: string | null; signed_in: boolean | null; ua: string | null; medium: string | null; ip: string | null; city: string | null; region: string | null }[];
     if (!v && !Number(agg?.total)) return Response.json({ error: "Visitor not found" }, { status: 404 });
 
     const hourRows = (await db`
@@ -168,6 +169,7 @@ async function GET({ request }: { request: Request }) {
     const signals = scraperSignals({
       country: v?.country ?? null,
       userAgent: agg?.ua ?? null,
+      medium: agg?.medium ?? null,
       hitTimesHour,
       bidPagesHour: Number(bids?.n ?? 0),
       searchesHour,

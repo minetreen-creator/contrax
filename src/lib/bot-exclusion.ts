@@ -1,5 +1,5 @@
 import { charterHomeIpSql } from "./home-networks";
-import { BLOCKED_USER_AGENT_SQL, EMAIL_SCANNER_SQL, HIDDEN_AD_CLICK_SQL, LINUX_SEARCH_CRAWLER_SQL } from "./blocked-user-agents";
+import { BLOCKED_USER_AGENT_SQL, EMAIL_SCANNER_SQL, HIDDEN_AD_CLICK_SQL, LINUX_SEARCH_CRAWLER_SQL, STALE_CHROME_SCANNER_SQL } from "./blocked-user-agents";
 
 /**
  * Bot/crawler exclusion predicate against the analytics tables' shared columns
@@ -28,6 +28,8 @@ export const BOT_EXCLUSION_SQL = `
     ${HIDDEN_AD_CLICK_SQL} OR
     -- Mail security scanners opening outreach-email links (scrambled utm_medium).
     ${EMAIL_SCANNER_SQL} OR
+    -- A mail filter on an old desktop Chrome, opening the links in an outreach email (owner 2026-12-14).
+    ${STALE_CHROME_SCANNER_SQL} OR
     -- The one-page Linux desktop Chrome crawler that names Google as its referrer (owner 2026-12-04).
     ${LINUX_SEARCH_CRAWLER_SQL} OR
     -- Our own test / scraper IP (exclude always). The owner's home address

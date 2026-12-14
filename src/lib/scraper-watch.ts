@@ -8,13 +8,15 @@
  * page_views / visitors / radar_search_log row; nothing is guessed. Signals
  * flag, they never block: a flagged visitor still gets the site.
  */
-import { blockedUserAgent, isLegacyEdgeScanner, isLinuxDesktopChrome } from "./blocked-user-agents";
+import { blockedUserAgent, isLegacyEdgeScanner, isLinuxDesktopChrome, isStaleChromeOutreachScanner } from "./blocked-user-agents";
 import { emailLinkSweep } from "./visitor-intel";
 
 export interface TrailInput {
   /** visitors.country (two-letter, from the IP geo). */
   country: string | null;
   userAgent: string | null;
+  /** How the visitor arrived (page_views.medium), e.g. "outreach" for a link in an outreach email. */
+  medium?: string | null;
   /** Page views in the last hour, oldest first (ms timestamps). */
   hitTimesHour: number[];
   /** Distinct /bid/<id> pages in the last hour. */
@@ -90,6 +92,7 @@ export function scraperSignals(t: TrailInput): ScraperSignal[] {
   const marker = automationMarker(t.userAgent);
   if (marker) out.push({ key: "automation", label: `Automated browser (${marker})` });
   if (isLegacyEdgeScanner(t.userAgent)) out.push({ key: "email-scanner", label: "Email link scanner: its browser string says Edge 12, a 2015 browser nobody runs, the way mail security checks the links in an outreach email" });
+  if (isStaleChromeOutreachScanner(t.userAgent, t.medium)) out.push({ key: "email-scanner", label: "Email link scanner: it arrived on a link in an outreach email, on a desktop Chrome several versions out of date, the way mail security checks links before the message reaches anyone" });
   if (t.signedIn) return out;
   // Owner 2026-12-04: the one-page Linux desktop Chrome crawler (see blocked-user-agents.ts).
   if (isLinuxDesktopChrome(t.userAgent) && t.hitTimesHour.length <= 1) out.push({ key: "crawler", label: "Likely a crawler: desktop Chrome on Linux, one page and gone, the pattern of a tool that changes address every visit" });

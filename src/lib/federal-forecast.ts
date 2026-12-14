@@ -15,7 +15,8 @@ import type { PlannedBid } from "~/lib/planned-bids";
 export const FORECAST_SOURCE = "fed_ag_forecast";
 export const FORECAST_ENDPOINT = "https://ag-dashboard.acquisitiongateway.gov/api/v3.0/resources/forecast-search";
 export const FORECAST_TOOL_URL = "https://acquisitiongateway.gov/forecast-search";
-export const FORECAST_PAGE_SIZE = 500;
+/** The largest page the tool itself offers. Bigger pages work some days and time out on others. */
+export const FORECAST_PAGE_SIZE = 100;
 /** A read that returns fewer plans than this is a bad read: the stored list is left alone. */
 export const FORECAST_MIN_ROWS = 1000;
 
@@ -116,5 +117,5 @@ export function mapForecast(row: ForecastRow, now: number): PlannedBid | null {
 /** How many pages to ask for: every page the feed says it has, plus a little slack, never unbounded. */
 export function forecastPageLimit(total: number): number {
   const pages = Number.isFinite(total) && total > 0 ? Math.ceil(total / FORECAST_PAGE_SIZE) : 0;
-  return Math.min(60, pages + 3);
+  return Math.min(220, pages + 3);
 }

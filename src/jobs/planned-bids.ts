@@ -57,7 +57,7 @@ async function forecastPage(page: number): Promise<ForecastPage> {
       if (resp.status >= 500) { last = `answered ${resp.status}`; continue; }
       if (resp.status !== 200) throw new Error(`the forecast feed answered ${resp.status} on page ${page}`);
       const j = (await resp.json()) as ForecastPage;
-      if (page % 5 === 0) console.log(`planned-bids: forecast page ${page} read in ${Math.round((Date.now() - started) / 1000)}s`);
+      if (page % 20 === 0) console.log(`planned-bids: forecast page ${page} read in ${Math.round((Date.now() - started) / 1000)}s`);
       return j;
     } catch (e) {
       const msg = (e as Error).message;

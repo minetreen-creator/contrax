@@ -127,7 +127,7 @@ export function bidNetRefusalIsNews(earlier: number, older: number): boolean {
   return earlier > 0 && older === 0;
 }
 
-const OWNER_EMAIL = "contrax.companyllc@gmail.com";
+export const OWNER_EMAIL = "contrax.companyllc@gmail.com";
 
 /**
  * After a sync: for each source that failed this run, read its last three

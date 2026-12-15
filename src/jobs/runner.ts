@@ -443,10 +443,6 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // to the city's DemandStar page, a JavaScript app. Nothing is left on the city's site to read, so the
   // daily read stops. No DemandStar reader is built without the owner's word; remove this line if one is.
   "mo_republic",
-  // City of Williamsburg, VA (2026-12-14): www.williamsburgva.gov/bids.aspx answered HTTP 403 two syncs in
-  // a row, so it is a block we respect (owner rule: "403 = stop"). The reader stays; remove this line if
-  // the city allows it again.
-  "va_williamsburg",
 ]);
 
 /** The registry without the paused sources: what a sync actually reads. PURE. */
@@ -1846,7 +1842,19 @@ export async function runSync(): Promise<SyncResult> {
   const bidnetThisRun = await planBidnetSources(sql, bidnetNames);
   // One page budget for all of BidNet this sync (owner alert 2026-11-17: HTTP 202 after ~105 pages).
   startBidnetPageBudget();
-  const tailSources = activeSources(TAIL_SOURCES).filter((s) => !isBidnetSource(s.name) || bidnetThisRun.has(s.name));
+  // Owner 2026-12-14: a 403 stops a source for seven days, then one retry; a refused retry holds it
+  // (~/jobs/refused-pause). Read once here. If the read fails we ask nobody new: the sync runs as before.
+  let refusals = new Map<string, import("./refused-pause").Refusal>();
+  let refusedSkip = new Set<string>();
+  try {
+    const { readRefusals, refusedNow } = await import("./refused-pause");
+    refusals = await readRefusals(sql);
+    refusedSkip = refusedNow(refusals, Date.now());
+  } catch (e) {
+    console.error("[refused-pause] history read failed (non-fatal):", (e as Error).message);
+  }
+  if (refusedSkip.size) console.log(`   Refused (403), not asked this sync: ${[...refusedSkip].join(", ")}`);
+  const tailSources = activeSources(TAIL_SOURCES).filter((s) => !refusedSkip.has(s.name)).filter((s) => !isBidnetSource(s.name) || bidnetThisRun.has(s.name));
   console.log(
     `   BidNet this sync: ${bidnetThisRun.size} of ${bidnetNames.length} groups${bidnetThisRun.size ? ` (${[...bidnetThisRun].join(", ")})` : ""}`,
   );
@@ -2061,6 +2069,30 @@ export async function runSync(): Promise<SyncResult> {
     const { alertNewlyDeadSources } = await import("./source-alerts");
     const warned = await alertNewlyDeadSources(sql, dead.map((h) => h.source));
     if (warned.length) console.error(`   📧 Owner warned about: ${warned.map((d) => d.source).join(", ")}`);
+  }
+
+  // Owner 2026-12-14: tell the owner which sources a 403 paused in this sync, and which refused their retry.
+  try {
+    const { refusedThisRun, refusalState, refusalNotice, retryDay } = await import("./refused-pause");
+    const now = Date.now();
+    const items = Object.entries(results)
+      .filter(([source, r]) => !isBidnetSource(source) && refusedThisRun(r.errors))
+      .map(([source]) => {
+        const before = refusals.get(source);
+        const r = { first403: before?.first403 ?? now, last403: now };
+        return { source, state: refusalState(r, now), retryOn: retryDay(r) };
+      });
+    const notice = refusalNotice(items);
+    if (notice) {
+      console.error(`🚧 ${notice.subject}`);
+      if (process.env.RESEND_API_KEY) {
+        const { Resend } = await import("resend");
+        const { OWNER_EMAIL } = await import("./source-alerts");
+        await new Resend(process.env.RESEND_API_KEY).emails.send({ from: "Contrax <hello@contrax.company>", to: OWNER_EMAIL, subject: notice.subject, text: notice.text });
+      }
+    }
+  } catch (e) {
+    console.error("[refused-pause] owner note failed (non-fatal):", (e as Error).message);
   }
 
   // ── D14 CORPUS-LABEL ALARM (post-PR-1 always-on; METRIC, LOG-ONLY) ─────────

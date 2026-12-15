@@ -7,6 +7,7 @@ import { BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_PRICE } from "~
 import { BID_DESK_NAME, BID_DESK_PATH, BID_DESK_PRICE } from "~/lib/bid-desk";
 import { REGISTER_NAME, REGISTER_PATH, REGISTER_PRICE } from "~/lib/get-registered";
 import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
+import { SERVICES, SERVICES_PATH, servicePath } from "~/lib/services";
 import { HOME_V2_BUTTON, HOME_V2_FOUNDER, HOME_V2_DESK_NOTE, HOME_V2_DESK_WHAT, HOME_V2_FOUNDER_PLACE, HOME_V2_REGISTER_FREE, HOME_V2_REGISTER_WHAT, HOME_V2_REST, HOME_V2_WHAT, HOME_V2_WHERE, HOME_V2_WHO, homeV2Featured } from "~/lib/home-v2";
 import type { EverydaySampleBid } from "~/lib/sample-bids";
 import { SUPPLIER_PRICE } from "~/lib/supplier-report";
@@ -114,6 +115,32 @@ export function HomeV2({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
           </span>
           <span className="inline-block rounded-xl bg-amber-400 px-6 py-3 text-center text-lg font-bold text-[#0a1f44]">{BID_DESK_PRICE} a month →</span>
         </a>
+      </section>
+
+      {/* Owner 2026-12-15 ("yes"): the done-for-you services, each with its price, on the homepage. */}
+      <section aria-label="Done-for-you services" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8">
+        <div className="rounded-3xl border-2 border-amber-400 bg-white p-7 sm:p-9">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">Done for you</p>
+          <h2 className="mt-1 text-2xl font-extrabold text-[#0a1f44] sm:text-3xl">We do the paperwork around the bid</h2>
+          <p className="mt-2 text-base text-slate-700 sm:text-lg">Renewals, certifications and the one-pager buyers ask for. One payment each. Nothing renews.</p>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {SERVICES.map((s) => (
+              <li key={s.slug}>
+                <a
+                  href={`${servicePath(s)}?source=home`}
+                  onClick={() => trackEvent("home_v2_click", `service-${s.slug}`)}
+                  className="flex h-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 no-underline hover:border-amber-400"
+                >
+                  <span className="text-base font-semibold text-[#0a1f44]">{s.name}</span>
+                  <span className="shrink-0 rounded-lg bg-amber-400 px-3 py-1 text-sm font-bold text-[#0a1f44]">{s.price}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={`${SERVICES_PATH}?source=home`} onClick={() => trackEvent("home_v2_click", "services")} className="mt-5 inline-block text-base font-bold text-blue-700 hover:text-blue-800">
+            See what each one includes →
+          </a>
+        </div>
       </section>
 
       <section aria-label="From the founder" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8">

@@ -867,6 +867,11 @@ export async function handleStripeWebhook(
   const { handleRegisterEvent } = await import("~/lib/get-registered.server");
   if (await handleRegisterEvent(event)) return { success: true };
 
+  // Done-for-you services, one time (owner 2026-12-15): products "service_*" (SAM renewal, capability
+  // statement, certification, bid result); a paid one emails the owner and sends the buyer the questions.
+  const { handleServiceEvent } = await import("~/lib/services.server");
+  if (await handleServiceEvent(event)) return { success: true };
+
   // Bid Prep, $199 one time (owner 2026-11-17): product "bid_prep"; a paid one emails the owner and the buyer.
   const { handleBidPrepEvent } = await import("~/lib/bid-prep.server");
   if (await handleBidPrepEvent(event)) return { success: true };

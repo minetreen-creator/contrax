@@ -447,6 +447,11 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // a row, so it is a block we respect (owner rule: "403 = stop"). The reader stays; remove this line if
   // the city allows it again.
   "va_williamsburg",
+  // City of Blaine, MN (2026-12-14): www.blainemn.gov/bids.aspx answered HTTP 403 on four syncs from 4:13 PM
+  // (owner rule: "403 = stop"). Same site family as Williamsburg. Note for whoever reads this next: four
+  // other boards of this family (nc_lincoln_county, wa_bothell, nj_trenton, mo_springfield) answered 403 on
+  // 2026-12-12 and 12-13 and were reading normally again by 12-14, so these refusals can be temporary.
+  "mn_blaine",
 ]);
 
 /** The registry without the paused sources: what a sync actually reads. PURE. */

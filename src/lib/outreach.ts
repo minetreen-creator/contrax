@@ -257,7 +257,7 @@ export function outreachRoomToday(sentToday: number, cap: number = DAILY_OUTREAC
 }
 
 /** "pack" (owner 2026-11-14): a construction first email that offers a free Bid Pack, not the $5 pass. */
-export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor" | "bidprep" | "rebid" | "planholder";
+export type OutreachKind = "first" | "followup" | "prime" | "leads" | "pack" | "buyer" | "teams" | "warm" | "partner" | "holder" | "supplier" | "sponsor" | "bidprep" | "rebid" | "planholder" | "samrenew";
 
 /**
  * Holder emails (owner 2026-11-16: "we need to reach agencies" = bigger contractors, "go with the
@@ -451,6 +451,37 @@ export function rebidBody(p: { sentence: string; tradeLabel: string; place: stri
   ];
 }
 
+/** The SAM renewal page the email links. */
+export const SAM_RENEWAL_PATH = "/services/sam-renewal";
+/** A registration ending sooner than this leaves no time to prepare and submit; later than the far end is not on anyone's mind yet. */
+export const SAM_RENEWAL_MIN_DAYS = 21;
+export const SAM_RENEWAL_MAX_DAYS = 60;
+
+export function samRenewalSubject(due: string): string {
+  const d = new Date(`${due}T12:00:00Z`);
+  return `Your SAM registration expires ${d.toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}`;
+}
+
+/**
+ * The SAM renewal offer (owner 2026-12-15: "yes"), to a business whose public SAM record shows its
+ * registration ending soon. `recordMonth` is the month of the public file the date came from, said
+ * out loud because the business may have renewed since. It says renewing is free and that Contrax
+ * is not the government. PURE.
+ */
+export function samRenewalBody(p: { business: string; expires: string; recordMonth: string; price: string; url: string }): string[] {
+  return [
+    "Hi,",
+    "",
+    `The public SAM.gov record from ${p.recordMonth} shows ${p.business}'s registration expiring on ${p.expires}. If it lapses, a federal agency can't award you a contract or pay you on one you hold until it is active again, and SAM's review can take several days.`,
+    "",
+    `Renewing is free and you can do it yourself at SAM.gov. If you'd rather not spend the afternoon on it, we prepare the whole renewal for ${p.price}: every screen written out with your answers, what changed since last year, and your industry codes checked. You sign in and press submit.`,
+    "",
+    p.url,
+    "",
+    "I'm Nathaniel, and I run Contrax, a small Virginia company. We're a private company, not the government and not affiliated with SAM.gov. If you've already renewed, please ignore this.",
+  ];
+}
+
 /** Subject, plain text and HTML for one outreach email. */
 export function outreachEmail(i: OutreachEmailInput): { subject: string; text: string; html: string } {
   const due = formatDue(i.due);
@@ -532,6 +563,10 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
     // place = the open-bid count rounded down, written when the draft was queued.
     subject = PLAN_HOLDER_SUBJECT;
     body = planHolderBody({ county: (i.buyer ?? "").trim() || "the county", floor: Number(i.place) || PLAN_HOLDER_MIN_LIST, listUrl: link(PLAN_HOLDER_LIST_PATH, i.kind, i.contactId), price: STARTER_FIRST_MONTH_PRICE });
+  } else if (i.kind === "samrenew") {
+    // Owner 2026-12-15 ("yes"): due = the day the registration ends, place = the record's month.
+    subject = samRenewalSubject(i.due);
+    body = samRenewalBody({ business: i.business, expires: due, recordMonth: (i.place ?? "").trim() || "this fall", price: "$99", url: link(SAM_RENEWAL_PATH, i.kind, i.contactId) });
   } else if (i.kind === "sponsor") {
     // Owner 2026-11-30: the sitewide sponsor spot, offered to local businesses. place = the region.
     subject = SPONSOR_PITCH_SUBJECT;

@@ -35,6 +35,7 @@
     "teams-outreach": "bun run src/jobs/teams-outreach.ts",
     "partner-outreach": "bun run src/jobs/partner-outreach.ts",
     "holders-outreach": "bun run src/jobs/holders-outreach.ts",
+    "sam-renewal-outreach": "bun run src/jobs/sam-renewal-outreach.ts",
     "supplier-outreach": "bun run src/jobs/supplier-outreach.ts",
     "sponsor-outreach": "bun run src/jobs/sponsor-outreach.ts",
     "rebid-outreach": "bun run src/jobs/rebid-outreach.ts",

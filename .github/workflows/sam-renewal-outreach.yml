@@ -1,0 +1,53 @@
+name: SAM Renewal Outreach
+
+# Owner 2026-12-15: the $99 SAM renewal offer, for businesses whose public SAM
+# registration ends in 21 to 60 days (src/jobs/sam-renewal-outreach.ts). SENDS
+# NOTHING: it queues drafts. Run by hand; without apply it only prints.
+
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "State, two letters (blank = every state)"
+        type: string
+        default: ""
+      wanted:
+        description: "Drafts to queue (1 to 100)"
+        type: string
+        default: "50"
+      apply:
+        description: "Queue the drafts (leave off for a dry run)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: outreach-prepare
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  renewals:
+    name: Queue SAM renewal emails
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      STATE: ${{ inputs.state }}
+      WANTED: ${{ inputs.wanted }}
+      APPLY: ${{ inputs.apply && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: SAM renewal outreach
+        run: bun run sam-renewal-outreach

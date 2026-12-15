@@ -27,6 +27,7 @@ import { STATE_NAMES } from "~/lib/contract-map";
 import { getNearYou, type NearYou } from "~/lib/near-you";
 import { pricingDue, pricingListContext, type PricingListContext } from "~/lib/pricing-context";
 import { trackEvent } from "~/lib/track";
+import { SERVICES, SERVICES_PATH, servicePath } from "~/lib/services";
 
 // Owner 2026-10-19 (item 6): descriptive title (prices in the title itself);
 // og:title / twitter:title read the same string. The meta descriptions are
@@ -473,6 +474,32 @@ function PricingPage() {
             </p>
             <a href="/suppliers" className="mt-4 inline-block rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400">
               See this week's sample →
+            </a>
+          </div>
+
+          {/* Owner 2026-12-15 ("yes"): the one-time done-for-you services, listed under the plans. */}
+          <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-slate-200 bg-white p-6">
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-700">Done for you, one payment each</p>
+            <p className="mt-2 text-2xl font-bold text-slate-900">We do the paperwork around the bid</p>
+            <ul className="mt-4 divide-y divide-slate-100">
+              {SERVICES.map((s) => (
+                <li key={s.slug}>
+                  <a
+                    href={`${servicePath(s)}?source=pricing`}
+                    onClick={() => trackEvent("pricing_service_click", s.slug)}
+                    className="flex items-baseline justify-between gap-4 py-3 no-underline hover:bg-slate-50"
+                  >
+                    <span>
+                      <span className="block font-semibold text-slate-900">{s.name}</span>
+                      <span className="block text-sm text-slate-600">{s.short}</span>
+                    </span>
+                    <span className="shrink-0 font-bold text-slate-900">{s.price}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href={`${SERVICES_PATH}?source=pricing`} className="mt-4 inline-block text-sm font-bold text-blue-700 hover:text-blue-800">
+              See what each one includes →
             </a>
           </div>
 

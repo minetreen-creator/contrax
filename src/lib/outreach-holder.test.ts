@@ -22,28 +22,48 @@ describe("holder emails", () => {
     expect(unpackHolder("trade=janitorial&state=NY|report|GSA").mode).toBe("ending");
   });
 
-  test("the report email opens with their own contract and names only the one-time price", async () => {
+  // Owner 2026-12-15: "make it a great sales pitch", then "yearly plan pitch instead".
+  const SALE = Date.UTC(2026, 11, 16);
+  const AFTER = Date.UTC(2027, 0, 10);
+
+  test("the email turns their ending contract into a list of everyone else's, with one link and the yearly plan", async () => {
     const { outreachEmail, packHolder } = await import("./outreach");
-    const e = outreachEmail({ ...base, buyer: packHolder("trade=janitorial&state=NY", "report", "Public Buildings Service") });
-    expect(e.subject).toBe("Your Public Buildings Service contract ends Mar 31, 2027");
-    expect(e.text).toContain("Federal records show Acme Facility Services, Inc. holds a Janitorial contract with Public Buildings Service that ends Mar 31, 2027.");
+    const e = outreachEmail({ ...base, nowMs: SALE, buyer: packHolder("trade=janitorial&state=NY", "report", "Public Buildings Service") });
+    expect(e.subject).toBe("Your Public Buildings Service contract ends Mar 31, 2027. So do 51 others in New York.");
+    expect(e.text).toContain("Acme Facility Services, Inc.'s janitorial contract with Public Buildings Service ends Mar 31, 2027.");
+    expect(e.text).toContain("your competitors can already see it coming up");
     expect(e.text).toContain("52 openly bid federal Janitorial contracts in New York end in the next 12 months.");
     expect(e.text).toContain("/contracts-ending/new-york/janitorial?");
-    expect(e.text).toContain("one-time $149");
-    expect(e.text).toContain("/sample-report?");
+    expect(e.text).toContain("A full year is $69 if you start by January 2 (regularly $90), which works out to $5.75 a month.");
+    expect(e.text).toContain("please forward it to whoever finds your next contract");
+    // One offer and one link: no report, no monthly plan, no sample.
+    expect(e.text).not.toContain("$149");
     expect(e.text).not.toContain("$499");
-    expect(e.text).not.toContain("free to the first");
+    expect(e.text).not.toContain("/sample-report");
+    expect(e.text).not.toContain("/teams?");
+    expect(e.text.match(/https:\/\/www\.contrax\.company\//g)!.length).toBe(1);
+    // Never promised in the pitch: a refund, cancelling at any time, or anything free.
+    expect(e.text.split("Nathaniel Minetree")[0]).not.toMatch(/cancel|refund|money back|free/i);
+    // One signature, the one every outreach email carries.
+    expect(e.text.match(/Nathaniel Minetree/g)!.length).toBe(1);
   });
 
-  test("the larger holder gets the monthly plan first and the report as the smaller start", async () => {
-    const { outreachEmail, packHolder } = await import("./outreach");
-    const e = outreachEmail({ ...base, buyer: packHolder("trade=janitorial&state=NY", "managed", null) });
-    expect(e.subject).toBe("Your federal Janitorial contract ends Mar 31, 2027");
-    expect(e.text).toContain("with a federal agency that ends");
-    expect(e.text.indexOf("$499 a month")).toBeGreaterThan(0);
-    expect(e.text.indexOf("$499 a month")).toBeLessThan(e.text.indexOf("one-time $149"));
-    expect(e.text).toContain("/teams?");
+  test("every holder gets the same offer whatever its size, and the holiday price is named only while the sale runs", async () => {
+    const { outreachEmail, packHolder, holderYearlyLine } = await import("./outreach");
+    const big = outreachEmail({ ...base, nowMs: SALE, buyer: packHolder("trade=janitorial&state=NY", "managed", null) });
+    expect(big.subject).toBe("Your federal Janitorial contract ends Mar 31, 2027. So do 51 others in New York.");
+    expect(big.text).toContain("contract with a federal agency ends");
+    expect(big.text).toContain("$69");
+    expect(big.text).not.toContain("$499");
+    expect(holderYearlyLine(AFTER)).toBe("A full year is $90, which works out to $7.50 a month.");
+    const later = outreachEmail({ ...base, nowMs: AFTER, buyer: packHolder("trade=janitorial&state=NY", "report", "GSA") });
+    expect(later.text).not.toContain("$69");
+    expect(later.text).not.toContain("January 2");
+    // A headline with no count keeps the plain subject.
+    const plain = outreachEmail({ ...base, nowMs: SALE, bidTitle: "Federal Janitorial contracts in New York end in the next 12 months", buyer: packHolder("trade=janitorial&state=NY", "report", "GSA") });
+    expect(plain.subject).toBe("Your GSA contract ends Mar 31, 2027");
   });
+
 
   test("the job leaves out contracts not openly bid and never guesses an address", () => {
     const { readFileSync } = require("node:fs") as typeof import("node:fs");
@@ -62,17 +82,16 @@ describe("holder emails", () => {
     expect(holderOpenPath("trade=construction&state=VA")).toBe("/contracts-in/virginia/construction");
     expect(holderOpenPath("nonsense")).toBe("/radar");
     const input = { ...base, tradeLabel: "Construction", place: "Virginia", bidTitle: "214 construction bids are open in Virginia today" };
-    const e = outreachEmail({ ...input, buyer: packHolder("trade=construction&state=VA", "report", "Department of the Navy", "open") });
+    const e = outreachEmail({ ...input, nowMs: Date.UTC(2026, 11, 16), buyer: packHolder("trade=construction&state=VA", "report", "Department of the Navy", "open") });
     expect(e.subject).toBe("214 construction bids are open in Virginia today");
     expect(e.text).toContain("holds a construction contract with Department of the Navy in Virginia");
     expect(e.text).toContain("/contracts-in/virginia/construction?");
-    expect(e.text).toContain("It is $149");
+    expect(e.text).toContain("so you know how to win public work");
+    expect(e.text).toContain("$69 if you start by January 2");
     expect(e.text).not.toContain("buys the work again");
     expect(e.text).not.toContain("ends Mar 31");
+    expect(e.text).not.toContain("$149");
     expect(e.text).not.toContain("$499");
-    const big = outreachEmail({ ...input, buyer: packHolder("trade=construction&state=VA", "managed", null, "open") });
-    expect(big.text.indexOf("$499 a month")).toBeGreaterThan(0);
-    expect(big.text.indexOf("$499 a month")).toBeLessThan(big.text.indexOf("one-time $149"));
     const { readFileSync } = require("node:fs") as typeof import("node:fs");
     expect(readFileSync("src/jobs/holders-outreach.ts", "utf8")).toContain("stateRadarMatches(db, { trade: tradeRow.radarTerm, state: st })");
   });

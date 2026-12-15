@@ -6,7 +6,8 @@ import { TRADEMARK_LINE } from "~/lib/trademark";
 import { WARM_SUBJECT, warmLeadLines } from "~/lib/warm-leads";
 import { supplierPitchBody, unpackSupplierPitch } from "~/lib/supplier-outreach";
 import { SPONSOR_PITCH_SUBJECT, sponsorPitchBody } from "~/lib/sponsor";
-import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+import { STARTER_ANNUAL_PRICE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
+import { HOLIDAY_END_LABEL, HOLIDAY_PER_MONTH, HOLIDAY_YEAR_PRICE, holidaySaleOn } from "~/lib/holiday-sale";
 import { PLAN_HOLDER_LIST_PATH, PLAN_HOLDER_MIN_LIST, PLAN_HOLDER_SUBJECT, planHolderBody } from "~/lib/plan-holder-outreach";
 import { prepOutreachBody, prepOutreachSubject } from "~/lib/bid-prep";
 /**
@@ -291,6 +292,16 @@ export function unpackHolder(buyer: string | null | undefined): { query: string;
   const [query = "", tier = "", agency = "", mode = ""] = String(buyer ?? "").split("|");
   return { query, tier: tier === "managed" ? "managed" : "report", agency: agency.trim() || null, mode: mode === "open" ? "open" : "ending" };
 }
+/**
+ * The price sentence in a holder email (owner 2026-12-15: "yearly plan pitch instead"). The holiday
+ * price is named only while the sale is on, with its real end date; afterwards the regular yearly
+ * price. No refund or cancel wording here: checkout states the terms. PURE.
+ */
+export function holderYearlyLine(nowMs: number = Date.now()): string {
+  return holidaySaleOn(nowMs)
+    ? `A full year is $${HOLIDAY_YEAR_PRICE} if you start by ${HOLIDAY_END_LABEL} (regularly $${STARTER_ANNUAL_PRICE}), which works out to ${HOLIDAY_PER_MONTH} a month.`
+    : `A full year is $${STARTER_ANNUAL_PRICE}, which works out to $${(STARTER_ANNUAL_PRICE / 12).toFixed(2)} a month.`;
+}
 /** The open-bids page a holder email in "open" mode links: /contracts-in/{state}/{trade}. PURE. */
 export function holderOpenPath(query: string | null | undefined): string {
   const m = /^trade=([a-z-]{2,30})&state=([A-Z]{2})$/.exec((query ?? "").trim());
@@ -391,6 +402,8 @@ export interface OutreachEmailInput {
   sourceUrl?: string | null;
   /** Prime emails: the state where the awarded work is ("Texas"). */
   place?: string | null;
+  /** When the email is built; decides whether the holiday yearly price still applies. Defaults to now. */
+  nowMs?: number;
 }
 
 /** Only a plain http(s) link goes in an email. */
@@ -583,63 +596,51 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
       "I'm Nathaniel, and I run Contrax. We prepare these reports for companies that pursue government contracts.",
     ];
   } else if (i.kind === "holder") {
-    // Owner 2026-11-16: bigger contractors, $149 first. bidTitle = the headline with the count of
-    // openly bid contracts; buyer = packHolder(...); due = the end date of the company's own
-    // contract; place = the state's name. Every fact is from the federal record.
+    // Owner 2026-12-15 ("make it a great sales pitch", then "yearly plan pitch instead"): one offer, the
+    // yearly Starter plan, and one link. The earlier version (owner 2026-11-16) led with the $149 report
+    // or the $499 plan and three links: 259 sent, 5 visitors, no sales. bidTitle = the headline with the
+    // count; buyer = packHolder(...); due = the end date of the company's own contract; place = the
+    // state's name. Every fact is from the federal record.
     const h = unpackHolder(i.buyer);
     const place = (i.place ?? "").trim() || "your state";
     const agency = h.agency ?? "a federal agency";
     const trade = i.tradeLabel.toLowerCase();
-    const managed = (lead: string) => [
-      `${lead} Contrax Managed does this every month: it rebuilds the report for each state you work in and briefs you on each new bid that fits. It is ${MANAGED_PRICE} a month, month to month:`,
-      link("/teams", i.kind, i.contactId),
-      "",
-      `If you would rather start smaller, the report for one state is a one-time ${REPORT_PRICE}, emailed within ${REPORT_DELIVERY}. Here is a real one to read first:`,
-      link("/sample-report", i.kind, i.contactId),
-    ];
-    const sign = "I'm Nathaniel, and I run Contrax. We prepare these reports for companies that pursue government contracts.";
+    const yearly = holderYearlyLine(i.nowMs);
+    // The signature block is added to every outreach email below, so none is written here.
+    const close = ["If this isn't yours to handle, please forward it to whoever finds your next contract."];
     if (h.mode === "open") {
       // bidTitle = "N construction bids are open in State today", counted the way the linked page counts.
       subject = i.bidTitle.slice(0, 140);
-      const offer = h.tier === "managed"
-        ? managed("For a company with work in several places,")
-        : [
-            `If you want the whole market laid out, the one-time report for ${place} shows which federal agencies buy the most ${trade} there, the companies winning it, what jobs like these were awarded for and the open bids that fit. It is ${REPORT_PRICE}, emailed within ${REPORT_DELIVERY}. Here is a real one to read first:`,
-            link("/sample-report", i.kind, i.contactId),
-          ];
       body = [
         "Hi,",
         "",
-        `Federal records show ${i.business} holds a ${trade} contract with ${agency} in ${place}, so this is for whoever finds your next job.`,
+        `${i.business} already holds a ${trade} contract with ${agency} in ${place}, so you know how to win public work. This is for whoever finds your next job.`,
         "",
-        `${i.bidTitle}, from federal, state, city, county and school buyers, in one list:`,
+        `${i.bidTitle}, from federal, state, city, county and school buyers. Most contractors watch one or two of those. Here they are in one list:`,
         link(holderOpenPath(h.query), i.kind, i.contactId),
         "",
-        ...offer,
+        `I'm Nathaniel, and I run Contrax, a small Virginia company. ${yearly} You get the buyer, the official notice and the bid documents for every bid on that list, plus the contracts agencies have announced but not opened yet.`,
         "",
-        sign,
+        ...close,
       ];
     } else {
-      subject = `Your ${h.agency ?? `federal ${i.tradeLabel}`} contract ends ${due}`.slice(0, 140);
-      const offer = h.tier === "managed"
-        ? managed("For a company with work in several places,")
-        : [
-            `The full report for ${place} lists the 25 largest, the agencies with the most work ending, the companies holding the most of it, what contracts like these were awarded for and the open bids that fit. It marks the contracts that were awarded without open bidding, so you can see which ones are open to compete for.`,
-            "",
-            `It is a one-time ${REPORT_PRICE}, emailed within ${REPORT_DELIVERY}. Here is a real one to read first:`,
-            link("/sample-report", i.kind, i.contactId),
-          ];
+      // "52 ... contracts in New York end in the next 12 months" counts their own, so the others are one fewer.
+      const n = Number(/^(\d+)\b/.exec(i.bidTitle)?.[1] ?? 0);
+      const others = n > 1 ? n - 1 : 0;
+      subject = (others > 0
+        ? `Your ${h.agency ?? `federal ${i.tradeLabel}`} contract ends ${due}. So do ${others} others in ${place}.`
+        : `Your ${h.agency ?? `federal ${i.tradeLabel}`} contract ends ${due}`).slice(0, 140);
       body = [
         "Hi,",
         "",
-        `Federal records show ${i.business} holds a ${i.tradeLabel} contract with ${agency} that ends ${due}. When a contract ends, the agency usually buys the work again, so this is for whoever handles your government sales.`,
+        `${i.business}'s ${trade} contract with ${agency} ends ${due}. That is on the public federal record, so your competitors can already see it coming up.`,
         "",
-        `${i.bidTitle}. This page shows the largest ones, the company that holds each one now, the agency and the end date. That is usually months before a new solicitation is posted:`,
+        `The same record works in your favor. ${i.bidTitle}. Each one shows the company holding it now, the agency and the end date, usually months before a new solicitation is posted. Here is the list:`,
         link(teamsReportPath(h.query), i.kind, i.contactId),
         "",
-        ...offer,
+        `I'm Nathaniel, and I run Contrax, a small Virginia company. ${yearly} You see who holds each contract, what agencies plan to bid next, and every open ${trade} bid in ${place} from federal, state and local buyers.`,
         "",
-        sign,
+        ...close,
       ];
     }
   } else if (i.kind === "buyer") {

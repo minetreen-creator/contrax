@@ -1,6 +1,6 @@
 import { STATE_NAMES } from "~/lib/contract-map";
 import { ENDING_TRADES, endingPath } from "~/lib/ending-pages";
-import { REPORT_DELIVERY, REPORT_PRICE } from "~/lib/pipeline-report";
+import { REPORT_PRICE } from "~/lib/pipeline-report";
 import { PARTNER_CLIENT_PROMISE, PARTNER_MARKETS, PARTNER_PRICE, PARTNER_RETAIL, PARTNER_SLA, PARTNER_VOLUME_AT, PARTNER_VOLUME_PRICE, partnerMarket, partnerSlug } from "~/lib/reseller";
 import { TRADEMARK_LINE } from "~/lib/trademark";
 import { WARM_SUBJECT, warmLeadLines } from "~/lib/warm-leads";
@@ -614,12 +614,14 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
       body = [
         "Hi,",
         "",
-        `${i.business} already holds a ${trade} contract with ${agency} in ${place}, so you know how to win public work. This is for whoever finds your next job.`,
+        `${i.business} already holds a ${trade} contract with ${agency} in ${place}, so you know how to win public work. The hard part is seeing every job in time.`,
         "",
-        `${i.bidTitle}, from federal, state, city, county and school buyers. Most contractors watch one or two of those. Here they are in one list:`,
+        `${i.bidTitle}, from federal, state, city, county and school buyers. Most contractors watch one or two of those sources and never see the rest. Every bid you never see is one a competitor prices without you. Here is the full list:`,
         link(holderOpenPath(h.query), i.kind, i.contactId),
         "",
-        `I'm Nathaniel, and I run Contrax, a small Virginia company. ${yearly} You get the buyer, the official notice and the bid documents for every bid on that list, plus the contracts agencies have announced but not opened yet.`,
+        `I'm Nathaniel, and I run Contrax, a small Virginia company. ${yearly} That is less than it costs to prepare a single bid, for a year of every bid on that list with the buyer, the official notice and the bid documents, plus the contracts agencies have announced but not opened yet.`,
+        "",
+        "One job you would have missed pays for this many times over.",
         "",
         ...close,
       ];
@@ -627,18 +629,20 @@ export function outreachEmail(i: OutreachEmailInput): { subject: string; text: s
       // "52 ... contracts in New York end in the next 12 months" counts their own, so the others are one fewer.
       const n = Number(/^(\d+)\b/.exec(i.bidTitle)?.[1] ?? 0);
       const others = n > 1 ? n - 1 : 0;
-      subject = (others > 0
-        ? `Your ${h.agency ?? `federal ${i.tradeLabel}`} contract ends ${due}. So do ${others} others in ${place}.`
-        : `Your ${h.agency ?? `federal ${i.tradeLabel}`} contract ends ${due}`).slice(0, 140);
+      subject = `Your ${h.agency ?? `federal ${i.tradeLabel}`} contract ends ${due}, and it is on a public list`.slice(0, 140);
       body = [
         "Hi,",
         "",
-        `${i.business}'s ${trade} contract with ${agency} ends ${due}. That is on the public federal record, so your competitors can already see it coming up.`,
+        `${i.business}'s ${trade} contract with ${agency} ends ${due}. It is on a public federal list of contracts ending soon, with your company's name, the agency and the date. Any competitor who wants that work can find it today and start preparing to bid against you.`,
         "",
-        `The same record works in your favor. ${i.bidTitle}. Each one shows the company holding it now, the agency and the end date, usually months before a new solicitation is posted. Here is the list:`,
+        `You can do the same to them. ${i.bidTitle}${others > 0 ? `, yours and ${others} others` : ""}. Each one shows who holds it now, the agency and the end date, usually months before the new solicitation is posted. The company that plans for a rebid months ahead has the advantage over the one that hears about it when it posts.`,
+        "",
+        `Here is the list for ${place}:`,
         link(teamsReportPath(h.query), i.kind, i.contactId),
         "",
-        `I'm Nathaniel, and I run Contrax, a small Virginia company. ${yearly} You see who holds each contract, what agencies plan to bid next, and every open ${trade} bid in ${place} from federal, state and local buyers.`,
+        `I'm Nathaniel, and I run Contrax, a small Virginia company. ${yearly} That is less than it costs to prepare a single bid, for a year of knowing who holds each contract, what agencies plan to bid next, and every open ${trade} bid in ${place} from federal, state and local buyers.`,
+        "",
+        "Losing one rebid you did not see coming costs far more than this ever will.",
         "",
         ...close,
       ];

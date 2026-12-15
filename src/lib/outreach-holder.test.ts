@@ -29,10 +29,13 @@ describe("holder emails", () => {
   test("the email turns their ending contract into a list of everyone else's, with one link and the yearly plan", async () => {
     const { outreachEmail, packHolder } = await import("./outreach");
     const e = outreachEmail({ ...base, nowMs: SALE, buyer: packHolder("trade=janitorial&state=NY", "report", "Public Buildings Service") });
-    expect(e.subject).toBe("Your Public Buildings Service contract ends Mar 31, 2027. So do 51 others in New York.");
+    expect(e.subject).toBe("Your Public Buildings Service contract ends Mar 31, 2027, and it is on a public list");
     expect(e.text).toContain("Acme Facility Services, Inc.'s janitorial contract with Public Buildings Service ends Mar 31, 2027.");
-    expect(e.text).toContain("your competitors can already see it coming up");
-    expect(e.text).toContain("52 openly bid federal Janitorial contracts in New York end in the next 12 months.");
+    expect(e.text).toContain("Any competitor who wants that work can find it today and start preparing to bid against you.");
+    expect(e.text).toContain("You can do the same to them.");
+    expect(e.text).toContain("Losing one rebid you did not see coming costs far more than this ever will.");
+    expect(e.text).toContain("less than it costs to prepare a single bid");
+    expect(e.text).toContain("52 openly bid federal Janitorial contracts in New York end in the next 12 months, yours and 51 others.");
     expect(e.text).toContain("/contracts-ending/new-york/janitorial?");
     expect(e.text).toContain("A full year is $69 if you start by January 2 (regularly $90), which works out to $5.75 a month.");
     expect(e.text).toContain("please forward it to whoever finds your next contract");
@@ -51,7 +54,7 @@ describe("holder emails", () => {
   test("every holder gets the same offer whatever its size, and the holiday price is named only while the sale runs", async () => {
     const { outreachEmail, packHolder, holderYearlyLine } = await import("./outreach");
     const big = outreachEmail({ ...base, nowMs: SALE, buyer: packHolder("trade=janitorial&state=NY", "managed", null) });
-    expect(big.subject).toBe("Your federal Janitorial contract ends Mar 31, 2027. So do 51 others in New York.");
+    expect(big.subject).toBe("Your federal Janitorial contract ends Mar 31, 2027, and it is on a public list");
     expect(big.text).toContain("contract with a federal agency ends");
     expect(big.text).toContain("$69");
     expect(big.text).not.toContain("$499");
@@ -59,9 +62,12 @@ describe("holder emails", () => {
     const later = outreachEmail({ ...base, nowMs: AFTER, buyer: packHolder("trade=janitorial&state=NY", "report", "GSA") });
     expect(later.text).not.toContain("$69");
     expect(later.text).not.toContain("January 2");
-    // A headline with no count keeps the plain subject.
+    // A headline with no count claims no count.
     const plain = outreachEmail({ ...base, nowMs: SALE, bidTitle: "Federal Janitorial contracts in New York end in the next 12 months", buyer: packHolder("trade=janitorial&state=NY", "report", "GSA") });
-    expect(plain.subject).toBe("Your GSA contract ends Mar 31, 2027");
+    expect(plain.text).toContain("end in the next 12 months. Each one shows");
+    expect(plain.text).not.toContain("others");
+    // No invented pressure: the only deadline named is the real end of the sale, and no one is said to be watching.
+    expect(big.text).not.toMatch(/last chance|only \d+ left|hurry|act now|limited spots|are watching/i);
   });
 
 
@@ -87,6 +93,7 @@ describe("holder emails", () => {
     expect(e.text).toContain("holds a construction contract with Department of the Navy in Virginia");
     expect(e.text).toContain("/contracts-in/virginia/construction?");
     expect(e.text).toContain("so you know how to win public work");
+    expect(e.text).toContain("Every bid you never see is one a competitor prices without you.");
     expect(e.text).toContain("$69 if you start by January 2");
     expect(e.text).not.toContain("buys the work again");
     expect(e.text).not.toContain("ends Mar 31");

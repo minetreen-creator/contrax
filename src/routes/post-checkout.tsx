@@ -334,6 +334,18 @@ function PostCheckoutPage() {
                   <a href="/settings" className="font-semibold underline">Settings</a>. We emailed you this too.
                 </p>
               )}
+              {/* Owner 2026-12-15: the capability statement offered on the page a buyer lands on after paying. */}
+              {!savingsProduct && (
+                <a
+                  href="/services/capability-statement?source=post_checkout"
+                  onClick={() => trackEvent("service_offer_click", "capability-statement:post_checkout")}
+                  className="mt-3 block rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-left text-sm text-slate-800 no-underline hover:border-amber-400"
+                >
+                  <span className="block font-semibold">Buyers will ask for your capability statement</span>
+                  <span className="mt-1 block">It is the one-page company summary purchasing officers and primes want before they take a call. We write yours for $99, one time.</span>
+                  <span className="mt-1 block font-semibold text-blue-700">See what you get →</span>
+                </a>
+              )}
               {passEndsAt && passContinueUrl && (
                 <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-3 text-left text-sm text-slate-800">
                   <p className="font-semibold">{PASS_CONTINUE_OFFER_HEAD}</p>

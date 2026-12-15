@@ -115,6 +115,12 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
           )}
         </nav>
       </div>
+      {/* 2026-12-15: on phones the row above has room for the mark but not the name, so a visitor
+          (and Google's ad review, which disapproved the "Contrax" business name for "name
+          prominence") saw no business name at the top of the page. Phones get it on its own line. */}
+      <p className="m-0 border-t border-[#eef1f6] py-1 text-center text-[13px] font-bold tracking-[0.04em] text-[#0f1f38] min-[420px]:hidden">
+        Contrax Government Bids
+      </p>
     </header>
   );
 }

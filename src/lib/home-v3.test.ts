@@ -1,0 +1,35 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { HOME_V3_CREDITS, HOME_V3_PHOTOS, HOME_V3_TRADES, HOME_V3_VIDEO, homeV3Preview, homeV3TradeHref } from "./home-v3";
+
+const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
+
+describe("homepage v3 preview (owner 2026-12-15)", () => {
+  test("only /?preview=v3 shows it", () => {
+    expect(homeV3Preview("?preview=v3")).toBe(true);
+    expect(homeV3Preview("")).toBe(false);
+    expect(homeV3Preview("?preview=v2")).toBe(false);
+    const index = read("../routes/index.tsx");
+    expect(index).toContain("{previewV3 ? (");
+    expect(index).toContain(") : HOME_V2_LIVE || previewV2 ? (");
+  });
+  test("the media are the owner's three picks, real footage and photographs", () => {
+    expect(HOME_V3_VIDEO.src).toMatch(/^https:\/\/assets\.mixkit\.co\/videos\/31450\//);
+    expect(HOME_V3_PHOTOS.crew.src).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+    expect(HOME_V3_PHOTOS.street.src).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+    expect(HOME_V3_CREDITS).toContain("not Contrax customers");
+  });
+  test("the video is silent, loops and never blocks the page", () => {
+    const page = read("../components/HomeV3.tsx");
+    for (const attr of ["autoPlay", "muted", "loop", "playsInline", 'aria-hidden="true"']) expect(page).toContain(attr);
+  });
+  test("each trade opens that trade's bids, and every other trade is one tap away", () => {
+    expect(HOME_V3_TRADES.length).toBe(8);
+    expect(homeV3TradeHref("HVAC")).toBe("/radar?trade=HVAC&source=home_v3");
+    expect(read("../components/HomeV3.tsx")).toContain('href="#find-bids"');
+  });
+  test("no invented reviews, ratings or pressure", () => {
+    const all = read("../components/HomeV3.tsx") + read("./home-v3.ts");
+    for (const w of [/\d(\.\d)? stars?/i, /reviews/i, /cancel anytime/i, /limited time/i, /trusted by/i]) expect(all).not.toMatch(w);
+  });
+});

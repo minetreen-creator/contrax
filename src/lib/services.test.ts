@@ -7,14 +7,17 @@ import {
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 describe("done-for-you services", () => {
-  test("the four services and their prices", () => {
+  test("the services and their prices", () => {
     expect(SERVICES.map((s) => [s.slug, s.price, s.cents])).toEqual([
       ["sam-renewal", "$99", 9900],
       ["capability-statement", "$99", 9900],
       ["certification-prep", "$199", 19900],
       ["bid-result", "$49", 4900],
+      ["bid-ready-bundle", "$249", 24900],
+      ["more-states", "$149", 14900],
+      ["gsa-schedule-prep", "$995", 99500],
     ]);
-    expect(new Set(SERVICES.map((s) => s.product)).size).toBe(4);
+    expect(new Set(SERVICES.map((s) => s.product)).size).toBe(7);
     for (const s of SERVICES) expect(s.price).toBe(`$${s.cents / 100}`);
     expect(servicePath(SERVICES[0])).toBe("/services/sam-renewal");
     expect(serviceBySlug("nope")).toBeNull();
@@ -40,6 +43,10 @@ describe("done-for-you services", () => {
   });
   test("the bid result report gives the money back when the agency published nothing", () => {
     expect(serviceBySlug("bid-result")!.readFirst).toMatch(/return your \$49/);
+  });
+  test("the bundle states the real separate price, and GSA offers a free check before paying", () => {
+    expect(serviceBySlug("bid-ready-bundle")!.readFirst).toContain("come to $298");
+    expect(serviceBySlug("gsa-schedule-prep")!.readFirst).toMatch(/before you pay and we check for free/);
   });
   test("nothing asks for a tax ID, bank details, a login or a Social Security number", () => {
     for (const s of SERVICES) {

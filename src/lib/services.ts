@@ -1,7 +1,8 @@
 /**
  * Done-for-you services (owner 2026-12-15: "do all 5 of those and make sure they are also in
- * stripe"). Four one-time orders, each prepared by us and delivered by email: SAM renewal,
- * capability statement, certification application and a bid result report. (The fifth idea, Award
+ * stripe"). Seven one-time orders, each prepared by us and delivered by email: SAM renewal,
+ * capability statement, certification application, a bid result report, a first-bid bundle, more
+ * state registrations and a GSA Schedule application. (The fifth idea, Award
  * Leads, already sells on /leads.) Same rules as Get Registered to Bid: the buyer submits anything
  * that goes to a government site, we never ask for a tax ID, bank details or a Social Security
  * number, and no page promises an approval or a win. The order lives in the Stripe session, so
@@ -151,6 +152,96 @@ export const SERVICES: readonly Service[] = [
     readFirst:
       "Bid results are public records, and you can look them up or ask the agency yourself for free. Not every agency posts them. If the agency has not published who won your job, we tell you and return your $49.",
     noPromise: "We report what the agency published. We cannot tell you why the agency chose the winner unless its record says so.",
+  },
+  {
+    slug: "bid-ready-bundle",
+    product: "service_bid_ready_bundle",
+    name: "Bid-Ready Bundle",
+    price: "$249",
+    cents: 24900,
+    delivery: "5 business days",
+    forWho: "For contractors who have never bid public work",
+    intro:
+      "Everything that has to be in place before your first bid, in one order: your state and federal registrations written out, your capability statement, and one small-business certification application prepared. You copy in the answers and submit.",
+    short: "Registrations, capability statement and one certification application, in one order",
+    includes: [
+      { name: "Your state registration, written out", what: "Every screen of your state's vendor registration with your answers filled in, including the commodity codes for your trade." },
+      { name: "Your federal registration, written out", what: "The same for SAM.gov: what each step asks, your answers and the industry codes that fit your work." },
+      { name: "A one-page capability statement", what: "Written for your company from what you tell us, as a PDF and an editable copy." },
+      { name: "One certification application, prepared", what: "An eligibility check, your document checklist and the application written out, for the one certification that fits you best." },
+      { name: "Where your work is posted", what: "The purchasing offices and bid sites that post jobs in your trade near you, and the set-aside bids open now." },
+    ],
+    questions: [
+      "Company legal name, and the city and state it is in",
+      "What work you do, in a sentence or two",
+      "How long you have been in business and about how many people work for you",
+      "The counties or cities you want to work in",
+      "Who owns the company and what share each person holds",
+      "Three jobs you are proud of: who it was for, what you did, roughly when",
+      "Your website, and any license or certification you already hold",
+    ],
+    readFirst:
+      "Registering and applying for certification are free, and you can do all of it yourself on the government's own sites. Bought one at a time, Get Registered to Bid ($99) and the certification application ($199) come to $298. You are paying us to do the reading and the writing.",
+    noPromise: "We cannot promise a certification will be approved or that you will win work. Those decisions belong to the agencies.",
+  },
+  {
+    slug: "more-states",
+    product: "service_more_states",
+    name: "Register in More States",
+    price: "$149",
+    cents: 14900,
+    delivery: "5 business days",
+    forWho: "For contractors ready to bid across state lines",
+    intro:
+      "Each state has its own vendor registration, its own codes and its own rules for out-of-state companies. Name up to five states and we write out each registration for your company: you copy in the answers and submit.",
+    short: "Up to five more state vendor registrations written out",
+    includes: [
+      { name: "Up to five state registrations, written out", what: "Every screen of each state's vendor registration with your answers filled in." },
+      { name: "The right codes in each state", what: "States use different commodity code lists. We pick the codes for your trade in each one." },
+      { name: "What each state asks of out-of-state companies", what: "Whether the state asks you to register with its Secretary of State or hold its contractor license before you bid, and where to do that." },
+      { name: "Where each state posts work", what: "The bid sites and purchasing offices in each state that post jobs in your trade." },
+    ],
+    questions: [
+      "Company legal name, and the city and state it is in",
+      "The states you want to add, up to five",
+      "What work you do, in a sentence or two",
+      "Your website, if you have one",
+      "Any license you hold, and the states it is good in",
+    ],
+    readFirst:
+      "Registering as a vendor with a state is free, and you can do all of it yourself on each state's own site. We prepare the vendor registrations. A state contractor license or a Secretary of State filing is a separate step with its own fee that you handle; we tell you which states ask for one.",
+    noPromise: "We cannot promise a state will accept a registration or that you will win work there. Whether your license covers work in another state is that state's decision.",
+  },
+  {
+    slug: "gsa-schedule-prep",
+    product: "service_gsa_schedule_prep",
+    name: "GSA Schedule Application, Prepared",
+    price: "$995",
+    cents: 99500,
+    delivery: "15 business days",
+    forWho: "For established companies ready to sell to federal agencies",
+    intro:
+      "A GSA Schedule is a long-term federal contract that lets agencies buy from you at set prices without a new bid each time. The application is long. We prepare it: the category choices, the document checklist and the written sections. You upload and submit.",
+    short: "Your GSA Schedule offer prepared: categories, checklist and written sections",
+    includes: [
+      { name: "A readiness check first", what: "We check your company against GSA's basic requirements before any writing. Not sure you qualify? Email us before you pay and we check for free." },
+      { name: "Your categories chosen", what: "The GSA categories that fit what you sell, with the reason for each." },
+      { name: "Your document checklist", what: "Every document the solicitation asks for, by name, and where each one comes from." },
+      { name: "The written sections, drafted", what: "Your corporate experience, quality control and project descriptions, written from your real work." },
+      { name: "A pricing worksheet", what: "The layout GSA asks for, filled in from the prices you give us. You set the prices." },
+      { name: "The submission steps", what: "How to upload and submit the offer yourself, in order." },
+    ],
+    questions: [
+      "Company legal name, and the city and state it is in",
+      "What you sell: the services or products, in a few sentences",
+      "How many years you have been in business",
+      "Three recent projects: who it was for, what you did, roughly when and how large",
+      "Your current commercial prices or rates for what you want to offer",
+      "Your website, and your UEI if you have one",
+    ],
+    readFirst:
+      "Applying for a GSA Schedule is free, and you can do all of it yourself on GSA's own site. GSA generally looks for about two years in business and recent past work. If you are not sure you qualify, email contrax.companyllc@gmail.com before you pay and we check for free. Your financial statements go from you to GSA; do not send them to us.",
+    noPromise: "GSA decides whether to award a Schedule, often after months and rounds of questions. We cannot promise an award, and a Schedule is a license to sell, not a promise of sales.",
   },
 ];
 

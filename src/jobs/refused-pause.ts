@@ -7,18 +7,28 @@
  * back. A permanent pause would have thrown away live sources over a one-day block.
  *
  *   clear    no 403 since the source last read cleanly: read as usual.
- *   cooling  a 403 inside the last seven days: do not ask the site again.
+ *   watch    403s, but all inside one day: keep reading. One refused sync is usually the sites' shared
+ *            firewall turning away our reader for that run, not the site's own decision.
+ *   cooling  refused across a full day or more with no clean read between: stop asking for seven days.
  *   retry    seven days have passed since the last 403: this sync asks once.
- *   held     the retry was refused too (two 403s at least 6.5 days apart, no clean read between):
- *            never asked again until the owner says so. A clean read is the only thing that clears it.
+ *   held     the retry was refused too: never asked again until the owner says so. A clean read is
+ *            the only thing that clears it.
+ *
+ * 2026-12-15 correction. The first version paused a source on a single 403. That night one sync was
+ * refused by 138 city boards at once (4:16 AM) and four more at midnight, and all 142 were paused
+ * for a week: a firewall rejecting one run was read as 142 separate decisions. A source is now paused
+ * only when its 403s span REFUSED_SPAN_HOURS with no clean read between.
  *
  * Sources in ROBOTS_PAUSED_SOURCES are separate: those are standing owner decisions and never retried.
  * BidNet groups keep their own cadence and refusal rule (~/jobs/bidnet-cadence).
  */
 export const REFUSED_PAUSE_DAYS = 7;
+/** 403s must span this long, with no clean read between, before a source is paused. */
+export const REFUSED_SPAN_HOURS = 24;
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 
-export type RefusalState = "clear" | "cooling" | "retry" | "held";
+export type RefusalState = "clear" | "watch" | "cooling" | "retry" | "held";
 
 /** The 403 answers a source has given SINCE its last clean read: when the first and the last came. */
 export interface Refusal {
@@ -29,7 +39,11 @@ export interface Refusal {
 /** PURE. */
 export function refusalState(r: Refusal | null | undefined, nowMs: number): RefusalState {
   if (!r) return "clear";
-  if (r.last403 - r.first403 >= (REFUSED_PAUSE_DAYS - 0.5) * DAY_MS) return "held";
+  const span = r.last403 - r.first403;
+  if (span < REFUSED_SPAN_HOURS * HOUR_MS) return "watch";
+  // The pause begins once the span reaches a day, so the one retry falls at least seven days after
+  // that: a 403 there stretches the span past seven and a half days.
+  if (span >= (REFUSED_PAUSE_DAYS + 0.5) * DAY_MS) return "held";
   if (nowMs - r.last403 < REFUSED_PAUSE_DAYS * DAY_MS) return "cooling";
   return "retry";
 }
@@ -59,7 +73,7 @@ export function refusalNotice(items: readonly { source: string; state: RefusalSt
   if (paused.length + held.length === 0) return null;
   const lines: string[] = [];
   if (paused.length) {
-    lines.push("These sites answered 403 (refused our reader). We have stopped asking them. Each gets one retry after seven days:", "");
+    lines.push("These sites have answered 403 (refused our reader) for a full day or more. We have stopped asking them. Each gets one retry after seven days:", "");
     for (const p of paused) lines.push(`- ${p.source}: one retry on ${p.retryOn}`);
   }
   if (held.length) {

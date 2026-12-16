@@ -1,8 +1,7 @@
 /**
  * Homepage v3 — a PREVIEW (owner 2026-12-15: "we need video like theirs and pictures like theirs";
  * "Show me the design first"). Real footage behind the headline, real photographs in two bands, one
- * headline and one button, and a "what kind of work do you do?" picker. Only /?preview=v3 shows it;
- * the live homepage is untouched until the owner says go.
+ * headline and one button, and a "what kind of work do you do?" picker.
  *
  * The media are free for business use, each checked on its own page (2026-12-15): two Pexels clips
  * ("Free to use" under the Pexels licence) and one photograph marked "Free to use under the Unsplash
@@ -12,26 +11,38 @@
  * owner downloaded the three files himself; they sit in public/media, trimmed to a short loop and
  * compressed (a 720p and a 360p copy of each clip). PURE.
  */
+/**
+ * Live since 2026-12-15 (owner: "that and switch the video clips", after "lighten the video tint and
+ * then make this the live homepage"). Set to false to put the earlier homepage back; /?preview=v2
+ * always shows the earlier one and /?preview=v3 always shows this one.
+ */
+export const HOME_V3_LIVE = true;
+
+/** Which homepage a visitor gets: this one when it is live, unless they asked for the earlier one. */
+export function showHomeV3(live: boolean, previewV2: boolean, previewV3: boolean): boolean {
+  return previewV3 || (live && !previewV2);
+}
+
 export function homeV3Preview(search: string): boolean {
   return new URLSearchParams(search).get("preview") === "v3";
 }
 
 export const HOME_V3_VIDEO = {
-  /** A construction site with an excavator and a truck, from Pexels. */
-  src: "/media/hero-720.mp4",
+  /** An excavator moving rock, from Pexels (owner 2026-12-15: "switch the video clips"). */
+  src: "/media/hero-rock-720.mp4",
   /** The same clip, small, for phones. */
-  srcSmall: "/media/hero-360.mp4",
-  poster: "/media/hero-poster.jpg",
+  srcSmall: "/media/hero-rock-360.mp4",
+  poster: "/media/hero-rock-poster.jpg",
   credit: "Pexels",
 } as const;
 
 /** The clip beside "How it works" (owner 2026-12-15: a video in place of the road-closed photo). */
 export const HOME_V3_WORK_VIDEO = {
-  /** An excavator moving rock, from Pexels. */
-  src: "/media/work-540.mp4",
-  srcSmall: "/media/work-360.mp4",
-  poster: "/media/work-poster.jpg",
-  label: "An excavator moving rock at a construction site",
+  /** A construction site with an excavator and a truck, from Pexels. */
+  src: "/media/work-site-540.mp4",
+  srcSmall: "/media/work-site-360.mp4",
+  poster: "/media/work-site-poster.jpg",
+  label: "An excavator and a truck at work on a construction site",
 } as const;
 
 export const HOME_V3_PHOTOS = {

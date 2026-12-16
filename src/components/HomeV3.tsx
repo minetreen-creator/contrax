@@ -82,16 +82,16 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
           aria-hidden="true"
         />
         <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10 sm:block" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:grid-cols-[1.25fr_1fr] lg:items-center [@media(min-width:1024px)_and_(max-height:860px)]:pb-6 [@media(min-width:1024px)_and_(max-height:860px)]:pt-6">
           <div>
             <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_V3_KICKER}</p>
-            <h1 id="home-v3-title" className="mt-6 font-extrabold tracking-tight text-white">
-              {count ? <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl">{count}</span> : null}
+            <h1 id="home-v3-title" className="mt-6 font-extrabold tracking-tight text-white [@media(min-width:1024px)_and_(max-height:860px)]:mt-4">
+              {count ? <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl [@media(min-width:1024px)_and_(max-height:860px)]:text-8xl">{count}</span> : null}
               <span className="mt-3 block text-3xl leading-tight sm:text-5xl">{count ? HOME_V3_HEAD : HOME_V3_HEAD_NO_COUNT}</span>
               <span className="mt-3 block text-xl font-bold leading-snug text-slate-200 sm:text-2xl">{HOME_V3_HEAD_2}</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base text-slate-100 sm:text-lg">{HOME_V3_SUB}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center [@media(min-width:1024px)_and_(max-height:860px)]:mt-6">
               <a
                 href="#home-v3-trades"
                 onClick={() => trackEvent("home_v3_click", "button")}
@@ -127,8 +127,8 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
             { big: "50", small: "states covered" },
             { big: "6 AM", small: "new bids in your inbox" },
           ].map((s) => (
-            <div key={s.small} className="px-3 py-4 first:pl-0 sm:px-8 sm:py-5">
-              <dt className="text-2xl font-extrabold leading-none sm:text-5xl">{s.big}</dt>
+            <div key={s.small} className="px-3 py-4 first:pl-0 sm:px-8 sm:py-5 [@media(min-width:1024px)_and_(max-height:860px)]:py-3">
+              <dt className="text-2xl font-extrabold leading-none sm:text-5xl [@media(min-width:1024px)_and_(max-height:860px)]:text-4xl">{s.big}</dt>
               <dd className="mt-2 text-xs text-slate-200 sm:text-base">{s.small}</dd>
             </div>
           ))}

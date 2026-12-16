@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_PHOTOS, HOME_V3_TRADES, HOME_V3_VIDEO, homeV3Preview, homeV3TradeHref, homeV3VideoSrc } from "./home-v3";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_PHOTOS, HOME_V3_TRADES, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3Preview, homeV3TradeHref, homeV3VideoSrc } from "./home-v3";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -13,11 +13,26 @@ describe("homepage v3 preview (owner 2026-12-15)", () => {
     expect(index).toContain("{previewV3 ? (");
     expect(index).toContain(") : HOME_V2_LIVE || previewV2 ? (");
   });
-  test("the media are the owner's three picks, real footage and photographs", () => {
-    expect(HOME_V3_VIDEO.src).toMatch(/^https:\/\/assets\.mixkit\.co\/videos\/31450\//);
-    expect(HOME_V3_PHOTOS.crew.src).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
-    expect(HOME_V3_PHOTOS.street.src).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+  test("every clip and photo is served from the site itself, and the files are there", () => {
+    const files = [HOME_V3_VIDEO.src, HOME_V3_VIDEO.srcSmall, HOME_V3_VIDEO.poster, HOME_V3_WORK_VIDEO.src, HOME_V3_WORK_VIDEO.srcSmall, HOME_V3_WORK_VIDEO.poster, HOME_V3_PHOTOS.street.src];
+    for (const f of files) {
+      expect(f).toMatch(/^\/media\/[a-z0-9-]+\.(mp4|jpg)$/);
+      expect(existsSync(new URL(`../../public${f}`, import.meta.url))).toBe(true);
+    }
+    expect(read("./home-v3.ts")).not.toMatch(/https:\/\/[a-z.]*(mixkit|pexels|unsplash)/);
     expect(HOME_V3_CREDITS).toContain("not Contrax customers");
+  });
+  test("no clip is heavy: the phone copies are under 1 MB and the largest under 4 MB", () => {
+    const size = (f: string) => statSync(new URL(`../../public${f}`, import.meta.url)).size;
+    expect(size(HOME_V3_VIDEO.srcSmall)).toBeLessThan(1_000_000);
+    expect(size(HOME_V3_WORK_VIDEO.srcSmall)).toBeLessThan(1_000_000);
+    expect(size(HOME_V3_VIDEO.src)).toBeLessThan(4_000_000);
+    expect(size(HOME_V3_WORK_VIDEO.src)).toBeLessThan(4_000_000);
+  });
+  test("the how-it-works band shows the second clip, sized for the screen", () => {
+    expect(homeV3VideoSrc(390, HOME_V3_WORK_VIDEO)).toBe(HOME_V3_WORK_VIDEO.srcSmall);
+    expect(homeV3VideoSrc(1400, HOME_V3_WORK_VIDEO)).toBe(HOME_V3_WORK_VIDEO.src);
+    expect(read("../components/HomeV3.tsx")).toContain("aria-label={HOME_V3_WORK_VIDEO.label}");
   });
   test("the video is silent, loops and never blocks the page", () => {
     const page = read("../components/HomeV3.tsx");

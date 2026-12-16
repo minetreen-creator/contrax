@@ -12,7 +12,7 @@ import { SERVICES, SERVICES_PATH } from "~/lib/services";
 import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE, homeV2Featured } from "~/lib/home-v2";
 import {
   HOME_V3_BUTTON, HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_HEAD_2, HOME_V3_HEAD_NO_COUNT, HOME_V3_KICKER, HOME_V3_PHOTOS, HOME_V3_PICK,
-  HOME_V3_PICK_SUB, HOME_V3_STEPS, HOME_V3_SUB, HOME_V3_TRADES, HOME_V3_VIDEO, homeV3TradeHref, homeV3VideoSrc, type HomeV3Trade,
+  HOME_V3_PICK_SUB, HOME_V3_STEPS, HOME_V3_SUB, HOME_V3_TRADES, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3TradeHref, homeV3VideoSrc, type HomeV3Trade,
 } from "~/lib/home-v3";
 import type { EverydaySampleBid } from "~/lib/sample-bids";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
@@ -49,7 +49,11 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
   const featured = homeV2Featured(sample);
   // The clip is chosen after load, by screen width, so a phone never downloads the large one.
   const [videoSrc, setVideoSrc] = useState("");
-  useEffect(() => setVideoSrc(homeV3VideoSrc(window.innerWidth)), []);
+  const [workSrc, setWorkSrc] = useState("");
+  useEffect(() => {
+    setVideoSrc(homeV3VideoSrc(window.innerWidth));
+    setWorkSrc(homeV3VideoSrc(window.innerWidth, HOME_V3_WORK_VIDEO));
+  }, []);
   const cheapest = SERVICES.reduce((low, s) => (s.cents < low.cents ? s : low), SERVICES[0]);
   return (
     <div className="bg-white text-[#0f172a]">
@@ -159,7 +163,17 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
 
       <section aria-labelledby="home-v3-how" className="bg-[#f3f6fb]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-14">
-          <img src={HOME_V3_PHOTOS.crew.src} alt={HOME_V3_PHOTOS.crew.alt} loading="lazy" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
+          <video
+            className="aspect-[4/3] w-full rounded-3xl bg-[#0a1f44] object-cover shadow-xl"
+            src={workSrc || undefined}
+            poster={HOME_V3_WORK_VIDEO.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-label={HOME_V3_WORK_VIDEO.label}
+          />
           <div>
             <h2 id="home-v3-how" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">How it works</h2>
             <ol className="mt-7 space-y-6">

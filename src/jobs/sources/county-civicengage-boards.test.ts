@@ -101,14 +101,16 @@ const NO_CAPTURE = new Set([
   "nd_jamestown", "sd_aberdeen", "sd_brookings", "sd_watertown", "sd_pierre", "sd_lawrence_county", "sd_madison", "wy_lander", "wy_rawlins", "wy_sublette_county", "ok_ardmore", "ok_jenks", "ok_durant", "ok_ada", "ok_chickasha", "ok_woodward", "ok_glenpool", "ok_piedmont", "ok_grady_county", "ok_logan_county", "ok_collinsville", "ok_coweta", "ok_skiatook", "al_pelham", "al_mountain_brook", "al_daphne", "al_albertville", "al_coffee_county", "nm_los_lunas", "nm_taos", "nm_belen", "nm_roosevelt_county", "nm_corrales",
   "nm_rio_rancho", "nm_roswell", "nm_clovis", "nm_alamogordo", "nm_gallup", "nm_otero_county", "nm_mckinley_county",
   // More South Carolina boards, 2026-12-07.
+  // Smaller cities and towns from the .gov registry scan, 2026-12-16.
+  "az_litchfield_park", "ca_avenal", "ca_brisbane", "ca_ceres", "ca_farmersville", "ca_mountain_house", "ca_oakley", "ca_rancho_palos_verdes", "ca_ridgecrest", "ca_seaside", "ca_shasta_lake", "ca_st_helena", "co_johnstown", "ct_mansfield", "fl_lynn_haven", "fl_mount_dora", "ga_dallas", "ga_richmond_hill", "ia_ankeny", "ia_indianola", "ia_muscatine", "il_carpentersville", "ks_colby", "ks_el_dorado", "ks_manhattan", "ma_acton", "ma_boxborough", "ma_brewster", "ma_chatham", "ma_concord", "ma_dudley", "ma_erving", "ma_hubbardston", "ma_kingston", "ma_leominster", "ma_longmeadow", "ma_marlborough", "ma_milton", "ma_newbury", "ma_orleans", "ma_plymouth", "ma_randolph", "ma_reading", "md_annapolis", "md_easton", "me_bangor", "me_brunswick", "me_lewiston", "mi_charlevoix", "mi_macomb", "mo_neosho", "mo_osage_beach", "mt_whitefish", "nh_nashua", "nj_hopewell", "nj_plumsted", "nj_pompton_lakes", "nm_angel_fire", "ny_irvington", "ny_mount_pleasant", "ny_peekskill", "ny_poughkeepsie", "ny_saratoga_springs", "oh_fostoria", "ok_grove", "or_pendleton", "or_silverton", "ri_north_kingstown", "ri_richmond", "tx_big_spring", "tx_gun_barrel_city", "tx_kemah", "tx_lago_vista", "tx_marble_falls", "tx_paris", "ut_moab", "vt_hartford", "wi_oconomowoc",
   "sc_north_myrtle_beach", "sc_georgetown_county", "sc_lexington", "sc_bluffton", "sc_hardeeville", "sc_port_royal", "sc_fountain_inn",
 ]);
 
 describe("county CivicEngage boards", () => {
   test("327 boards with unique sources and id prefixes", () => {
-    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(909);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(909);
-    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(909);
+    expect(COUNTY_CIVICENGAGE_CONFIGS).toHaveLength(987);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.source)).size).toBe(987);
+    expect(new Set(COUNTY_CIVICENGAGE_CONFIGS.map((c) => c.idPrefix)).size).toBe(987);
   });
 
   for (const cfg of COUNTY_CIVICENGAGE_CONFIGS.filter((c) => !NO_CAPTURE.has(c.source))) {

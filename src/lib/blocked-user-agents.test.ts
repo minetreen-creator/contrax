@@ -131,6 +131,8 @@ describe("one-page Linux desktop Chrome crawler (owner 2026-12-04)", () => {
     expect(LINUX_SEARCH_CRAWLER_SQL).toContain("user_agent");
     expect(LINUX_SEARCH_CRAWLER_SQL).toContain("referrer");
     expect(LINUX_SEARCH_CRAWLER_SQL).toContain("google");
+    // Owner 2026-12-16: the same browser with no referrer and no campaign tag is counted out too.
+    expect(LINUX_SEARCH_CRAWLER_SQL).toContain("COALESCE(referrer,'') = '' AND COALESCE(medium,'') = ''");
     expect(blockedUserAgent(ua)).toBeNull();
   });
 });

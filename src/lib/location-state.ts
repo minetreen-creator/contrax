@@ -1814,7 +1814,6 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   al_alabaster: "AL",
   al_opelika: "AL",
   al_northport: "AL",
-  al_shelby_county: "AL",
   al_st_clair_county: "AL",
   al_fairhope: "AL",
   al_orange_beach: "AL",

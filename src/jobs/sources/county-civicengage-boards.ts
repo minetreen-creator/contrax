@@ -564,7 +564,8 @@ export const COUNTY_CIVICENGAGE_CONFIGS: readonly CivicEngageBoardConfig[] = [
   board("al_alabaster", "www.cityofalabaster.com", "City of Alabaster", "Alabaster, AL", "alabasteralcivic"),
   board("al_opelika", "www.opelika-al.gov", "City of Opelika", "Opelika, AL", "opelikaalcivic"),
   board("al_northport", "www.northportal.gov", "City of Northport", "Northport, AL", "northportalcivic"),
-  board("al_shelby_county", "www.shelbyal.com", "Shelby County", "Shelby County, AL", "shelbycountyalcivic"),
+  // al_shelby_county removed 2026-12-16: the county moved its bids to its own eBid portal (ebid.shelbyal.com),
+  // which this reader does not parse. It never produced a bid here.
   board("al_st_clair_county", "www.stclairco.com", "St. Clair County", "St. Clair County, AL", "stclaircountyalcivic"),
   board("al_fairhope", "www.fairhopeal.gov", "City of Fairhope", "Fairhope, AL", "fairhopealcivic"),
   board("al_orange_beach", "www.orangebeachal.gov", "City of Orange Beach", "Orange Beach, AL", "orangebeachalcivic"),

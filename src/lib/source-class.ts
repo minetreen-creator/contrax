@@ -4802,13 +4802,6 @@ export const SOURCE_CLASSES: Record<string, SourceClassRecord> = {
     searchScope: "city-open-data",
     recordType: "opportunity",
   },
-  al_shelby_county: {
-    class: "local",
-    city: "Shelby County",
-    scopeState: "AL",
-    searchScope: "city-open-data",
-    recordType: "opportunity",
-  },
   al_st_clair_county: {
     class: "local",
     city: "St. Clair County",

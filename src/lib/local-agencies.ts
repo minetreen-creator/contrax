@@ -645,7 +645,6 @@ export const LOCAL_AGENCIES: LocalAgency[] = [
   { source: "al_alabaster", slug: "city-of-alabaster-al", name: "City of Alabaster, Alabama" },
   { source: "al_opelika", slug: "city-of-opelika-al", name: "City of Opelika, Alabama" },
   { source: "al_northport", slug: "city-of-northport-al", name: "City of Northport, Alabama" },
-  { source: "al_shelby_county", slug: "shelby-county-al", name: "Shelby County, Alabama" },
   { source: "al_st_clair_county", slug: "st-clair-county-al", name: "St. Clair County, Alabama" },
   { source: "al_fairhope", slug: "city-of-fairhope-al", name: "City of Fairhope, Alabama" },
   { source: "al_orange_beach", slug: "city-of-orange-beach-al", name: "City of Orange Beach, Alabama" },

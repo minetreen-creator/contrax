@@ -2032,5 +2032,47 @@
       "url": "https://amp.newsobserver.com/news/local/article318495370.html"
     },
     "checked": "2026-12-11"
+  },
+  {
+    "slug": "ls-cable-advanced-materials-chesapeake-va",
+    "company": "LS Cable & System",
+    "project": "LS Advanced Materials manufacturing complex",
+    "city": "Chesapeake",
+    "state": "VA",
+    "sector": "manufacturing",
+    "amount": 689000000,
+    "amountNote": null,
+    "jobs": 430,
+    "jobsNote": null,
+    "status": "Site purchased December 2026; construction could begin as early as spring 2027",
+    "summary": "A manufacturing complex on 86 acres in Chesapeake's Greenbrier area, making copper rod, magnet wire and rare earth magnets for the energy, defense and manufacturing industries.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "WTKR News 3, December 2026",
+      "url": "https://www.wtkr.com/news/in-the-community/chesapeake/ls-cable-system-closes-on-86-acre-greenbrier-property-for-689m-chesapeake-manufacturing-complex"
+    },
+    "checked": "2026-12-15"
+  },
+  {
+    "slug": "ls-greenlink-submarine-cable-chesapeake-va",
+    "company": "LS GreenLink",
+    "project": "Submarine power cable factory",
+    "city": "Chesapeake",
+    "state": "VA",
+    "sector": "manufacturing",
+    "amount": 681000000,
+    "amountNote": null,
+    "jobs": 330,
+    "jobsNote": "more than",
+    "status": "Under construction",
+    "summary": "A factory and pier on a brownfield site in Chesapeake making high-voltage submarine power cable. LS GreenLink is a subsidiary of LS Cable & System.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "LS GreenLink announcement, July 2024",
+      "url": "https://www.businesswire.com/news/home/20240709376603/en/LS-GreenLink-USA-Inc.-Announces-Historic-681-Million-Subsea-Cable-Manufacturing-Facility-in-Chesapeake-Virginia"
+    },
+    "checked": "2026-12-15"
   }
 ]

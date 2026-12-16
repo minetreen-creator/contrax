@@ -25,6 +25,13 @@ describe("homepage v3 preview (owner 2026-12-15)", () => {
     expect(page).toContain("block aspect-video w-full object-cover sm:absolute sm:inset-0 sm:-z-20 sm:aspect-auto sm:h-full");
     expect(page).toContain("hidden bg-gradient-to-r");
   });
+  test("polish (owner 2026-12-15): the button stays on one line, the bid card lifts off the video, the hero is tighter", () => {
+    const page = read("../components/HomeV3.tsx");
+    expect(page).toContain("whitespace-nowrap rounded-full bg-amber-400");
+    expect(page).toContain("border border-white/40 bg-[#061230]/85");
+    expect(page).toContain("backdrop-blur-md");
+    expect(page).toContain("sm:pb-12 sm:pt-12");
+  });
   test("the rock clip is behind the headline and the site clip beside How it works", () => {
     expect(HOME_V3_VIDEO.src).toBe("/media/hero-rock-720.mp4");
     expect(HOME_V3_WORK_VIDEO.src).toBe("/media/work-site-540.mp4");

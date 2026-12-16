@@ -82,7 +82,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
           aria-hidden="true"
         />
         <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10 sm:block" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-8 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div>
             <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_V3_KICKER}</p>
             <h1 id="home-v3-title" className="mt-6 font-extrabold tracking-tight text-white">
@@ -95,7 +95,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
               <a
                 href="#home-v3-trades"
                 onClick={() => trackEvent("home_v3_click", "button")}
-                className="inline-flex min-h-[56px] items-center justify-center rounded-full bg-amber-400 px-9 py-4 text-base font-extrabold uppercase tracking-wide text-slate-950 shadow-lg hover:bg-amber-300"
+                className="inline-flex min-h-[56px] shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-amber-400 px-7 py-4 text-base font-extrabold uppercase tracking-wide text-slate-950 shadow-lg hover:bg-amber-300 sm:px-9"
               >
                 {HOME_V3_BUTTON} →
               </a>
@@ -106,7 +106,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
             <a
               href={`/bid/${featured.id}?source=home_v3`}
               onClick={() => trackEvent("home_v3_click", "featured")}
-              className="block rounded-3xl border border-white/25 bg-[#061230]/80 p-6 text-white no-underline shadow-2xl backdrop-blur-sm transition hover:border-amber-400 sm:p-8"
+              className="block rounded-3xl border border-white/40 bg-[#061230]/85 p-6 text-white no-underline shadow-2xl ring-1 ring-black/30 backdrop-blur-md transition hover:border-amber-400 sm:p-8"
             >
               <p className="text-xs font-extrabold uppercase tracking-wider text-amber-400 sm:text-sm">Open right now{featured.trade ? ` · ${featured.trade}` : ""}</p>
               <p className="mt-4 text-2xl font-extrabold uppercase leading-tight sm:text-3xl">{featured.title}</p>
@@ -127,7 +127,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
             { big: "50", small: "states covered" },
             { big: "6 AM", small: "new bids in your inbox" },
           ].map((s) => (
-            <div key={s.small} className="px-3 py-5 first:pl-0 sm:px-8 sm:py-7">
+            <div key={s.small} className="px-3 py-4 first:pl-0 sm:px-8 sm:py-5">
               <dt className="text-2xl font-extrabold leading-none sm:text-5xl">{s.big}</dt>
               <dd className="mt-2 text-xs text-slate-200 sm:text-base">{s.small}</dd>
             </div>

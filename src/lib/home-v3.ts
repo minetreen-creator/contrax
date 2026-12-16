@@ -8,33 +8,35 @@
  * ("Free to use" under the Pexels licence) and one photograph marked "Free to use under the Unsplash
  * License". The owner's first two video picks were Mixkit clips that turned out to carry Mixkit's
  * Restricted licence (personal projects only), so they were replaced with these. They show public
- * work in general, so nothing on the page calls them Contrax customers or Contrax projects. They are
- * loaded from the libraries' own addresses for the preview; before this goes live the files move
- * onto the site. PURE.
+ * work in general, so nothing on the page calls them Contrax customers or Contrax projects. The
+ * owner downloaded the three files himself; they sit in public/media, trimmed to a short loop and
+ * compressed (a 720p and a 360p copy of each clip). PURE.
  */
 export function homeV3Preview(search: string): boolean {
   return new URLSearchParams(search).get("preview") === "v3";
 }
 
 export const HOME_V3_VIDEO = {
-  /** An aerial view of a construction site with a crane (pexels.com/video/16227945). */
-  src: "https://videos.pexels.com/video-files/16227945/16227945-hd_1280_720_25fps.mp4",
+  /** A construction site with an excavator and a truck, from Pexels. */
+  src: "/media/hero-720.mp4",
   /** The same clip, small, for phones. */
-  srcSmall: "https://videos.pexels.com/video-files/16227945/16227945-sd_640_360_25fps.mp4",
+  srcSmall: "/media/hero-360.mp4",
+  poster: "/media/hero-poster.jpg",
   credit: "Pexels",
 } as const;
 
 /** The clip beside "How it works" (owner 2026-12-15: a video in place of the road-closed photo). */
 export const HOME_V3_WORK_VIDEO = {
-  /** Excavator loading rocks at a construction site (pexels.com/video/38889069). */
-  src: "https://videos.pexels.com/video-files/38889069/16535515_960_540_30fps.mp4",
-  srcSmall: "https://videos.pexels.com/video-files/38889069/16535514_640_360_30fps.mp4",
-  label: "An excavator loading a truck at a construction site",
+  /** An excavator moving rock, from Pexels. */
+  src: "/media/work-540.mp4",
+  srcSmall: "/media/work-360.mp4",
+  poster: "/media/work-poster.jpg",
+  label: "An excavator moving rock at a construction site",
 } as const;
 
 export const HOME_V3_PHOTOS = {
   street: {
-    src: "https://images.unsplash.com/photo-1776886802335-43cfdd051da0?auto=format&fit=crop&w=1400&q=70",
+    src: "/media/street-crew.jpg",
     alt: "Construction workers and equipment on a city street",
     credit: "Chloë Forbes-Kindlen",
   },

@@ -71,6 +71,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
         <video
           className="absolute inset-0 -z-20 h-full w-full object-cover"
           src={videoSrc || undefined}
+          poster={HOME_V3_VIDEO.poster}
           autoPlay
           muted
           loop
@@ -165,6 +166,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
           <video
             className="aspect-[4/3] w-full rounded-3xl bg-[#0a1f44] object-cover shadow-xl"
             src={workSrc || undefined}
+            poster={HOME_V3_WORK_VIDEO.poster}
             autoPlay
             muted
             loop

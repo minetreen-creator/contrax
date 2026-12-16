@@ -328,6 +328,12 @@ export async function ensureFunnelEventsTable(): Promise<void> {
 }
 
 /** DDL guard for the detailed page_views history (unchanged from page-view.ts). */
+/** "16509" → "AS16509"; anything that is not a plain number is dropped. PURE. */
+export function networkNumber(header: string | null | undefined): string | null {
+  const m = /^\s*(?:AS)?(\d{1,10})\s*$/i.exec(String(header ?? ""));
+  return m ? `AS${m[1]}` : null;
+}
+
 export async function ensurePageViewsTable(): Promise<void> {
   await sql()`CREATE TABLE IF NOT EXISTS page_views (
     id SERIAL PRIMARY KEY,
@@ -363,6 +369,9 @@ export async function ensurePageViewsTable(): Promise<void> {
   await sql()`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS browser_label TEXT`;
   await sql()`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS lat REAL`;
   await sql()`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS lon REAL`;
+  // Owner 2026-12-16 ("lets track them"): the network number behind the address (Vercel's own header),
+  // so a crawler that changes address every visit can still be traced to whoever rents the machines.
+  await sql()`ALTER TABLE page_views ADD COLUMN IF NOT EXISTS asn TEXT`;
   await sql()`CREATE INDEX IF NOT EXISTS idx_page_views_created_at ON page_views (created_at)`;
   await sql()`CREATE INDEX IF NOT EXISTS idx_page_views_source ON page_views (source)`;
 }
@@ -730,8 +739,8 @@ export async function handleIntake(request: Request, kindOverride?: IntakeKind, 
       }
     } else {
       const insert = () =>
-        sql()`INSERT INTO page_views (path, user_agent, ip, referrer, source, medium, campaign, click_id, visitor_id, visit_id, user_id, user_email, city, region, device_type, browser_label, lat, lon)
-          VALUES (${pagePath}, ${userAgent}, ${ip}, ${storedReferrer}, ${attr.source}, ${attr.medium}, ${attr.campaign}, ${attr.click_id}, ${visitorId}, ${visitId}, ${userId}, ${userEmail}, ${ctx.city}, ${ctx.region}, ${ctx.device_type}, ${ctx.browser_label}, ${ctx.lat}, ${ctx.lon})`;
+        sql()`INSERT INTO page_views (path, user_agent, ip, referrer, source, medium, campaign, click_id, visitor_id, visit_id, user_id, user_email, city, region, device_type, browser_label, lat, lon, asn)
+          VALUES (${pagePath}, ${userAgent}, ${ip}, ${storedReferrer}, ${attr.source}, ${attr.medium}, ${attr.campaign}, ${attr.click_id}, ${visitorId}, ${visitId}, ${userId}, ${userEmail}, ${ctx.city}, ${ctx.region}, ${ctx.device_type}, ${ctx.browser_label}, ${ctx.lat}, ${ctx.lon}, ${networkNumber(request.headers.get("x-vercel-ip-as-number"))})`;
 
       try {
         await ensurePageViewsTable();

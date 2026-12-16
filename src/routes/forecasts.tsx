@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { redirectToCheckout } from "~/lib/checkout";
+import { trackEvent } from "~/lib/track";
 
 type Forecast = {
   id: string; title: string; description: string; fiscalYear: number; fiscalQuarter: string;
@@ -7,8 +9,10 @@ type Forecast = {
   valueRange: string; setAside: string; strategy: string; dateFlags: string[];
   // Georgia DOT planned lettings (owner 2026-11-08, "Add as 'Upcoming'").
   kind?: "dot-letting"; letLabel?: string; workType?: string; letBy?: string; projectId?: string; sourceUrl?: string; processedOn?: string;
+  /** Set for visitors without a paid plan: only title, state and timing were sent (src/lib/forecast-lock.ts). */
+  locked?: boolean;
 };
-type Payload = { forecasts: Forecast[]; total: number; snapshotDate: string };
+type Payload = { forecasts: Forecast[]; total: number; snapshotDate: string; paid?: boolean };
 export const Route = createFileRoute("/forecasts")({
   head: () => ({
     meta: [
@@ -48,16 +52,19 @@ function Forecasts() {
   const pages = Math.max(1, Math.ceil(matches.length / 20));
   const currentPage = Math.min(page, pages);
   const change = (fn: () => void) => { fn(); setPage(1); };
+  const paid = !!data?.paid;
+  const unlock = (where: string) => { trackEvent("forecast_unlock_click", where); void redirectToCheckout("starter"); };
+  useEffect(() => { if (data && !data.paid) trackEvent("forecast_lock_shown", String(data.total)); }, [data]);
   return <main className="min-h-screen bg-slate-50 text-slate-900">
     <div className="mx-auto max-w-5xl px-4 py-10">
       <a href="/radar" className="font-semibold text-blue-700">← Contract Radar</a>
       <h1 className="mt-6 text-3xl font-bold">Upcoming procurement forecasts</h1>
       <p className="mt-3 max-w-3xl text-slate-600">Explore planned Commerce and Homeland Security purchases, and the road and bridge jobs Georgia DOT plans to put out to bid. Forecasts may change and are not open solicitations. Estimated quarters and planned months are not bid deadlines.</p>
       <p className="mt-3 text-sm text-slate-600">Federal source snapshot: September 30, 2026. Includes fiscal years 2027–2029; fiscal year 2027 begins October 1, 2026. Georgia DOT's forecast is refreshed with every Contrax bid sync; Georgia's fiscal year starts July 1.</p>
-      <a href="https://www.commerce.gov/oam/industry/procurement-forecasts" target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-blue-700">View Commerce's current forecast report →</a>
+{paid ?       <a href="https://www.commerce.gov/oam/industry/procurement-forecasts" target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-blue-700">View Commerce's current forecast report →</a> : null}
       <div className="mt-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-3">
-        <label className="text-sm font-semibold">Keyword or NAICS
-          <input className="mt-2 w-full rounded-lg border border-slate-300 p-3 font-normal" value={query} onChange={e => change(() => setQuery(e.target.value))} placeholder="Search titles, scope or NAICS" />
+        <label className="text-sm font-semibold">{paid ? "Keyword or NAICS" : "Keyword"}
+          <input className="mt-2 w-full rounded-lg border border-slate-300 p-3 font-normal" value={query} onChange={e => change(() => setQuery(e.target.value))} placeholder={paid ? "Search titles, scope or NAICS" : "Search titles"} />
         </label>
         <label className="text-sm font-semibold">Place of performance
           <select className="mt-2 w-full rounded-lg border border-slate-300 p-3 font-normal" value={state} onChange={e => change(() => setState(e.target.value))}>
@@ -72,13 +79,25 @@ function Forecasts() {
           </select>
         </label>
       </div>
+      {data && !paid ? <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+        <p className="font-bold text-slate-900">You're seeing the title, state and timing of each planned contract.</p>
+        <p className="mt-1 text-sm text-slate-700">The agency, planned scope, value range and set-aside are included with Starter, along with every open bid on Contrax.</p>
+        <button onClick={() => unlock("banner")} className="mt-3 rounded-lg bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800">Unlock the details · $19/month</button>
+      </div> : null}
       <div aria-live="polite" className="mt-5">
         {error ? <p role="alert" className="rounded-lg bg-amber-50 p-4 text-amber-900">{error}</p> :
           !data ? <p>Loading forecasts…</p> : <p>{matches.length} matching forecasts of {data.total} stored records</p>}
       </div>
       {data && !matches.length ? <p className="mt-4">No forecasts match these filters.</p> : null}
       <div className="mt-5 grid gap-5">
-        {matches.slice((currentPage - 1) * 20, currentPage * 20).map(row => row.kind === "dot-letting" ? <article key={row.id} className="rounded-2xl border border-slate-200 bg-white p-6">
+        {matches.slice((currentPage - 1) * 20, currentPage * 20).map(row => row.locked ? <article key={row.id} className="rounded-2xl border border-slate-200 bg-white p-6">
+          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{row.kind === "dot-letting" ? "Upcoming road and bridge letting · not open for bidding yet" : "Forecast · not open for bidding"}</span>
+          <h2 className="mt-3 text-xl font-bold">{row.title}</h2>
+          <p className="mt-3 text-sm font-semibold">{row.kind === "dot-letting" ? `Planned letting: ${row.letLabel || "Not stated"}` : `Estimated solicitation: FY${row.fiscalYear}, ${row.fiscalQuarter} quarter`}</p>
+          <p className="mt-2 text-sm">State: {row.state || "Not stated"}</p>
+          <p className="mt-3 text-sm text-slate-600">Agency, planned scope, value range and set-aside are for members.</p>
+          <button onClick={() => unlock("card")} className="mt-3 rounded-lg border border-blue-700 px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-50">Unlock the details · $19/month</button>
+        </article> : row.kind === "dot-letting" ? <article key={row.id} className="rounded-2xl border border-slate-200 bg-white p-6">
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">Upcoming GDOT letting · not open for bidding yet</span>
           <h2 className="mt-3 text-xl font-bold">{row.title}</h2>
           <p className="mt-2 text-sm text-slate-600">{row.agency} · Project {row.projectId}</p>

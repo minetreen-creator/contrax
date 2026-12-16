@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "~/db";
+import { getUserFromRequest } from "~/lib/api-auth";
+import { hasPaidBidAccess } from "~/lib/head-start.server";
+import { lockForecasts, type ForecastCard } from "~/lib/forecast-lock";
 
 /** A Georgia DOT planned letting (source ga_gdot_lettings) as a forecast card. */
 function dotLettingForecast(row: any, p: any) {
@@ -14,12 +17,15 @@ function dotLettingForecast(row: any, p: any) {
   };
 }
 
-async function handler() {
+async function handler({ request }: { request: Request }) {
   try {
+    // Owner 2026-12-16: the details are for paid plans; everyone else gets title, state and timing.
+    let paid = false;
+    try { paid = await hasPaidBidAccess(await getUserFromRequest(request)); } catch { paid = false; }
     const rows = await sql()`SELECT source, external_id, title, description, fiscal_year, fiscal_quarter, payload
       FROM procurement_forecasts WHERE source IN ('commerce_faaps', 'dhs_apfs', 'ga_gdot_lettings')
       ORDER BY fiscal_year, fiscal_quarter, title`;
-    const forecasts = rows.map((row: any) => {
+    const all: ForecastCard[] = rows.map((row: any) => {
       const p = row.payload ?? {};
       // Georgia DOT planned lettings (owner 2026-11-08): a state DOT forecast, shaped for the same cards.
       if (p.kind === "dot-letting") return dotLettingForecast(row, p);
@@ -35,7 +41,8 @@ async function handler() {
         dateFlags: Array.isArray(p.date_quality_flags) ? p.date_quality_flags : [],
       };
     });
-    return Response.json({ forecasts, total: forecasts.length, snapshotDate: "2026-09-30" });
+    const forecasts = lockForecasts(all, paid);
+    return Response.json({ forecasts, total: forecasts.length, snapshotDate: "2026-09-30", paid }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("[forecasts] database read failed", { code: (error as { code?: string }).code, name: (error as Error).name });
     return Response.json({ error: "Procurement forecasts are temporarily unavailable." }, { status: 503 });

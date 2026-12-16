@@ -1,5 +1,5 @@
 import { noteNoticeOpen } from "~/lib/notice-open";
-import { publicAgency, publicTitle } from "~/lib/public-bid";
+import { publicAgency, publicTitle, withoutBuyer } from "~/lib/public-bid";
 import { BID_PREP_PRICE } from "~/lib/bid-prep";
 import { isLearnRadarVisit } from "~/lib/learn-radar";
 import { dueDayText } from "~/lib/deadline-label";
@@ -955,6 +955,14 @@ export const runRadarScan = createServerFn({ method: "POST" })
             // paid access the buyer is described, not named, and the agency's own numbers are out
             // of the title (src/lib/public-bid.ts). Sorting and state buckets were settled above.
             const cardState = resolveBidState(card.location, card.agency);
+            // Owner 2026-12-16 ("make my site the best"): the card masked the buyer in its heading and
+            // then printed it twice lower down ("Issued by ...", "Agency: ..."). The same pass now
+            // takes the buyer's name out of every line of the card (src/lib/public-bid.ts).
+            const cleaned = withoutBuyer({ agency: card.agency, qualifications: card.qualifications, reasons: card.reasons, requirements: card.requirements, next_action: card.next_action });
+            card.qualifications = cleaned.qualifications;
+            card.reasons = cleaned.reasons;
+            card.requirements = cleaned.requirements;
+            card.next_action = cleaned.next_action;
             card.title = publicTitle(card.title, card.agency, null, card.location);
             card.agency = publicAgency(card.agency, cardState ? (STATE_CODE_TO_NAME[cardState] ?? null) : null);
           }

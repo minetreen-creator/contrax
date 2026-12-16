@@ -693,6 +693,7 @@ function BidDetailPage() {
                 {agencyDisplay(bid.agency) && (
                   <p className="mt-1 text-sm text-slate-400">{agencyDisplay(bid.agency)}</p>
                 )}
+                {/* Each fact carries its own dot, so a dot is never left alone on a line of a phone (2026-12-16). */}
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-slate-300">
                   {due && (
                     <span className="font-semibold text-white">
@@ -701,29 +702,22 @@ function BidDetailPage() {
                     </span>
                   )}
                   {bid.location && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>{bid.location}</span>
-                    </>
+                    <span>{due ? <span aria-hidden="true" className="mr-2">·</span> : null}{bid.location}</span>
                   )}
                   {valueLabel(bid.estimated_value) && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>{valueLabel(bid.estimated_value)} estimated</span>
-                    </>
+                    <span><span aria-hidden="true" className="mr-2">·</span>{valueLabel(bid.estimated_value)} estimated</span>
                   )}
                   {/* Owner 2026-11-11 ("add the budget estimate"): when the bid states no value, the
                       typical size of similar federal contracts in the state, labelled as an estimate. */}
                   {!valueLabel(bid.estimated_value) && areaAwards?.typical && (
-                    <>
-                      <span aria-hidden="true">·</span>
+                    <span>
+                      <span aria-hidden="true" className="mr-2">·</span>
                       <a href="#typical-size" onClick={() => trackEvent("bid_typical_size_click")} className="underline decoration-dotted hover:text-white">
                         Similar jobs{areaAwards.typical.scope === "nation" ? " nationwide" : ""}: {typicalRangeText(areaAwards.typical)} (estimate)
                       </a>
-                    </>
+                    </span>
                   )}
-                  <span aria-hidden="true">·</span>
-                  <span>{bid.set_aside || "Open to small business"}</span>
+                  <span><span aria-hidden="true" className="mr-2">·</span>{bid.set_aside || "Open to small business"}</span>
                 </p>
                 {/* Owner 2026-11-09: 110 real people opened a bid page in a week and 4 tapped $5;
                     on a phone the lock's button sat below the first screen. */}

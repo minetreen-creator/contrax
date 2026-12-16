@@ -32,6 +32,11 @@ describe("homepage v3 preview (owner 2026-12-15)", () => {
     expect(page).toContain("backdrop-blur-md");
     expect(page).toContain("sm:pb-12 sm:pt-12");
   });
+  test("short laptop screens (owner 2026-12-15): the top section tightens so the three figures show without scrolling", () => {
+    const page = read("../components/HomeV3.tsx");
+    const short = "[@media(min-width:1024px)_and_(max-height:860px)]";
+    for (const c of ["pt-6", "pb-6", "text-8xl", "py-3", "text-4xl"]) expect(page).toContain(`${short}:${c}`);
+  });
   test("the rock clip is behind the headline and the site clip beside How it works", () => {
     expect(HOME_V3_VIDEO.src).toBe("/media/hero-rock-720.mp4");
     expect(HOME_V3_WORK_VIDEO.src).toBe("/media/work-site-540.mp4");

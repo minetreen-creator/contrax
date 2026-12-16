@@ -51,6 +51,7 @@ import { isPlanHoldersList, primesFromDescription, type ListedPrime } from "~/li
 import { faqLd } from "~/lib/region-trade-answers";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
 import { watermarkText } from "~/lib/bid-watermark";
+import { isMarkerId, markerForNetwork, markerPageFor, markerRow, withMarker } from "~/lib/marker-listing";
 import { publicAgency, publicTitle, scrubAgencyName } from "~/lib/public-bid";
 import { trackEvent } from "~/lib/track";
 import { redirectToCheckout } from "~/lib/checkout";
@@ -276,6 +277,16 @@ async function loadBidFacts(state: string | null, naics: string | null, category
   return { work_type, size };
 }
 
+/** The network number of the request being served (Vercel's own header), or null. Never throws. */
+async function requestNetwork(): Promise<string | null> {
+  try {
+    const { getRequest } = await import("@tanstack/react-start/server");
+    return getRequest().headers.get("x-vercel-ip-as-number");
+  } catch {
+    return null;
+  }
+}
+
 const getPublicBid = createServerFn({ method: "GET" })
   .validator((d: unknown) => {
     const id = Number((d as any)?.id);
@@ -284,15 +295,21 @@ const getPublicBid = createServerFn({ method: "GET" })
   .handler(async ({ data: id }): Promise<PublicBid | null> => {
     if (id <= 0) return null;
     try {
-      const rows = (await sql()`
+      // Owner 2026-12-16 ("yes"): marker listings for the proxy pools (src/lib/marker-listing.ts).
+      // A marker id is never in the database; its page exists only for its own networks.
+      const asn = await requestNetwork();
+      const poolMarker = markerForNetwork(asn);
+      const rows = isMarkerId(id)
+        ? [markerPageFor(id, asn)].filter(Boolean).map((m) => markerRow(m!))
+        : ((await sql()`
         SELECT id, title, agency, description, location, set_aside,
                due_date, estimated_value, source_url, naics_code, created_at, solicitation_number, category, source
         FROM bids
         WHERE id = ${id} AND ${sql().unsafe(SAMPLE_EXCLUSION_SQL)}
         LIMIT 1
-      `) as any[];
+      `) as any[]);
       if (!rows.length) return null;
-      const r = rows[0];
+      const r: any = rows[0];
       const location = r.location ? String(r.location) : null;
       const agency = r.agency ? String(r.agency) : null;
       const code = resolveBidState(location, agency);
@@ -330,7 +347,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         // Owner 2026-12-13 ("yes"): what the lock holds, named but not shown. Read here on the server
         // from the description this page never sends.
         inside: bidInside({ description: r.description ? String(r.description) : null, hasContact: (await loadContact(id)) !== null, hasLink: !!r.source_url }),
-        similar: await loadSimilar(Number(r.id), code ?? null, r.naics_code ? String(r.naics_code) : null, { title: r.title ? String(r.title) : null, agency, due: r.due_date ?? null }),
+        similar: withMarker(await loadSimilar(Number(r.id), code ?? null, r.naics_code ? String(r.naics_code) : null, { title: r.title ? String(r.title) : null, agency, due: r.due_date ?? null }), poolMarker, Number(r.id)),
         // Owner 2026-11-05 ("Do all"): traces copied listings back to the visit (src/lib/bid-watermark.ts).
         wm: await (await import("~/lib/bid-watermark.server")).recordBidWatermark(Number(r.id)),
         category: r.category ? String(r.category) : null,

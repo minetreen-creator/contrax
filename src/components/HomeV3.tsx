@@ -1,21 +1,34 @@
+import { useEffect, useState } from "react";
+import { Fan, Flame, HardHat, House, SprayCan, Trees, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { HomeComingSoon } from "~/components/HomeComingSoon";
-import { HolidaySaleBanner } from "~/components/HolidaySaleBanner";
-import { HOLIDAY_FOUNDER_NOTE, holidaySaleOn } from "~/lib/holiday-sale";
+import { HOLIDAY_FOUNDER_NOTE, HOLIDAY_SHORT, holidaySaleOn } from "~/lib/holiday-sale";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { BID_PREP_FOUNDER_NOTE } from "~/lib/bid-prep";
 import { BID_DESK_NAME, BID_DESK_PATH } from "~/lib/bid-desk";
 import { REGISTER_NAME, REGISTER_PATH } from "~/lib/get-registered";
 import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
 import { SERVICES, SERVICES_PATH } from "~/lib/services";
-import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE } from "~/lib/home-v2";
+import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE, homeV2Featured } from "~/lib/home-v2";
 import {
-  HOME_V3_BUTTON, HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_KICKER, HOME_V3_PHOTOS, HOME_V3_PICK, HOME_V3_PICK_SUB, HOME_V3_STEPS, HOME_V3_SUB,
-  HOME_V3_TRADES, HOME_V3_VIDEO, homeV3TradeHref,
+  HOME_V3_BUTTON, HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_HEAD_2, HOME_V3_HEAD_NO_COUNT, HOME_V3_KICKER, HOME_V3_PHOTOS, HOME_V3_PICK,
+  HOME_V3_PICK_SUB, HOME_V3_STEPS, HOME_V3_SUB, HOME_V3_TRADES, HOME_V3_VIDEO, homeV3TradeHref, homeV3VideoSrc, type HomeV3Trade,
 } from "~/lib/home-v3";
 import type { EverydaySampleBid } from "~/lib/sample-bids";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { trackEvent } from "~/lib/track";
+
+/** One line icon per trade, from the icon set the rest of the site uses. */
+const TRADE_ICON: Record<HomeV3Trade, LucideIcon> = {
+  Construction: HardHat,
+  Electrical: Zap,
+  HVAC: Fan,
+  Plumbing: Wrench,
+  Roofing: House,
+  Janitorial: SprayCan,
+  Landscaping: Trees,
+  Welding: Flame,
+};
 
 const MORE: readonly { label: string; href: string }[] = [
   { label: BID_DESK_NAME, href: BID_DESK_PATH },
@@ -33,44 +46,80 @@ const MORE: readonly { label: string; href: string }[] = [
 export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; openTotal: number }) {
   const count = bigNumber(openTotal);
   const holiday = holidaySaleOn();
+  const featured = homeV2Featured(sample);
+  // The clip is chosen after load, by screen width, so a phone never downloads the large one.
+  const [videoSrc, setVideoSrc] = useState("");
+  useEffect(() => setVideoSrc(homeV3VideoSrc(window.innerWidth)), []);
   const cheapest = SERVICES.reduce((low, s) => (s.cents < low.cents ? s : low), SERVICES[0]);
   return (
     <div className="bg-white text-[#0f172a]">
-      <HolidaySaleBanner where="home" />
+      {holiday ? (
+        <a
+          href="/pricing?source=home_v3_sale"
+          onClick={() => trackEvent("home_v3_click", "sale-strip")}
+          className="block bg-amber-400 px-4 py-2 text-center text-sm font-bold text-[#0a1f44] no-underline hover:bg-amber-300"
+        >
+          {HOLIDAY_SHORT} <span className="underline">See the offer</span>
+        </a>
+      ) : null}
 
       <section aria-labelledby="home-v3-title" className="relative isolate overflow-hidden bg-[#0a1f44]">
         <video
           className="absolute inset-0 -z-20 h-full w-full object-cover"
-          src={HOME_V3_VIDEO.src}
+          src={videoSrc || undefined}
           poster={HOME_V3_VIDEO.poster}
           autoPlay
           muted
           loop
           playsInline
-          preload="metadata"
+          preload="none"
           aria-hidden="true"
         />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#061230]/95 via-[#0a1f44]/80 to-[#0a1f44]/45" />
-        <div className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 sm:pb-28 sm:pt-24">
-          <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_V3_KICKER}</p>
-          <h1 id="home-v3-title" className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-7xl">{HOME_V3_HEAD}</h1>
-          <p className="mt-5 max-w-2xl text-lg text-slate-100 sm:text-xl">{HOME_V3_SUB}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a
-              href="#home-v3-trades"
-              onClick={() => trackEvent("home_v3_click", "button")}
-              className="inline-flex min-h-[56px] items-center justify-center rounded-full bg-amber-400 px-9 py-4 text-base font-extrabold uppercase tracking-wide text-slate-950 shadow-lg hover:bg-amber-300"
-            >
-              {HOME_V3_BUTTON} →
-            </a>
-            <p className="text-sm text-slate-200 sm:text-base">${STARTER_FIRST_MONTH_PRICE} a month unlocks every bid, notice and document.</p>
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+          <div>
+            <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_V3_KICKER}</p>
+            <h1 id="home-v3-title" className="mt-6 font-extrabold tracking-tight text-white">
+              {count ? <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl">{count}</span> : null}
+              <span className="mt-3 block text-3xl leading-tight sm:text-5xl">{count ? HOME_V3_HEAD : HOME_V3_HEAD_NO_COUNT}</span>
+              <span className="mt-3 block text-xl font-bold leading-snug text-slate-200 sm:text-2xl">{HOME_V3_HEAD_2}</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base text-slate-100 sm:text-lg">{HOME_V3_SUB}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a
+                href="#home-v3-trades"
+                onClick={() => trackEvent("home_v3_click", "button")}
+                className="inline-flex min-h-[56px] items-center justify-center rounded-full bg-amber-400 px-9 py-4 text-base font-extrabold uppercase tracking-wide text-slate-950 shadow-lg hover:bg-amber-300"
+              >
+                {HOME_V3_BUTTON} →
+              </a>
+              <p className="text-sm text-slate-200 sm:text-base">${STARTER_FIRST_MONTH_PRICE} a month unlocks every bid, notice and document.</p>
+            </div>
           </div>
+          {featured ? (
+            <a
+              href={`/bid/${featured.id}?source=home_v3`}
+              onClick={() => trackEvent("home_v3_click", "featured")}
+              className="block rounded-3xl border border-white/25 bg-[#061230]/80 p-6 text-white no-underline shadow-2xl backdrop-blur-sm transition hover:border-amber-400 sm:p-8"
+            >
+              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-400 sm:text-sm">Open right now{featured.trade ? ` · ${featured.trade}` : ""}</p>
+              <p className="mt-4 text-2xl font-extrabold uppercase leading-tight sm:text-3xl">{featured.title}</p>
+              {featured.place ? <p className="mt-2 text-base font-medium text-slate-200 sm:text-lg">{featured.place}</p> : null}
+              <div className="mt-6 flex items-end justify-between gap-4 border-t border-white/20 pt-5">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-300">Bids due</p>
+                  <p className="mt-1 text-3xl font-extrabold leading-none sm:text-4xl">{featured.due || "See notice"}</p>
+                </div>
+                <span className="text-sm font-bold text-amber-400 sm:text-base">See this bid →</span>
+              </div>
+            </a>
+          ) : null}
         </div>
         <dl className="relative mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/20 border-t border-white/20 px-5 text-white sm:px-8">
           {[
-            { big: count ?? "Thousands", small: "contracts open for bids today" },
             { big: "1,400", small: "public sources read every weekday" },
             { big: "50", small: "states covered" },
+            { big: "6 AM", small: "new bids in your inbox" },
           ].map((s) => (
             <div key={s.small} className="px-3 py-5 first:pl-0 sm:px-8 sm:py-7">
               <dt className="text-2xl font-extrabold leading-none sm:text-5xl">{s.big}</dt>
@@ -84,18 +133,24 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
         <h2 id="home-v3-pick" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">{HOME_V3_PICK}</h2>
         <p className="mt-3 text-lg text-slate-600">{HOME_V3_PICK_SUB}</p>
         <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          {HOME_V3_TRADES.map((t) => (
+          {HOME_V3_TRADES.map((t) => {
+            const Icon = TRADE_ICON[t];
+            return (
             <li key={t}>
               <a
                 href={homeV3TradeHref(t)}
                 onClick={() => trackEvent("home_v3_click", `trade-${t.toLowerCase()}`)}
-                className="flex min-h-[72px] items-center justify-between rounded-2xl border-2 border-slate-200 bg-white px-5 py-4 text-lg font-bold text-[#0a1f44] no-underline shadow-sm transition hover:border-amber-400 hover:shadow-md"
+                className="group flex min-h-[84px] items-center gap-3 rounded-2xl border-2 border-slate-200 bg-white px-4 py-4 text-base font-bold text-[#0a1f44] no-underline shadow-sm transition hover:border-amber-400 hover:shadow-md sm:gap-4 sm:px-5 sm:text-lg"
               >
-                {t}
-                <span aria-hidden="true" className="text-amber-500">→</span>
+                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#0a1f44] text-amber-400 transition group-hover:bg-amber-400 group-hover:text-[#0a1f44]">
+                  <Icon className="h-6 w-6" strokeWidth={2.2} />
+                </span>
+                <span className="min-w-0 flex-1">{t}</span>
+                <span aria-hidden="true" className="hidden text-amber-500 sm:inline">→</span>
               </a>
             </li>
-          ))}
+            );
+          })}
         </ul>
         <a href="#find-bids" onClick={() => trackEvent("home_v3_click", "other-trade")} className="mt-5 inline-block text-base font-bold text-blue-700 hover:text-blue-800">
           Something else? Search every trade and state ↓

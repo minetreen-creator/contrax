@@ -31,3 +31,13 @@ describe("results card without the buyer's name (owner 2026-12-16)", () => {
     expect(page.indexOf("withoutBuyer({ agency: card.agency")).toBeLessThan(page.indexOf("card.agency = publicAgency("));
   });
 });
+
+describe("previous winner only on federal bids (found 2026-12-16)", () => {
+  test("the lookup stops before the federal award search when the bid is not from a federal feed", () => {
+    const page = readFileSync(new URL("../routes/radar.tsx", import.meta.url), "utf8");
+    const lazy = page.slice(page.indexOf("export const getRadarMatchIntel"));
+    const guard = lazy.indexOf('if (!isFederalSource(row.source)) return { status: "none", intel: null };');
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(lazy.indexOf("await lookupFPDSIntel("));
+  });
+});

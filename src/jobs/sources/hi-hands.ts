@@ -187,6 +187,9 @@ export async function fetchHiHandsBids(now: number = Date.now()): Promise<FetchR
   const records: HiHandsRecord[] = [];
   const ids = new Set<string>();
   let total = -1;
+  // HANDS repeats some listings in its own list (164 listed, 157 distinct on 2026-12-16), so the
+  // completeness check counts every row the site sent, repeats included; only distinct ones are kept.
+  let received = 0;
   for (let page = 0; page < MAX_PAGES; page++) {
     const url = `${SEARCH_URL}?size=${PAGE_SIZE}&page=${page}&sort=publish_date_dt,desc`;
     const controller = new AbortController();
@@ -210,6 +213,7 @@ export async function fetchHiHandsBids(now: number = Date.now()): Promise<FetchR
     const result = body?.data?.searchResult;
     if (!Array.isArray(result?.content) || typeof result?.totalElements !== "number") fail("response shape changed: no searchResult.content/totalElements");
     total = result.totalElements;
+    received += result.content.length;
     for (const r of result.content as HiHandsRecord[]) {
       const key = `${String(r?.system ?? "")}|${String(r?.id ?? "")}`;
       if (r?.id != null && !ids.has(key)) {
@@ -219,7 +223,7 @@ export async function fetchHiHandsBids(now: number = Date.now()): Promise<FetchR
     }
     if ((page + 1) * PAGE_SIZE >= total || result.content.length === 0) break;
   }
-  if (records.length < total) fail(`only ${records.length} of ${total} posted opportunities read`);
+  if (received < total) fail(`only ${received} of ${total} posted opportunities read`);
   const { rows, skipped, skippedRows } = buildHiHandsRows(records, now);
   console.log(
     `  ${HI_HANDS_SOURCE}: ${rows.length} open opportunities accepted (listed: ${total}; skips: ${

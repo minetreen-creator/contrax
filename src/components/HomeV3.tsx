@@ -39,7 +39,7 @@ const MORE: readonly { label: string; href: string }[] = [
 ];
 
 /**
- * Homepage v3, preview only (src/lib/home-v3.ts): footage behind one headline and one button, a
+ * Homepage v3 (src/lib/home-v3.ts): footage behind one headline and one button, a
  * trade picker, two photograph bands, and the offers cut down to one link each. Every number on it
  * comes from the page's own data.
  */
@@ -79,7 +79,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
           preload="none"
           aria-hidden="true"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#061230]/95 via-[#0a1f44]/80 to-[#0a1f44]/45" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10" />
         <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div>
             <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_V3_KICKER}</p>

@@ -1,17 +1,28 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_PHOTOS, HOME_V3_TRADES, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3Preview, homeV3TradeHref, homeV3VideoSrc } from "./home-v3";
+import { HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_PHOTOS, HOME_V3_LIVE, HOME_V3_TRADES, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3Preview, showHomeV3, homeV3TradeHref, homeV3VideoSrc } from "./home-v3";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 describe("homepage v3 preview (owner 2026-12-15)", () => {
-  test("only /?preview=v3 shows it", () => {
+  test("it is the live homepage, and /?preview=v2 still shows the earlier one", () => {
+    expect(HOME_V3_LIVE).toBe(true);
+    expect(showHomeV3(true, false, false)).toBe(true);
+    expect(showHomeV3(true, true, false)).toBe(false);
+    expect(showHomeV3(false, false, false)).toBe(false);
+    expect(showHomeV3(false, false, true)).toBe(true);
     expect(homeV3Preview("?preview=v3")).toBe(true);
-    expect(homeV3Preview("")).toBe(false);
     expect(homeV3Preview("?preview=v2")).toBe(false);
     const index = read("../routes/index.tsx");
-    expect(index).toContain("{previewV3 ? (");
+    expect(index).toContain("{showHomeV3(HOME_V3_LIVE, previewV2, previewV3) ? (");
     expect(index).toContain(") : HOME_V2_LIVE || previewV2 ? (");
+  });
+  test("the footage shows through: the tint is dark on the headline side and clear on the other", () => {
+    expect(read("../components/HomeV3.tsx")).toContain("from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10");
+  });
+  test("the rock clip is behind the headline and the site clip beside How it works", () => {
+    expect(HOME_V3_VIDEO.src).toBe("/media/hero-rock-720.mp4");
+    expect(HOME_V3_WORK_VIDEO.src).toBe("/media/work-site-540.mp4");
   });
   test("every clip and photo is served from the site itself, and the files are there", () => {
     const files = [HOME_V3_VIDEO.src, HOME_V3_VIDEO.srcSmall, HOME_V3_VIDEO.poster, HOME_V3_WORK_VIDEO.src, HOME_V3_WORK_VIDEO.srcSmall, HOME_V3_WORK_VIDEO.poster, HOME_V3_PHOTOS.street.src];

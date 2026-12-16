@@ -1073,6 +1073,13 @@ export const getRadarMatchIntel = createServerFn({ method: "POST" })
         console.error("[radar-intel] bid read failed:", err);
       }
       if (!row) return unavailable;
+      // Owner 2026-12-14: a previous winner and price are shown only where the earlier contract is a
+      // certain match. The award records searched here are federal, so a state, county, city or
+      // school bid can never be a certain match: a Virginia state ductwork job was showing a 2018
+      // federal award as "last time this was bid" (found 2026-12-16). Those bids get the honest
+      // "not available for this notice" line and no lookup is made.
+      const { isFederalSource } = await import("~/lib/cert-matching");
+      if (!isFederalSource(row.source)) return { status: "none", intel: null };
       const res = await lookupFPDSIntel(row.naics_code ?? "", row.agency ?? "", row.title ?? "", {
         totalTimeoutMs: FPDS_RADAR_LOOKUP_TIMEOUT_MS,
         key: { source: row.source, opportunityId: row.external_id },

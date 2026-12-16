@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_PHOTOS, HOME_V3_TRADES, HOME_V3_VIDEO, homeV3Preview, homeV3TradeHref, homeV3VideoSrc } from "./home-v3";
+import { HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_PHOTOS, HOME_V3_TRADES, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3Preview, homeV3TradeHref, homeV3VideoSrc } from "./home-v3";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -13,11 +13,17 @@ describe("homepage v3 preview (owner 2026-12-15)", () => {
     expect(index).toContain("{previewV3 ? (");
     expect(index).toContain(") : HOME_V2_LIVE || previewV2 ? (");
   });
-  test("the media are the owner's three picks, real footage and photographs", () => {
-    expect(HOME_V3_VIDEO.src).toMatch(/^https:\/\/assets\.mixkit\.co\/videos\/31450\//);
-    expect(HOME_V3_PHOTOS.crew.src).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+  test("every clip and photo is free for business use: Pexels and Unsplash, no Mixkit", () => {
+    for (const u of [HOME_V3_VIDEO.src, HOME_V3_VIDEO.srcSmall, HOME_V3_WORK_VIDEO.src, HOME_V3_WORK_VIDEO.srcSmall]) expect(u).toMatch(/^https:\/\/videos\.pexels\.com\/video-files\//);
     expect(HOME_V3_PHOTOS.street.src).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+    expect(read("./home-v3.ts").match(/https:\/\/[a-z.]*mixkit[^"]*/g)).toBeNull();
+    expect(read("../components/HomeV3.tsx")).not.toContain("mixkit");
     expect(HOME_V3_CREDITS).toContain("not Contrax customers");
+  });
+  test("the how-it-works band shows the second clip, sized for the screen", () => {
+    expect(homeV3VideoSrc(390, HOME_V3_WORK_VIDEO)).toBe(HOME_V3_WORK_VIDEO.srcSmall);
+    expect(homeV3VideoSrc(1400, HOME_V3_WORK_VIDEO)).toBe(HOME_V3_WORK_VIDEO.src);
+    expect(read("../components/HomeV3.tsx")).toContain("aria-label={HOME_V3_WORK_VIDEO.label}");
   });
   test("the video is silent, loops and never blocks the page", () => {
     const page = read("../components/HomeV3.tsx");

@@ -211,6 +211,7 @@ import { fetchOmahaBids } from "./sources/ne-omaha-ionwave";
 import { fetchNeDasBids } from "./sources/ne-das";
 import { fetchWiVendornetBids } from "./sources/wi-vendornet";
 import { fetchRiOspBids } from "./sources/ri-osp";
+import { fetchHiHandsBids } from "./sources/hi-hands";
 import { fetchRiExternalBids } from "./sources/ri-external";
 import { fetchTxTxdotBonfireBids } from "./sources/tx-txdot-bonfire";
 import { fetchTxUttylerBonfireBids } from "./sources/tx-uttyler-bonfire";
@@ -606,6 +607,9 @@ export const TAIL_SOURCES: SyncSource[] = [
   // external board (quasi-public agencies, cities and towns, URI/RIC/CCRI).
   { name: "ri_osp", fetchFn: () => fetchRiOspBids() },
   { name: "ri_external", fetchFn: () => fetchRiExternalBids() },
+  // Hawaii (owner 2026-12-16): the State Procurement Office's public notices list (HANDS), which
+  // gathers every platform the state's agencies and counties post on.
+  { name: "hi_hands", fetchFn: () => fetchHiHandsBids() },
   // Milwaukee (owner 2026-10-07): the City of Milwaukee's own Bonfire portal.
   { name: "wi_milwaukee_bonfire", fetchFn: fetchWiMilwaukeeBonfireBids },
   { name: "wi_milwaukee_county_bonfire", fetchFn: fetchWiMilwaukeeCountyBonfireBids },

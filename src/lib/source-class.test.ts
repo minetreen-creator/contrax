@@ -117,7 +117,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + va_henrico: Henrico County's own bid page, 2026-12-10 (1490 → 1491).
     // + md_baltimore: the City of Baltimore's own bid page, 2026-12-13 (1491 → 1492).
     // + hi_hands: Hawaii's public notices list (HANDS), 2026-12-16 (1492 → 1493).
-    expect(Object.keys(SOURCE_CLASSES).length).toBe(1493);
+    // + 78 smaller city and town bid boards, 2026-12-16 (1493 → 1571).
+    expect(Object.keys(SOURCE_CLASSES).length).toBe(1571);
   });
 
   test("every registry label is classified (no collector is unclassified)", () => {
@@ -227,7 +228,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + Henrico County, 2026-12-10 (1403 → 1404).
     // + City of Baltimore, 2026-12-13 (1404 → 1405).
     // + Hawaii's public notices list (HANDS), 2026-12-16 (1405 → 1406).
-    expect(TAIL_SOURCES.length).toBe(1406);
+    // + 78 smaller city and town bid boards, 2026-12-16 (1406 → 1484).
+    expect(TAIL_SOURCES.length).toBe(1484);
   });
 
   test("every city registry entry the product fetches is LOCAL with a city name", () => {

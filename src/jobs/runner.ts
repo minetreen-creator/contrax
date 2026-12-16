@@ -402,6 +402,14 @@ const STATE_KEYWORD_SOURCES: SyncSource[] = US_STATES.map((code) => ({
  * rate limit sets (src/jobs/sources/bonfire-public.ts) and never refused. Asked whether to keep
  * reading the boards already in the sync, the owner said "do it". They stay, as with IonWave.
  * No new Bonfire board is added without the owner's word, and a 403 from Bonfire is still a stop.
+ *
+ * Jaggaer boards (owner decision 2026-12-16): the seven boards on bids.sciquest.com (New Mexico and
+ * Montana's state portals, Virginia Tech, Texas A&M, Texas Tech, Houston and UTSA) were stopped on
+ * 2026-11-14 when the platform answered HTTP 403 two syncs in a row. One retry on 2026-12-16 opened
+ * New Mexico's board normally. The platform's robots.txt says "User-agent: * / Disallow: /", as
+ * IonWave's and Bonfire's do; asked whether to read them again on the same basis, the owner said
+ * yes. They are back in the sync. No new Jaggaer board is added without the owner's word, and a 403
+ * from Jaggaer is still a stop (src/jobs/refused-pause.ts).
  */
 export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // Knox County, TN (2026-11-13): knoxcounty.org answered HTTP 403 two syncs in a row, so it is a block
@@ -411,16 +419,6 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // "User-agent: * / Disallow: /", so the daily read stops (owner rule: respect robots.txt).
   // The reader stays; remove this line if the owner decides to keep it, as with IonWave.
   "mn_questcdn",
-  // Jaggaer / bids.sciquest.com (2026-11-14): every board on the platform answered HTTP 403 two syncs in a
-  // row (Virginia Tech too, which read fine at 01:38 UTC), so the platform blocks our reader (owner rule:
-  // "403 = stop"). The readers stay; remove these lines if Jaggaer allows us again.
-  "mt_emacs",
-  "nm_epronm",
-  "tx_tamu_jaggaer",
-  "tx_texastech_jaggaer",
-  "tx_uh_jaggaer",
-  "tx_utsa_jaggaer",
-  "va_vt_jaggaer",
   // Town of Huntersville, NC (2026-11-19): www.huntersville.org answered HTTP 403 two syncs in a row, so
   // it is a block we respect (owner rule: "403 = stop"). The reader stays; remove this line if the town
   // allows it again.

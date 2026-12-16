@@ -131,8 +131,10 @@ describe("one-page Linux desktop Chrome crawler (owner 2026-12-04)", () => {
     expect(LINUX_SEARCH_CRAWLER_SQL).toContain("user_agent");
     expect(LINUX_SEARCH_CRAWLER_SQL).toContain("referrer");
     expect(LINUX_SEARCH_CRAWLER_SQL).toContain("google");
-    // Owner 2026-12-16: the same browser with no referrer and no campaign tag is counted out too.
-    expect(LINUX_SEARCH_CRAWLER_SQL).toContain("COALESCE(referrer,'') = '' AND COALESCE(medium,'') = ''");
+    // Owner 2026-12-16: the same browser naming our own site, with no campaign tag, is counted out too.
+    expect(LINUX_SEARCH_CRAWLER_SQL).toContain("contrax");
+    expect(LINUX_SEARCH_CRAWLER_SQL).toContain("COALESCE(medium,'') IN ('', '(none)')");
+    expect(LINUX_SEARCH_CRAWLER_SQL).not.toContain("COALESCE(referrer,'') = ''");
     expect(blockedUserAgent(ua)).toBeNull();
   });
 });
@@ -162,5 +164,15 @@ describe("mail scanner on an old desktop Chrome (owner 2026-12-14)", () => {
     expect(STALE_CHROME_SCANNER_SQL).toContain("COALESCE(medium,'') = 'outreach'");
     expect(STALE_CHROME_SCANNER_SQL).toContain("Chrome/(1[0-4][0-9]|15[0-3])");
     expect(STALE_CHROME_SCANNER_SQL).toContain("Windows NT 10");
+  });
+});
+
+describe("the network behind a visit (owner 2026-12-16)", () => {
+  test("the visit recorder saves Vercel's network number with each page view", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("./tracking-intake.ts", import.meta.url), "utf8");
+    expect(src).toContain("ALTER TABLE page_views ADD COLUMN IF NOT EXISTS asn TEXT");
+    expect(src).toContain('networkNumber(request.headers.get("x-vercel-ip-as-number"))');
+    expect(src).toContain("browser_label, lat, lon, asn)");
   });
 });

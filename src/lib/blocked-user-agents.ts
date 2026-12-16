@@ -97,14 +97,16 @@ export function isLinuxDesktopChrome(userAgent: string | null | undefined): bool
 /**
  * The same visits as a SQL predicate on `user_agent` and `referrer` (for BOT_EXCLUSION_SQL).
  *
- * Owner 2026-12-16 ("yes you do"): the same browser also arrives with no referrer at all. Two a day,
- * a minute apart around 7:30 AM Eastern, each from a new address, each on the search page with a
- * state and a code already in the link, gone in seconds; the page runs the search by itself, so each
- * also counted as a search. Counted out when the visit names nowhere it came from and carries no
- * campaign tag. A Linux visitor who arrives from an ad, an email or another site still counts, and
- * so do a real visitor's later pages, whose referrer is our own site. Never blocked.
+ * Owner 2026-12-16 ("yes you do"): the same browser also arrives naming our own site as where it
+ * came from, with no earlier page on record: two a day around 7:30 AM Eastern, a minute apart, each
+ * from a new address, each on the search page with a state and a code already in the link, gone in
+ * seconds; the page runs the search by itself, so each also counted as a search. A 30-day check
+ * found the pattern on bid pages too, and not one of these visits with an empty referrer. Counted
+ * out when the referrer is our own site and there is no campaign tag. A real Linux visitor's first
+ * page (from a search engine, an ad, an email, or typed in) still counts them as a person; their
+ * later pages are not counted as views. Never blocked.
  */
-export const LINUX_SEARCH_CRAWLER_SQL = `(COALESCE(user_agent,'') ~ '^Mozilla/5\\.0 \\(X11; Linux x86_64\\) AppleWebKit/537\\.36 \\(KHTML, like Gecko\\) Chrome/[0-9]+\\.0\\.0\\.0 Safari/537\\.36$' AND (COALESCE(referrer,'') ~* '^https?://([a-z0-9-]+\\.)*google\\.[a-z.]+(/|$)' OR (COALESCE(referrer,'') = '' AND COALESCE(medium,'') = '')))`;
+export const LINUX_SEARCH_CRAWLER_SQL = `(COALESCE(user_agent,'') ~ '^Mozilla/5\\.0 \\(X11; Linux x86_64\\) AppleWebKit/537\\.36 \\(KHTML, like Gecko\\) Chrome/[0-9]+\\.0\\.0\\.0 Safari/537\\.36$' AND (COALESCE(referrer,'') ~* '^https?://([a-z0-9-]+\\.)*google\\.[a-z.]+(/|$)' OR (COALESCE(referrer,'') ~* '^https?://(www\\.)?contrax\\.company(/|$)' AND COALESCE(medium,'') IN ('', '(none)'))))`;
 
 /**
  * A third mail scanner (owner 2026-12-14, "ok"). Within two minutes of a batch of 46 outreach

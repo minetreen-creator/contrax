@@ -96,10 +96,11 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // Owner 2026-12-11 ("yes"): the RDU Terminal 2 expansion is the newest entry, so it leads.
     // 2026-12-13: three entries were re-checked against new reports (Lilly broke ground, the Lexington
     // incentives passed, Valero closed its purchase), so they are the most recently checked, largest first.
-    expect(slugs[0]).toBe("lilly-goochland-va");
-    expect(slugs[1]).toBe("project-emerald-lexington-nc");
-    expect(slugs[2]).toBe("valero-houston-refinery-restart-tx");
-    expect(slugs[3]).toBe("rdu-terminal-2-expansion-nc");
+    // Owner 2026-12-15 ("yes"): LS Cable's two Chesapeake plants are the newest entries, so they lead.
+    expect(slugs[0]).toBe("ls-cable-advanced-materials-chesapeake-va");
+    expect(slugs[1]).toBe("ls-greenlink-submarine-cable-chesapeake-va");
+    expect(slugs[2]).toBe("lilly-goochland-va");
+    expect(slugs[3]).toBe("project-emerald-lexington-nc");
     // The I-70 project left the top four when the casino was added; it is still listed (checked below).
     expect(slugs).not.toContain("modot-improve-i70-kingdom-city-warrenton-mo");
     const i70 = MEGAPROJECTS.find((p) => p.slug === "modot-improve-i70-kingdom-city-warrenton-mo")!;
@@ -115,6 +116,14 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     expect(h.source.url).toBe("https://www.cnbc.com/2026/11/09/honda-to-invest-3-billion-in-new-vehicle-assembly-plant-in-ohio.html");
   });
 
+  test("LS Cable's two Chesapeake plants (owner 2026-12-15) are listed with their sources and no builder", () => {
+    const m = MEGAPROJECTS.find((p) => p.slug === "ls-cable-advanced-materials-chesapeake-va")!;
+    expect([m.amount, m.jobs, m.city, m.state, m.generalContractor]).toEqual([689000000, 430, "Chesapeake", "VA", null]);
+    expect(m.source.url).toBe("https://www.wtkr.com/news/in-the-community/chesapeake/ls-cable-system-closes-on-86-acre-greenbrier-property-for-689m-chesapeake-manufacturing-complex");
+    const g = MEGAPROJECTS.find((p) => p.slug === "ls-greenlink-submarine-cable-chesapeake-va")!;
+    expect([g.amount, g.jobs, g.jobsNote, g.generalContractor]).toEqual([681000000, 330, "more than", null]);
+    expect(g.source.url).toContain("businesswire.com/news/home/20240709376603");
+  });
   test("Live! Casino & Hotel Virginia in Petersburg (owner 2026-12-03) is listed with its source", () => {
     const c = MEGAPROJECTS.find((p) => p.slug === "live-casino-hotel-petersburg-va")!;
     expect([c.city, c.state, c.sector, c.amount, c.jobs]).toEqual(["Petersburg", "VA", "entertainment", 1400000000, null]);

@@ -20,6 +20,11 @@ describe("homepage v3 preview (owner 2026-12-15)", () => {
   test("the footage shows through: the tint is dark on the headline side and clear on the other", () => {
     expect(read("../components/HomeV3.tsx")).toContain("from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10");
   });
+  test("a phone shows the whole frame above the headline; wider screens put it behind", () => {
+    const page = read("../components/HomeV3.tsx");
+    expect(page).toContain("block aspect-video w-full object-cover sm:absolute sm:inset-0 sm:-z-20 sm:aspect-auto sm:h-full");
+    expect(page).toContain("hidden bg-gradient-to-r");
+  });
   test("the rock clip is behind the headline and the site clip beside How it works", () => {
     expect(HOME_V3_VIDEO.src).toBe("/media/hero-rock-720.mp4");
     expect(HOME_V3_WORK_VIDEO.src).toBe("/media/work-site-540.mp4");

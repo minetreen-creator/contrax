@@ -69,7 +69,9 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
 
       <section aria-labelledby="home-v3-title" className="relative isolate overflow-hidden bg-[#0a1f44]">
         <video
-          className="absolute inset-0 -z-20 h-full w-full object-cover"
+          // Phones show the whole frame as a band above the headline (owner 2026-12-15: "do it");
+          // wider screens put it behind the headline.
+          className="block aspect-video w-full object-cover sm:absolute sm:inset-0 sm:-z-20 sm:aspect-auto sm:h-full"
           src={videoSrc || undefined}
           poster={HOME_V3_VIDEO.poster}
           autoPlay
@@ -79,8 +81,8 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
           preload="none"
           aria-hidden="true"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10 sm:block" />
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-8 sm:px-8 sm:pb-20 sm:pt-20 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div>
             <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_V3_KICKER}</p>
             <h1 id="home-v3-title" className="mt-6 font-extrabold tracking-tight text-white">

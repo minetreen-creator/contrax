@@ -29,6 +29,15 @@ export const ARCHIVED_STATUSES = [
   "hidden",
 ] as const;
 
-export const LIVE_SQL = `(due_date IS NULL OR due_date::date >= NOW()::date)`;
+/**
+ * Owner 2026-12-16: a listing with no closing date stays in the feed for 90 days
+ * after we first collected it, then drops out. Boards that never close their
+ * old "open until awarded" postings were leaving years-old jobs in the feed.
+ * A listing with a real closing date is unaffected. Used only in queries that
+ * read FROM bids alone, so the bare column names are unambiguous.
+ */
+export const UNDATED_LIVE_DAYS = 90;
+
+export const LIVE_SQL = `(due_date::date >= NOW()::date OR (due_date IS NULL AND created_at >= NOW() - INTERVAL '${UNDATED_LIVE_DAYS} days'))`;
 
 export const DEAD_SQL = `(due_date IS NOT NULL AND due_date::date < NOW()::date)`;

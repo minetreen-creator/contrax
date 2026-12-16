@@ -211,3 +211,22 @@ export function publicPlace(agency: string | null | undefined, location: string 
   if (!place) return loc || null;
   return st ? `${place}, ${st}` : place;
 }
+
+
+/**
+ * A results card for someone without paid access (owner 2026-12-16). The card's heading already
+ * describes the buyer without naming it; these are the card's other lines. Lines that exist only to
+ * name the buyer ("Issued by ...", "Agency: ...") are dropped, any other line that carries the name
+ * has it replaced with "the agency", a reason that only repeats a line above it is dropped, and the
+ * requirements, which are lifted from the notice's own text, are left out (the public bid page sends
+ * no description either). PURE.
+ */
+export function withoutBuyer<T extends { agency: string | null | undefined; qualifications: string[]; reasons: string[]; requirements: string[]; next_action: string }>(card: T): Pick<T, "qualifications" | "reasons" | "requirements" | "next_action"> {
+  const name = String(card.agency ?? "").trim();
+  const names = (s: string) => name.length >= 3 && s.toLowerCase().includes(name.toLowerCase());
+  const swap = (s: string) => (names(s) ? s.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "the agency") : s);
+  const onlyNames = (s: string) => /^(Issued by|Agency:)\s/i.test(s);
+  const qualifications = card.qualifications.filter((q) => !onlyNames(q)).map(swap);
+  const reasons = card.reasons.filter((r) => !onlyNames(r) && !qualifications.includes(r)).map(swap);
+  return { qualifications, reasons, requirements: [], next_action: swap(card.next_action) } as Pick<T, "qualifications" | "reasons" | "requirements" | "next_action">;
+}

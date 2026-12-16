@@ -116,7 +116,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + va_loudoun_plan_holders: Loudoun County plan holders lists, 2026-12-09 (1489 → 1490).
     // + va_henrico: Henrico County's own bid page, 2026-12-10 (1490 → 1491).
     // + md_baltimore: the City of Baltimore's own bid page, 2026-12-13 (1491 → 1492).
-    expect(Object.keys(SOURCE_CLASSES).length).toBe(1492);
+    // + hi_hands: Hawaii's public notices list (HANDS), 2026-12-16 (1492 → 1493).
+    expect(Object.keys(SOURCE_CLASSES).length).toBe(1493);
   });
 
   test("every registry label is classified (no collector is unclassified)", () => {
@@ -225,7 +226,8 @@ describe("SOURCE_CLASSES — the approved class map (policy R8)", () => {
     // + Loudoun County plan holders lists, 2026-12-09 (1402 → 1403).
     // + Henrico County, 2026-12-10 (1403 → 1404).
     // + City of Baltimore, 2026-12-13 (1404 → 1405).
-    expect(TAIL_SOURCES.length).toBe(1405);
+    // + Hawaii's public notices list (HANDS), 2026-12-16 (1405 → 1406).
+    expect(TAIL_SOURCES.length).toBe(1406);
   });
 
   test("every city registry entry the product fetches is LOCAL with a city name", () => {
@@ -411,7 +413,7 @@ describe("the certificate rule-3 defect — BEFORE and AFTER (owner ruling f)", 
 });
 
  test("NC and Maryland public imports retain state provenance and separate awards", () => {
- for (const [source,state] of [["ri_osp","RI"],["ri_external","RI"],["az_app","AZ"],["wa_webs","WA"],["ut_bonfire","UT"],["ms_dfa","MS"],["mn_mndot","MN"],["mn_connex","MN"],["mn_questcdn","MN"],["ok_omes","OK"],["ks_sok","KS"],["nm_epronm","NM"],["id_ipro","ID"],["id_itd","ID"],["nc_evp","NC"],["md_emma","MD"],["md_emma_awards","MD"],["va_eva","VA"],["tx_esbd","TX"],["fl_mfmp","FL"],["ca_eprocure","CA"],["pa_dgs_emarketplace","PA"],["co_vss","CO"],["oh_odot","OH"],["ny_nyscr","NY"],["mi_sigma","MI"],["ma_commbuys","MA"],["nj_njstart","NJ"],["il_bidbuy","IL"],["or_oregonbuys","OR"],["nv_nevadaepro","NV"],["ar_arbuy","AR"],["ga_gpr","GA"],["wv_oasis","WV"],["ky_vss","KY"],["al_aldot","AL"],["ak_dotpf","AK"],["dc_pass","DC"],["de_mmp","DE"],["sc_scbo","SC"],["ia_das","IA"],["la_lapac","LA"],["in_idoa","IN"],["mt_emacs","MT"],["vt_vbr","VT"],["tn_cpo","TN"],["ne_das","NE"]]) {
+ for (const [source,state] of [["hi_hands","HI"],["ri_osp","RI"],["ri_external","RI"],["az_app","AZ"],["wa_webs","WA"],["ut_bonfire","UT"],["ms_dfa","MS"],["mn_mndot","MN"],["mn_connex","MN"],["mn_questcdn","MN"],["ok_omes","OK"],["ks_sok","KS"],["nm_epronm","NM"],["id_ipro","ID"],["id_itd","ID"],["nc_evp","NC"],["md_emma","MD"],["md_emma_awards","MD"],["va_eva","VA"],["tx_esbd","TX"],["fl_mfmp","FL"],["ca_eprocure","CA"],["pa_dgs_emarketplace","PA"],["co_vss","CO"],["oh_odot","OH"],["ny_nyscr","NY"],["mi_sigma","MI"],["ma_commbuys","MA"],["nj_njstart","NJ"],["il_bidbuy","IL"],["or_oregonbuys","OR"],["nv_nevadaepro","NV"],["ar_arbuy","AR"],["ga_gpr","GA"],["wv_oasis","WV"],["ky_vss","KY"],["al_aldot","AL"],["ak_dotpf","AK"],["dc_pass","DC"],["de_mmp","DE"],["sc_scbo","SC"],["ia_das","IA"],["la_lapac","LA"],["in_idoa","IN"],["mt_emacs","MT"],["vt_vbr","VT"],["tn_cpo","TN"],["ne_das","NE"]]) {
  expect(resolveSourceClass(source)).toBe("state");
  expect(SOURCE_CLASSES[source]!.scopeState).toBe(state);
  }

@@ -1044,6 +1044,8 @@ export function displayPlaceOfPerformance(
  *    ri_osp        → Rhode Island Ocean State Procures (state agencies, RIDOT).
  *    ri_external   → RI Division of Purchases external board (quasi-public,
  *                    cities and towns, URI/RIC/CCRI).
+ *    hi_hands      → Hawaii's public notices list (HANDS): the state's agencies,
+ *                    the counties and the university.
  *  Everything else derives the jurisdiction from the row's own text (or NULL
  *  where unprovable) — same conservative rule as normalized_state.
  *  Exported for the audit/regression pins (src/jobs/sources/oh-dayton.test.ts). */
@@ -2426,6 +2428,8 @@ export const SOURCE_HOME_JURISDICTIONS: Record<string, string> = {
   // Purchases and list only Rhode Island public buyers.
   ri_osp: "RI",
   ri_external: "RI",
+  // Hawaii (owner 2026-12-16): the state's public notices list holds only Hawaii public buyers.
+  hi_hands: "HI",
 };
 
 export interface InsertLocationColumns {

@@ -37,6 +37,12 @@ describe("homepage v3 preview (owner 2026-12-15)", () => {
     const short = "[@media(min-width:1024px)_and_(max-height:860px)]";
     for (const c of ["pt-6", "pb-6", "text-8xl", "py-3", "text-4xl"]) expect(page).toContain(`${short}:${c}`);
   });
+  test("the second clip waits until the visitor scrolls near it (2026-12-16)", () => {
+    const page = read("../components/HomeV3.tsx");
+    expect(page).toContain("new IntersectionObserver(");
+    expect(page).toContain("ref={workRef}");
+    expect(page).toContain('rootMargin: "400px 0px"');
+  });
   test("the rock clip is behind the headline and the site clip beside How it works", () => {
     expect(HOME_V3_VIDEO.src).toBe("/media/hero-rock-720.mp4");
     expect(HOME_V3_WORK_VIDEO.src).toBe("/media/work-site-540.mp4");

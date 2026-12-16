@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Fan, Flame, HardHat, House, SprayCan, Trees, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { HomeComingSoon } from "~/components/HomeComingSoon";
@@ -50,9 +50,22 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
   // The clip is chosen after load, by screen width, so a phone never downloads the large one.
   const [videoSrc, setVideoSrc] = useState("");
   const [workSrc, setWorkSrc] = useState("");
+  const workRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     setVideoSrc(homeV3VideoSrc(window.innerWidth));
-    setWorkSrc(homeV3VideoSrc(window.innerWidth, HOME_V3_WORK_VIDEO));
+    // The second clip sits far down the page: it is fetched only when the visitor scrolls near it,
+    // so the first screen does not pay for it (2026-12-16; about 0.7 MB on a phone).
+    const el = workRef.current;
+    const load = () => setWorkSrc(homeV3VideoSrc(window.innerWidth, HOME_V3_WORK_VIDEO));
+    if (!el || typeof IntersectionObserver === "undefined") return load();
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        load();
+        seen.disconnect();
+      }
+    }, { rootMargin: "400px 0px" });
+    seen.observe(el);
+    return () => seen.disconnect();
   }, []);
   const cheapest = SERVICES.reduce((low, s) => (s.cents < low.cents ? s : low), SERVICES[0]);
   return (
@@ -166,6 +179,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
       <section aria-labelledby="home-v3-how" className="bg-[#f3f6fb]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-14">
           <video
+            ref={workRef}
             className="aspect-[4/3] w-full rounded-3xl bg-[#0a1f44] object-cover shadow-xl"
             src={workSrc || undefined}
             poster={HOME_V3_WORK_VIDEO.poster}

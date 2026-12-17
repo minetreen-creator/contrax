@@ -165,7 +165,10 @@ function Upgrade() {
         )}
         {/* Pay without making an account first (owner 2026-11-10, "2"): someone who tapped $5 gets one
             button to Stripe, which asks for the email; /post-checkout creates the account after payment. */}
-        {!signedIn && plan === "starter" && checkout !== "cancelled" && (
+        {/* Owner 2026-12-17 ("someone ... reached pricing page and left"): three visitors that morning landed on
+            plain /upgrade, where this box was hidden and no pay button showed on a phone's first screen. It
+            now shows for every signed-out visitor who has not picked a different plan. */}
+        {!signedIn && (!plan || plan === "starter") && checkout !== "cancelled" && (
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border-2 border-amber-400 bg-white p-6 text-center shadow-sm">
             <p className="text-lg font-bold text-slate-900">$19 a month. No account needed first.</p>
             <p className="mt-1 text-sm font-semibold text-slate-800">{bidTopTerms(STARTER_FIRST_MONTH_PRICE)} {PRICE_AGAINST_OTHERS}</p>
@@ -188,7 +191,7 @@ function Upgrade() {
             </p>
           </div>
         )}
-        {!signedIn && !(plan === "starter" && checkout !== "cancelled") && (
+        {!signedIn && !((!plan || plan === "starter") && checkout !== "cancelled") && (
           <p className="mx-auto mt-6 max-w-xl text-center text-xs text-slate-500">
             Already have an account? <a href="/login?redirect=%2Fupgrade" className="underline">Sign in</a>
           </p>

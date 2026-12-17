@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { LIST_BAR_DELAY_MS, LIST_BAR_SCROLL_PX } from "~/lib/list-unlock-bar";
 import { STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 import { trackEvent } from "~/lib/track";
+import { redirectToCheckout } from "~/lib/checkout";
 
 const DISMISS_KEY = "contrax_offer_bar_dismissed";
 const SNOOZE_MS = 7 * 86_400_000;
@@ -52,7 +53,14 @@ export function StickyOfferBar({ text, source, early = false, icon = "📧", but
         </p>
         <a
           href={`/upgrade?plan=starter&source=${encodeURIComponent(source)}`}
-          onClick={() => trackEvent("offer_bar_click", source)}
+          // Owner 2026-11-08 ("linking directly into your Stripe checkout"): the tap opens checkout itself.
+          // It had been landing on the plans page first, and on 2026-12-16/17 three phone visitors who
+          // tapped it left from that page without a second tap. The href stays as the fallback.
+          onClick={(e) => {
+            e.preventDefault();
+            trackEvent("offer_bar_click", source);
+            void redirectToCheckout("starter");
+          }}
           className="shrink-0 rounded-lg bg-amber-500 px-3 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400"
         >
           {button ?? `$${STARTER_FIRST_MONTH_PRICE} a month`} →

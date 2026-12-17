@@ -148,3 +148,25 @@ export const PRIVATE_STARTING_COUNT = 347 + 251 + 241 + 79 + PRIVATE_DC_COUNT;
 export const PRIVATE_NAMED_COUNT = 347 + 79;
 export const PRIVATE_TOTAL_COUNT = PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT;
 export const privateNumber = (n: number): string => n.toLocaleString("en-US");
+
+/**
+ * A few of the "site starting" rows, described the same way with the names taken out (owner
+ * 2026-12-17, after a visitor from Arlington looked at the page and left: add the Northern Virginia
+ * state filings). These come from the state's construction site filings and are ALREADY counted in
+ * PRIVATE_STARTING_COUNT, so they are a separate list and never add to PRIVATE_SAMPLE or the counts.
+ * No filer's name, no street number: that is the paid list.
+ */
+export const PRIVATE_STARTING_SAMPLE: { what: string; where: string; stage: string }[] = [
+  { what: "Mixed-use building with shops and apartments, plus a commercial building, on 2.2 acres", where: "Arlington, Clarendon", stage: "Site permit issued" },
+  { what: "Apartment building on 1.6 acres", where: "Arlington, Crystal City", stage: "Filed with the state December 15; start planned for January" },
+  { what: "Apartment community remodel and site work, two phases", where: "Arlington, Columbia Pike area", stage: "One phase permitted, one filed December 2" },
+  { what: "Residential development on 1.9 acres", where: "Alexandria, South Van Dorn Street area", stage: "Filed with the state December 15; start planned for January" },
+  { what: "Housing built beside a church, 3 acres", where: "Fairfax County, Leesburg Pike near Falls Church", stage: "Site permit issued; start planned for late December" },
+  { what: "Parking garage, first phase of a larger site, 5.4 acres", where: "Fairfax County, Wilson Boulevard near Falls Church", stage: "Site permit issued" },
+  { what: "Mixed-use building with shops and apartments on 1.9 acres", where: "Vienna, Maple Avenue", stage: "Site permit issued" },
+  { what: "35 townhomes, 116 two-over-two homes and an apartment building on 15.6 acres", where: "Fairfax County, Chantilly", stage: "Site permit issued" },
+  { what: "Residential blocks on about 6 acres, two filings", where: "Fairfax County, Reston", stage: "One permitted, one in review; starts planned for January and February" },
+  { what: "Residential development on 11.6 acres", where: "Fairfax County, Vienna area", stage: "Site permit issued; start planned for January" },
+  { what: "Cottage homes on 5.7 acres", where: "Fairfax, Arlington Boulevard", stage: "Site permit issued" },
+  { what: "Residential development on 6.4 acres", where: "Fairfax, Jermantown Road", stage: "Site permit issued" },
+];

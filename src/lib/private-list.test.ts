@@ -41,3 +41,14 @@ test("the page's counts add up and do not claim a name or a builder decision whe
   }
   expect(page).toContain("PRIVATE_COUNTS_AS_OF");
 });
+
+import { PRIVATE_STARTING_SAMPLE as STARTING_SAMPLE } from "./private-list-sample";
+
+test("the Northern Virginia site filings on the page are described, not named, and are not counted twice", () => {
+  expect(STARTING_SAMPLE.length).toBeGreaterThan(8);
+  for (const r of STARTING_SAMPLE) {
+    expect(`${r.what} ${r.where} ${r.stage}`).not.toMatch(/\bLLC\b|\bInc\b|Homes?,|\(\d{3}\)|\d{3}-\d{4}|^\d+ /);
+    expect(r.where).not.toMatch(/\d/);
+  }
+  expect(EARLY).toBe(SAMPLE.length + 32);
+});

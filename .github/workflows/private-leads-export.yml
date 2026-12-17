@@ -1,0 +1,47 @@
+name: Email a slice of the private leads to the owner
+# By hand only. Emails matching private_leads rows to the owner's business inbox so the paid Private
+# Projects List can be built (src/jobs/private-leads-export.ts). The log prints the count, never a row.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Source name (blank for all)"
+        type: string
+        default: ""
+      locality:
+        description: "Locality contains, comma-separated (blank for all)"
+        type: string
+        default: ""
+      kind:
+        description: "plan or permit (blank for both)"
+        type: string
+        default: ""
+      limit:
+        description: "Most rows to send (1-200)"
+        type: string
+        default: "60"
+permissions:
+  contents: read
+jobs:
+  export:
+    name: Email a slice of the private leads
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Email the rows
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SOURCE: ${{ inputs.source }}
+          LOCALITY: ${{ inputs.locality }}
+          KIND: ${{ inputs.kind }}
+          LIMIT: ${{ inputs.limit }}
+        run: bun src/jobs/private-leads-export.ts

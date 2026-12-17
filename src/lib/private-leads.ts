@@ -71,3 +71,52 @@ export function mapNorfolkPermit(r: NorfolkPermitRow): PrivateLead | null {
     issuedAt: day(r.issue_date),
   };
 }
+
+/** One row of Virginia Beach's "Building Permits Applications" public feed, as its JSON gives it. Dates arrive as text. */
+export type VbPermitRow = {
+  PermitNumber?: string | null;
+  WorkType?: string | null;
+  WorkDesc?: string | null;
+  ApplicationDate?: string | null;
+  IssueDate?: string | null;
+  Status?: string | null;
+  StreetAddress?: string | null;
+  AddressUnit?: string | null;
+};
+
+export const VB_SOURCE = "vb_permits";
+
+/** A date written as 2026-12-01..., 12/1/2026... or a millisecond count, as YYYY-MM-DD; null when it is none of those. */
+export function looseDay(v: string | number | null | undefined): string | null {
+  if (v == null || v === "") return null;
+  const s = String(v).trim();
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+  if (us) return `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}`;
+  if (/^\d{12,13}$/.test(s)) return new Date(Number(s)).toISOString().slice(0, 10);
+  return null;
+}
+
+const plain = (v: string | null | undefined): string =>
+  (v ?? "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&ndash;/g, "-").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
+
+/** A lead from one Virginia Beach commercial building permit row, or null when it has no number. The feed carries no cost. */
+export function mapVbPermit(r: VbPermitRow): PrivateLead | null {
+  const ref = plain(r.PermitNumber);
+  if (!ref) return null;
+  const desc = plain(r.WorkDesc).slice(0, 220);
+  return {
+    source: VB_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Virginia Beach",
+    title: [plain(r.WorkType), desc].filter(Boolean).join(" · ") || "Commercial building permit",
+    address: [plain(r.StreetAddress), plain(r.AddressUnit)].filter(Boolean).join(" ") || null,
+    value: null,
+    sqft: null,
+    status: plain(r.Status) || null,
+    appliedAt: looseDay(r.ApplicationDate),
+    issuedAt: looseDay(r.IssueDate),
+  };
+}

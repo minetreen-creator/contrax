@@ -12,7 +12,8 @@
 export type PrivateLead = {
   source: string;
   ref: string;
-  kind: "permit";
+  /** "plan" is a site plan or planning case, filed before any permit: the early stage. */
+  kind: "permit" | "plan";
   locality: string;
   title: string;
   address: string | null;
@@ -118,5 +119,45 @@ export function mapVbPermit(r: VbPermitRow): PrivateLead | null {
     status: plain(r.Status) || null,
     appliedAt: looseDay(r.ApplicationDate),
     issuedAt: looseDay(r.IssueDate),
+  };
+}
+
+/** One row of Charlottesville's public "Building Permits" layer (gisweb.charlottesville.org open data). Dates arrive as millisecond counts. */
+export type CvillePermitRow = {
+  PermitNumber?: string | null;
+  PermitType?: string | null;
+  WorkDescription?: string | null;
+  BuildingUseCode?: string | null;
+  PropertyAddress?: string | null;
+  Status?: string | null;
+  Valuation?: number | null;
+  AppliedDate?: number | null;
+  IssuedDate?: number | null;
+};
+
+export const CVILLE_SOURCE = "cville_permits";
+/** Commercial building permits, plus site plans and planning cases, which come before any permit. */
+export const CVILLE_TYPES = ["C-BLDG", "PL-SITEPLN", "PL-PLANNG"] as const;
+
+/** A lead from one Charlottesville row. Site plans and planning cases are kept whatever their value; small commercial permits are left out. */
+export function mapCvillePermit(r: CvillePermitRow): PrivateLead | null {
+  const ref = plain(r.PermitNumber);
+  if (!ref) return null;
+  const plan = /^PL-/.test(r.PermitType ?? "");
+  const value = typeof r.Valuation === "number" && r.Valuation > 0 ? r.Valuation : null;
+  if (!plan && (value == null || value < PRIVATE_LEAD_MIN_VALUE)) return null;
+  const use = plain(r.BuildingUseCode).replace(/^[A-Z0-9/]+\s*-\s*/, "");
+  return {
+    source: CVILLE_SOURCE,
+    ref,
+    kind: plan ? "plan" : "permit",
+    locality: "Charlottesville",
+    title: [plan ? (r.PermitType === "PL-SITEPLN" ? "Site plan" : "Planning case") : "", plain(r.WorkDescription), use].filter(Boolean).join(" · ") || "Commercial building permit",
+    address: plain(r.PropertyAddress) || null,
+    value,
+    sqft: null,
+    status: plain(r.Status) || null,
+    appliedAt: looseDay(r.AppliedDate),
+    issuedAt: looseDay(r.IssuedDate),
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { looseDay, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -25,6 +25,14 @@ describe("private work readers", () => {
     expect(looseDay("2026/12/10")).toBe("2026-12-10");
     expect(looseDay("soon")).toBeNull();
     expect(mapVbPermit({ WorkType: "New" })).toBeNull();
+  });
+
+  test("Charlottesville: a site plan is kept as an early-stage plan whatever its value; a small commercial permit is left out", () => {
+    const plan = mapCvillePermit({ PermitNumber: "SP-1", PermitType: "PL-SITEPLN", WorkDescription: "Final Site Plan", PropertyAddress: "9 Market St", Status: "OPEN", Valuation: 0, AppliedDate: Date.UTC(2026, 11, 1) });
+    expect(plan).toMatchObject({ source: "cville_permits", kind: "plan", locality: "Charlottesville", title: "Site plan · Final Site Plan", value: null, appliedAt: "2026-12-01" });
+    const permit = mapCvillePermit({ PermitNumber: "B-7", PermitType: "C-BLDG", WorkDescription: "Tenant Upfit", BuildingUseCode: "B - Business", Valuation: 120000 });
+    expect(permit).toMatchObject({ kind: "permit", title: "Tenant Upfit · Business", value: 120000 });
+    expect(mapCvillePermit({ PermitNumber: "B-8", PermitType: "C-BLDG", Valuation: 900 })).toBeNull();
   });
 
   test("the job never prints a row's details in the public log", () => {

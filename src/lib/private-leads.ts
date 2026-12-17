@@ -225,11 +225,18 @@ export const DEQ_SOURCE = "va_deq_stormwater";
 const PUBLIC_OPERATOR = /\b(county|city of|town of|commonwealth|virginia department|department of|vdot|school|schools|public works|public utilit|authority|university|college|u\.?s\.? |united states|navy|army|air force|federal|sanitation district|service district|municipal|state park|airport)\b/i;
 export const isPublicOperator = (name: string | null | undefined): boolean => PUBLIC_OPERATOR.test(name ?? "");
 
+/**
+ * Projects that are public work whoever filed for them: the first run let a county fire station and a
+ * county ball field through because a county department and a turf contractor filed without the word "county".
+ */
+const PUBLIC_PROJECT = /\b(fire station|rescue station|police|sheriff|courthouse|jail|library|elementary school|middle school|high school|public school|athletic complex|community center|recreation center|park improvements|wastewater|water treatment|pump station|landfill|transfer station)\b/i;
+export const isPublicProject = (name: string | null | undefined): boolean => PUBLIC_PROJECT.test(name ?? "");
+
 /** A lead from one new stormwater permit application, or null for public bodies, road and pipeline work, and anything but a new issuance. */
 export function mapDeqStormwater(r: DeqStormwaterRow): PrivateLead | null {
   const ref = plain(r.SWC_PERMIT_NO) || plain(r.PERMIT_NUMBER);
   if (!ref || (r.SWC_ACTIVITY ?? "") !== "I") return null;
-  if ((r.SWC_VDOT_OPERATOR_YN ?? "") === "Y" || (r.SWC_LINEAR_PROJ_YN ?? "") === "Y" || isPublicOperator(r.SWC_OPE_NAME)) return null;
+  if ((r.SWC_VDOT_OPERATOR_YN ?? "") === "Y" || (r.SWC_LINEAR_PROJ_YN ?? "") === "Y" || isPublicOperator(r.SWC_OPE_NAME) || isPublicProject(r.SWC_LOC_NAME)) return null;
   const acres = typeof r.SWC_DISTURB_ACRES === "number" && r.SWC_DISTURB_ACRES > 0 ? r.SWC_DISTURB_ACRES : null;
   const start = looseDay(r.SWC_EST_PROJ_START_DATE);
   return {

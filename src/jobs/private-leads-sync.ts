@@ -42,10 +42,11 @@ async function readNorfolk(): Promise<{ rows: PrivateLead[]; fetched: number; cl
 
 const VB_FEED = "https://services2.arcgis.com/CyVvlIiUfRBmMQuu/arcgis/rest/services/Building_Permits_Applications_view/FeatureServer/0/query";
 
-/** Virginia Beach: the newest commercial building permits for new work, additions and alterations. Dates are text, so the cut-off is applied here. */
+/** Virginia Beach: the newest commercial building permits for new work, additions and alterations. Its dates are text (2026/12/10). */
 async function readVirginiaBeach(): Promise<{ rows: PrivateLead[]; fetched: number; undated: number }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
-  const where = "PermitType='Building' AND ConstructionType='Commercial' AND WorkType IN ('New','Addition and or Alteration')";
+  // The feed writes dates as text, 2026/12/10, which sorts as text, so the feed can apply the cut-off itself.
+  const where = `PermitType='Building' AND ConstructionType='Commercial' AND WorkType IN ('New','Addition and or Alteration') AND ApplicationDate >= '${since.replace(/-/g, "/")}'`;
   const all: VbPermitRow[] = [];
   for (let offset = 0; offset < 3000; offset += 1000) {
     const url = `${VB_FEED}?where=${encodeURIComponent(where)}&outFields=PermitNumber,WorkType,WorkDesc,ApplicationDate,IssueDate,Status,StreetAddress,AddressUnit&orderByFields=${encodeURIComponent("OBJECTID DESC")}&returnGeometry=false&resultRecordCount=1000&resultOffset=${offset}&f=json`;

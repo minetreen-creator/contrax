@@ -27,7 +27,7 @@ export const Route = createFileRoute("/private-projects")({
   component: PrivateProjectsPage,
 });
 
-const PRIVATE_LIST_PRICE = "$149 a month";
+const PRIVATE_LIST_PRICE = "$99 a month";
 const SAMPLE_EMAIL = "contrax.companyllc@gmail.com";
 const SAMPLE_SUBJECT = "I want the private projects list";
 

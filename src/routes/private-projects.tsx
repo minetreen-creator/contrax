@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { trackEvent } from "~/lib/track";
@@ -8,8 +8,9 @@ import { trackEvent } from "~/lib/track";
  * projects around Richmond that are still early (owner 2026-12-17: "maybe this is something we can
  * make a business model out of as well"; "yes" to building this page and seeing it first).
  *
- * PREVIEW ONLY. The page shows only at /private-projects?preview=1 and tells search engines not to
- * list it. Nothing on the site links here. It goes public only on the owner's word.
+ * Open to anyone with the link (owner 2026-12-17: "open the private preview"), so his Facebook post
+ * has somewhere to send people. Still not listed by search engines and not linked from the site:
+ * it is a test, not yet a product.
  *
  * No freebies: each project is described, not named. The full list (who is behind each one, where
  * it stands, who to call) goes to people who ask for the sample by email. Nothing here is counted
@@ -43,24 +44,9 @@ const PRIVATE_SAMPLE: { what: string; where: string; stage: string }[] = [
 ];
 
 function PrivateProjectsPage() {
-  // Read after load so the page every visitor gets is the plain "not open yet" note.
-  const [preview, setPreview] = useState(false);
   useEffect(() => {
-    const on = new URLSearchParams(window.location.search).get("preview") === "1";
-    setPreview(on);
-    if (on) trackEvent("private_projects_view");
+    trackEvent("private_projects_view");
   }, []);
-  if (!preview) {
-    return (
-      <main className="min-h-screen bg-slate-50 text-slate-900">
-        <SiteHeader />
-        <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-          <h1 className="text-2xl font-bold">This page is not open yet.</h1>
-          <a href="/" className="mt-4 inline-block font-semibold text-blue-700 underline">Back to Contrax</a>
-        </div>
-      </main>
-    );
-  }
   const mail = `mailto:${SAMPLE_EMAIL}?subject=${encodeURIComponent(SAMPLE_SUBJECT)}`;
   const ask = (where: string) => (
     <a

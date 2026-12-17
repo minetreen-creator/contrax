@@ -57,6 +57,7 @@ import { trackEvent } from "~/lib/track";
 import { redirectToCheckout } from "~/lib/checkout";
 import { LOW_CONTENT_SQL } from "~/lib/low-content";
 import { AWARD_EXCLUSION_SQL, SAMPLE_EXCLUSION_SQL } from "~/lib/source-class";
+import { REMOVED_SOURCE_SQL } from "~/lib/open-bids";
 import { INSURANCE_REFERRAL_BUTTON, INSURANCE_REFERRAL_DEFAULT_URL, INSURANCE_REFERRAL_DISCLOSURE, INSURANCE_REFERRAL_EVENT, INSURANCE_REFERRAL_HEADING, INSURANCE_REFERRAL_LINE, insuranceReferralFor, insuranceReferralLabel } from "~/lib/insurance-referral";
 import { isSameJob, SIMILAR_BIDS_LIMIT, similarNaicsPrefixes, similarRadarHref } from "~/lib/similar-bids";
 import { bidBreadcrumbs, bidKeyFacts, breadcrumbJsonLd } from "~/lib/bid-facts";
@@ -305,7 +306,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         SELECT id, title, agency, description, location, set_aside,
                due_date, estimated_value, source_url, naics_code, created_at, solicitation_number, category, source
         FROM bids
-        WHERE id = ${id} AND ${sql().unsafe(SAMPLE_EXCLUSION_SQL)}
+        WHERE id = ${id} AND ${sql().unsafe(SAMPLE_EXCLUSION_SQL)} AND ${sql().unsafe(REMOVED_SOURCE_SQL)}
         LIMIT 1
       `) as any[]);
       if (!rows.length) return null;
@@ -377,7 +378,7 @@ const getBid = createServerFn({ method: "GET" })
         SELECT id, title, agency, description, location, set_aside,
                due_date, estimated_value, source_url, naics_code, created_at, solicitation_number, source
         FROM bids
-        WHERE id = ${id} AND ${sql().unsafe(SAMPLE_EXCLUSION_SQL)}
+        WHERE id = ${id} AND ${sql().unsafe(SAMPLE_EXCLUSION_SQL)} AND ${sql().unsafe(REMOVED_SOURCE_SQL)}
         LIMIT 1
       `) as any[];
       if (!rows.length) return null;

@@ -60,7 +60,7 @@ test("a market comes back as totals plus a handful of rows, with the caution and
 test("bad input, a rate limit and a data failure are tool errors, not crashes", async () => {
   const bad = await call("tools/call", { name: "contracts_ending_soon", arguments: { state: "ZZ", trade: "it-services" } });
   expect(bad.result.isError).toBe(true);
-  expect((await call("tools/call", { name: "contracts_ending_soon", arguments: { state: "VA", trade: "plumbing" } })).result.isError).toBe(true);
+  expect((await call("tools/call", { name: "contracts_ending_soon", arguments: { state: "VA", trade: "catering" } })).result.isError).toBe(true);
   expect((await call("tools/call", { name: "nope" })).error.code).toBe(-32602);
   const limited = await handleMcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "contracts_ending_soon", arguments: { state: "VA", trade: "it-services" } } }, deps, async () => false) as any;
   expect(limited.result.isError).toBe(true);
@@ -121,7 +121,7 @@ test("planned contracts come back as counts only, with the plain warning", async
 
 test("the new tools check their input, obey the rate limit and fail softly", async () => {
   expect((await call("tools/call", { name: "open_bids", arguments: { state: "ZZ", trade: "hvac" } })).result.isError).toBe(true);
-  expect((await call("tools/call", { name: "open_bids", arguments: { state: "VA", trade: "plumbing" } })).result.isError).toBe(true);
+  expect((await call("tools/call", { name: "open_bids", arguments: { state: "VA", trade: "catering" } })).result.isError).toBe(true);
   expect((await call("tools/call", { name: "contracts_coming_soon", arguments: { state: "ZZ" } })).result.isError).toBe(true);
   const limited = await handleMcp({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "open_bids", arguments: { state: "VA", trade: "hvac" } } }, deps, async () => false) as any;
   expect(limited.result.isError).toBe(true);

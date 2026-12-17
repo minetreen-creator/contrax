@@ -1,6 +1,6 @@
 import { COMING_SOON_PATH } from "~/lib/planned-bids";
 import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE } from "~/lib/private-list";
-import { PRIVATE_SAMPLE_COUNT } from "~/lib/private-list-sample";
+import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber } from "~/lib/private-list-sample";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -20,11 +20,11 @@ export function HomePrivateProjects() {
               <span className="text-xs font-semibold uppercase tracking-wide text-[#3e5478]">New list every Monday · Virginia</span>
             </p>
             <h2 id="home-private-projects" className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[#0a1f44] sm:text-4xl">
-              <span className="text-4xl sm:text-5xl">{PRIVATE_SAMPLE_COUNT}</span> private building projects, before the contractors are picked
+              <span className="text-4xl sm:text-5xl">{privateNumber(PRIVATE_TOTAL_COUNT)}</span> private building projects, from the plan to the permit
             </h2>
             <p className="mt-3 max-w-2xl text-base text-[#3e5478] sm:text-lg">
-              Not government and not out for bid. Rezonings, site plans and tenant build-outs across Virginia, with who is behind each
-              one and who to call. The contractor who calls first gets on the bid list.
+              Not government and not out for bid. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites
+              starting or permits filed, and {privateNumber(PRIVATE_NAMED_COUNT)} of those name who is running the job. Read from state, city and county records across Virginia.
             </p>
             <p className="mt-2 max-w-2xl text-sm text-[#3e5478]">
               {PRIVATE_LIST_PRICE}. These come from public records and published reports. Plans can change, and none are counted in the

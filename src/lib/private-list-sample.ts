@@ -127,3 +127,22 @@ export function privateKind(what: string): string | null {
   if (/townho|fourplex/.test(w)) return "Townhomes";
   return "Single-family homes: site work, not commercial build-out";
 }
+
+/**
+ * What the full list holds, counted on 2026-12-17 (owner: "yes" to showing two counts, not one).
+ * One number would mislead: "most have not picked their contractors" is true of the early-stage
+ * rows and false of the rest, where the builder or developer is already named.
+ *   early    = the projects described on the page, plus Charlottesville's site plans and planning cases
+ *   starting = state stormwater filings (site about to start) plus commercial permits in Norfolk,
+ *              Virginia Beach and Henrico
+ *   named    = the part of "starting" whose record names who is running the job, with a phone number:
+ *              the state filings and Henrico. Norfolk's and Virginia Beach's feeds name no one.
+ * The readers only add rows (src/jobs/private-leads-sync.ts), so these are floors, and the page says
+ * the date. Raise them from the job's own counts; never round up.
+ */
+export const PRIVATE_COUNTS_AS_OF = "December 17";
+export const PRIVATE_EARLY_COUNT = PRIVATE_SAMPLE.length + 32;
+export const PRIVATE_STARTING_COUNT = 352 + 251 + 241 + 79;
+export const PRIVATE_NAMED_COUNT = 352 + 79;
+export const PRIVATE_TOTAL_COUNT = PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT;
+export const privateNumber = (n: number): string => n.toLocaleString("en-US");

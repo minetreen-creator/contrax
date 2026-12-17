@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
-import { PRIVATE_REGIONS, PRIVATE_SAMPLE, privateKind } from "~/lib/private-list-sample";
+import {
+  PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
+} from "~/lib/private-list-sample";
 import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
 
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/private-projects")({
     seoHead({
       title: "Private Building Projects Across Virginia, Before the Builder Is Picked | Contrax",
       description:
-        "Rezonings, site plans and tenant build-outs across Virginia, found early in county records. Who is behind each one, where it stands and who to call. Every Monday, $99 a month.",
+        "Private building projects across Virginia from state, city and county records: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, $99 a month.",
       canonical: `https://www.contrax.company${PRIVATE_LIST_PATH}`,
     }),
   component: PrivateProjectsPage,
@@ -92,11 +94,26 @@ function PrivateProjectsPage() {
         )}
         <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Private work · Virginia</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {PRIVATE_SAMPLE.length} private building projects across Virginia. Most have not picked their contractors yet.
+          {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects across Virginia, from the plan to the permit.
         </h1>
-        <p className="mt-3 text-lg text-slate-700 dark:text-slate-300">
-          By the time a job has a sign in the ground, the builder and most of the subs are already chosen. These are the jobs before
-          that point: rezonings, site plans and tenant build-outs, pulled from county records and published reports this week.
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">
+            <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_EARLY_COUNT)}</p>
+            <p className="mt-1 font-semibold">before the builder is picked</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Rezonings, site plans and announcements. For general contractors who want on the bid list.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">
+            <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_STARTING_COUNT)}</p>
+            <p className="mt-1 font-semibold">sites starting and permits filed</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              State site filings and commercial permits. {privateNumber(PRIVATE_NAMED_COUNT)} name who is running the job, with the phone number on the filing. For subcontractors.
+            </p>
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Counted {PRIVATE_COUNTS_AS_OF}. Read from state, city and county records every morning.</p>
+        <p className="mt-4 text-lg text-slate-700 dark:text-slate-300">
+          By the time a job has a sign in the ground, the builder and most of the subs are already chosen. The list catches jobs at
+          two earlier points: when the plan is filed, and when the site is about to start.
         </p>
         <p className="mt-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
           The contractor who calls first gets on the bid list. The one who waits for the permit is asking for leftovers.
@@ -134,7 +151,7 @@ function PrivateProjectsPage() {
                     )}
                     <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{p.where}</p>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.stage}</p>
-                    <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">🔒 Who is behind it and who to call: full list only</p>
+                    <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">🔒 Who is behind it and the exact address: full list only</p>
                   </li>
                 ))}
               </ul>
@@ -145,7 +162,7 @@ function PrivateProjectsPage() {
         <div className="mt-10 rounded-2xl border-2 border-amber-400 bg-white p-6 dark:bg-[#111c30]">
           <h2 className="text-xl font-bold">Every Monday, before your competitors see it</h2>
           <p className="mt-3 text-slate-700 dark:text-slate-300">
-            The names, addresses and contacts for all {PRIVATE_SAMPLE.length} projects, by email, with a new list every Monday.
+            All {privateNumber(PRIVATE_TOTAL_COUNT)} projects with their addresses, and the names and phone numbers wherever the record gives them, by email, with a new list every Monday.
             Tell us your trade and where you work and the closest matches go at the top of yours.
           </p>
           {button("bottom")}

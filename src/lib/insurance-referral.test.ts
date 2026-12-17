@@ -21,3 +21,13 @@ test("the click is logged with the bid and its trade, and the row says it is a p
   expect(insuranceReferralLabel(5, null)).toBe("5|unknown");
   expect(INSURANCE_REFERRAL_DISCLOSURE).toContain("referral fee");
 });
+
+import { INSURANCE_REFERRAL_DEFAULT_URL, cleanReferralUrl as cleanUrl2, insuranceReferralFor as referralFor2 } from "./insurance-referral";
+import { readFileSync as readFile2 } from "node:fs";
+
+test("the approved partner link is a real https link and shows on a construction bid", () => {
+  expect(cleanUrl2(INSURANCE_REFERRAL_DEFAULT_URL)).toBe(INSURANCE_REFERRAL_DEFAULT_URL);
+  expect(referralFor2("Construction", INSURANCE_REFERRAL_DEFAULT_URL)).toBe(INSURANCE_REFERRAL_DEFAULT_URL);
+  expect(referralFor2("IT Services", INSURANCE_REFERRAL_DEFAULT_URL)).toBeNull();
+  expect(readFile2(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8")).toContain("process.env.INSURANCE_REFERRAL_URL || INSURANCE_REFERRAL_DEFAULT_URL");
+});

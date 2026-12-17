@@ -287,6 +287,13 @@ export function mapDcPermit(r: DcPermitRow): PrivateLead | null {
   if (!ref || (r.PERMIT_TYPE_NAME ?? "") !== "CONSTRUCTION") return null;
   if (!(DC_SUBTYPES as readonly string[]).includes(r.PERMIT_SUBTYPE_NAME ?? "")) return null;
   if (DC_HOUSE_ZONE.test(r.ZONING ?? "") || (r.FEES_PAID ?? 0) < DC_MIN_FEE || isPublicOperator(r.OWNER_NAME) || /\bdistrict of columbia\b|\bdc government\b|\bwmata\b/i.test(r.OWNER_NAME ?? "")) return null;
+  // The first run's sample (2026-12-17) was about nine in ten commercial fit-outs. What slipped through:
+  // homeowners (owner written "LAST, FIRST" with a house or kitchen job), solar arrays, and small
+  // revisions to permits already issued. Those are left out.
+  const desc = plain(r.DESC_OF_WORK);
+  const personOwner = /^[A-Z' -]+,\s*[A-Z' .-]+$/i.test(plain(r.OWNER_NAME)) && !/\b(llc|inc|corp|trust|lp|llp|company|co)\b/i.test(r.OWNER_NAME ?? "");
+  if (personOwner && /single[- ]family|kitchen|bathroom|dwelling|basement|deck|porch/i.test(desc)) return null;
+  if (/\bsolar\b|\bcarport\b/i.test(desc) || /^\s*(interior\s+)?revision to\b/i.test(desc)) return null;
   const sub = plain(r.PERMIT_SUBTYPE_NAME).toLowerCase().replace(/^./, (c) => c.toUpperCase());
   return {
     source: DC_SOURCE,

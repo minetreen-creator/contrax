@@ -3,7 +3,8 @@
  * named (no freebies, owner 2026-12-17). Every row comes from a county record or a named published
  * report read on 2026-12-17 (owner: "we need more than 26 in the entire state of VA"; "lets get more
  * from the tidewater area and the western part of the state"; "but also more for nothern va"). Hampton Roads was read a second time the same day
- * from the Chesapeake, Hampton, Portsmouth and Norfolk records.
+ * from the Chesapeake, Hampton and Portsmouth records. A project with no filing or published
+ * announcement to point to is left off until one exists (owner 2026-12-17).
  * Some rows already have plan approval, so the page says "found early", not "no builder yet".
  * Pure and client-safe. The homepage reads the count from here.
  */
@@ -109,8 +110,20 @@ export const PRIVATE_SAMPLE: { region: string; what: string; where: string; stag
   { region: "Hampton Roads", what: "Downtown apartment building", where: "Hampton, Barrack Street", stage: "Rezoning headed to public hearing" },
   { region: "Hampton Roads", what: "255 apartments in three four-story buildings on a former cinema site", where: "Hampton, Coliseum Central", stage: "Use permit approved in August" },
   { region: "Hampton Roads", what: "72 apartments on about 3.5 acres", where: "Portsmouth, near Portsmouth Boulevard", stage: "Planning commission recommended against; city council decides" },
-  { region: "Hampton Roads", what: "250-acre mixed-use district with housing, healthcare, light industrial and studio space", where: "Portsmouth", stage: "Planning stage" },
-  { region: "Hampton Roads", what: "Former downtown mall site rebuilt with homes, hotels, a grocery store and shops", where: "Norfolk", stage: "Planning stage" },
 ];
 
 export const PRIVATE_SAMPLE_COUNT = PRIVATE_SAMPLE.length;
+
+/**
+ * What kind of building a row is, so a commercial contractor is not misled by a housing project
+ * (owner 2026-12-17). Read from the row's own words; null for plain commercial work.
+ */
+export function privateKind(what: string): string | null {
+  const w = what.toLowerCase();
+  const housing = /\bhomes\b|townho|apartment|senior living|fourplex/.test(w);
+  if (!housing) return null;
+  if (/retail|grocery|shops|shop space|convenience store|business parcel|childcare|restaurant/.test(w)) return "Mixed use: housing with commercial";
+  if (/apartment|senior living/.test(w)) return "Multifamily housing";
+  if (/townho|fourplex/.test(w)) return "Townhomes";
+  return "Single-family homes: site work, not commercial build-out";
+}

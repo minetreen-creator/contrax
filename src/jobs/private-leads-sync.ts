@@ -8,7 +8,9 @@
  * delay on the site, and this reads its data service three times a day at most), and Charlottesville's
  * "Building Permits" open-data layer (gisweb.charlottesville.org; no robots file), which also carries
  * site plans and planning cases, and Henrico's monthly building-permit spreadsheet (henrico.gov/public-data;
- * its robots file does not exclude it), which names owner and contractor. All are feeds published for programs to read and answered our reader
+ * its robots file does not exclude it), which names owner and contractor, and, statewide, Virginia DEQ's
+ * "Stormwater Permits (Daily)" layer (gisdata.deq.virginia.gov; no robots file): the permit any project
+ * disturbing an acre or more needs before breaking ground. All are feeds published for programs to read and answered our reader
  * cleanly on 2026-12-17. Prince William's pending-cases file
  * answered 403 and Fairfax's tracker asks for a login, so neither is read here (owner rule: a 403
  * is a block we respect; never work around one).
@@ -18,7 +20,7 @@
  */
 import { sql } from "~/db";
 import {
-  CVILLE_SOURCE, CVILLE_TYPES, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
+  CVILLE_SOURCE, CVILLE_TYPES, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -115,6 +117,29 @@ async function readHenrico(): Promise<{ rows: PrivateLead[]; fetched: number; mo
   return { rows: all.map(mapHenricoPermit).filter((x): x is PrivateLead => x != null), fetched: all.length, months };
 }
 
+const DEQ_FEED = "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/303/query";
+
+/** Statewide: new construction stormwater permit applications DEQ received in the look-back window (the site has no robots file). */
+async function readDeqStormwater(): Promise<{ rows: PrivateLead[]; fetched: number; localities: number }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const fields = "SWC_PERMIT_NO,PERMIT_NUMBER,SWC_ACTIVITY,SWC_APP_STATUS_CD,SWC_OPE_NAME,SWC_OPE_PHONE,SWC_LOC_NAME,SWC_LOC_ADDRESS1,SWC_LOC_CITY,SWC_NATURE,SWC_DISTURB_ACRES,SWC_APP_RECD_DT,SWC_EST_PROJ_START_DATE,SWC_VDOT_OPERATOR_YN,SWC_LINEAR_PROJ_YN";
+  const where = `SWC_ACTIVITY='I' AND SWC_APP_RECD_DT >= DATE '${since}'`;
+  const all: DeqStormwaterRow[] = [];
+  for (let offset = 0; offset < 10000; offset += 1000) {
+    const url = `${DEQ_FEED}?where=${encodeURIComponent(where)}&outFields=${fields}&orderByFields=OBJECTID&returnGeometry=false&resultRecordCount=1000&resultOffset=${offset}&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`DEQ answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: DeqStormwaterRow }[] };
+    if (j.error) throw new Error(`DEQ answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  const rows = all.map(mapDeqStormwater).filter((x): x is PrivateLead => x != null);
+  return { rows, fetched: all.length, localities: new Set(rows.map((x) => x.locality.toLowerCase())).size };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -176,6 +201,21 @@ async function main() {
     console.warn(`  ! henrico not read this run; stored rows kept: ${(e as Error).message}`);
   }
   await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${HENRICO_SOURCE}, ${heFetched}, ${heAdded}, ${heErrors}, NOW())`;
+
+  let dqFetched = 0;
+  let dqAdded = 0;
+  let dqErrors = 0;
+  try {
+    const d = await readDeqStormwater();
+    dqFetched = d.fetched;
+    const r = await upsertPrivateLeads(d.rows);
+    dqAdded = r.added;
+    console.log(`deq stormwater (statewide): ${d.fetched} new permit applications received in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (private operator, not road or pipeline work) across ${d.localities} localities; ${r.added} new, ${r.changed} changed status`);
+  } catch (e) {
+    dqErrors = 1;
+    console.warn(`  ! deq stormwater not read this run; stored rows kept: ${(e as Error).message}`);
+  }
+  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DEQ_SOURCE}, ${dqFetched}, ${dqAdded}, ${dqErrors}, NOW())`;
 
   const [t] = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads`) as { n: number }[];
   console.log(`private_leads now holds ${t.n} rows`);

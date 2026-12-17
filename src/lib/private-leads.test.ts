@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
-import { mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { isPublicOperator, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -45,6 +45,18 @@ describe("private work readers", () => {
     expect(excelDay("46357")).toBe("2026-12-01");
     expect(mapHenricoPermit({ "Permit Number": "BLD-2", "Use Type": "Residential", "Total Project Value": "900000" })).toBeNull();
     expect(mapHenricoPermit({ "Permit Number": "BLD-3", "Use Type": "Commercial", "Total Project Value": "100" })).toBeNull();
+  });
+
+  test("DEQ stormwater: a private developer's new application is an early-stage lead; public bodies, VDOT and pipeline work are left out", () => {
+    const base = { SWC_PERMIT_NO: "VAR10X1", SWC_ACTIVITY: "I", SWC_OPE_NAME: "Oak Lane Development LLC", SWC_OPE_PHONE: "804-555-0100", SWC_LOC_NAME: "Oak Lane Commons", SWC_LOC_CITY: "Ashland", SWC_NATURE: "Retail center", SWC_DISTURB_ACRES: 4.26, SWC_APP_RECD_DT: Date.UTC(2026, 11, 2) };
+    expect(mapDeqStormwater(base)).toMatchObject({ source: "va_deq_stormwater", kind: "plan", locality: "Ashland", title: "Oak Lane Commons · Retail center · 4.3 acres disturbed", owner: "Oak Lane Development LLC", contractorPhone: "804-555-0100", appliedAt: "2026-12-02" });
+    expect(mapDeqStormwater({ ...base, SWC_OPE_NAME: "County of Hanover" })).toBeNull();
+    expect(mapDeqStormwater({ ...base, SWC_OPE_NAME: "Hanover County Public Schools" })).toBeNull();
+    expect(mapDeqStormwater({ ...base, SWC_VDOT_OPERATOR_YN: "Y" })).toBeNull();
+    expect(mapDeqStormwater({ ...base, SWC_LINEAR_PROJ_YN: "Y" })).toBeNull();
+    expect(mapDeqStormwater({ ...base, SWC_ACTIVITY: "T" })).toBeNull();
+    expect(isPublicOperator("Richmond Redevelopment and Housing Authority")).toBe(true);
+    expect(isPublicOperator("Stanley Martin Homes LLC")).toBe(false);
   });
 
   test("the job never prints a row's details in the public log", () => {

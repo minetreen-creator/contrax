@@ -442,6 +442,13 @@ export const ROBOTS_PAUSED_SOURCES: ReadonlySet<string> = new Set<string>([
   // to the city's DemandStar page, a JavaScript app. Nothing is left on the city's site to read, so the
   // daily read stops. No DemandStar reader is built without the owner's word; remove this line if one is.
   "mo_republic",
+  // Virginia eVA, the state's bid site (2026-12-17): the site answered our reader with a browser check
+  // (HTTP 202) from the evening of 2026-12-16. The owner had a note sent asking for an approved way to
+  // read the public listings, and eVA Customer Care answered in writing (issue 840063) that eVA does
+  // not provide or support automated retrieval, feeds, or storage and redistribution of its notices by
+  // third-party tools, and that the approved way is to use eVA's own public site. That is a refusal we
+  // respect: the daily read stops. Do not remove this line unless eVA says otherwise in writing.
+  "va_eva",
 ]);
 
 /** The registry without the paused sources: what a sync actually reads. PURE. */

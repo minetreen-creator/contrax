@@ -13,7 +13,7 @@ test("no $9 button sends a signed-out visitor through the signup form first", ()
 
 test("the plan page gives a signed-out $9 visitor one button to Stripe, with the trust line", () => {
   const page = readFileSync("src/routes/upgrade.tsx", "utf8");
-  expect(page).toContain('{!signedIn && plan === "starter" && checkout !== "cancelled" && (');
+  expect(page).toContain('{!signedIn && (!plan || plan === "starter") && checkout !== "cancelled" && (');
   expect(page).toContain('await redirectToCheckout("starter", { interval: "month" })');
   expect(page).toContain("No account needed first.");
   expect(page).toContain("<CheckoutTrust");

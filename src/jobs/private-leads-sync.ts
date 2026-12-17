@@ -3,8 +3,10 @@
  * the Private Projects List (owner 2026-12-17: "we need readers for all over the state").
  *   bun src/jobs/private-leads-sync.ts
  *
- * Sources so far: Norfolk's "Permits" open dataset (data.norfolk.gov, a feed published for programs
- * to read; it answered our reader cleanly on 2026-12-17). Prince William's pending-cases file
+ * Sources so far: Norfolk's "Permits" open dataset (data.norfolk.gov) and Virginia Beach's "Building
+ * Permits Applications" feed (data.virginiabeach.gov; its robots file asks for a 60-second crawl
+ * delay on the site, and this reads its data service three times a day at most). Both are feeds
+ * published for programs to read and answered our reader cleanly on 2026-12-17. Prince William's pending-cases file
  * answered 403 and Fairfax's tracker asks for a login, so neither is read here (owner rule: a 403
  * is a block we respect; never work around one).
  *
@@ -12,7 +14,7 @@
  * an owner or a contractor. A source that cannot be read is skipped and keeps its stored rows.
  */
 import { sql } from "~/db";
-import { NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, mapNorfolkPermit, type NorfolkPermitRow, type PrivateLead } from "~/lib/private-leads";
+import { NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapNorfolkPermit, mapVbPermit, type NorfolkPermitRow, type PrivateLead, type VbPermitRow } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
 
 const UA = "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.company)";
@@ -38,6 +40,29 @@ async function readNorfolk(): Promise<{ rows: PrivateLead[]; fetched: number; cl
   return { rows: kept.map(mapNorfolkPermit).filter((x): x is PrivateLead => x != null), fetched: all.length, classes };
 }
 
+const VB_FEED = "https://services2.arcgis.com/CyVvlIiUfRBmMQuu/arcgis/rest/services/Building_Permits_Applications_view/FeatureServer/0/query";
+
+/** Virginia Beach: the newest commercial building permits for new work, additions and alterations. Dates are text, so the cut-off is applied here. */
+async function readVirginiaBeach(): Promise<{ rows: PrivateLead[]; fetched: number; undated: number }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = "PermitType='Building' AND ConstructionType='Commercial' AND WorkType IN ('New','Addition and or Alteration')";
+  const all: VbPermitRow[] = [];
+  for (let offset = 0; offset < 3000; offset += 1000) {
+    const url = `${VB_FEED}?where=${encodeURIComponent(where)}&outFields=PermitNumber,WorkType,WorkDesc,ApplicationDate,IssueDate,Status,StreetAddress,AddressUnit&orderByFields=${encodeURIComponent("OBJECTID DESC")}&returnGeometry=false&resultRecordCount=1000&resultOffset=${offset}&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Virginia Beach answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: VbPermitRow }[] };
+    if (j.error) throw new Error(`Virginia Beach answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  const mapped = all.map(mapVbPermit).filter((x): x is PrivateLead => x != null);
+  const undated = mapped.filter((x) => !x.appliedAt).length;
+  return { rows: mapped.filter((x) => x.appliedAt != null && x.appliedAt >= since), fetched: all.length, undated };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -55,8 +80,25 @@ async function main() {
     console.warn(`  ! norfolk not read this run; stored rows kept: ${(e as Error).message}`);
   }
   await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${NORFOLK_SOURCE}, ${fetched}, ${added}, ${errors}, NOW())`;
+
+  let vbFetched = 0;
+  let vbAdded = 0;
+  let vbErrors = 0;
+  try {
+    const v = await readVirginiaBeach();
+    vbFetched = v.fetched;
+    const r = await upsertPrivateLeads(v.rows);
+    vbAdded = r.added;
+    console.log(`virginia beach: ${v.fetched} newest commercial building permits read; ${v.rows.length} applied for in ${LOOKBACK_DAYS} days (${v.undated} had no readable date); ${r.added} new, ${r.changed} changed status`);
+  } catch (e) {
+    vbErrors = 1;
+    console.warn(`  ! virginia beach not read this run; stored rows kept: ${(e as Error).message}`);
+  }
+  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${VB_SOURCE}, ${vbFetched}, ${vbAdded}, ${vbErrors}, NOW())`;
   const [t] = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads`) as { n: number }[];
   console.log(`private_leads now holds ${t.n} rows`);
+  const by = (await sql()`SELECT source, COUNT(*)::int AS n FROM private_leads GROUP BY source ORDER BY source`) as { source: string; n: number }[];
+  console.log(by.map((b) => `${b.source}=${b.n}`).join("; "));
 }
 
 main().then(() => process.exit(0)).catch((e) => {

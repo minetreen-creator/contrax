@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { mapNorfolkPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { looseDay, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -16,6 +16,14 @@ describe("private work readers", () => {
     expect(mapNorfolkPermit({ permit_number: "B-2", project_cost: String(PRIVATE_LEAD_MIN_VALUE - 1) })).toBeNull();
     expect(mapNorfolkPermit({ permit_number: "B-3" })).toBeNull();
     expect(mapNorfolkPermit({ project_cost: "900000" })).toBeNull();
+  });
+
+  test("a Virginia Beach permit becomes a lead; its text dates are read in either style", () => {
+    const l = mapVbPermit({ PermitNumber: "BLD-9", WorkType: "New", WorkDesc: "Shell  building &amp; site", ApplicationDate: "12/3/2026 10:00:00 AM", IssueDate: null, Status: "Active", StreetAddress: "5 Shore Dr", AddressUnit: "B" });
+    expect(l).toMatchObject({ source: "vb_permits", ref: "BLD-9", locality: "Virginia Beach", title: "New · Shell building & site", address: "5 Shore Dr B", value: null, appliedAt: "2026-12-03", issuedAt: null, status: "Active" });
+    expect(looseDay("2026-11-30T00:00:00")).toBe("2026-11-30");
+    expect(looseDay("soon")).toBeNull();
+    expect(mapVbPermit({ WorkType: "New" })).toBeNull();
   });
 
   test("the job never prints a row's details in the public log", () => {

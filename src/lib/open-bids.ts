@@ -295,3 +295,14 @@ export function isAwardNoticeType(noticeType: string | null | undefined): boolea
   if (noticeType == null) return false;
   return AWARD_NOTICE_TYPES.includes(String(noticeType).toLowerCase().trim());
 }
+
+/**
+ * Sources whose listings are no longer shown at all, not even as a closed bid page (owner 2026-12-17,
+ * "yes"): Virginia's eVA. eVA Customer Care answered in writing (issue 840063) that eVA does not
+ * support third-party tools storing or redistributing its notices. The reader is paused
+ * (ROBOTS_PAUSED_SOURCES in src/jobs/runner.ts), the stored rows were marked closed so the public
+ * lists and counts drop them (CLOSED_EXCLUSION_SQL), and the bid page answers "not found" for them.
+ * Nothing was deleted: customers' alert and saved-bid records still point at the rows.
+ */
+export const REMOVED_SOURCES = ["va_eva"] as const;
+export const REMOVED_SOURCE_SQL = `(source NOT IN (${REMOVED_SOURCES.map((x) => `'${x}'`).join(", ")}))`;

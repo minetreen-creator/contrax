@@ -120,7 +120,7 @@ async function readHenrico(): Promise<{ rows: PrivateLead[]; fetched: number; mo
 const DEQ_FEED = "https://gisdata.deq.virginia.gov/arcgis/rest/services/public/EDMA/MapServer/303/query";
 
 /** Statewide: new construction stormwater permit applications DEQ received in the look-back window (the site has no robots file). */
-async function readDeqStormwater(): Promise<{ rows: PrivateLead[]; fetched: number; localities: number }> {
+async function readDeqStormwater(): Promise<{ rows: PrivateLead[]; fetched: number; localities: number; dropped: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const fields = "SWC_PERMIT_NO,PERMIT_NUMBER,SWC_ACTIVITY,SWC_APP_STATUS_CD,SWC_OPE_NAME,SWC_OPE_PHONE,SWC_LOC_NAME,SWC_LOC_ADDRESS1,SWC_LOC_CITY,SWC_NATURE,SWC_DISTURB_ACRES,SWC_APP_RECD_DT,SWC_EST_PROJ_START_DATE,SWC_VDOT_OPERATOR_YN,SWC_LINEAR_PROJ_YN";
   const where = `SWC_ACTIVITY='I' AND SWC_APP_RECD_DT >= DATE '${since}'`;
@@ -137,7 +137,11 @@ async function readDeqStormwater(): Promise<{ rows: PrivateLead[]; fetched: numb
     await new Promise((res) => setTimeout(res, 2000));
   }
   const rows = all.map(mapDeqStormwater).filter((x): x is PrivateLead => x != null);
-  return { rows, fetched: all.length, localities: new Set(rows.map((x) => x.locality.toLowerCase())).size };
+  // Filings the rules leave out (public bodies, public projects, roads and pipelines): if an earlier, looser
+  // run stored one, it is taken back out so the stored count stays what the page says it is.
+  const kept = new Set(rows.map((x) => x.ref));
+  const dropped = all.map((r) => (r.SWC_PERMIT_NO ?? r.PERMIT_NUMBER ?? "").trim()).filter((ref) => ref && !kept.has(ref));
+  return { rows, fetched: all.length, localities: new Set(rows.map((x) => x.locality.toLowerCase())).size, dropped };
 }
 
 async function main() {
@@ -210,6 +214,8 @@ async function main() {
     dqFetched = d.fetched;
     const r = await upsertPrivateLeads(d.rows);
     dqAdded = r.added;
+    const gone = d.dropped.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${DEQ_SOURCE} AND ref = ANY(${d.dropped}::text[]) RETURNING ref`) as unknown[]).length : 0;
+    if (gone) console.log(`deq stormwater: ${gone} stored filings taken out (public work under the current rules)`);
     console.log(`deq stormwater (statewide): ${d.fetched} new permit applications received in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (private operator, not road or pipeline work) across ${d.localities} localities; ${r.added} new, ${r.changed} changed status`);
   } catch (e) {
     dqErrors = 1;

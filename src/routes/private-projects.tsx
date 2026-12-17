@@ -22,7 +22,7 @@ import { trackEvent } from "~/lib/track";
 export const Route = createFileRoute("/private-projects")({
   head: () =>
     seoHead({
-      title: "Private Building Projects Across Virginia, Before the Builder Is Picked | Contrax",
+      title: "Private Building Projects Across Virginia, From the Plan to the Permit | Contrax",
       description:
         "Private building projects across Virginia from state, city and county records: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, $99 a month.",
       canonical: `https://www.contrax.company${PRIVATE_LIST_PATH}`,

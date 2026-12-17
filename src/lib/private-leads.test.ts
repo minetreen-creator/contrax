@@ -57,6 +57,9 @@ describe("private work readers", () => {
     expect(mapDeqStormwater({ ...base, SWC_ACTIVITY: "T" })).toBeNull();
     expect(isPublicOperator("Richmond Redevelopment and Housing Authority")).toBe(true);
     expect(isPublicOperator("Stanley Martin Homes LLC")).toBe(false);
+    expect(mapDeqStormwater({ ...base, SWC_OPE_NAME: "Capital Projects and Programs", SWC_LOC_NAME: "Ettrick Fire Station #12" })).toBeNull();
+    expect(mapDeqStormwater({ ...base, SWC_OPE_NAME: "The LandTek Group, LLC", SWC_LOC_NAME: "Bird Athletic Complex Improvements" })).toBeNull();
+    expect(mapDeqStormwater({ ...base, SWC_LOC_NAME: "Parkside Marketplace" })).not.toBeNull();
   });
 
   test("the job never prints a row's details in the public log", () => {

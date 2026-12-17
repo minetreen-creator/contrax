@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
-import { isPublicOperator, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { isPublicOperator, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -60,6 +60,16 @@ describe("private work readers", () => {
     expect(mapDeqStormwater({ ...base, SWC_OPE_NAME: "Capital Projects and Programs", SWC_LOC_NAME: "Ettrick Fire Station #12" })).toBeNull();
     expect(mapDeqStormwater({ ...base, SWC_OPE_NAME: "The LandTek Group, LLC", SWC_LOC_NAME: "Bird Athletic Complex Improvements" })).toBeNull();
     expect(mapDeqStormwater({ ...base, SWC_LOC_NAME: "Parkside Marketplace" })).not.toBeNull();
+  });
+
+  test("Washington DC: a larger construction permit outside the house zones is kept, with its owner; homes, small jobs and public owners are not", () => {
+    const base = { PERMIT_ID: "B2600001", PERMIT_TYPE_NAME: "CONSTRUCTION", PERMIT_SUBTYPE_NAME: "ALTERATION AND REPAIR", APPLICATION_STATUS_NAME: "PERMIT ISSUED", FULL_ADDRESS: "1 K ST NW", DESC_OF_WORK: "Interior tenant fit-out", ZONING: "D-6", OWNER_NAME: "K Street Owner LLC", FEES_PAID: 4200, ISSUE_DATE: Date.UTC(2026, 11, 1) };
+    expect(mapDcPermit(base)).toMatchObject({ source: "dc_permits", locality: "Washington, DC", kind: "permit", title: "Alteration and repair · Interior tenant fit-out", owner: "K Street Owner LLC", issuedAt: "2026-12-01", value: null });
+    expect(mapDcPermit({ ...base, ZONING: "RF-1" })).toBeNull();
+    expect(mapDcPermit({ ...base, ZONING: "RA-2" })).not.toBeNull();
+    expect(mapDcPermit({ ...base, FEES_PAID: 90 })).toBeNull();
+    expect(mapDcPermit({ ...base, OWNER_NAME: "DISTRICT OF COLUMBIA" })).toBeNull();
+    expect(mapDcPermit({ ...base, PERMIT_SUBTYPE_NAME: "FENCE" })).toBeNull();
   });
 
   test("the job never prints a row's details in the public log", () => {

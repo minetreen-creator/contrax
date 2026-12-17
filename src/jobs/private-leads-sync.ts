@@ -10,7 +10,8 @@
  * site plans and planning cases, and Henrico's monthly building-permit spreadsheet (henrico.gov/public-data;
  * its robots file does not exclude it), which names owner and contractor, and, statewide, Virginia DEQ's
  * "Stormwater Permits (Daily)" layer (gisdata.deq.virginia.gov; no robots file): the permit any project
- * disturbing an acre or more needs before breaking ground. All are feeds published for programs to read and answered our reader
+ * disturbing an acre or more needs before breaking ground. Outside Virginia: Washington DC's yearly
+ * "Building Permits" layer (maps2.dcgis.dc.gov; no robots file). All are feeds published for programs to read and answered our reader
  * cleanly on 2026-12-17. Prince William's pending-cases file
  * answered 403 and Fairfax's tracker asks for a login, so neither is read here (owner rule: a 403
  * is a block we respect; never work around one).
@@ -20,7 +21,7 @@
  */
 import { sql } from "~/db";
 import {
-  CVILLE_SOURCE, CVILLE_TYPES, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
+  CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -144,6 +145,34 @@ async function readDeqStormwater(): Promise<{ rows: PrivateLead[]; fetched: numb
   return { rows, fetched: all.length, localities: new Set(rows.map((x) => x.locality.toLowerCase())).size, dropped };
 }
 
+const DC_SERVICE = "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/DCRA/FeatureServer";
+
+/** Washington DC: larger construction permits outside the house zones. DC publishes one layer per year, found by its name. */
+async function readDc(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+  const sinceMs = Date.now() - LOOKBACK_DAYS * 86400000;
+  const since = new Date(sinceMs).toISOString().slice(0, 10);
+  const root = (await (await fetch(`${DC_SERVICE}?f=json`, { headers: { "User-Agent": UA } })).json()) as { layers?: { id: number; name: string }[] };
+  const years = [...new Set([new Date().getUTCFullYear(), new Date(sinceMs).getUTCFullYear()])];
+  const layers = (root.layers ?? []).filter((l) => years.some((y) => new RegExp(`^Building Permits\\s*-\\s*${y}$`, "i").test(l.name.trim())));
+  if (!layers.length) throw new Error("DC: this year's Building Permits layer was not found");
+  const where = `PERMIT_TYPE_NAME='CONSTRUCTION' AND PERMIT_SUBTYPE_NAME IN (${DC_SUBTYPES.map((x) => `'${x}'`).join(",")}) AND FEES_PAID >= ${DC_MIN_FEE} AND ISSUE_DATE >= DATE '${since}'`;
+  const all: DcPermitRow[] = [];
+  for (const layer of layers) {
+    for (let offset = 0; offset < 10000; offset += 2000) {
+      await new Promise((res) => setTimeout(res, 2000));
+      const url = `${DC_SERVICE}/${layer.id}/query?where=${encodeURIComponent(where)}&outFields=PERMIT_ID,PERMIT_TYPE_NAME,PERMIT_SUBTYPE_NAME,APPLICATION_STATUS_NAME,FULL_ADDRESS,DESC_OF_WORK,ZONING,OWNER_NAME,FEES_PAID,ISSUE_DATE&orderByFields=OBJECTID&returnGeometry=false&resultRecordCount=2000&resultOffset=${offset}&f=json`;
+      const r = await fetch(url, { headers: { "User-Agent": UA } });
+      if (!r.ok) throw new Error(`DC answered ${r.status}`);
+      const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: DcPermitRow }[] };
+      if (j.error) throw new Error(`DC answered ${j.error.code} ${j.error.message}`);
+      const page = (j.features ?? []).map((f) => f.attributes);
+      all.push(...page);
+      if (page.length < 2000) break;
+    }
+  }
+  return { rows: all.map(mapDcPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -222,6 +251,22 @@ async function main() {
     console.warn(`  ! deq stormwater not read this run; stored rows kept: ${(e as Error).message}`);
   }
   await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DEQ_SOURCE}, ${dqFetched}, ${dqAdded}, ${dqErrors}, NOW())`;
+
+  let dcFetched = 0;
+  let dcAdded = 0;
+  let dcErrors = 0;
+  try {
+    const d = await readDc();
+    dcFetched = d.fetched;
+    const r = await upsertPrivateLeads(d.rows);
+    dcAdded = r.added;
+    const dcNamed = d.rows.filter((x) => Boolean(x.owner)).length;
+    console.log(`washington dc: ${d.fetched} larger construction permits issued in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (outside house zones, not public owners); ${r.added} new, ${r.changed} changed status; ${dcNamed} name the owner`);
+  } catch (e) {
+    dcErrors = 1;
+    console.warn(`  ! washington dc not read this run; stored rows kept: ${(e as Error).message}`);
+  }
+  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DC_SOURCE}, ${dcFetched}, ${dcAdded}, ${dcErrors}, NOW())`;
 
   const [t] = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads`) as { n: number }[];
   console.log(`private_leads now holds ${t.n} rows`);

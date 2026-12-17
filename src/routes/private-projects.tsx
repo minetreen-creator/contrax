@@ -1,35 +1,31 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
+import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
+import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
 
 /**
- * /private-projects — a test page for a second list beside the government bids: private commercial
- * projects around Richmond that are still early (owner 2026-12-17: "maybe this is something we can
- * make a business model out of as well"; "yes" to building this page and seeing it first).
- *
- * Open to anyone with the link (owner 2026-12-17: "open the private preview"), so his Facebook post
- * has somewhere to send people. Still not listed by search engines and not linked from the site:
- * it is a test, not yet a product.
+ * /private-projects — the Private Projects List: private building projects across Virginia found
+ * early in county records and published reports, $99 a month (owner 2026-12-17: "maybe this is
+ * something we can make a business model out of as well"; "lets make it $99"; "lets put this on the
+ * homepage"; "let's make it sound like they need to pay for this").
  *
  * No freebies (owner 2026-12-17: "I don't think we should GIVE these away!"): each project is
- * described, not named, and the page offers no free copy. The full list is for people who pay. Nothing here is counted
- * as a government bid, and no number on this page is invented: the eight projects are the ones in
- * the 2026-12-17 sample issue.
+ * described, not named, and the page offers no copy without payment. The button opens Stripe
+ * directly; no account is needed. Nothing here is counted as a government bid. No number on this
+ * page is invented and there is no made-up deadline or scarcity: the pitch is what the list is.
  */
 export const Route = createFileRoute("/private-projects")({
-  head: () => ({
-    meta: [
-      { title: "Private Building Projects Across Virginia, Found Early | Contrax" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  head: () =>
+    seoHead({
+      title: "Private Building Projects Across Virginia, Before the Builder Is Picked | Contrax",
+      description:
+        "Rezonings, site plans and tenant build-outs across Virginia, found early in county records. Who is behind each one, where it stands and who to call. Every Monday, $99 a month.",
+      canonical: `https://www.contrax.company${PRIVATE_LIST_PATH}`,
+    }),
   component: PrivateProjectsPage,
 });
-
-const PRIVATE_LIST_PRICE = "$99 a month";
-const SAMPLE_EMAIL = "contrax.companyllc@gmail.com";
-const SAMPLE_SUBJECT = "I want the private projects list";
 
 /**
  * The 2026-12-17 list, described without naming the owner, tenant or developer. Every row comes from
@@ -92,35 +88,83 @@ const PRIVATE_SAMPLE: { region: string; what: string; where: string; stage: stri
 const REGIONS = ["Richmond area", "Northern Virginia", "Hampton Roads", "Roanoke and Lynchburg"];
 
 function PrivateProjectsPage() {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<"" | "started" | "cancelled">("");
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    setState(q.get("started") === "1" ? "started" : q.get("order") === "cancelled" ? "cancelled" : "");
     trackEvent("private_projects_view");
   }, []);
-  const mail = `mailto:${SAMPLE_EMAIL}?subject=${encodeURIComponent(SAMPLE_SUBJECT)}`;
-  const ask = (where: string) => (
-    <a
-      href={mail}
-      onClick={() => trackEvent("private_projects_sample_click", where)}
-      className="mt-5 block w-full rounded-xl bg-amber-400 px-6 py-3 text-center text-base font-bold text-slate-950 hover:bg-amber-300"
-    >
-      Get the full list · {PRIVATE_LIST_PRICE} →
-    </a>
+  const pay = async (where: string) => {
+    trackEvent("private_projects_pay_click", where);
+    setPending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/private-list/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
+      window.location.href = data.url;
+    } catch (e) {
+      setError((e as Error).message);
+      setPending(false);
+    }
+  };
+  const button = (where: string) => (
+    <div>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => void pay(where)}
+        className="mt-5 block w-full rounded-xl bg-amber-400 px-6 py-4 text-center text-lg font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+      >
+        {pending ? "Opening secure checkout…" : `Get the full list · ${PRIVATE_LIST_PRICE} →`}
+      </button>
+      <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
+        Secure checkout by Stripe. No account needed. {PRIVATE_LIST_TERMS}
+      </p>
+      {error && <p role="alert" className="mt-2 text-center text-sm font-semibold text-red-600">{error}</p>}
+    </div>
   );
   return (
     <main className="min-h-screen bg-[#f5f7fa] text-[#0f1f38] dark:bg-[#0b1424] dark:text-[#e7edf7]">
       <SiteHeader />
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        {state === "started" && (
+          <p role="status" className="mb-6 rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-900">
+            You are in. Your first list arrives by email within one business day, then every Monday. Check your inbox for a welcome note.
+          </p>
+        )}
+        {state === "cancelled" && (
+          <p role="status" className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+            Checkout was canceled. No payment was made.
+          </p>
+        )}
         <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Private work · Virginia</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {PRIVATE_SAMPLE.length} private building projects across Virginia, found early
+          {PRIVATE_SAMPLE.length} private building projects across Virginia. Most have not picked their contractors yet.
         </h1>
         <p className="mt-3 text-lg text-slate-700 dark:text-slate-300">
-          These are not government bids and they are not out for bid. They are rezonings, site plans and tenant build-outs, each
-          one read against a county agenda or a named report. Most have not named a builder.
+          By the time a job has a sign in the ground, the builder and most of the subs are already chosen. These are the jobs before
+          that point: rezonings, site plans and tenant build-outs, pulled from county records and published reports this week.
         </p>
-        {ask("top")}
-        <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
-          Opens your email with the request written for you. We reply with how to subscribe.
+        <p className="mt-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
+          The contractor who calls first gets on the bid list. The one who waits for the permit is asking for leftovers.
         </p>
+        {button("top")}
+
+        <div className="mt-10 rounded-2xl border-2 border-amber-400 bg-white p-6 dark:bg-[#111c30]">
+          <h2 className="text-xl font-bold">What you are missing without the full list</h2>
+          <ul className="mt-3 space-y-2 text-slate-700 dark:text-slate-300">
+            <li>✓ <span className="font-semibold">Who is behind each project</span>: the owner, the developer or the tenant moving in</li>
+            <li>✓ <span className="font-semibold">The exact address and size</span>, so you can price it</li>
+            <li>✓ <span className="font-semibold">Where it stands</span> and the next date that matters</li>
+            <li>✓ <span className="font-semibold">Whether a builder is already named</span>, so subs know exactly who to call</li>
+          </ul>
+          <p className="mt-4 text-slate-700 dark:text-slate-300">
+            Below is this week's list with the names taken out. One job from it pays for years of the list.
+          </p>
+        </div>
 
         {REGIONS.map((region) => {
           const rows = PRIVATE_SAMPLE.filter((p) => p.region === region);
@@ -135,7 +179,7 @@ function PrivateProjectsPage() {
                     <p className="font-semibold text-slate-900 dark:text-slate-100">{p.what}</p>
                     <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{p.where}</p>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.stage}</p>
-                    <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">Who is behind it and who to call: in the full list</p>
+                    <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">🔒 Who is behind it and who to call: full list only</p>
                   </li>
                 ))}
               </ul>
@@ -144,17 +188,12 @@ function PrivateProjectsPage() {
         })}
 
         <div className="mt-10 rounded-2xl border-2 border-amber-400 bg-white p-6 dark:bg-[#111c30]">
-          <h2 className="text-xl font-bold">What the full list gives you</h2>
-          <ul className="mt-3 space-y-2 text-slate-700 dark:text-slate-300">
-            <li>✓ The project, the address and the size</li>
-            <li>✓ Who owns it or who is moving in</li>
-            <li>✓ Where it stands and the next date that matters</li>
-            <li>✓ Whether a builder looks to be chosen already</li>
-          </ul>
-          <p className="mt-4 text-slate-700 dark:text-slate-300">
-            The full list is <span className="font-semibold">{PRIVATE_LIST_PRICE}</span>, sent every Monday.
+          <h2 className="text-xl font-bold">Every Monday, before your competitors see it</h2>
+          <p className="mt-3 text-slate-700 dark:text-slate-300">
+            The names, addresses and contacts for all {PRIVATE_SAMPLE.length} projects, by email, with a new list every Monday.
+            Tell us your trade and where you work and the closest matches go at the top of yours.
           </p>
-          {ask("bottom")}
+          {button("bottom")}
         </div>
 
         <p className="mt-8 text-sm text-slate-500 dark:text-slate-400">

@@ -872,6 +872,11 @@ export async function handleStripeWebhook(
   const { handleServiceEvent } = await import("~/lib/services.server");
   if (await handleServiceEvent(event)) return { success: true };
 
+  // Private Projects List, $99 a month (owner 2026-12-17): product "private_projects_list"; its checkout,
+  // subscription and invoice events tell the owner and never reach the plan tiers.
+  const { handlePrivateListEvent } = await import("~/lib/private-list.server");
+  if (await handlePrivateListEvent(event)) return { success: true };
+
   // Bid Prep, $199 one time (owner 2026-11-17): product "bid_prep"; a paid one emails the owner and the buyer.
   const { handleBidPrepEvent } = await import("~/lib/bid-prep.server");
   if (await handleBidPrepEvent(event)) return { success: true };

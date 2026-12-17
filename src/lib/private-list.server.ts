@@ -1,0 +1,95 @@
+/**
+ * Private projects list: the Stripe subscription, its webhook steps and the emails (see
+ * private-list.ts). Modelled on the Bid Desk: every event that carries this product is consumed
+ * here, so a list subscriber is never treated as a plan member by the plan-tier flow.
+ */
+import type Stripe from "stripe";
+import { Resend } from "resend";
+import { getStripe } from "./stripe";
+import {
+  PRIVATE_LIST_CENTS, PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_LIST_TERMS,
+  privateListOwnerNotice, privateListWelcome, type PrivateListMoment,
+} from "./private-list";
+
+const SITE = "https://www.contrax.company";
+const OWNER = "contrax.companyllc@gmail.com";
+
+export async function createPrivateListCheckout(stripe: Stripe = getStripe()): Promise<string> {
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT };
+  const session = await stripe.checkout.sessions.create({
+    mode: "subscription",
+    metadata,
+    subscription_data: { metadata },
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: PRIVATE_LIST_CENTS,
+        recurring: { interval: "month" },
+        product_data: {
+          name: PRIVATE_LIST_NAME,
+          description: `Private building projects in Virginia, found early, emailed every Monday. First list within ${PRIVATE_LIST_FIRST}.`,
+        },
+      },
+    }],
+    custom_text: { submit: { message: PRIVATE_LIST_TERMS } },
+    success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
+    cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
+  });
+  if (!session.url) throw new Error("Checkout unavailable");
+  return session.url;
+}
+
+async function send(m: { to: string; subject: string; text: string; key: string }): Promise<void> {
+  if (!process.env.RESEND_API_KEY) throw new Error("Email service unavailable");
+  const result = await new Resend(process.env.RESEND_API_KEY).emails.send(
+    { from: "Nathaniel at Contrax <hello@contrax.company>", to: [m.to], replyTo: OWNER, subject: m.subject, text: m.text },
+    { idempotencyKey: m.key },
+  );
+  if (result.error) throw result.error;
+}
+
+async function tellOwner(moment: PrivateListMoment, ref: string, email: string | null): Promise<void> {
+  try {
+    await send({ to: OWNER, ...privateListOwnerNotice(moment, ref, email), key: `private-list-owner-${moment}-${ref}` });
+  } catch (e) {
+    console.error("[private-list] owner notice failed:", (e as Error).message);
+  }
+}
+
+/** Called after the shared Stripe endpoint verifies the signature. True when the event was ours. */
+export async function handlePrivateListEvent(event: Stripe.Event): Promise<boolean> {
+  if (event.type === "checkout.session.completed") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
+    const email = session.customer_details?.email ?? null;
+    await tellOwner("started", session.id, email);
+    if (email) {
+      try {
+        await send({ to: email, ...privateListWelcome(), key: `private-list-welcome-${session.id}` });
+      } catch (e) {
+        console.error("[private-list] welcome email failed:", (e as Error).message);
+      }
+    }
+    return true;
+  }
+  if (event.type.startsWith("customer.subscription.")) {
+    const sub = event.data.object as Stripe.Subscription;
+    if (sub.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
+    if (event.type === "customer.subscription.deleted") await tellOwner("cancelled", sub.id, null);
+    return true;
+  }
+  if (event.type === "invoice.paid" || event.type === "invoice.payment_failed" || event.type === "invoice.payment_succeeded") {
+    const invoice = event.data.object as unknown as {
+      id: string;
+      customer_email?: string | null;
+      subscription_details?: { metadata?: Record<string, string> | null } | null;
+      parent?: { subscription_details?: { metadata?: Record<string, string> | null } | null } | null;
+    };
+    const meta = invoice.subscription_details?.metadata ?? invoice.parent?.subscription_details?.metadata ?? null;
+    if (meta?.product !== PRIVATE_LIST_PRODUCT) return false;
+    if (event.type === "invoice.payment_failed") await tellOwner("payment_failed", invoice.id, invoice.customer_email ?? null);
+    return true;
+  }
+  return false;
+}

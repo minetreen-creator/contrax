@@ -9,6 +9,8 @@ import { BID_DESK_NAME, BID_DESK_PATH } from "~/lib/bid-desk";
 import { REGISTER_NAME, REGISTER_PATH } from "~/lib/get-registered";
 import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
 import { SERVICES, SERVICES_PATH } from "~/lib/services";
+import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE } from "~/lib/private-list";
+import { PRIVATE_SAMPLE_COUNT } from "~/lib/private-list-sample";
 import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE, homeV2Featured } from "~/lib/home-v2";
 import {
   HOME_V3_BUTTON, HOME_V3_CREDITS, HOME_V3_HEAD, HOME_V3_HEAD_2, HOME_V3_HEAD_NO_COUNT, HOME_V3_KICKER, HOME_V3_PHOTOS, HOME_V3_PICK,
@@ -210,6 +212,27 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
       <HomeComingSoon />
 
       <HomeContractFinder sample={sample} openTotal={openTotal} heading="h2" underBand />
+
+      {/* Private Projects List (owner 2026-12-17: "lets put this on the homepage"). The count is the list's own. */}
+      <section aria-labelledby="home-v3-private" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+        <div className="rounded-3xl border-2 border-amber-400 bg-white p-8 sm:p-12">
+          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">New · Private work in Virginia</p>
+          <h2 id="home-v3-private" className="mt-2 text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">
+            {PRIVATE_SAMPLE_COUNT} private building projects, before the contractors are picked
+          </h2>
+          <p className="mt-4 max-w-3xl text-lg text-slate-700">
+            Not government and not out for bid. Rezonings, site plans and tenant build-outs across Virginia, with who is behind each one
+            and who to call. A new list every Monday, {PRIVATE_LIST_PRICE}.
+          </p>
+          <a
+            href={`${PRIVATE_LIST_PATH}?source=home_v3`}
+            onClick={() => trackEvent("home_v3_click", "private_projects")}
+            className="mt-7 inline-flex min-h-[52px] items-center justify-center rounded-full bg-amber-400 px-8 py-3 text-base font-extrabold uppercase tracking-wide text-slate-950 hover:bg-amber-300"
+          >
+            See this week's projects →
+          </a>
+        </div>
+      </section>
 
       <section aria-labelledby="home-v3-services" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
         <div className="grid overflow-hidden rounded-3xl bg-[#0a1f44] text-white lg:grid-cols-2">

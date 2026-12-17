@@ -196,3 +196,56 @@ export function mapHenricoPermit(r: Record<string, string>): PrivateLead | null 
     contractorPhone: (r["Contractor Phone Number"] ?? "").trim() || null,
   };
 }
+
+/**
+ * One row of Virginia DEQ's public "Stormwater Permits (Daily)" layer: the construction stormwater
+ * permit any project disturbing an acre or more needs before breaking ground. Statewide, one feed.
+ */
+export type DeqStormwaterRow = {
+  SWC_PERMIT_NO?: string | null;
+  PERMIT_NUMBER?: string | null;
+  SWC_ACTIVITY?: string | null;
+  SWC_APP_STATUS_CD?: string | null;
+  SWC_OPE_NAME?: string | null;
+  SWC_OPE_PHONE?: string | null;
+  SWC_LOC_NAME?: string | null;
+  SWC_LOC_ADDRESS1?: string | null;
+  SWC_LOC_CITY?: string | null;
+  SWC_NATURE?: string | null;
+  SWC_DISTURB_ACRES?: number | null;
+  SWC_APP_RECD_DT?: number | null;
+  SWC_EST_PROJ_START_DATE?: number | null;
+  SWC_VDOT_OPERATOR_YN?: string | null;
+  SWC_LINEAR_PROJ_YN?: string | null;
+};
+
+export const DEQ_SOURCE = "va_deq_stormwater";
+
+/** Operators that are public bodies: their work goes out as public bids, which is the other half of the site. */
+const PUBLIC_OPERATOR = /\b(county|city of|town of|commonwealth|virginia department|department of|vdot|school|schools|public works|public utilit|authority|university|college|u\.?s\.? |united states|navy|army|air force|federal|sanitation district|service district|municipal|state park|airport)\b/i;
+export const isPublicOperator = (name: string | null | undefined): boolean => PUBLIC_OPERATOR.test(name ?? "");
+
+/** A lead from one new stormwater permit application, or null for public bodies, road and pipeline work, and anything but a new issuance. */
+export function mapDeqStormwater(r: DeqStormwaterRow): PrivateLead | null {
+  const ref = plain(r.SWC_PERMIT_NO) || plain(r.PERMIT_NUMBER);
+  if (!ref || (r.SWC_ACTIVITY ?? "") !== "I") return null;
+  if ((r.SWC_VDOT_OPERATOR_YN ?? "") === "Y" || (r.SWC_LINEAR_PROJ_YN ?? "") === "Y" || isPublicOperator(r.SWC_OPE_NAME)) return null;
+  const acres = typeof r.SWC_DISTURB_ACRES === "number" && r.SWC_DISTURB_ACRES > 0 ? r.SWC_DISTURB_ACRES : null;
+  const start = looseDay(r.SWC_EST_PROJ_START_DATE);
+  return {
+    source: DEQ_SOURCE,
+    ref,
+    kind: "plan",
+    locality: plain(r.SWC_LOC_CITY) || "Virginia",
+    title: [plain(r.SWC_LOC_NAME), plain(r.SWC_NATURE).slice(0, 160), acres != null ? `${Math.round(acres * 10) / 10} acres disturbed` : "", start ? `planned start ${start}` : ""].filter(Boolean).join(" · ") || "Construction stormwater permit",
+    address: plain(r.SWC_LOC_ADDRESS1) || null,
+    value: null,
+    sqft: null,
+    status: plain(r.SWC_APP_STATUS_CD) || null,
+    appliedAt: looseDay(r.SWC_APP_RECD_DT),
+    issuedAt: null,
+    owner: plain(r.SWC_OPE_NAME) || null,
+    contractor: null,
+    contractorPhone: plain(r.SWC_OPE_PHONE) || null,
+  };
+}

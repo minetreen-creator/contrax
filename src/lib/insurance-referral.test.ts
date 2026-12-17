@@ -31,3 +31,11 @@ test("the approved partner link is a real https link and shows on a construction
   expect(referralFor2("IT Services", INSURANCE_REFERRAL_DEFAULT_URL)).toBeNull();
   expect(readFile2(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8")).toContain("process.env.INSURANCE_REFERRAL_URL || INSURANCE_REFERRAL_DEFAULT_URL");
 });
+
+test("the homepage shows the insurance row with its disclosure, marked as a sponsored link, and promises nothing of the partner's", () => {
+  const card = readFile2(new URL("../components/HomeInsurance.tsx", import.meta.url), "utf8");
+  expect(card).toContain("INSURANCE_REFERRAL_DISCLOSURE");
+  expect(card).toContain('rel="sponsored noopener noreferrer"');
+  expect(card).not.toMatch(/cheapest|lowest|save \d|in minutes|guarantee/i);
+  expect(readFile2(new URL("../components/HomeV3.tsx", import.meta.url), "utf8")).toContain("<HomeInsurance />");
+});

@@ -57,7 +57,7 @@ import { trackEvent } from "~/lib/track";
 import { redirectToCheckout } from "~/lib/checkout";
 import { LOW_CONTENT_SQL } from "~/lib/low-content";
 import { AWARD_EXCLUSION_SQL, SAMPLE_EXCLUSION_SQL } from "~/lib/source-class";
-import { INSURANCE_REFERRAL_BUTTON, INSURANCE_REFERRAL_DISCLOSURE, INSURANCE_REFERRAL_EVENT, INSURANCE_REFERRAL_HEADING, INSURANCE_REFERRAL_LINE, insuranceReferralFor, insuranceReferralLabel } from "~/lib/insurance-referral";
+import { INSURANCE_REFERRAL_BUTTON, INSURANCE_REFERRAL_DEFAULT_URL, INSURANCE_REFERRAL_DISCLOSURE, INSURANCE_REFERRAL_EVENT, INSURANCE_REFERRAL_HEADING, INSURANCE_REFERRAL_LINE, insuranceReferralFor, insuranceReferralLabel } from "~/lib/insurance-referral";
 import { isSameJob, SIMILAR_BIDS_LIMIT, similarNaicsPrefixes, similarRadarHref } from "~/lib/similar-bids";
 import { bidBreadcrumbs, bidKeyFacts, breadcrumbJsonLd } from "~/lib/bid-facts";
 import { BidBreadcrumbs, BidKeyFacts } from "~/components/BidKeyFacts";
@@ -351,7 +351,7 @@ const getPublicBid = createServerFn({ method: "GET" })
         // Owner 2026-11-05 ("Do all"): traces copied listings back to the visit (src/lib/bid-watermark.ts).
         wm: await (await import("~/lib/bid-watermark.server")).recordBidWatermark(Number(r.id)),
         category: r.category ? String(r.category) : null,
-        insurance_url: insuranceReferralFor(r.category ? String(r.category) : null, process.env.INSURANCE_REFERRAL_URL),
+        insurance_url: insuranceReferralFor(r.category ? String(r.category) : null, process.env.INSURANCE_REFERRAL_URL || INSURANCE_REFERRAL_DEFAULT_URL),
         posted_at: r.created_at ? new Date(r.created_at).toISOString() : null,
         new_in_state_week: await loadNewInState(code ?? null),
         ...(await loadBidFacts(code ?? null, r.naics_code ? String(r.naics_code) : null, r.category ? String(r.category) : null)),

@@ -19,6 +19,13 @@ export const INSURANCE_REFERRAL_BUTTON = "Get a free quote";
 export const INSURANCE_REFERRAL_DISCLOSURE = "Partner link. Contrax may earn a referral fee if you request a quote, at no cost to you.";
 export const INSURANCE_REFERRAL_EVENT = "insurance_referral_click";
 
+/**
+ * The approved partner link (owner 2026-12-17: NEXT Insurance approved his affiliate application and
+ * he gave this link). It is a public referral link, not a secret. INSURANCE_REFERRAL_URL, when set,
+ * still takes its place, so the partner can be changed without a code change.
+ */
+export const INSURANCE_REFERRAL_DEFAULT_URL = "https://nextinsurance.sjv.io/E03NJW";
+
 /** The partner link as given, when it is a real https address; else null. */
 export function cleanReferralUrl(raw: string | null | undefined): string | null {
   const s = String(raw ?? "").trim();

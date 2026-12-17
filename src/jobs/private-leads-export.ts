@@ -22,7 +22,7 @@ async function main() {
     FROM private_leads
     WHERE (${source} = '' OR source = ${source})
       AND (${kind} = '' OR kind = ${kind})
-      AND (${places.length} = 0 OR LOWER(locality) LIKE ANY(${places}))
+      AND (${places.length} = 0 OR LOWER(locality) LIKE ANY(${places}::text[]))
     ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
     LIMIT ${limit}
   `) as Record<string, string | null>[];

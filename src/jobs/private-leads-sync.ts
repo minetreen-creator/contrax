@@ -148,7 +148,7 @@ async function readDeqStormwater(): Promise<{ rows: PrivateLead[]; fetched: numb
 const DC_SERVICE = "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/DCRA/FeatureServer";
 
 /** Washington DC: larger construction permits outside the house zones. DC publishes one layer per year, found by its name. */
-async function readDc(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+async function readDc(): Promise<{ rows: PrivateLead[]; fetched: number; dropped: string[] }> {
   const sinceMs = Date.now() - LOOKBACK_DAYS * 86400000;
   const since = new Date(sinceMs).toISOString().slice(0, 10);
   const root = (await (await fetch(`${DC_SERVICE}?f=json`, { headers: { "User-Agent": UA } })).json()) as { layers?: { id: number; name: string }[] };
@@ -170,7 +170,11 @@ async function readDc(): Promise<{ rows: PrivateLead[]; fetched: number }> {
       if (page.length < 2000) break;
     }
   }
-  return { rows: all.map(mapDcPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };
+  const rows = all.map(mapDcPermit).filter((x): x is PrivateLead => x != null);
+  // Permits the rules leave out: if an earlier, looser run stored one, it is taken back out (as with the state filings).
+  const kept = new Set(rows.map((x) => x.ref));
+  const dropped = all.map((r) => (r.PERMIT_ID ?? "").trim()).filter((ref) => ref && !kept.has(ref));
+  return { rows, fetched: all.length, dropped };
 }
 
 async function main() {
@@ -261,6 +265,8 @@ async function main() {
     const r = await upsertPrivateLeads(d.rows);
     dcAdded = r.added;
     const dcNamed = d.rows.filter((x) => Boolean(x.owner)).length;
+    const dcGone = d.dropped.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${DC_SOURCE} AND ref = ANY(${d.dropped}::text[]) RETURNING ref`) as unknown[]).length : 0;
+    if (dcGone) console.log(`washington dc: ${dcGone} stored permits taken out (homes, solar and small revisions under the current rules)`);
     console.log(`washington dc: ${d.fetched} larger construction permits issued in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (outside house zones, not public owners); ${r.added} new, ${r.changed} changed status; ${dcNamed} name the owner`);
   } catch (e) {
     dcErrors = 1;

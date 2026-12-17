@@ -70,6 +70,10 @@ describe("private work readers", () => {
     expect(mapDcPermit({ ...base, FEES_PAID: 90 })).toBeNull();
     expect(mapDcPermit({ ...base, OWNER_NAME: "DISTRICT OF COLUMBIA" })).toBeNull();
     expect(mapDcPermit({ ...base, PERMIT_SUBTYPE_NAME: "FENCE" })).toBeNull();
+    expect(mapDcPermit({ ...base, OWNER_NAME: "JONES, MARY B", DESC_OF_WORK: "Convert two family unit to a single family. Kitchen and bathroom remodeling" })).toBeNull();
+    expect(mapDcPermit({ ...base, OWNER_NAME: "KABBANI, ZIAD", DESC_OF_WORK: "Interior Tenant Fitout for New Coffee Shop" })).not.toBeNull();
+    expect(mapDcPermit({ ...base, DESC_OF_WORK: "Installation of a 244.2kW carport. Separate solar permit applied for" })).toBeNull();
+    expect(mapDcPermit({ ...base, DESC_OF_WORK: "Revision to B2601622 affects 280 SqFt" })).toBeNull();
   });
 
   test("the job never prints a row's details in the public log", () => {

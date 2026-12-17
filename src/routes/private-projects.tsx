@@ -55,11 +55,18 @@ function PrivateProjectsPage() {
   };
   const button = (where: string) => (
     <div>
+      {/* Price stated on its own line, large, so it reads as the price and not fine print. */}
+      <p className="mt-5 text-center text-3xl font-extrabold text-[#0f1f38] dark:text-white">
+        {PRIVATE_LIST_PRICE}
+        <span className="ml-2 align-middle text-sm font-semibold text-slate-500 dark:text-slate-400">
+          new list every Monday
+        </span>
+      </p>
       <button
         type="button"
         disabled={pending}
         onClick={() => void pay(where)}
-        className="mt-5 block w-full rounded-xl bg-amber-400 px-6 py-4 text-center text-lg font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+        className="mt-3 block w-full rounded-xl bg-amber-400 px-6 py-4 text-center text-lg font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
       >
         {pending ? "Opening secure checkout…" : `Get the full list · ${PRIVATE_LIST_PRICE} →`}
       </button>

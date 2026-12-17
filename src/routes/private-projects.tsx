@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
 import {
-  PRIVATE_COUNTS_AS_OF, PRIVATE_DC_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
+  PRIVATE_COUNTS_AS_OF, PRIVATE_DC_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_STARTING_SAMPLE, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
 } from "~/lib/private-list-sample";
 import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
@@ -132,6 +132,25 @@ function PrivateProjectsPage() {
             Below is this week's list with the names taken out. One job from it pays for years of the list.
           </p>
         </div>
+
+        <section>
+          <h2 className="mt-10 text-xl font-bold">
+            Sites starting now: Northern Virginia <span className="font-normal text-slate-500 dark:text-slate-400">· {PRIVATE_STARTING_SAMPLE.length} of {privateNumber(PRIVATE_STARTING_COUNT)}</span>
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            From the state's construction site filings. On the full list each one comes with who filed and the phone number on the filing.
+          </p>
+          <ul className="mt-4 space-y-3">
+            {PRIVATE_STARTING_SAMPLE.map((p, i) => (
+              <li key={i} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#111c30]">
+                <p className="font-semibold text-slate-900 dark:text-slate-100">{p.what}</p>
+                <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{p.where}</p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.stage}</p>
+                <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">🔒 Who filed, their phone number and the exact address: full list only</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {PRIVATE_REGIONS.map((region) => {
           const rows = PRIVATE_SAMPLE.filter((p) => p.region === region);

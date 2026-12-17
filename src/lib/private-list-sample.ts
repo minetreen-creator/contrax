@@ -142,7 +142,7 @@ export function privateKind(what: string): string | null {
  */
 export const PRIVATE_COUNTS_AS_OF = "December 17";
 export const PRIVATE_EARLY_COUNT = PRIVATE_SAMPLE.length + 32;
-export const PRIVATE_STARTING_COUNT = 352 + 251 + 241 + 79;
-export const PRIVATE_NAMED_COUNT = 352 + 79;
+export const PRIVATE_STARTING_COUNT = 347 + 251 + 241 + 79;
+export const PRIVATE_NAMED_COUNT = 347 + 79;
 export const PRIVATE_TOTAL_COUNT = PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT;
 export const privateNumber = (n: number): string => n.toLocaleString("en-US");

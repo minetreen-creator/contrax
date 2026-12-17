@@ -256,3 +256,52 @@ export function mapDeqStormwater(r: DeqStormwaterRow): PrivateLead | null {
     contractorPhone: plain(r.SWC_OPE_PHONE) || null,
   };
 }
+
+/**
+ * One row of Washington DC's public "Building Permits" yearly layer (owner 2026-12-17, asked whether
+ * to add DC: "yes"). Northern Virginia contractors work across the river. The feed has no job cost
+ * and no commercial flag, so homes are left out by zoning and small jobs by the permit fee.
+ */
+export type DcPermitRow = {
+  PERMIT_ID?: string | null;
+  PERMIT_TYPE_NAME?: string | null;
+  PERMIT_SUBTYPE_NAME?: string | null;
+  APPLICATION_STATUS_NAME?: string | null;
+  FULL_ADDRESS?: string | null;
+  DESC_OF_WORK?: string | null;
+  ZONING?: string | null;
+  OWNER_NAME?: string | null;
+  FEES_PAID?: number | null;
+  ISSUE_DATE?: number | null;
+};
+
+export const DC_SOURCE = "dc_permits";
+export const DC_SUBTYPES = ["NEW BUILDING", "ADDITION ALTERATION REPAIR", "ALTERATION AND REPAIR", "DEMOLITION"] as const;
+/** A permit fee this size or larger marks a job worth a contractor's call; the feed gives no job cost. */
+export const DC_MIN_FEE = 1500;
+/** DC's house and rowhouse zones (R-1, R-2, RF-1 ...). Apartment (RA), mixed-use and downtown zones are kept. */
+const DC_HOUSE_ZONE = /^\s*(R|RF)-/i;
+
+export function mapDcPermit(r: DcPermitRow): PrivateLead | null {
+  const ref = plain(r.PERMIT_ID);
+  if (!ref || (r.PERMIT_TYPE_NAME ?? "") !== "CONSTRUCTION") return null;
+  if (!(DC_SUBTYPES as readonly string[]).includes(r.PERMIT_SUBTYPE_NAME ?? "")) return null;
+  if (DC_HOUSE_ZONE.test(r.ZONING ?? "") || (r.FEES_PAID ?? 0) < DC_MIN_FEE || isPublicOperator(r.OWNER_NAME) || /\bdistrict of columbia\b|\bdc government\b|\bwmata\b/i.test(r.OWNER_NAME ?? "")) return null;
+  const sub = plain(r.PERMIT_SUBTYPE_NAME).toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  return {
+    source: DC_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Washington, DC",
+    title: [sub, plain(r.DESC_OF_WORK).slice(0, 220)].filter(Boolean).join(" · ") || "Construction permit",
+    address: plain(r.FULL_ADDRESS) || null,
+    value: null,
+    sqft: null,
+    status: plain(r.APPLICATION_STATUS_NAME) || null,
+    appliedAt: null,
+    issuedAt: looseDay(r.ISSUE_DATE),
+    owner: plain(r.OWNER_NAME) || null,
+    contractor: null,
+    contractorPhone: null,
+  };
+}

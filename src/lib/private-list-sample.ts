@@ -2,7 +2,8 @@
  * This week's Private Projects List as the public page shows it: each project described, never
  * named (no freebies, owner 2026-12-17). Every row comes from a county record or a named published
  * report read on 2026-12-17 (owner: "we need more than 26 in the entire state of VA"; "lets get more
- * from the tidewater area and the western part of the state"; "but also more for nothern va").
+ * from the tidewater area and the western part of the state"; "but also more for nothern va"). Hampton Roads was read a second time the same day
+ * from the Chesapeake, Hampton, Portsmouth and Norfolk records.
  * Some rows already have plan approval, so the page says "found early", not "no builder yet".
  * Pure and client-safe. The homepage reads the count from here.
  */
@@ -98,6 +99,18 @@ export const PRIVATE_SAMPLE: { region: string; what: string; where: string; stag
   { region: "Western and Southern Virginia", what: "Townhome development expansion", where: "Christiansburg", stage: "Rezoning recommended December 14" },
   { region: "Western and Southern Virginia", what: "Professional office on 1.58 acres", where: "Pittsylvania County", stage: "Rezoning recommended December 1" },
   { region: "Western and Southern Virginia", what: "21 data centers on nearly 3,000 acres", where: "Pittsylvania County", stage: "Project summary filed in October" },
+  { region: "Hampton Roads", what: "62 homes with a 2-acre neighborhood business parcel on 91.6 acres", where: "Chesapeake", stage: "Rezoning heard by the planning commission November 12" },
+  { region: "Hampton Roads", what: "Up to 296 homes, townhouses and fourplex condos on 75 acres", where: "Chesapeake", stage: "Rezoning heard by the planning commission November 12" },
+  { region: "Hampton Roads", what: "44 homes on 20 acres", where: "Chesapeake", stage: "Rezoning heard by the planning commission November 12" },
+  { region: "Hampton Roads", what: "40 homes on Battlefield Boulevard", where: "Chesapeake", stage: "Rezoning before city council in November" },
+  { region: "Hampton Roads", what: "Fuel station with a car wash", where: "Chesapeake", stage: "Conditional use permit heard in October" },
+  { region: "Hampton Roads", what: "Child day care center", where: "Chesapeake", stage: "Conditional use permit before city council in November" },
+  { region: "Hampton Roads", what: "Towing service with a storage yard", where: "Chesapeake, Deep Creek", stage: "Conditional use permit heard in October" },
+  { region: "Hampton Roads", what: "Downtown apartment building", where: "Hampton, Barrack Street", stage: "Rezoning headed to public hearing" },
+  { region: "Hampton Roads", what: "255 apartments in three four-story buildings on a former cinema site", where: "Hampton, Coliseum Central", stage: "Use permit approved in August" },
+  { region: "Hampton Roads", what: "72 apartments on about 3.5 acres", where: "Portsmouth, near Portsmouth Boulevard", stage: "Planning commission recommended against; city council decides" },
+  { region: "Hampton Roads", what: "250-acre mixed-use district with housing, healthcare, light industrial and studio space", where: "Portsmouth", stage: "Planning stage" },
+  { region: "Hampton Roads", what: "Former downtown mall site rebuilt with homes, hotels, a grocery store and shops", where: "Norfolk", stage: "Planning stage" },
 ];
 
 export const PRIVATE_SAMPLE_COUNT = PRIVATE_SAMPLE.length;

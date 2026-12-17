@@ -22,6 +22,7 @@ describe("private work readers", () => {
     const l = mapVbPermit({ PermitNumber: "BLD-9", WorkType: "New", WorkDesc: "Shell  building &amp; site", ApplicationDate: "12/3/2026 10:00:00 AM", IssueDate: null, Status: "Active", StreetAddress: "5 Shore Dr", AddressUnit: "B" });
     expect(l).toMatchObject({ source: "vb_permits", ref: "BLD-9", locality: "Virginia Beach", title: "New · Shell building & site", address: "5 Shore Dr B", value: null, appliedAt: "2026-12-03", issuedAt: null, status: "Active" });
     expect(looseDay("2026-11-30T00:00:00")).toBe("2026-11-30");
+    expect(looseDay("2026/12/10")).toBe("2026-12-10");
     expect(looseDay("soon")).toBeNull();
     expect(mapVbPermit({ WorkType: "New" })).toBeNull();
   });

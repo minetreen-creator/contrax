@@ -86,11 +86,11 @@ export type VbPermitRow = {
 
 export const VB_SOURCE = "vb_permits";
 
-/** A date written as 2026-12-01..., 12/1/2026... or a millisecond count, as YYYY-MM-DD; null when it is none of those. */
+/** A date written as 2026-12-01..., 2026/12/01 (Virginia Beach), 12/1/2026... or a millisecond count, as YYYY-MM-DD; null when it is none of those. */
 export function looseDay(v: string | number | null | undefined): string | null {
   if (v == null || v === "") return null;
   const s = String(v).trim();
-  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  const iso = /^(\d{4})[-/](\d{2})[-/](\d{2})/.exec(s);
   if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
   const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
   if (us) return `${us[3]}-${us[1].padStart(2, "0")}-${us[2].padStart(2, "0")}`;

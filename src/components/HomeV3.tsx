@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Fan, Flame, HardHat, House, SprayCan, Trees, Wrench, Zap, type LucideIcon } from "lucide-react";
 import { HomeContractFinder } from "~/components/HomeContractFinder";
+import { HomeInsurance } from "~/components/HomeInsurance";
 import { HomePrivateProjects } from "~/components/HomePrivateProjects";
 import { HOLIDAY_FOUNDER_NOTE, HOLIDAY_SHORT, holidaySaleOn } from "~/lib/holiday-sale";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
@@ -208,6 +209,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
       </section>
 
       <HomePrivateProjects />
+      <HomeInsurance />
 
       <HomeContractFinder sample={sample} openTotal={openTotal} heading="h2" underBand />
 

@@ -17,7 +17,7 @@ describe("SAM.gov public extract → Sub Finder registrants (owner 2026-11-09, i
   test("an active, small HVAC business: trades from small NAICS only, certifications from business types", () => {
     const r = parseSamLine(line({}))!;
     expect(r).toMatchObject({ uei: "ABCDEFGH1234", name: "Acme Mechanical LLC", city: "Tampa", state: "FL", zip: "33602", url: "https://www.acmemech.com", expires: "2027-10-15" });
-    expect(r.trades.sort()).toEqual(["hvac", "construction", "it-services"].sort());
+    expect(r.trades.sort()).toEqual(["hvac", "construction", "it-services", "plumbing"].sort());
     expect(r.certs.sort()).toEqual(["sdvosb", "vosb"].sort());
   });
 

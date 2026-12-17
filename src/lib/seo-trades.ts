@@ -41,6 +41,20 @@ export const SEO_TRADES: readonly SeoTrade[] = [
   { slug: "elevator", label: "Elevator maintenance", radarTerm: "elevator maintenance" },
   { slug: "pest-control", label: "Pest control", radarTerm: "pest control" },
   { slug: "security-cameras", label: "Security cameras and access control", radarTerm: "security cameras" },
+  // Owner 2026-12-17 ("go find it", on traffic): ChatGPT is the largest source of visitors and most of
+  // them land on these state + trade pages, but the building trades had none. Each of these is its own
+  // trade in the search registry with its own NAICS code, so no page repeats another page's list.
+  // (Paving, mowing, tree work and snow removal are left out: the registry searches them as
+  // construction or landscaping, so their pages would only repeat those.)
+  { slug: "roofing", label: "Roofing", radarTerm: "roofing" },
+  { slug: "painting", label: "Painting", radarTerm: "painting" },
+  { slug: "plumbing", label: "Plumbing", radarTerm: "plumbing" },
+  { slug: "concrete", label: "Concrete", radarTerm: "concrete" },
+  { slug: "flooring", label: "Flooring and tile", radarTerm: "flooring" },
+  { slug: "excavation", label: "Excavation and demolition", radarTerm: "excavation" },
+  { slug: "carpentry", label: "Carpentry", radarTerm: "carpentry" },
+  { slug: "welding", label: "Welding and fabrication", radarTerm: "welding" },
+  { slug: "drywall", label: "Drywall", radarTerm: "drywall" },
 ];
 
 /** Trades whose pages link to each other ("Also see …"). */
@@ -51,6 +65,11 @@ export const RELATED_SEO_TRADES: Readonly<Record<string, string>> = {
   "it-services": "cybersecurity",
   "security-guard": "security-cameras",
   "security-cameras": "security-guard",
+  plumbing: "hvac",
+  drywall: "painting",
+  painting: "drywall",
+  concrete: "excavation",
+  excavation: "concrete",
 };
 
 export const SEO_TRADE_BY_SLUG: Readonly<Record<string, SeoTrade>> = Object.fromEntries(

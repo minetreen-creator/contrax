@@ -45,10 +45,10 @@ export const SEO_TRADES: readonly SeoTrade[] = [
   // them land on these state + trade pages, but the building trades had none. Each of these is its own
   // trade in the search registry with its own NAICS code, so no page repeats another page's list.
   // (Paving, mowing, tree work and snow removal are left out: the registry searches them as
-  // construction or landscaping, so their pages would only repeat those.)
+  // construction or landscaping, so their pages would only repeat those. Plumbing is left out too:
+  // it shares NAICS 238220 with HVAC, and its pages showed the same list as "HVAC and plumbing".)
   { slug: "roofing", label: "Roofing", radarTerm: "roofing" },
   { slug: "painting", label: "Painting", radarTerm: "painting" },
-  { slug: "plumbing", label: "Plumbing", radarTerm: "plumbing" },
   { slug: "concrete", label: "Concrete", radarTerm: "concrete" },
   { slug: "flooring", label: "Flooring and tile", radarTerm: "flooring" },
   { slug: "excavation", label: "Excavation and demolition", radarTerm: "excavation" },
@@ -65,7 +65,6 @@ export const RELATED_SEO_TRADES: Readonly<Record<string, string>> = {
   "it-services": "cybersecurity",
   "security-guard": "security-cameras",
   "security-cameras": "security-guard",
-  plumbing: "hvac",
   drywall: "painting",
   painting: "drywall",
   concrete: "excavation",

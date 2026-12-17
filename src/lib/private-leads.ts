@@ -9,6 +9,8 @@
  * job log (the repository's logs are public: counts only).
  */
 
+import { excelDay } from "~/lib/xlsx-lite";
+
 export type PrivateLead = {
   source: string;
   ref: string;
@@ -22,6 +24,10 @@ export type PrivateLead = {
   status: string | null;
   appliedAt: string | null;
   issuedAt: string | null;
+  /** Only some sources name these (Henrico does). They are stored for the paid list and never printed in a log. */
+  owner?: string | null;
+  contractor?: string | null;
+  contractorPhone?: string | null;
 };
 
 /** One row of Norfolk's "Permits" open dataset (data.norfolk.gov, fahm-yuh4), as its JSON feed gives it. */
@@ -159,5 +165,34 @@ export function mapCvillePermit(r: CvillePermitRow): PrivateLead | null {
     status: plain(r.Status) || null,
     appliedAt: looseDay(r.AppliedDate),
     issuedAt: looseDay(r.IssuedDate),
+  };
+}
+
+
+export const HENRICO_SOURCE = "henrico_permits";
+
+/** A lead from one row of Henrico's monthly building-permit sheet, or null for homes, small jobs and rows with no number. */
+export function mapHenricoPermit(r: Record<string, string>): PrivateLead | null {
+  const ref = (r["Permit Number"] ?? "").trim();
+  if (!ref || /resid/i.test(r["Use Type"] ?? "")) return null;
+  const value = Number(r["Total Project Value"]) || Number(r["Estimated Value Building"]) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const sqft = Number(r["Finished SqFt."]) || null;
+  const desc = (r["Work Description"] ?? "").slice(0, 220);
+  return {
+    source: HENRICO_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Henrico",
+    title: [...new Set([r["Work Type"], r["Primary Work Scope"], desc].map((x) => (x ?? "").trim()).filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: (r["Permit Address"] ?? "").trim() || null,
+    value,
+    sqft,
+    status: (r["Permit Status"] ?? "").trim() || null,
+    appliedAt: null,
+    issuedAt: excelDay(r["Permit Issue Date"]),
+    owner: (r["Owner Name"] ?? "").trim() || null,
+    contractor: (r["Contractor"] ?? "").trim() || null,
+    contractorPhone: (r["Contractor Phone Number"] ?? "").trim() || null,
   };
 }

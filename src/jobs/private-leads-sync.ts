@@ -7,7 +7,8 @@
  * Permits Applications" feed (data.virginiabeach.gov; its robots file asks for a 60-second crawl
  * delay on the site, and this reads its data service three times a day at most), and Charlottesville's
  * "Building Permits" open-data layer (gisweb.charlottesville.org; no robots file), which also carries
- * site plans and planning cases. All are feeds published for programs to read and answered our reader
+ * site plans and planning cases, and Henrico's monthly building-permit spreadsheet (henrico.gov/public-data;
+ * its robots file does not exclude it), which names owner and contractor. All are feeds published for programs to read and answered our reader
  * cleanly on 2026-12-17. Prince William's pending-cases file
  * answered 403 and Fairfax's tracker asks for a login, so neither is read here (owner rule: a 403
  * is a block we respect; never work around one).
@@ -17,10 +18,11 @@
  */
 import { sql } from "~/db";
 import {
-  CVILLE_SOURCE, CVILLE_TYPES, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
+  CVILLE_SOURCE, CVILLE_TYPES, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
+import { sheetRecords, unzip } from "~/lib/xlsx-lite";
 
 const UA = "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.company)";
 const LOOKBACK_DAYS = 120;
@@ -85,6 +87,34 @@ async function readCharlottesville(): Promise<{ rows: PrivateLead[]; fetched: nu
   return { rows, fetched: all.length, plans: rows.filter((x) => x.kind === "plan").length };
 }
 
+/** Henrico: the two newest monthly building-permit spreadsheets on the county's public-data page (it names owner and contractor). */
+async function readHenrico(): Promise<{ rows: PrivateLead[]; fetched: number; months: number }> {
+  const get = async (u: string) => {
+    const r = await fetch(u, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Henrico answered ${r.status}`);
+    return r;
+  };
+  const cat = await (await get("https://henrico.gov/public-data/categories/plans-development/")).text();
+  const pages = [...cat.matchAll(/<a[^>]+href="(https:\/\/henrico\.gov\/public-data\/[^"]+)"[^>]*>([^<]*Building Permits[^<]*)</gi)]
+    .filter((m) => !/census/i.test(m[2]))
+    .map((m) => m[1]);
+  const all: Record<string, string>[] = [];
+  let months = 0;
+  for (const page of [...new Set(pages)].slice(0, 2)) {
+    await new Promise((res) => setTimeout(res, 2000));
+    const file = /href="([^"]+\.xlsx)"/i.exec(await (await get(page)).text())?.[1];
+    if (!file) continue;
+    await new Promise((res) => setTimeout(res, 2000));
+    const z = unzip(Buffer.from(await (await get(new URL(file, page).toString())).arrayBuffer()));
+    const sheet = z["xl/worksheets/sheet1.xml"];
+    if (!sheet) continue;
+    all.push(...sheetRecords(sheet.toString("utf8"), z["xl/sharedStrings.xml"]?.toString("utf8") ?? ""));
+    months++;
+  }
+  if (!months) throw new Error("Henrico: no monthly spreadsheet found on the page");
+  return { rows: all.map(mapHenricoPermit).filter((x): x is PrivateLead => x != null), fetched: all.length, months };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -131,6 +161,21 @@ async function main() {
     console.warn(`  ! charlottesville not read this run; stored rows kept: ${(e as Error).message}`);
   }
   await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${CVILLE_SOURCE}, ${cvFetched}, ${cvAdded}, ${cvErrors}, NOW())`;
+
+  let heFetched = 0;
+  let heAdded = 0;
+  let heErrors = 0;
+  try {
+    const h = await readHenrico();
+    heFetched = h.fetched;
+    const r = await upsertPrivateLeads(h.rows);
+    heAdded = r.added;
+    console.log(`henrico: ${h.fetched} permits in the ${h.months} newest monthly sheets; ${h.rows.length} kept (not residential, $${PRIVATE_LEAD_MIN_VALUE}+); ${r.added} new, ${r.changed} changed status; ${h.rows.filter((x) => x.contractor).length} name a contractor`);
+  } catch (e) {
+    heErrors = 1;
+    console.warn(`  ! henrico not read this run; stored rows kept: ${(e as Error).message}`);
+  }
+  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${HENRICO_SOURCE}, ${heFetched}, ${heAdded}, ${heErrors}, NOW())`;
 
   const [t] = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads`) as { n: number }[];
   console.log(`private_leads now holds ${t.n} rows`);

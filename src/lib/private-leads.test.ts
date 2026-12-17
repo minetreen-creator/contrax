@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { excelDay, sheetRecords } from "./xlsx-lite";
+import { mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -35,9 +36,20 @@ describe("private work readers", () => {
     expect(mapCvillePermit({ PermitNumber: "B-8", PermitType: "C-BLDG", Valuation: 900 })).toBeNull();
   });
 
+  test("Henrico: the spreadsheet reader turns a sheet into records, and a commercial permit keeps its owner and contractor", () => {
+    const shared = "<sst><si><t>Permit Number</t></si><si><t>Use Type</t></si><si><t>Total Project Value</t></si><si><t>Contractor</t></si><si><t>BLD-1</t></si><si><t>Commercial</t></si><si><t>Acme &amp; Sons</t></si><si><t>Permit Issue Date</t></si></sst>";
+    const sheet = '<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c><c r="E1" t="s"><v>7</v></c></row><row r="2"><c r="A2" t="s"><v>4</v></c><c r="B2" t="s"><v>5</v></c><c r="C2"><v>250000</v></c><c r="D2" t="s"><v>6</v></c><c r="E2"><v>46357</v></c></row></sheetData>';
+    const recs = sheetRecords(sheet, shared);
+    expect(recs).toEqual([{ "Permit Number": "BLD-1", "Use Type": "Commercial", "Total Project Value": "250000", Contractor: "Acme & Sons", "Permit Issue Date": "46357" }]);
+    expect(mapHenricoPermit(recs[0])).toMatchObject({ source: "henrico_permits", ref: "BLD-1", locality: "Henrico", value: 250000, contractor: "Acme & Sons", issuedAt: excelDay("46357") });
+    expect(excelDay("46357")).toBe("2026-12-01");
+    expect(mapHenricoPermit({ "Permit Number": "BLD-2", "Use Type": "Residential", "Total Project Value": "900000" })).toBeNull();
+    expect(mapHenricoPermit({ "Permit Number": "BLD-3", "Use Type": "Commercial", "Total Project Value": "100" })).toBeNull();
+  });
+
   test("the job never prints a row's details in the public log", () => {
     const job = readFileSync(new URL("../jobs/private-leads-sync.ts", import.meta.url), "utf8");
     const logs = job.split("\n").filter((l) => /console\.(log|warn|error)/.test(l)).join("\n");
-    expect(logs).not.toMatch(/\.address|\.ref\b|\.title|permit_number/);
+    expect(logs).not.toMatch(/\.address|\.ref\b|\.title|permit_number|\.owner|x\.contractor\b(?!\))|contractorPhone/);
   });
 });

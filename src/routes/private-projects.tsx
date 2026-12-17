@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
-import { PRIVATE_REGIONS, PRIVATE_SAMPLE } from "~/lib/private-list-sample";
+import { PRIVATE_REGIONS, PRIVATE_SAMPLE, privateKind } from "~/lib/private-list-sample";
 import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
 
@@ -120,6 +120,11 @@ function PrivateProjectsPage() {
                 {rows.map((p, i) => (
                   <li key={i} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#111c30]">
                     <p className="font-semibold text-slate-900 dark:text-slate-100">{p.what}</p>
+                    {privateKind(p.what) && (
+                      <p className="mt-1 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-100">
+                        {privateKind(p.what)}
+                      </p>
+                    )}
                     <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{p.where}</p>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{p.stage}</p>
                     <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-400">🔒 Who is behind it and who to call: full list only</p>

@@ -30,6 +30,7 @@ import { isPublicSsrCacheable } from "./src/lib/ssr-cache-policy";
 import { anonHintClearCookie, issuesSession } from "./src/lib/anon-hint";
 // Site-wide IP block (owner console Block button; src/lib/ip-block.server.ts).
 import { isIpBlocked } from "./src/lib/ip-block.server";
+import { isBlockedNetworkNumber } from "./src/lib/request-ip";
 import { blockedUserAgent } from "./src/lib/blocked-user-agents";
 // US-only access (owner 2026-11-05: "Block non-US"; src/lib/geo-block.ts).
 import { ACCESS_BLOCK_MESSAGE, GEO_BLOCK_MESSAGE, geoBlocked } from "./src/lib/geo-block";
@@ -808,7 +809,9 @@ export default async function vercelHandler(
     // Blocked IPs get nothing from the function: no pages, no API, no
     // searches. Fails open on any blocklist error (see ip-block.server.ts).
     // Blocked browser signatures too (src/lib/blocked-user-agents.ts).
-    if (blockedUserAgent(String(req.headers["user-agent"] ?? "")) || (await isIpBlocked(getClientIp(req.headers)))) {
+    // Blocked networks by number too (src/lib/request-ip.ts, BLOCKED_NETWORK_NUMBERS).
+    const asNumber = req.headers["x-vercel-ip-as-number"];
+    if (blockedUserAgent(String(req.headers["user-agent"] ?? "")) || isBlockedNetworkNumber(typeof asNumber === "string" ? asNumber : null) || (await isIpBlocked(getClientIp(req.headers)))) {
       res.statusCode = 403;
       res.setHeader("content-type", "text/plain; charset=utf-8");
       res.setHeader("cache-control", "no-store");

@@ -455,7 +455,7 @@ const BALT_CITY_PUBLIC_USE = /^(library|educational facility: primary|government
  * systems) and amendments to older permits. A permit is that kind when its description OPENS with
  * it; a fit-out that merely mentions sprinklers further down is kept.
  */
-const TRADE_ONLY = /\b(fire alarm|sprinkler|boiler|like for like|electrical (permit|circuits|service)|\d+ ?amp\b|das\b|erces|generator|elevator|amend(ed|ment)? (to )?permit|revision to permit|revise permit)/i;
+const TRADE_ONLY = /\b(fire alarm|sprinkler|boiler|like for like|electrical (permit|circuits|service)|\d+ ?amp\b|das\b|erces|generator|elevator|amend(ed|ment)? (to )?permit|permit amendment|revision to permit|revise permit)|^amend\\b/i;
 export function isTradeOnlyPermit(desc: string | null | undefined): boolean {
   const head = plain(desc).replace(/^[^A-Za-z0-9]+/, "").slice(0, 70);
   return TRADE_ONLY.test(head);

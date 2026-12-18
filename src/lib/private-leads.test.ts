@@ -141,7 +141,7 @@ describe("Baltimore County and Baltimore City permits", () => {
 describe("one trade's paperwork is not a building job (found 2026-12-18)", () => {
   const ci = { CaseNumber: "X1", IssuedDate: 1797465600000, Address: "1 A ST", ProposedUse: "Office", Cost: 300000 };
   test("city permits that open with a trade or an amendment are left out", () => {
-    for (const d of ["Install new fire alarm devices for new tenant fit out", "SPRINKLER RENOVATION FOR NEW TENANT FIT OUT", "**** Revision to permit BCCM-25-001118. Modify sprinkler", "Amend permit #BCCM-26-001995 to change the racking", "Replacement of existing high-pressure steam boiler", "Increase existing 200 amp 3 phase service to 1200 amps", "RUN ELECTRICAL CIRCUITS TO EACH BOILER", "Installation of Public Safety DAS / ERCES", "Fire Alarm Electrical Permit for tenant"]) {
+    for (const d of ["Install new fire alarm devices for new tenant fit out", "SPRINKLER RENOVATION FOR NEW TENANT FIT OUT", "**** Revision to permit BCCM-25-001118. Modify sprinkler", "Amend permit #BCCM-26-001995 to change the racking", "Replacement of existing high-pressure steam boiler", "Increase existing 200 amp 3 phase service to 1200 amps", "RUN ELECTRICAL CIRCUITS TO EACH BOILER", "Installation of Public Safety DAS / ERCES", "Fire Alarm Electrical Permit for tenant", "Amend issued permit to add a wall", "Permit amendment: revised stair"]) {
       expect(isTradeOnlyPermit(d)).toBe(true);
       expect(mapBaltCityPermit({ ...ci, Description: d })).toBeNull();
     }

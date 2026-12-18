@@ -28,6 +28,8 @@ import { getNearYou, type NearYou } from "~/lib/near-you";
 import { pricingDue, pricingListContext, type PricingListContext } from "~/lib/pricing-context";
 import { trackEvent } from "~/lib/track";
 import { SERVICES, SERVICES_PATH, servicePath } from "~/lib/services";
+import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS } from "~/lib/private-list";
+import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber } from "~/lib/private-list-sample";
 
 // Owner 2026-10-19 (item 6): descriptive title (prices in the title itself);
 // og:title / twitter:title read the same string. The meta descriptions are
@@ -464,6 +466,26 @@ function PricingPage() {
 
           {/* Owner 2026-10-27: the visitor's own numbers, next to the Starter price. */}
           <BidValueCalculator />
+
+          {/* Owner 2026-12-18 ("put it on the pricing page"): the Private Projects List, right under the plans.
+              Same honest counts as the homepage card and the list's own page; no project detail here. */}
+          <div className="mx-auto mt-12 max-w-3xl rounded-2xl border-2 border-amber-400 bg-white p-6 text-left shadow-sm sm:p-8">
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-700">Private jobs · Virginia and Washington, DC</p>
+            <p className="mt-2 text-2xl font-bold text-slate-900">The Private Projects List: $99 a month</p>
+            <p className="mt-2 text-sm text-slate-700">
+              {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects, not government and not out for bid. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is
+              picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites starting or permits filed, and {privateNumber(PRIVATE_NAMED_COUNT)} of those name who is running the job. A new list
+              arrives by email every Monday.
+            </p>
+            <p className="mt-2 text-xs text-slate-500">{PRIVATE_LIST_TERMS} Separate from the Starter plan.</p>
+            <a
+              href={`${PRIVATE_LIST_PATH}?source=pricing`}
+              onClick={() => trackEvent("pricing_private_list_click", "card")}
+              className="mt-4 inline-block rounded-xl bg-[#0a1f44] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#12306a]"
+            >
+              See the private jobs →
+            </a>
+          </div>
 
           {/* Owner 2026-12-09 ("1,2"): the $19 contractor offer leads; the supplier report (first since 2026-11-18) follows it. */}
           <div className="mx-auto mt-12 max-w-3xl rounded-2xl border-2 border-amber-500 bg-amber-50 p-6 text-left sm:p-8">

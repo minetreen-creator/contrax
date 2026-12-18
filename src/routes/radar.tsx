@@ -81,7 +81,7 @@ import {
 } from "~/lib/radar-scan-runner";
 import { fetchStrictRadarRows, radarRowPasses } from "~/lib/radar-candidates";
 import { BIDS_FIRST_TABS, getBidsFirst, type BidsFirstData, type BidsFirstTab } from "~/lib/bids-first";
-import { zeroStateOptions } from "~/lib/zero-results";
+import { zeroStateOptions, zeroPrivateOffer } from "~/lib/zero-results";
 import { radarShareUrl } from "~/lib/radar-share";
 import { closingSoonLast, roomToBidFirst } from "~/lib/radar-closing-soon";
 import { ADDRESS_TIP, isKnownTrade, looksLikeAddress, notATradeLine } from "~/lib/trade-input";
@@ -2392,6 +2392,21 @@ function RadarLanding() {
                     }}
                   />
                 )}
+                {/* Owner 2026-12-18: a building-trade search with no government bid in VA, MD or DC names the private list. */}
+                {(() => {
+                  const offer = zeroPrivateOffer(state, trade);
+                  return offer ? (
+                    <a
+                      href={offer.href}
+                      onClick={() => trackEvent("radar_zero_private_click", `${trade.trim()}|${state}`)}
+                      className="mt-6 block rounded-2xl border border-amber-400 bg-amber-50 px-5 py-4 text-left text-slate-900 no-underline hover:bg-amber-100"
+                    >
+                      <span className="block text-base font-bold">{offer.head}</span>
+                      <span className="mt-1 block text-sm text-slate-700">{offer.body}</span>
+                      <span className="mt-2 block text-sm font-bold text-blue-700">See the Private Projects List →</span>
+                    </a>
+                  ) : null;
+                })()}
                 <button
                   type="button"
                   onClick={() => { setStep(1); setScan({ status: "idle" }); setRestoredResults(false); setRevealed(0); setNudgeDismissed(false); }}

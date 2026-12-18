@@ -140,12 +140,14 @@ export function privateKind(what: string): string | null {
  * The readers only add rows (src/jobs/private-leads-sync.ts), so these are floors, and the page says
  * the date. Raise them from the job's own counts; never round up.
  */
-export const PRIVATE_COUNTS_AS_OF = "December 17";
+export const PRIVATE_COUNTS_AS_OF = "December 18";
 export const PRIVATE_EARLY_COUNT = PRIVATE_SAMPLE.length + 32;
 /** State filings, Norfolk, Virginia Beach, Henrico, and (owner 2026-12-17: "should we also do DC?" then "yes") Washington DC: 424. */
 export const PRIVATE_DC_COUNT = 424;
-export const PRIVATE_STARTING_COUNT = 347 + 251 + 241 + 79 + PRIVATE_DC_COUNT;
-export const PRIVATE_NAMED_COUNT = 347 + 79;
+/** Maryland (owner 2026-12-18, "yes"): Montgomery County 288, Baltimore County 86, Baltimore City 267, as stored that morning. None name an owner or builder. */
+export const PRIVATE_MD_COUNT = 288 + 86 + 267;
+export const PRIVATE_STARTING_COUNT = 351 + 251 + 241 + 79 + PRIVATE_DC_COUNT + PRIVATE_MD_COUNT;
+export const PRIVATE_NAMED_COUNT = 351 + 79;
 export const PRIVATE_TOTAL_COUNT = PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT;
 export const privateNumber = (n: number): string => n.toLocaleString("en-US");
 

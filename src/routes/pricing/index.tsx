@@ -470,7 +470,7 @@ function PricingPage() {
           {/* Owner 2026-12-18 ("put it on the pricing page"): the Private Projects List, right under the plans.
               Same honest counts as the homepage card and the list's own page; no project detail here. */}
           <div className="mx-auto mt-12 max-w-3xl rounded-2xl border-2 border-amber-400 bg-white p-6 text-left shadow-sm sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-amber-700">Private jobs · Virginia and Washington, DC</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-700">Private jobs · Virginia, Maryland and Washington, DC</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">The Private Projects List: $99 a month</p>
             <p className="mt-2 text-sm text-slate-700">
               {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects, not government and not out for bid. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is

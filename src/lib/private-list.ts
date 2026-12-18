@@ -27,7 +27,7 @@ export function privateListWelcome(): { subject: string; text: string } {
       "",
       "Each project comes with what it is, where it is, who is behind it, where it stands and the next date that matters. Where a builder already looks to be chosen, the list says so.",
       "",
-      "One thing that helps: reply and tell me your trade and which parts of Virginia you work in, and I will put the closest matches at the top of yours.",
+      "One thing that helps: reply and tell me your trade and which parts of Virginia, Maryland or DC you work in, and I will put the closest matches at the top of yours.",
       "",
       "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
       "",

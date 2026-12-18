@@ -17,14 +17,14 @@ export function HomePrivateProjects() {
           <div>
             <p className="flex flex-wrap items-center gap-3">
               <span className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wide text-slate-950 sm:text-sm">Private jobs</span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-[#3e5478]">New list every Monday · Virginia and DC</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-[#3e5478]">New list every Monday · Virginia, Maryland and DC</span>
             </p>
             <h2 id="home-private-projects" className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[#0a1f44] sm:text-4xl">
               <span className="text-4xl sm:text-5xl">{privateNumber(PRIVATE_TOTAL_COUNT)}</span> private building projects, from the plan to the permit
             </h2>
             <p className="mt-3 max-w-2xl text-base text-[#3e5478] sm:text-lg">
               Not government and not out for bid. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites
-              starting or permits filed, and {privateNumber(PRIVATE_NAMED_COUNT)} of those name who is running the job. Read from state, city and county records across Virginia and Washington, DC.
+              starting or permits filed, and {privateNumber(PRIVATE_NAMED_COUNT)} of those name who is running the job. Read from state, city and county records across Virginia, Maryland and Washington, DC.
             </p>
             <p className="mt-2 max-w-2xl text-sm text-[#3e5478]">
               {PRIVATE_LIST_PRICE}. These come from public records and published reports. Plans can change, and none are counted in the

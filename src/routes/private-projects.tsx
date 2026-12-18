@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
 import {
-  PRIVATE_COUNTS_AS_OF, PRIVATE_DC_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_STARTING_SAMPLE, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
+  PRIVATE_COUNTS_AS_OF, PRIVATE_DC_COUNT, PRIVATE_MD_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_STARTING_SAMPLE, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
 } from "~/lib/private-list-sample";
 import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
@@ -22,9 +22,9 @@ import { trackEvent } from "~/lib/track";
 export const Route = createFileRoute("/private-projects")({
   head: () =>
     seoHead({
-      title: "Private Building Projects in Virginia and DC, From the Plan to the Permit | Contrax",
+      title: "Private Building Projects in Virginia, Maryland and DC, From the Plan to the Permit | Contrax",
       description:
-        "Private building projects across Virginia and Washington, DC from state, city and county records: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, $99 a month.",
+        "Private building projects across Virginia, Maryland and Washington, DC from state, city and county records: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, $99 a month.",
       canonical: `https://www.contrax.company${PRIVATE_LIST_PATH}`,
     }),
   component: PrivateProjectsPage,
@@ -92,9 +92,9 @@ function PrivateProjectsPage() {
             Checkout was canceled. No payment was made.
           </p>
         )}
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Private work · Virginia</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Private work · Virginia, Maryland and DC</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects across Virginia and Washington, DC, from the plan to the permit.
+          {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects across Virginia, Maryland and Washington, DC, from the plan to the permit.
         </h1>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">
@@ -106,7 +106,7 @@ function PrivateProjectsPage() {
             <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_STARTING_COUNT)}</p>
             <p className="mt-1 font-semibold">sites starting and permits filed</p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              State site filings and commercial permits, {privateNumber(PRIVATE_DC_COUNT)} of them in Washington, DC. {privateNumber(PRIVATE_NAMED_COUNT)} name who is running the job, with the phone number on the filing. For subcontractors.
+              State site filings and commercial permits, {privateNumber(PRIVATE_DC_COUNT)} of them in Washington, DC and {privateNumber(PRIVATE_MD_COUNT)} in Maryland (Montgomery County, Baltimore County and Baltimore City). {privateNumber(PRIVATE_NAMED_COUNT)} name who is running the job, with the phone number on the filing. For subcontractors.
             </p>
           </div>
         </div>

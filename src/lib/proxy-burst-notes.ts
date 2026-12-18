@@ -32,8 +32,10 @@ export interface BurstNetwork {
 export const BURST_2026_12_18: readonly BurstNetwork[] = [
   { network: "30058", kind: "hosting", burst: 2, weekAll: 3, weekPhones: 0 },
   { network: "18779", kind: "hosting", burst: 2, weekAll: 2, weekPhones: 0 },
-  { network: "46635", kind: "hosting", burst: 2, weekAll: 2, weekPhones: 0 },
-  { network: "17133", kind: "hosting", burst: 1, weekAll: 1, weekPhones: 0 },
+  // Corrected 2026-12-18 from the public address registry: these two are internet providers that
+  // serve homes and offices (a New York fiber company; a mobile carrier's home fiber), not hosting.
+  { network: "46635", kind: "home", burst: 2, weekAll: 2, weekPhones: 0 },
+  { network: "17133", kind: "home", burst: 1, weekAll: 1, weekPhones: 0 },
   // Already on the agreed list (src/lib/marker-listing.ts):
   { network: "3257", kind: "hosting", burst: 1, weekAll: 7, weekPhones: 0 },
   { network: "62874", kind: "hosting", burst: 1, weekAll: 1, weekPhones: 0 },

@@ -40,6 +40,35 @@ export function isBlockedNetwork(ip: string | null | undefined, nowMs: number = 
 }
 
 /**
+ * Whole networks, by network number, refused until a date (owner 2026-12-18, "yes and block them",
+ * after the reports to the address owners' abuse desks). The one-search reader on the bid finder
+ * came through these on December 15 to 18. Checked before adding: every visit the site has ever
+ * recorded from each of them (14 in all) used the reader's one Linux desktop browser string; none
+ * was a phone, a Windows or Mac computer, or a signed-in member. Each ends by itself after 30 days;
+ * renew only after checking again.
+ *
+ * NOT here, on purpose: 6079 (a home internet company's own network; the reader used it 3 times,
+ * but real households in the Northeast and around Washington use it too) and the home and mobile
+ * providers the reader also borrows (src/lib/proxy-burst-notes.ts). 46516 and 212238 from the
+ * 2026-12-16 agreement were not seen in this run and are left for the marker (marker-listing.ts);
+ * 3257 and 62874 are blocked here, so their markers no longer reach them.
+ */
+export const BLOCKED_NETWORK_NUMBERS: readonly { network: string; until: string }[] = [
+  { network: "3257", until: "2027-01-17" },
+  { network: "30058", until: "2027-01-17" },
+  { network: "62874", until: "2027-01-17" },
+  { network: "18779", until: "2027-01-17" },
+  { network: "27411", until: "2027-01-17" },
+];
+
+/** True when the network number (Vercel's x-vercel-ip-as-number) is blocked and the block has not ended. PURE. */
+export function isBlockedNetworkNumber(asn: string | null | undefined, nowMs: number = Date.now()): boolean {
+  const n = String(asn ?? "").replace(/^AS/i, "").trim();
+  if (!/^\d+$/.test(n)) return false;
+  return BLOCKED_NETWORK_NUMBERS.some((b) => b.network === n && nowMs < Date.parse(`${b.until}T00:00:00Z`));
+}
+
+/**
  * Resolves the client IP from a Request using the same proxy header order as
  * the analytics routes: x-forwarded-for (first entry) → cf-connecting-ip →
  * x-real-ip. Returns null when no header is present.

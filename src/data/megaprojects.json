@@ -1817,8 +1817,8 @@
     "sector": "entertainment",
     "amount": 1400000000,
     "amountNote": "estimated",
-    "jobs": null,
-    "jobsNote": null,
+    "jobs": 4750,
+    "jobsNote": "once open, plus about 2,500 during construction (company announcement, January 2026)",
     "status": "County financing approved Oct 27, 2026; groundbreaking planned for 2027, opening targeted for 2030",
     "summary": "A 6,000-seat Sphere venue, about 302 feet tall, on roughly 14 acres north of MGM National Harbor. Prince George's County approved up to $215 million in bonds for the project.",
     "generalContractor": null,
@@ -1827,7 +1827,7 @@
       "name": "FOX5 Las Vegas, Oct 2026",
       "url": "https://www.fox5vegas.com/2026/10/28/sphere-national-harbor-gets-final-approval-funding-construction/"
     },
-    "checked": "2026-10-30"
+    "checked": "2026-12-18"
   },
   {
     "slug": "valero-houston-refinery-restart-tx",

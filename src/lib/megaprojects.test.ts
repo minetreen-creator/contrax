@@ -97,10 +97,13 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // 2026-12-13: three entries were re-checked against new reports (Lilly broke ground, the Lexington
     // incentives passed, Valero closed its purchase), so they are the most recently checked, largest first.
     // Owner 2026-12-15 ("yes"): LS Cable's two Chesapeake plants are the newest entries, so they lead.
-    expect(slugs[0]).toBe("ls-cable-advanced-materials-chesapeake-va");
-    expect(slugs[1]).toBe("ls-greenlink-submarine-cable-chesapeake-va");
-    expect(slugs[2]).toBe("lilly-goochland-va");
-    expect(slugs[3]).toBe("project-emerald-lexington-nc");
+    // Owner 2026-12-18 ("Yes"): the National Harbor Sphere was re-checked and its job counts added, so it leads.
+    expect(slugs[0]).toBe("sphere-national-harbor-md");
+    expect(slugs[1]).toBe("ls-cable-advanced-materials-chesapeake-va");
+    expect(slugs[2]).toBe("ls-greenlink-submarine-cable-chesapeake-va");
+    expect(slugs[3]).toBe("lilly-goochland-va");
+    const sphere = MEGAPROJECTS.find((p) => p.slug === "sphere-national-harbor-md")!;
+    expect([sphere.amount, sphere.jobs, sphere.state, sphere.generalContractor]).toEqual([1400000000, 4750, "MD", null]);
     // The I-70 project left the top four when the casino was added; it is still listed (checked below).
     expect(slugs).not.toContain("modot-improve-i70-kingdom-city-warrenton-mo");
     const i70 = MEGAPROJECTS.find((p) => p.slug === "modot-improve-i70-kingdom-city-warrenton-mo")!;

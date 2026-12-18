@@ -193,13 +193,14 @@ if (import.meta.main) {
   // The two lists are independent: one failing must not stop the other.
   (async () => {
     let failed = false;
-    try {
-      const r = await syncPlannedBids();
-      console.log(`planned-bids: Virginia stored ${r.kept}`);
-    } catch (e) {
-      failed = true;
-      console.error("planned-bids: Virginia failed; its stored list is left as it is:", (e as Error).message);
-    }
+    // Virginia's planned list is NOT read any more (2026-12-18). The state purchasing system's
+    // customer care desk refused automated reading of its listings on 2026-12-17 (issue 840063), the
+    // bid reader was paused that day (ROBOTS_PAUSED_SOURCES in src/jobs/runner.ts), and this job was
+    // still asking once each weekday and failing on the site's browser check (HTTP 202), which we do
+    // not work around. syncPlannedBids stays in the file, uncalled, in case the state ever offers an
+    // approved feed. The stored Virginia rows are left exactly as they are; removing them is the
+    // owner's decision.
+    console.log("planned-bids: Virginia not read (the state refused automated reading on 2026-12-17)");
     try {
       const r = await syncFederalForecast();
       console.log(`planned-bids: federal forecast stored ${r.kept}`);

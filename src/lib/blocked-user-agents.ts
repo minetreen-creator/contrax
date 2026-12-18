@@ -38,6 +38,30 @@ export const BLOCKED_USER_AGENTS: readonly { name: string; pattern: RegExp }[] =
   { name: "Stale desktop Firefox 120-121 scraper", pattern: STALE_DESKTOP_FIREFOX },
 ];
 
+/**
+ * The one-search reader of 2026-12-15 to 18 (owner 2026-12-18, 8:07 AM: "Yes it's going off like
+ * crazy", to blocking this exact browser string for visitors who are not signed in). Every visit used
+ * this one string, opened a single page (the bid finder, then the sub finder and the expiring-
+ * contracts page too) and left. Five hosting networks were refused at 6:30 that morning; within
+ * 90 minutes it was back at four times the pace, entirely through home and mobile providers real
+ * customers use, so a network block cannot reach it. This string is the only handle left.
+ *
+ * Narrow on purpose: the exact string (one Chrome version on desktop Linux), only when the request
+ * carries no session cookie, and never on the sign-in and sign-up pages, so a real contractor on this
+ * browser can still sign in and then use everything. It replaces the 2026-12-16 decision to count
+ * this reader out without blocking it, for this one string. If the reader changes its string this
+ * stops matching; widen it only with the owner's word.
+ */
+export const SIGNED_OUT_BLOCKED_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
+const SIGN_IN_PATHS = /^\/(?:api\/)?(?:login|logout|signup|forgot-password|reset-password|auth)(?:\/|$)/;
+
+/** True when a signed-out request with the reader's exact browser string should be refused. PURE. */
+export function blockedSignedOutReader(userAgent: string | null | undefined, cookieHeader: string | null | undefined, pathname: string): boolean {
+  if (String(userAgent ?? "") !== SIGNED_OUT_BLOCKED_USER_AGENT) return false;
+  if (/(?:^|;\s*)contrax_session=[^;\s]+/.test(String(cookieHeader ?? ""))) return false;
+  return !SIGN_IN_PATHS.test(pathname);
+}
+
 /** The blocked signature this user agent matches, or null. PURE. */
 export function blockedUserAgent(userAgent: string | null | undefined): string | null {
   const ua = String(userAgent ?? "");

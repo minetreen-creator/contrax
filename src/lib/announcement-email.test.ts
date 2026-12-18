@@ -60,7 +60,7 @@ describe("starter-pass announcement", () => {
   const e = starterPassEmail("https://www.contrax.company/api/email/weekly-unsubscribe?token=abc");
   test("the offer's terms, the pricing link and the unsubscribe link", () => {
     for (const body of [e.html, e.text]) {
-      expect(body).toContain("$19 a month");
+      expect(body).toContain("$12 a month");
       expect(body).toContain("Renews each month until you cancel");
       expect(body).toContain("reminder three days before each charge");
       expect(body).toContain("https://www.contrax.company/pricing?utm_source=email&utm_campaign=starter_pass");
@@ -92,7 +92,7 @@ describe("starter-year announcement (owner 2026-11-29)", () => {
     const m = starterYearEmail("https://www.contrax.company/u/abc");
     expect(m.subject).toBe("Contrax for a year: $90");
     expect(m.text).toContain("$90, one payment. It renews each year until you cancel");
-    expect(m.text).toContain("paying by the month is $19");
+    expect(m.text).toContain("paying by the month is $12");
     expect(m.text).toContain("www.contrax.company/upgrade?plan=starter&interval=year");
     expect(m.text).not.toContain("https://www.contrax.company/upgrade");
     expect(m.text).toContain("Unsubscribe: https://www.contrax.company/u/abc");

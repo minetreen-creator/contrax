@@ -19,7 +19,7 @@ test("a closed link lands on the plan page, keeps the bid, and the page says why
   expect(closedDoorHref({})).toBe("/upgrade?plan=starter&from=free");
   expect(closedDoorHref({ bid: "2091466" })).toBe("/upgrade?plan=starter&from=free&bid=2091466");
   expect(closedDoorHref({ bid: "x" })).toBe("/upgrade?plan=starter&from=free");
-  expect(FREE_DOOR_CLOSED_NOTE).toBe("Free accounts are closed to new signups. Starter opens every bid: $19 a month, or $90 a year.");
+  expect(FREE_DOOR_CLOSED_NOTE).toBe("Free accounts are closed to new signups. Starter opens every bid: $12 a month, or $90 a year.");
   expect(read("../routes/upgrade.tsx")).toContain("{FREE_DOOR_CLOSED_NOTE}");
   expect(read("../routes/upgrade.tsx")).not.toContain("Create my free account");
 });

@@ -11,9 +11,9 @@ describe("the bar on a trade-and-state list", () => {
     expect(listUnlockText(1, "Wyoming security")).toBe("Open the documents for the 1 Wyoming security bid");
   });
   test("the button names the action and keeps the price monthly", () => {
-    expect(listUnlockButton(274, 19)).toBe("Open all 274 bids: $19 a month");
-    expect(listUnlockButton(1, 19)).toBe("Open this bid: $19 a month");
-    expect(listUnlockButton(0, 19)).toBeNull();
+    expect(listUnlockButton(274, 12)).toBe("Open all 274 bids: $12 a month");
+    expect(listUnlockButton(1, 12)).toBe("Open this bid: $12 a month");
+    expect(listUnlockButton(0, 12)).toBeNull();
     expect(read("./seo-landing.tsx")).toContain("button={listUnlockButton(props.unlockBar?.count, STARTER_FIRST_MONTH_PRICE)}");
   });
   test("says nothing for an empty list or a missing name", () => {

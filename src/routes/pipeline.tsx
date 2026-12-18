@@ -561,7 +561,7 @@ function PipelinePage({ user: _user }: { user: AuthUser }) {
       {/* ATTEMPT-ONLY Starter prompt for CRM Contacts (owner rule 8) — opened
           solely by a gated click in the contacts panel. The copy is the shared
           contacts-lock copy; the checkout plan is the ratified Starter tier
-          ($19/mo), the same plan the existing saved-bid paywall points at. */}
+          ($12/mo), the same plan the existing saved-bid paywall points at. */}
       <PremiumUpgradeModal
         open={contactsGate}
         onClose={() => setContactsGate(false)}

@@ -108,7 +108,7 @@ test("open bids come back as the count and a few rows, each with its Contrax lin
   expect(d.bids.length).toBe(MCP_BID_ROWS);
   expect(d.bids[0]).toEqual({ job: "Chiller replacement 0", where: "Chesterfield County, VA", buyer: "A county government in Virginia", set_aside: null, bids_due_utc: "2027-01-20T00:00:00Z", link: "https://www.contrax.company/bid/100" });
   expect(d.full_list).toBe("https://www.contrax.company/contracts-in/virginia/hvac");
-  expect(d.what_is_not_here).toContain("$19 a month");
+  expect(d.what_is_not_here).toContain("$12 a month");
   // No description, no official notice link and no document link ever leaves through this tool.
   expect(JSON.stringify(d)).not.toMatch(/description"|source_url|official_link/);
 });

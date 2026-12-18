@@ -10,7 +10,7 @@ test("deadline, place and how to bid, from the page's own public data", () => {
   expect(qa[0].q).toBe('When are bids due for "Elevator Inspections, Repairs and Maintenance"?');
   expect(qa[0].a).toContain("December 21, 2026");
   expect(qa[1].a).toBe("Dracut, MA. The buyer is a Massachusetts city or town.");
-  expect(qa[2].a).toContain("$19 a month or $90 a year");
+  expect(qa[2].a).toContain("$12 a month or $90 a year");
   expect(qa[2].a).toContain("prepare the bid paperwork for $199");
 });
 test("no done-for-you line when the offer is not on the bid", () => {
@@ -31,6 +31,6 @@ test("state answers use the page's totals and never name Other as a trade", () =
   expect(qa[0].a).toBe("1,447 government bids are open in Pennsylvania as of December 6, 2026: 1,147 from state and local agencies and 300 from federal agencies.");
   expect(qa[1].a).toBe("Construction (200), IT Services (90) and Janitorial (40) have the most open bids in Pennsylvania as of December 6, 2026.");
   expect(qa[2].a).toContain("210 of the open bids");
-  expect(qa[3].a).toContain("$19 a month or $90 a year");
+  expect(qa[3].a).toContain("$12 a month or $90 a year");
   expect(stateAnswers({ name: "Ohio", count: 0, federalCount: 0, stateLocalCount: 0, closingSoon: 0, industries: [], asOf: "" })).toEqual([]);
 });

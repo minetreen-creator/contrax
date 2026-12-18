@@ -14,7 +14,7 @@ export const BIG_NUMBER_SUB = "City, county, school, state and federal work. Sea
  */
 export const NOT_A_JOB_BOARD = "Contrax Government Bids lists government contracts for businesses to bid on. It is not a job board.";
 export const BIG_NUMBER_CTA = "Search open bids";
-export const BIG_NUMBER_PRICE_NOTE = "Starter is $19 a month.";
+export const BIG_NUMBER_PRICE_NOTE = "Starter is $12 a month.";
 /** Owner 2026-11-28: true as of that day (monthly members, and the first yearly one). No count is shown. */
 export const BIG_NUMBER_PROOF = "Bids from all 50 states, updated every weekday.";
 export const BIG_NUMBER_SEARCH_TEXT = "Open bids by trade and state";

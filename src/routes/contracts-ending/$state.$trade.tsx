@@ -173,7 +173,7 @@ function FullList({ m, p, askNow }: { m: EndingMarket; p: EndingPublic; askNow: 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <h3 className="font-bold text-slate-900">Starter</h3>
-            <p className="mt-1 text-sm text-slate-700">Read the {ENDING_ACCOUNT_ROWS} largest on this page. $19 a month, or $90 a year.</p>
+            <p className="mt-1 text-sm text-slate-700">Read the {ENDING_ACCOUNT_ROWS} largest on this page. $12 a month, or $90 a year.</p>
             <a
               href={signup}
               onClick={() => trackEvent("ending_page_click", "signup")}

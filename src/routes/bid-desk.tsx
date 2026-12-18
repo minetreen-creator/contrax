@@ -143,7 +143,7 @@ function BidDeskPage() {
 
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
           <a href="/get-registered" className="text-blue-700 hover:text-blue-800">Not registered to bid yet? We prepare it, $99 →</a>
-          <a href="/pricing" className="text-blue-700 hover:text-blue-800">Just want the bid list? $19 a month →</a>
+          <a href="/pricing" className="text-blue-700 hover:text-blue-800">Just want the bid list? $12 a month →</a>
         </div>
       </div>
     </main>

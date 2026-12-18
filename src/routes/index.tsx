@@ -311,7 +311,7 @@ function Home() {
       <section aria-label="More for contractors" className="border-b border-white/10 bg-[#07162e] px-4 pb-8 text-center text-sm text-slate-300 sm:px-8">
         <HomeBidPrepTeaser />
         <a href="/contractors" className="font-semibold text-amber-400 underline underline-offset-4 hover:text-amber-300">
-          Bid Prep, Starter at $19 a month and everything else for contractors →
+          Bid Prep, Starter at $12 a month and everything else for contractors →
         </a>
       </section>
       </div>
@@ -713,7 +713,7 @@ function HomeContractorCard() {
     <section aria-labelledby="home-contractor-card-title" className="bg-[#07162e] px-4 pb-6 sm:px-8">
       <div className="mx-auto grid max-w-3xl gap-5 rounded-2xl border border-white/15 bg-white p-5 text-left text-slate-900 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
         <div>
-          <h2 id="home-contractor-card-title" className="text-lg font-extrabold">Starter: $19 a month, or $90 a year</h2>
+          <h2 id="home-contractor-card-title" className="text-lg font-extrabold">Starter: $12 a month, or $90 a year</h2>
           <p className="mt-1 text-sm text-slate-600">What Starter gives you:</p>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
             {CONTRACTOR_EMAIL_POINTS.map((line) => (
@@ -971,7 +971,7 @@ function HomeExecutionLine({ sample = [] }: { sample?: EverydaySampleBid[] }) {
 // The $5 Starter pass offer (src/lib/starter-pass.ts), one compact strip.
 function StarterPassStrip({ where = "strip" }: { where?: "strip" | "closing" }) {
   return (
-    <section aria-label={where === "closing" ? "Start Contrax Starter for $19" : "Contrax Starter for $19"} className={`mx-auto max-w-[1120px] px-4 sm:px-6 ${where === "closing" ? "mt-12 mb-12" : "mt-8"}`}>
+    <section aria-label={where === "closing" ? "Start Contrax Starter for $12" : "Contrax Starter for $12"} className={`mx-auto max-w-[1120px] px-4 sm:px-6 ${where === "closing" ? "mt-12 mb-12" : "mt-8"}`}>
       <div className="flex flex-col gap-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-blue-900 dark:bg-blue-950/40">
         <div>
           <p className="text-lg font-bold text-slate-900 dark:text-white">📬 New bids in your trade, in your inbox every morning at 6 AM</p>
@@ -986,7 +986,7 @@ function StarterPassStrip({ where = "strip" }: { where?: "strip" | "closing" }) 
           onClick={() => trackEvent("home_starter_pass_click", where)}
           className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 font-bold text-slate-950 transition hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500"
         >
-          Start for $19 <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          Start for $12 <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </a>
       </div>
     </section>

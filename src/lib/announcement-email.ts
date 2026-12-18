@@ -122,18 +122,18 @@ export function federalUpgradeEmail(unsubscribeUrl: string): { subject: string; 
   return { subject: SUBJECT, html, text };
 }
 
-const PASS_SUBJECT = "Contrax Starter: $19 a month";
+const PASS_SUBJECT = "Contrax Starter: $12 a month";
 const PASS_URL = "https://www.contrax.company/pricing?utm_source=email&utm_campaign=starter_pass";
 
 const PASS_HIGHLIGHTS = [
   "📬 New government bids in your trade and states, emailed every morning at 6 AM",
-  "💵 $19 a month",
+  "💵 $12 a month",
   "🔒 Renews each month until you cancel. Cancel in Settings.",
 ];
 
 const PASS_PARAGRAPHS = [
-  "You signed up for Contrax, so here's the easiest way to try Starter: $19 a month.",
-  "It renews at $19 each month until you cancel. We email you a reminder three days before each charge, and you can cancel in Settings: your account then goes back to Basic, and you keep your login.",
+  "You signed up for Contrax, so here's the easiest way to try Starter: $12 a month.",
+  "It renews at $12 each month until you cancel. We email you a reminder three days before each charge, and you can cancel in Settings: your account then goes back to Basic, and you keep your login.",
   "🔨 Pick your trade and states right after checkout, and your first bid email arrives the next morning at 6 AM.",
 ];
 
@@ -146,10 +146,10 @@ export function starterPassEmail(unsubscribeUrl: string): { subject: string; htm
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;">
       <tr><td style="background:#102342;padding:24px 32px;color:#ffffff;"><h1 style="margin:0;font-size:22px;">Contrax</h1></td></tr>
       <tr><td style="padding:28px 32px;">
-        <h2 style="margin:0 0 16px;color:#111827;font-size:20px;line-height:1.3;">⚡ Contrax Starter: $19 a month</h2>
+        <h2 style="margin:0 0 16px;color:#111827;font-size:20px;line-height:1.3;">⚡ Contrax Starter: $12 a month</h2>
         <ul style="margin:0 0 16px;padding-left:20px;color:#111827;font-size:15px;line-height:1.7;font-weight:600;">${PASS_HIGHLIGHTS.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
         ${PASS_PARAGRAPHS.map(p).join("\n        ")}
-        <p style="margin:0 0 20px;"><a href="${PASS_URL}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;">Start Starter for $19 a month →</a></p>
+        <p style="margin:0 0 20px;"><a href="${PASS_URL}" style="display:inline-block;background:#1d4ed8;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;">Start Starter for $12 a month →</a></p>
         <p style="margin:0;color:#4b5563;font-size:15px;line-height:1.6;">Nathaniel Minetree<br>Owner and CEO, Contrax LLC</p>
       </td></tr>
       <tr><td style="padding:16px 32px 24px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:12px;line-height:1.5;">
@@ -161,10 +161,10 @@ export function starterPassEmail(unsubscribeUrl: string): { subject: string; htm
   </td></tr></table>
 </body></html>`;
   const text = [
-    "Contrax Starter: $19 a month",
+    "Contrax Starter: $12 a month",
     PASS_HIGHLIGHTS.join("\n"),
     ...PASS_PARAGRAPHS,
-    `Start Starter for $19 a month: ${PASS_URL}`,
+    `Start Starter for $12 a month: ${PASS_URL}`,
     "Nathaniel Minetree\nOwner and CEO, Contrax LLC",
     `You're getting this one-time offer because you have a Contrax account. Unsubscribe: ${unsubscribeUrl}`,
     TRADEMARK_LINE,
@@ -187,7 +187,7 @@ const YEAR_SWITCH_URL = "https://www.contrax.company/upgrade?plan=starter&interv
 const YEAR_HIGHLIGHTS = [
   "📂 Open the official notice and the bid documents on every bid",
   "📬 New bids in your trade and states, emailed every morning at 6 AM",
-  "💵 $90 for the year. That is $7.50 a month; paying by the month is $19.",
+  "💵 $90 for the year. That is $7.50 a month; paying by the month is $12.",
 ];
 const YEAR_PARAGRAPHS = [
   "You have a free Contrax account. It lets you search, but it does not open the official notice, the documents or the contact for a bid. Starter does.",

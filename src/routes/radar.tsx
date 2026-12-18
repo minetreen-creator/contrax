@@ -2148,7 +2148,7 @@ function RadarLanding() {
             </h2>
             <p className="mt-3 text-slate-300">
               {scan.signupRequired
-                ? "You've used your free preview. Starter gives you unlimited Radar searches, every state and trade, and the daily bid email: $19 a month, or $90 a year."
+                ? "You've used your free preview. Starter gives you unlimited Radar searches, every state and trade, and the daily bid email: $12 a month, or $90 a year."
                 : "You've used the two Radar searches included with your free Basic account. Choose a paid plan for continued Radar access."}
             </p>
             <a href={scan.signupRequired ? radarSignupHref({ trade, state, cert, sizePref }, { cta: true, free: true }) : "/upgrade"}
@@ -3212,7 +3212,7 @@ function IncumbentBlock({
               dollars, the fiscal year of the award's period-of-performance start,
               and the "as published" provenance note. The two lines above are
               untouched; this one adds the year and the exact figure.
-              ENTITLEMENT: the line unlocks at Starter ($19) via the
+              ENTITLEMENT: the line unlocks at Starter ($12) via the
               server-resolved hasPaidBidAccess (see ~/components/WinnerPriceLine),
               but a Radar match card that rendered intel here is ALREADY showing
               this viewer the same winner and prior award value for free under the
@@ -3387,7 +3387,7 @@ export function SignupGate({
         {locked > 0 ? `Unlock My ${locked} Matches →` : `See Starter →`}
       </a>
       <p className="mt-3 text-xs leading-relaxed text-slate-400">
-        Starter opens them all: $19 a month, or $90 a year.
+        Starter opens them all: $12 a month, or $90 a year.
       </p>
     </div>
   );
@@ -4233,7 +4233,7 @@ function BidsFirst({ signedIn }: { signedIn: boolean | null }) {
           onClick={() => trackEvent("radar_bids_first_starter")}
           className="rounded-xl border border-emerald-500/50 px-3 py-2.5 text-center text-xs font-semibold text-emerald-300 hover:border-emerald-400"
         >
-          📧 Daily bid email · $19 Starter
+          📧 Daily bid email · $12 Starter
         </a>
       </div>
     </div>

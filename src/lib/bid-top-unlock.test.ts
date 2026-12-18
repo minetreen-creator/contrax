@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 // Owner 2026-11-09 ("1"): 110 real people opened a bid page in a week and 4 tapped $5. On a phone
-// the $5 button sat below the first screen, the app banner covered it, and a "$19/month" contact
+// the $5 button sat below the first screen, the app banner covered it, and a "$12/month" contact
 // link under it argued with the $5 (the pass includes the contact).
 const page = readFileSync(new URL("../routes/bid.$bidId.tsx", import.meta.url), "utf8");
 const banner = readFileSync(new URL("../components/AppInstallBanner.tsx", import.meta.url), "utf8");
@@ -15,9 +15,9 @@ test("a locked bid shows the $9 line in the first screen, opening the same confi
   expect(page).toContain("<NoticeLock bidId={bid.id} signedIn={signedIn} isNew={locked} pass={pass} onUnlock={unlock} />");
 });
 
-test("the contact link says the $9 pass includes it, and only a used pass is told $19/month", () => {
+test("the contact link says the $9 pass includes it, and only a used pass is told $12/month", () => {
   expect(page).toContain("{pass ? `See who to contact: Starter, $${STARTER_FIRST_MONTH_PRICE} a month →` : `See who to contact: Starter, $${STARTER_PASS_CONTINUE_PRICE}/month →`}");
-  expect(page).not.toContain("See who to contact: Starter, $19/month →");
+  expect(page).not.toContain("See who to contact: Starter, $12/month →");
 });
 
 test("the app banner waits until the visitor has seen the $9 offer", () => {

@@ -82,7 +82,7 @@ function Forecasts() {
       {data && !paid ? <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-5">
         <p className="font-bold text-slate-900">You're seeing the title, state and timing of each planned contract.</p>
         <p className="mt-1 text-sm text-slate-700">The agency, planned scope, value range and set-aside are included with Starter, along with every open bid on Contrax.</p>
-        <button onClick={() => unlock("banner")} className="mt-3 rounded-lg bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800">Unlock the details · $19/month</button>
+        <button onClick={() => unlock("banner")} className="mt-3 rounded-lg bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800">Unlock the details · $12/month</button>
       </div> : null}
       <div aria-live="polite" className="mt-5">
         {error ? <p role="alert" className="rounded-lg bg-amber-50 p-4 text-amber-900">{error}</p> :
@@ -96,7 +96,7 @@ function Forecasts() {
           <p className="mt-3 text-sm font-semibold">{row.kind === "dot-letting" ? `Planned letting: ${row.letLabel || "Not stated"}` : `Estimated solicitation: FY${row.fiscalYear}, ${row.fiscalQuarter} quarter`}</p>
           <p className="mt-2 text-sm">State: {row.state || "Not stated"}</p>
           <p className="mt-3 text-sm text-slate-600">Agency, planned scope, value range and set-aside are for members.</p>
-          <button onClick={() => unlock("card")} className="mt-3 rounded-lg border border-blue-700 px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-50">Unlock the details · $19/month</button>
+          <button onClick={() => unlock("card")} className="mt-3 rounded-lg border border-blue-700 px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-50">Unlock the details · $12/month</button>
         </article> : row.kind === "dot-letting" ? <article key={row.id} className="rounded-2xl border border-slate-200 bg-white p-6">
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">Upcoming GDOT letting · not open for bidding yet</span>
           <h2 className="mt-3 text-xl font-bold">{row.title}</h2>

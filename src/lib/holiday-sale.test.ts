@@ -39,7 +39,7 @@ describe("holiday sale", () => {
   test("the monthly comparison is worked out from the prices, and the email time names its zone", () => {
     const { HOLIDAY_COMPARE, HOLIDAY_PER_MONTH, HOLIDAY_WHAT } = require("./holiday-sale");
     expect(HOLIDAY_PER_MONTH).toBe("$5.75");
-    expect(HOLIDAY_COMPARE).toBe("One payment that works out to $5.75 a month, compared to $19 paid monthly.");
+    expect(HOLIDAY_COMPARE).toBe("One payment that works out to $5.75 a month, compared to $12 paid monthly.");
     expect(HOLIDAY_WHAT).toContain("6 AM Eastern");
   });
   test("yearly wording switches with the sale and back", () => {

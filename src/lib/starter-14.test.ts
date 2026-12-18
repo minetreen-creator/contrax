@@ -11,7 +11,7 @@ import {
 } from "./starter-offer";
 import { STARTER_PASS_NOTE } from "./starter-pass";
 
-// Owner 2026-11-09: Starter $14/month (was $19); Professional $79, Bid Scout $99 and the higher
+// Owner 2026-11-09: Starter $14/month (was $12); Professional $79, Bid Scout $99 and the higher
 // tiers unchanged. The $5 pass stays the way in; after it, Starter at $14 only if chosen.
 describe("Starter at $14", () => {
   test("the numbers agree", () => {
@@ -22,11 +22,11 @@ describe("Starter at $14", () => {
     expect(FOUNDING_BUSINESS_RENEWAL_CENTS).toBe(14000);
     // A coupon's amount cannot change in Stripe, so the $5 first month needs a new coupon id.
     expect(STARTER_FIRST_MONTH_COUPON).toBe("contrax_starter_first_month_9_v1");
-    // Owner 2026-11-22: a new buyer pays $19 a month; $14 stays the list price behind yearly and partner plans.
-    expect(STARTER_PASS_NOTE).toContain("$19 a month");
+    // Owner 2026-11-22: a new buyer pays $12 a month; $14 stays the list price behind yearly and partner plans.
+    expect(STARTER_PASS_NOTE).toContain("$12 a month");
   });
 
-  test("checkout bills $14 inline, never the old $19 catalog price", () => {
+  test("checkout bills $14 inline, never the old $12 catalog price", () => {
     const stripe = readFileSync(new URL("./stripe.ts", import.meta.url), "utf8");
     expect(stripe).toContain('} else if (interval === "month" && planTier === "starter" && !isVad) {');
     expect(stripe).toContain("unit_amount: STARTER_MONTHLY_CENTS,");
@@ -37,7 +37,7 @@ describe("Starter at $14", () => {
   test("pages show $14 (Grants keeps its own $19)", () => {
     for (const f of ["../routes/pricing/index.tsx", "../routes/signup.tsx", "../routes/upgrade.tsx"]) {
       const src = readFileSync(new URL(f, import.meta.url), "utf8");
-      expect(src).not.toMatch(/name: "Starter",\s*price: 19/);
+      expect(src).not.toMatch(/name: "Starter",\s*price: 12/);
     }
   });
 });

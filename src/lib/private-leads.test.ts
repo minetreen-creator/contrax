@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
-import { isPublicOperator, mapBaltCityPermit, mapBaltCountyPermit, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { isPublicOperator, isTradeOnlyPermit, mapBaltCityPermit, mapBaltCountyPermit, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -135,5 +135,26 @@ describe("Baltimore County and Baltimore City permits", () => {
     expect(mapBaltCityPermit({ ...ci, PermitName: "CITY HALL TUNNEL WATERPROOFING" })).toBeNull();
     expect(mapBaltCityPermit({ ...ci, Cost: 20000 })).toBeNull();
     expect(mapBaltCityPermit({ ...ci, ProposedUse: "Dwelling: Multi-Family" })).not.toBeNull();
+  });
+});
+
+describe("one trade's paperwork is not a building job (found 2026-12-18)", () => {
+  const ci = { CaseNumber: "X1", IssuedDate: 1797465600000, Address: "1 A ST", ProposedUse: "Office", Cost: 300000 };
+  test("city permits that open with a trade or an amendment are left out", () => {
+    for (const d of ["Install new fire alarm devices for new tenant fit out", "SPRINKLER RENOVATION FOR NEW TENANT FIT OUT", "**** Revision to permit BCCM-25-001118. Modify sprinkler", "Amend permit #BCCM-26-001995 to change the racking", "Replacement of existing high-pressure steam boiler", "Increase existing 200 amp 3 phase service to 1200 amps", "RUN ELECTRICAL CIRCUITS TO EACH BOILER", "Installation of Public Safety DAS / ERCES", "Fire Alarm Electrical Permit for tenant", "Amend issued permit to add a wall", "Permit amendment: revised stair"]) {
+      expect(isTradeOnlyPermit(d)).toBe(true);
+      expect(mapBaltCityPermit({ ...ci, Description: d })).toBeNull();
+    }
+    expect(mapBaltCityPermit({ ...ci, ProposedUse: "Alternative Energy System: Commercial", Description: "Rooftop array" })).toBeNull();
+  });
+  test("a real fit-out that mentions sprinklers further down is kept", () => {
+    const d = "Interior tenant fit-out: new partitions, ceilings, finishes, lighting and relocation of sprinkler heads";
+    expect(isTradeOnlyPermit(d)).toBe(false);
+    expect(mapBaltCityPermit({ ...ci, Description: d })).not.toBeNull();
+    expect(isTradeOnlyPermit("**** Related to existing permit COM2024-02083. SCOPE OF WORK: LEVEL II INTERIOR ALTERATIONS")).toBe(false);
+  });
+  test("Montgomery's e-plans boilerplate is taken off the description", () => {
+    const l = mapMocoPermit({ permitno: "9", declaredvaluation: "90000", worktype: "ALTER", usecode: "RESTAURANT", description: "Customer Wants To Use ePlans Interior work only,Convert tenant space to cafe" });
+    expect(l?.title).toBe("ALTER · RESTAURANT · Convert tenant space to cafe");
   });
 });

@@ -344,7 +344,7 @@ export function mapMocoPermit(r: MocoPermitRow): PrivateLead | null {
   if (!ref) return null;
   const value = num(r.declaredvaluation);
   if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
-  const desc = clean(r.description);
+  const desc = clean(r.description).replace(/^customer wants to use eplans( interior work only)?\s*,?\s*/i, "");
   if (MOCO_SKIP.test(desc) || isPublicProject(desc)) return null;
   const parts = [clean(r.worktype), clean(r.usecode), desc.slice(0, 140)].filter(Boolean);
   const street = [clean(r.stno), clean(r.stname), clean(r.suffix)].filter(Boolean).join(" ");
@@ -449,6 +449,18 @@ export const BALT_CITY_SOURCE = "baltcity_permits";
 const BALT_CITY_HOUSE = /^(single family dwelling|two family dwelling|dwelling: (rowhouse|detached|semi-detached))/i;
 const BALT_CITY_PUBLIC_USE = /^(library|educational facility: primary|government|fire station|police|recreation center|park)/i;
 
+/**
+ * Found 2026-12-18 reading the first stored rows: the city's feed mixes in permits that are one trade's
+ * paperwork, not a building job (fire alarm, sprinkler, boiler swaps, electrical service, antenna
+ * systems) and amendments to older permits. A permit is that kind when its description OPENS with
+ * it; a fit-out that merely mentions sprinklers further down is kept.
+ */
+const TRADE_ONLY = /\b(fire alarm|sprinkler|boiler|like for like|electrical (permit|circuits|service)|\d+ ?amp\b|das\b|erces|generator|elevator|amend(ed|ment)? (to )?permit|permit amendment|revision to permit|revise permit)|^amend\b/i;
+export function isTradeOnlyPermit(desc: string | null | undefined): boolean {
+  const head = plain(desc).replace(/^[^A-Za-z0-9]+/, "").slice(0, 70);
+  return TRADE_ONLY.test(head);
+}
+
 export function mapBaltCityPermit(r: BaltCityPermitRow): PrivateLead | null {
   const ref = plain(r.CaseNumber);
   if (!ref) return null;
@@ -459,7 +471,8 @@ export function mapBaltCityPermit(r: BaltCityPermitRow): PrivateLead | null {
   const desc = plain(r.Description);
   const label = plain(r.PermitName);
   if (isPublicProject(desc) || isPublicProject(label) || /\bcity hall\b|\bcity of baltimore\b|\bpublic school/i.test(`${desc} ${label}`)) return null;
-  if (/\b(solar|photovoltaic)\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || /^alternative energy/i.test(use)) return null;
+  if (isTradeOnlyPermit(desc)) return null;
   return {
     source: BALT_CITY_SOURCE,
     ref,

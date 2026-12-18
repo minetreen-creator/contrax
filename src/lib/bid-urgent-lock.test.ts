@@ -16,9 +16,9 @@ describe("the lock on a bid page uses the bid's own facts", () => {
     expect(urgentCountdown(null, NOW)).toBeNull();
   });
   test("the job's size sits beside the price only when the agency published one", () => {
-    expect(urgentValueLine("$175,000 to $250,000", 19)).toBe("$175,000 to $250,000 contract. $19 to open the documents.");
-    expect(urgentValueLine(null, 19)).toBeNull();
-    expect(urgentValueLine("Not stated", 19)).toBeNull();
+    expect(urgentValueLine("$175,000 to $250,000", 12)).toBe("$175,000 to $250,000 contract. $12 to open the documents.");
+    expect(urgentValueLine(null, 12)).toBeNull();
+    expect(urgentValueLine("Not stated", 12)).toBeNull();
   });
   test("the loss line names the bid's own date, and says nothing without one", () => {
     expect(urgentLossLine("Dec 22")).toBe("After Dec 22 this bid is gone. The plans and bid form are one tap away.");
@@ -36,7 +36,7 @@ describe("the lock on a bid page uses the bid's own facts", () => {
     expect(urgentNewInStateLine(null, "Virginia")).toBeNull();
   });
   test("the button names what is bought and the price", () => {
-    expect(urgentButton(19)).toBe("Open this bid's documents: $19");
+    expect(urgentButton(12)).toBe("Open this bid's documents: $12");
   });
   test("nothing here invents pressure", () => {
     const lib = readFileSync(new URL("./bid-urgent-lock.ts", import.meta.url), "utf8");

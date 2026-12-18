@@ -4,7 +4,7 @@ import { passReminderEmail, PASS_RENEW_URL, type PassRecap } from "./starter-pas
 import { passRenewToken, passRenewUrl, RENEW_LINK_GRACE_DAYS, verifyPassRenewToken } from "./starter-pass.server";
 
 // Owner 2026-11-07 ("2 only"): the day-25 reminder shows what the pass found and
-// its button opens the $19/month checkout in one click.
+// its button opens the $12/month checkout in one click.
 const env = { CRON_SECRET: "test-secret" };
 const ends = new Date("2026-12-04T00:05:52Z");
 const recap: PassRecap = {

@@ -108,7 +108,7 @@ describe("simulateFunnel (what if)", () => {
   test("no change: projected equals today", () => {
     const r = simulateFunnel(base, {});
     expect(r.projected).toEqual(r.today);
-    expect(r.today).toEqual({ visitors: 1200, searches: 60, signups: 3, newPaying: 0.2, newMonthlyRevenue: 3 });
+    expect(r.today).toEqual({ visitors: 1200, searches: 60, signups: 3, newPaying: 0.2, newMonthlyRevenue: 2 });
   });
   test("doubling ads doubles only the paid visitors", () => {
     const r = simulateFunnel(base, { ad_budget_change_pct: 100 });

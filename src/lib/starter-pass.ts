@@ -24,8 +24,12 @@ export const STARTER_PASS_DAYS = 30;
  * held at about three a week from $5 to $9. Yearly stays $90 (STARTER_ANNUAL_PRICE). Anyone who
  * bought before keeps what they were sold: running $9 subscriptions are not touched, and a pass
  * holder who continues pays STARTER_PASS_CONTINUE_CENTS ($9), as promised.
+ *
+ * Owner 2026-12-18 ("$12"): the $19 test is over. Of the people who reached Stripe checkout, 3 of 33
+ * paid at $19 (Nov 2-8 and Nov 29-Dec 18) against 9 of 15 at $9 and $14 (Nov 9-28). New buyers pay
+ * $12 a month from this day. Yearly stays $90, and the holiday $69. Nobody already paying is changed.
  */
-export const STARTER_PASS_AMOUNT = 1900;
+export const STARTER_PASS_AMOUNT = 1200;
 /** The reminder goes out this many days before the pass ends (day 25). */
 export const STARTER_PASS_REMIND_DAYS = 5;
 /**
@@ -94,7 +98,7 @@ export const STARTER_PASS_PRODUCT_DESCRIPTION =
   // "See all N", and this line described only a morning email. It now leads with what they came for.
   // Every open bid has an official link (checked 2026-12-02: 33,390 of 33,390). What the link holds is the
   // agency's: some notices carry attachments and a contact and some do not, so the line promises the notice.
-  "Open the official notice for every bid on Contrax, with the bid documents and agency contact that notice gives. New bids in your trade and states arrive each morning at 6 AM. $19 a month, charged each month until you cancel. Cancel in Settings.";
+  "Open the official notice for every bid on Contrax, with the bid documents and agency contact that notice gives. New bids in your trade and states arrive each morning at 6 AM. $12 a month, charged each month until you cancel. Cancel in Settings.";
 
 /** Shown under Stripe's pay button on every plan checkout (owner item 3). */
 export const CHECKOUT_SUBMIT_MESSAGE =
@@ -107,19 +111,19 @@ export const CHECKOUT_SUBMIT_MESSAGE =
  * at $19/month. There is no trial. "We'll ask before charging $19/month" read as a charge that would
  * come unless they said no, so it is gone.
  */
-export const STARTER_PASS_NOTE = "$19 a month. Renews each month until you cancel, and you can cancel in Settings.";
+export const STARTER_PASS_NOTE = "$12 a month. Renews each month until you cancel, and you can cancel in Settings.";
 /**
  * The price next to what the alternatives cost (owner 2026-11-17: "anchor the $9 price against ...
  * paying thousands for legacy platforms"). Both figures are the entry prices on /compare, each taken
  * from that company's own page: HigherGov $500 a year, GovTribe $1,900 a year for one seat.
  */
-export const STARTER_PASS_ANCHOR = "Other bid tools cost $500 to $1,900 a year. This is $19 a month, and one job found pays for it many times over.";
+export const STARTER_PASS_ANCHOR = "Other bid tools cost $500 to $1,900 a year. This is $12 a month, and one job found pays for it many times over.";
 /** What happens on day 30, in full. */
 export const STARTER_DAY30_LINE =
-  "Your card is charged $19 today and $19 each month after that. Three days before each charge we email you a reminder, and you can cancel in Settings: your account then goes back to free Basic at the end of the month you paid for.";
+  "Your card is charged $12 today and $12 each month after that. Three days before each charge we email you a reminder, and you can cancel in Settings: your account then goes back to free Basic at the end of the month you paid for.";
 /** Under Stripe's pay button on the $5 pass checkout. */
 export const STARTER_PASS_SUBMIT_MESSAGE =
-  "Your access starts as soon as you pay. $19 today and $19 each month after that, until you cancel. Cancel in Settings and you are not charged again. Payments are not refunded. After paying, pick your trade and states for the 6 AM email.";
+  "Your access starts as soon as you pay. $12 today and $12 each month after that, until you cancel. Cancel in Settings and you are not charged again. Payments are not refunded. After paying, pick your trade and states for the 6 AM email.";
 
 export type StarterCheckoutKind = "pass" | "subscription" | "subscription_full_price";
 

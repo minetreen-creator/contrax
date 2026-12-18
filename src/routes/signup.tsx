@@ -211,7 +211,7 @@ const PLAN_OPTIONS: {
   {
     slug: "starter",
     name: "Starter",
-    price: 19,
+    price: 12,
     bullets: [
       "Everything in Basic",
       "New bids the day they post",
@@ -1447,8 +1447,8 @@ function SignupPage() {
               right under the headline and the trial details follow it. */}
           <p className="mt-4 text-sm text-gray-500">
             {save_bid
-              ? "Your free account keeps 1 saved bid, with no credit card. When you want every bid and the daily bid email, Starter is $19 a month."
-              : "Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month."}
+              ? "Your free account keeps 1 saved bid, with no credit card. When you want every bid and the daily bid email, Starter is $12 a month."
+              : "Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $12 a month."}
           </p>
 
           {/* Social proof — live tracked-solicitation count (mirrors the homepage counter) */}
@@ -1666,7 +1666,7 @@ function SignupPage() {
                 // Honest CTA: no draft promise until the draft flow (part B) lands.
                 // Owner 2026-11-02 (checkout check): a $5 buyer is not told the
                 // account is "free"; the next step is the Starter checkout.
-                save_bid ? "Create account & save bid →" : purchaseReturn && selectedPlan === "starter" ? "Create my account, then pay $19 →" : purchaseReturn && selectedPlan !== "basic" ? "Create my account →" : "Create my free account →"
+                save_bid ? "Create account & save bid →" : purchaseReturn && selectedPlan === "starter" ? "Create my account, then pay $12 →" : purchaseReturn && selectedPlan !== "basic" ? "Create my account →" : "Create my free account →"
               )}
             </button>
 
@@ -1697,7 +1697,7 @@ function SignupPage() {
           {!save_bid && <div className="mt-6 border-t border-gray-100 pt-5">
             <p className="text-sm font-semibold text-slate-900">Select your plan</p>
             <p className="mt-0.5 text-xs text-gray-500">
-              Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $19 a month.
+              Creating your account is free, with no credit card. When you want the daily bid email and every state and trade, Starter is $12 a month.
             </p>
             <div className="mt-2.5 space-y-2" role="radiogroup" aria-label="Plan">
               {PLAN_OPTIONS.filter((opt) => freeAllowed || opt.slug !== "basic").map((opt) => {
@@ -1738,7 +1738,7 @@ function SignupPage() {
                         )}
                       </span>
                       <span className="text-sm font-semibold text-slate-700">
-                        {opt.slug === "starter" ? "$19" : `$${opt.price}`}
+                        {opt.slug === "starter" ? "$12" : `$${opt.price}`}
                         <span className="text-xs font-normal text-gray-500">/mo</span>
                       </span>
                       <span
@@ -1772,7 +1772,7 @@ function SignupPage() {
               {selectedPlan === "basic"
                 ? "Basic — $0/mo, free forever"
                 : selectedPlan === "starter"
-                  ? "Starter — $19 a month. Renews each month until you cancel. Your account is free to create."
+                  ? "Starter — $12 a month. Renews each month until you cancel. Your account is free to create."
                   : `${planInfo.name} — $${planInfo.price}/mo. Your account is free to create; you pay only when you choose to.`}
             </p>
           </div>}

@@ -674,7 +674,7 @@ export async function createCheckoutSession(
     // subscription at STARTER_PASS_AMOUNT, billed inline. Until that day this was a one-time 30-day pass.
     const starterPass = opts.starterPass === true && planTier === "starter" && interval === "month" && !isVad && !founding;
     if (opts.starterPass === true && !starterPass) {
-      return { success: false, error: "The $19 a month price is for monthly Starter only." };
+      return { success: false, error: "The $12 a month price is for monthly Starter only." };
     }
     if (starterPass) {
       lineItem = {

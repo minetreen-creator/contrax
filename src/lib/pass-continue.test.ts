@@ -23,12 +23,12 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 // Owner 2026-11-22: "maybe we should make the $9 recurring", then "1" for "$9 a month, automatic,
 // cancel anytime". One price, no jump, and the renewal is said everywhere the price is.
-describe("Starter for a new buyer: $19 a month since 2026-11-29 ($9 from 2026-11-22)", () => {
-  test("a new buyer pays $19 to start and $19 each month; a pass holder who continues keeps the promised $9", () => {
-    expect(STARTER_PASS_AMOUNT).toBe(1900);
+describe("Starter for a new buyer: $12 a month since 2026-11-29 ($9 from 2026-11-22)", () => {
+  test("a new buyer pays $12 to start and $12 each month; a pass holder who continues keeps the promised $9", () => {
+    expect(STARTER_PASS_AMOUNT).toBe(1200);
     expect(STARTER_PASS_CONTINUE_CENTS).toBe(900);
-    expect(STARTER_PASS_NOTE).toContain("$19 a month. Renews each month until you cancel");
-    expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("$19 today and $19 each month after that, until you cancel");
+    expect(STARTER_PASS_NOTE).toContain("$12 a month. Renews each month until you cancel");
+    expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("$12 today and $12 each month after that, until you cancel");
     expect(STARTER_PASS_SUBMIT_MESSAGE).toContain("Cancel in Settings");
   });
 
@@ -52,7 +52,7 @@ describe("Starter for a new buyer: $19 a month since 2026-11-29 ($9 from 2026-11
 
   test("the buyer's confirmation says what was charged, that it renews, when, and how to cancel", () => {
     const mail = starterMonthlyConfirmationEmail(new Date(Date.UTC(2026, 11, 22, 15)));
-    expect(mail.subject).toBe("Your Contrax Starter plan: $19 a month, next charge December 22");
+    expect(mail.subject).toBe("Your Contrax Starter plan: $12 a month, next charge December 22");
     for (const body of [mail.text, mail.html]) {
       expect(body).toContain("each month");
       expect(body).toContain("December 22");
@@ -60,7 +60,7 @@ describe("Starter for a new buyer: $19 a month since 2026-11-29 ($9 from 2026-11
       expect(body).toContain(`reminder ${RENEWAL_REMIND_DAYS} days before each charge`);
       expect(body).not.toContain("Nothing renews");
     }
-    expect(mail.text).toContain("You paid $19 today. Starter renews at $19 each month until you cancel");
+    expect(mail.text).toContain("You paid $12 today. Starter renews at $12 each month until you cancel");
   });
 
   test("the reminder before each charge names the amount, the date and how to cancel", () => {
@@ -99,13 +99,13 @@ describe("Starter for a new buyer: $19 a month since 2026-11-29 ($9 from 2026-11
 
   test("the owner hears about a new monthly subscriber", () => {
     const alert = starterMonthlyOwnerAlert("buyer@example.com", new Date(Date.UTC(2026, 11, 22, 15)));
-    expect(alert.subject).toBe("💰 New $19/month Starter: buyer@example.com");
+    expect(alert.subject).toBe("💰 New $12/month Starter: buyer@example.com");
     expect(alert.push.body).toContain("next charge December 22");
   });
 
   test("after paying, the page says it renews and where to cancel", () => {
     const page = read("../routes/post-checkout.tsx");
-    expect(page).toContain("Starter renews at <span className=\"font-semibold\">$19 each month</span> until you cancel");
+    expect(page).toContain("Starter renews at <span className=\"font-semibold\">$12 each month</span> until you cancel");
     expect(read("./post-checkout.server.ts")).toContain('session.metadata?.starter_monthly === "true"');
   });
 });
@@ -150,8 +150,8 @@ describe("a one-time pass sold before 2026-11-22 stays as it was sold", () => {
   });
 });
 
-// Owner 2026-11-29 ("$19", yearly "Keep $90"): the two-week price test.
-describe("price test: $19 a month for a new buyer, $90 a year, $9 kept for those already sold it", () => {
+// Owner 2026-11-29 ("$12", yearly "Keep $90"): the two-week price test.
+describe("price test: $12 a month for a new buyer, $90 a year, $9 kept for those already sold it", () => {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
   test("the yearly charge is $90 and no longer follows the monthly price", () => {
     expect(read("./stripe.ts")).toContain("starter: STARTER_ANNUAL_PRICE * 100,");
@@ -162,14 +162,14 @@ describe("price test: $19 a month for a new buyer, $90 a year, $9 kept for those
     const stripe = read("./stripe.ts");
     expect(stripe).toContain("unit_amount: STARTER_PASS_AMOUNT,");
     expect(stripe).toContain("unit_amount: STARTER_PASS_CONTINUE_CENTS,");
-    expect(STARTER_PASS_AMOUNT).toBe(1900);
+    expect(STARTER_PASS_AMOUNT).toBe(1200);
     expect(STARTER_PASS_CONTINUE_CENTS).toBe(900);
   });
-  test("pages show $19 a month and the pass holder's emails still say $9", () => {
-    expect(read("./starter-offer.ts")).toContain("export const STARTER_FIRST_MONTH_PRICE = 19;");
-    expect(read("./home-big-number.ts")).toContain("Starter is $19 a month.");
+  test("pages show $12 a month and the pass holder's emails still say $9", () => {
+    expect(read("./starter-offer.ts")).toContain("export const STARTER_FIRST_MONTH_PRICE = 12;");
+    expect(read("./home-big-number.ts")).toContain("Starter is $12 a month.");
     expect(read("./starter-pass.ts")).toContain("Keep my bid emails ($9/month)");
-    expect(read("../routes/pricing/index.tsx")).toContain("price: 19,");
-    expect(read("../routes/upgrade.tsx")).toContain('{ id: "starter", name: "Starter", price: 19, yearly: 90 }');
+    expect(read("../routes/pricing/index.tsx")).toContain("price: 12,");
+    expect(read("../routes/upgrade.tsx")).toContain('{ id: "starter", name: "Starter", price: 12, yearly: 90 }');
   });
 });

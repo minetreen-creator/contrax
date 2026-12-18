@@ -19,7 +19,7 @@ describe("the line for a visitor who keeps coming back to a list (owner 2026-12-
     expect(returnVisitKey("/contracts-in/north-carolina/janitorial?x=1")).toBe("contrax_list_visits:/contracts-in/north-carolina/janitorial");
   });
   test("it says the price and what it opens, and sits above the list", () => {
-    expect(returnVisitLine(19)).toBe("$19 a month opens every official notice on this list, and emails you each new one at 6 AM.");
+    expect(returnVisitLine(12)).toBe("$12 a month opens every official notice on this list, and emails you each new one at 6 AM.");
     const page = readFileSync("src/routes/contracts-in.$state_.$trade.tsx", "utf8");
     expect(page.indexOf("<ReturnVisitLine")).toBeLessThan(page.indexOf("<RegionTradeView"));
     expect(page.indexOf("<ReturnVisitLine")).toBeGreaterThan(0);

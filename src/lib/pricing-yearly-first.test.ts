@@ -7,9 +7,9 @@ describe("yearly-first pricing", () => {
     expect(PRICING_YEARLY_FIRST).toBe(false);
   });
   test("monthly wording is exactly what the page says today", () => {
-    expect(starterButtonLabel(false, {})).toBe("Start Starter for $19 a month");
-    expect(starterButtonLabel(false, { near: { open: 1234, stateName: "Virginia" } })).toBe("See all 1,234 Virginia bids for $19 a month");
-    expect(starterButtonLabel(false, { list: { count: 270, what: "Virginia construction" } })).toBe("Unlock all 270 Virginia construction bids for $19 a month");
+    expect(starterButtonLabel(false, {})).toBe("Start Starter for $12 a month");
+    expect(starterButtonLabel(false, { near: { open: 1234, stateName: "Virginia" } })).toBe("See all 1,234 Virginia bids for $12 a month");
+    expect(starterButtonLabel(false, { list: { count: 270, what: "Virginia construction" } })).toBe("Unlock all 270 Virginia construction bids for $12 a month");
   });
   test("yearly wording names the real yearly price and its monthly equivalent", () => {
     expect(starterPriceWords(true)).toBe("$90 a year");

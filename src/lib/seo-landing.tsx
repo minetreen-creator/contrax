@@ -689,7 +689,7 @@ export function SeoLanding(props: {
               {props.listCta?.label ?? "🔍 See open bids now →"}
             </a>
             <p className="mt-2 text-xs font-medium text-blue-200/60">
-              No card to search · $19 a month to open every notice
+              No card to search · $12 a month to open every notice
             </p>
           </div>
         </div>
@@ -1076,7 +1076,7 @@ export function RegionView({ data }: { data: RegionData }) {
           🔍 See open {name} bids →
         </a>
         <p className="mt-2 text-xs text-blue-200/60">
-          No card to search · $19 a month to open every notice
+          No card to search · $12 a month to open every notice
         </p>
       </div>
     </div>

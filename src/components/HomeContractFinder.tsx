@@ -530,7 +530,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                 <p className="mt-2 text-slate-300">
                   {result.signedIn
                     ? "Continue in Radar to review your search access and saved opportunities."
-                    : "Starter keeps the search going: $19 a month, or $90 a year."}
+                    : "Starter keeps the search going: $12 a month, or $90 a year."}
                 </p>
                 <a
                   href={result.signedIn ? result.radarHref : result.signupHref}
@@ -628,7 +628,7 @@ export function HomeContractFinder({ sample, openTotal = 0, heading = "h1", unde
                       {result.answers.state ? ` in ${STATE_NAMES[result.answers.state] ?? result.answers.state}` : ""} are waiting.
                     </h3>
                     <p className="mt-2 text-sm text-slate-200">
-                      Open every official notice, and get each new bid in your trade at 6 AM. $19 a month.
+                      Open every official notice, and get each new bid in your trade at 6 AM. $12 a month.
                     </p>
                     <a
                       href="/upgrade?plan=starter"

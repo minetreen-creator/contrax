@@ -71,9 +71,9 @@ export const Route = createFileRoute("/upgrade")({
   component: Upgrade,
 });
 
-// Yearly mirrors ANNUAL_UNIT_AMOUNTS in src/lib/stripe.ts: 10 × monthly, except Starter, which stays $90 while the month is $19 (owner 2026-11-29).
+// Yearly mirrors ANNUAL_UNIT_AMOUNTS in src/lib/stripe.ts: 10 × monthly, except Starter, which stays $90 while the month is $12 (owner 2026-12-18; $19 from 2026-11-29).
 const plans = [
-  { id: "starter", name: "Starter", price: 19, yearly: 90 },
+  { id: "starter", name: "Starter", price: 12, yearly: 90 },
   { id: "professional", name: "Professional", price: 79, yearly: 790 },
   { id: "agency", name: "Agency", price: 199, yearly: 1990 },
 ] as const;
@@ -102,7 +102,7 @@ function Upgrade() {
         </a>
         {bid && plan === "starter" && !showBid && (
           <p className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-center text-sm text-amber-900">
-            Starter opens the official notice for the bid you were looking at, and every other one. $19 a month.
+            Starter opens the official notice for the bid you were looking at, and every other one. $12 a month.
           </p>
         )}
         {from === "free" && !signedIn && (
@@ -138,9 +138,9 @@ function Upgrade() {
         )}
         <p className="mt-3 text-center text-slate-600">
           {!signedIn && plan === "starter" && checkout !== "cancelled"
-            ? "Starter is $19 a month."
+            ? "Starter is $12 a month."
             : !signedIn
-            ? sale ? "Starter is $19 a month. Holiday sale: $69 for the first year, then $90 a year." : "Starter is $19 a month, or $90 a year."
+            ? sale ? "Starter is $12 a month. Holiday sale: $69 for the first year, then $90 a year." : "Starter is $12 a month, or $90 a year."
             : plan && checkout !== "cancelled" ? "Continue with your selected plan, or explore Contrax first." : status?.active
             ? `Your trial ends in ${status.daysLeft} day${status.daysLeft === 1 ? "" : "s"}${
                 endsLabel ? ` (${endsLabel})` : ""
@@ -170,7 +170,7 @@ function Upgrade() {
             now shows for every signed-out visitor who has not picked a different plan. */}
         {!signedIn && (!plan || plan === "starter") && checkout !== "cancelled" && (
           <div className="mx-auto mt-6 max-w-xl rounded-2xl border-2 border-amber-400 bg-white p-6 text-center shadow-sm">
-            <p className="text-lg font-bold text-slate-900">$19 a month. No account needed first.</p>
+            <p className="text-lg font-bold text-slate-900">$12 a month. No account needed first.</p>
             <p className="mt-1 text-sm font-semibold text-slate-800">{bidTopTerms(STARTER_FIRST_MONTH_PRICE)} {PRICE_AGAINST_OTHERS}</p>
             <p className="mt-1 text-sm text-slate-600">Stripe asks for your email, and your Contrax account is set up the moment you pay.</p>
             <button
@@ -183,7 +183,7 @@ function Upgrade() {
               }}
               className="mt-4 w-full rounded-xl bg-amber-400 px-6 py-3 text-base font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
             >
-              {pendingPlan === "starter" ? "Opening secure checkout…" : "Pay $19 and start now →"}
+              {pendingPlan === "starter" ? "Opening secure checkout…" : "Pay $12 and start now →"}
             </button>
             <CheckoutTrust className="mt-2" />
             <p className="mt-3 text-xs text-slate-500">
@@ -252,7 +252,7 @@ function Upgrade() {
                       <span className="text-sm font-normal text-slate-500">{sale && p.id === "starter" ? " first year" : "/yr"}</span>
                     </p>
                     {sale && p.id === "starter" ? <p className="mt-1 text-sm font-semibold text-amber-700">{HOLIDAY_SHORT} Then ${p.yearly} a year.</p> : null}
-                    {/* The saving is only stated where paying yearly really costs less (Starter: $90 against $228). */}
+                    {/* The saving is only stated where paying yearly really costs less (Starter: $90 against $144). */}
                     {p.yearly < p.price * 12 ? (
                       <p className="mt-1 text-sm text-emerald-700">
                         ${(p.price * 12).toLocaleString("en-US")} if paid monthly. You save ${(p.price * 12 - (sale && p.id === "starter" ? HOLIDAY_YEAR_PRICE : p.yearly)).toLocaleString("en-US")}{sale && p.id === "starter" ? " the first year" : ""}.
@@ -352,7 +352,7 @@ function YourMatches({ pitch }: { pitch: UpgradePitch }) {
         <p className="mt-3 text-sm text-slate-700">
           Recent federal contracts for {pitch.typicalAward.scope === "state" ? where : pitch.tradeLabel || "your trade"}{" "}
           were awarded at a median of <strong>{formatDollars(pitch.typicalAward.median)}</strong> ({pitch.typicalAward.count}{" "}
-          awards, USAspending.gov). Starter is $19 a month.
+          awards, USAspending.gov). Starter is $12 a month.
         </p>
       )}
     </section>

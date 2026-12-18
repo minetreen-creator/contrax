@@ -165,7 +165,7 @@ export function SignupContextPanel({ source, title, agency, closingLabel, radar,
         <p className="mt-3 text-xs text-amber-600">
           {closingLabel
             ? "Create your account below for the details. AI Executive Briefs are part of Contrax Professional. Verify the original notice before bidding."
-            : "Create your account below, then open the full opportunity with Starter for $19 a month."}
+            : "Create your account below, then open the full opportunity with Starter for $12 a month."}
         </p>
       </div>
     </div>

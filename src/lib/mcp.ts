@@ -161,7 +161,7 @@ export function openBidsResult(o: McpOpenBids): Json {
     open_to_any_state: o.nationwideCount,
     bids: o.bids.slice(0, MCP_BID_ROWS).map((b) => ({ job: b.title, where: b.place, buyer: b.buyer, set_aside: b.setAside, bids_due_utc: dueUtc(b.due), link: `${SITE}/bid/${b.id}` })),
     full_list: list,
-    what_is_not_here: "The buyer's name, the full description, the official notice and the bid documents. They open on each linked page with a Contrax Starter plan ($19 a month).",
+    what_is_not_here: "The buyer's name, the full description, the official notice and the bid documents. They open on each linked page with a Contrax Starter plan ($12 a month).",
     caution: "Due dates and details come from each agency's notice and can change. Check the official notice before bidding.",
     source: "Public bid notices from federal, state and local sources, gathered by Contrax (contrax.company)",
   };

@@ -34,9 +34,9 @@ import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVA
 // Owner 2026-10-19 (item 6): descriptive title (prices in the title itself);
 // og:title / twitter:title read the same string. The meta descriptions are
 // unchanged — they already carry the prices.
-const PAGE_TITLE = "Pricing: Government Bid Alerts from $19/Month";
+const PAGE_TITLE = "Pricing: Government Bid Alerts from $12/Month";
 const META_DESCRIPTION =
-  "Contrax plans for every stage of growth. Start with Starter for $19 a month. Or $90 a year.";
+  "Contrax plans for every stage of growth. Start with Starter for $12 a month. Or $90 a year.";
 
 export const Route = createFileRoute("/pricing/")({
   component: PricingPage,
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/pricing/")({
       { name: "description", content: META_DESCRIPTION },
       { name: "robots", content: "index, follow" },
       { property: "og:title", content: PAGE_TITLE },
-      { property: "og:description", content: "Contrax plans for every stage of growth. Starter is $19 a month, or $90 a year." },
+      { property: "og:description", content: "Contrax plans for every stage of growth. Starter is $12 a month, or $90 a year." },
       { property: "og:image", content: "https://www.contrax.company/logo-square.png" },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
@@ -64,13 +64,13 @@ export const Route = createFileRoute("/pricing/")({
 // Starter and Professional cards, verbatim. It is a price comparison, not a
 // feature bullet, so it renders directly under the price, not in the list.
 const VALUE_ANCHOR =
-  "Paid alert services run $49-149 a month for watching portals. Enterprise intelligence starts around $6,000 a year. Starter is $19 a month.";
+  "Paid alert services run $49-149 a month for watching portals. Enterprise intelligence starts around $6,000 a year. Starter is $12 a month.";
 
 /** Yearly = 10 × monthly (2 months free) — mirrors ANNUAL_UNIT_AMOUNTS in src/lib/stripe.ts and /upgrade. */
 const plans = [
   {
     name: "Starter",
-    price: 19,
+    price: 12,
     yearly: 90,
     slug: "starter",
     href: "/upgrade?plan=starter",
@@ -126,7 +126,7 @@ const FAQS = [
   // Owner 2026-11-30: his own wording for these, after a person looking for a job paid for a yearly plan.
   { q: "Is Contrax a job board for individuals?", a: "No. Contrax is a commercial bidding platform for businesses and contractors looking to bid on government contracts—not a job board for individual employment." },
   { q: "What do I get?", a: "Every new government bid in your trade and states, delivered to your inbox at 6 AM Eastern every morning—plus direct links to the official notice and bid documents for every listing on Contrax. City, county, state, and federal contracts, matched to what your business does." },
-  { q: "Is there a free trial?", a: "Instead of a free trial, Starter costs $19 a month. That includes the daily bid email across every state and trade. It renews each month until you cancel, and we email you a reminder three days before each charge." },
+  { q: "Is there a free trial?", a: "Instead of a free trial, Starter costs $12 a month. That includes the daily bid email across every state and trade. It renews each month until you cancel, and we email you a reminder three days before each charge." },
   { q: "Can I cancel?", a: "Yes. Cancel in Settings and your access continues until the end of your current billing period. All sales are final—there are no refunds for partial months, and yearly plans ($90/year) are non-refundable." },
   { q: "What payment methods do you accept?", a: "We accept all major credit and debit cards through Stripe." },
 ];
@@ -303,7 +303,7 @@ function PricingPage() {
               Never miss a bid in your trade again
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              {yearlyFirst ? YEARLY_FIRST_HERO : "Most businesses start with Starter: every new bid in your trade and states, in your inbox at 6 AM. It is $19 a month."}
+              {yearlyFirst ? YEARLY_FIRST_HERO : "Most businesses start with Starter: every new bid in your trade and states, in your inbox at 6 AM. It is $12 a month."}
             </p>
             {near && (
               <p className="mt-5 text-base font-semibold text-slate-900">
@@ -342,7 +342,7 @@ function PricingPage() {
               >
                 {plan.featured && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-4 py-1 text-xs font-semibold uppercase tracking-wider text-white shadow-md">
-                    {plan.slug === "starter" && yearlyFirst ? YEARLY_FIRST_BADGE : plan.slug === "starter" && interval === "month" ? "$19 a month" : "Recommended"}
+                    {plan.slug === "starter" && yearlyFirst ? YEARLY_FIRST_BADGE : plan.slug === "starter" && interval === "month" ? "$12 a month" : "Recommended"}
                   </div>
                 )}
                 <div className="mb-6">

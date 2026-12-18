@@ -232,13 +232,13 @@ describe("Starter $9 first month", () => {
   });
 });
 
-describe("Starter for a new buyer: a monthly subscription ($19 since 2026-11-29, $9 from 2026-11-22; a one-time pass before that)", () => {
-  test("a new buyer's checkout is a $19 monthly subscription on the Starter product, with no coupon and no trial", async () => {
+describe("Starter for a new buyer: a monthly subscription ($12 since 2026-11-29, $9 from 2026-11-22; a one-time pass before that)", () => {
+  test("a new buyer's checkout is a $12 monthly subscription on the Starter product, with no coupon and no trial", async () => {
     created.length = 0;
     expect((await stripeLib.createCheckoutSession("starter", { starterPass: true })).success).toBe(true);
     const s = created[0];
     expect(s.mode).toBe("subscription");
-    expect(s.line_items[0].price_data.unit_amount).toBe(1900);
+    expect(s.line_items[0].price_data.unit_amount).toBe(1200);
     expect(s.line_items[0].price_data.recurring).toEqual({ interval: "month" });
     expect(s.line_items[0].price_data.product_data.name).toBe("Contrax Starter");
     expect(s.discounts).toBeUndefined();
@@ -248,7 +248,7 @@ describe("Starter for a new buyer: a monthly subscription ($19 since 2026-11-29,
     expect(s.metadata.starter_pass).toBeUndefined();
     expect(s.customer_creation).toBeUndefined();
     expect(s.custom_text.submit.message).toContain("6 AM");
-    expect(s.custom_text.submit.message).toContain("$19 today and $19 each month after that, until you cancel");
+    expect(s.custom_text.submit.message).toContain("$12 today and $12 each month after that, until you cancel");
   });
 
   test("a returning pass buyer continues at full price; the pass is never yearly or Professional", async () => {

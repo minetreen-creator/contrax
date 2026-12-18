@@ -44,7 +44,7 @@ describe("regionTradeAnswers (owner 2026-12-04)", () => {
   test("the how-to answer states today's prices and HVAC keeps its capitals", () => {
     const all = regionTradeAnswers({ ...base, label: "HVAC" });
     expect(all[0].q).toBe("How many HVAC bids are open in Ohio right now?");
-    expect(all[all.length - 1].a).toContain("$19 a month or $90 a year");
+    expect(all[all.length - 1].a).toContain("$12 a month or $90 a year");
   });
   test("helpers", () => {
     expect(answerAgencies(["A", "a", null, "Periscope", "B", "C", "D", "E"])).toEqual(["A", "B", "C", "D"]);
@@ -69,7 +69,7 @@ describe("local page answers", () => {
     ]);
     expect(a[0]!.a).toContain("has 3 open bids as of December 7, 2026");
     expect(a[1]!.a).toBe('"Vegetative Control Services" is the next one due, on Dec 22, 2026.');
-    expect(a[2]!.a).toContain("$19 a month or $90 a year");
+    expect(a[2]!.a).toContain("$12 a month or $90 a year");
   });
   test("one open bid reads in the singular, and nothing open prints nothing", () => {
     expect(agencyAnswers({ name: "Potter County, Texas", count: 1, asOf: "", next: null })[0]!.a).toContain("has 1 open bid.");

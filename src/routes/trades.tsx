@@ -460,10 +460,10 @@ function RevealList({
           onClick={() => trackEvent("fb_funnel_signup_cta", cert.label)}
           className="block w-full rounded-xl bg-amber-500 px-6 py-4 text-base font-bold text-slate-950 transition-all hover:bg-amber-400 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
         >
-          See them all with Starter: $19 a month, or $90 a year →
+          See them all with Starter: $12 a month, or $90 a year →
         </a>
         <p className="mt-3 text-xs leading-relaxed text-slate-400">
-          Starter is $19 a month, or $90 a year.
+          Starter is $12 a month, or $90 a year.
           AI match scoring is on Professional. Proposal drafting comes with every paid plan.
         </p>
       </div>

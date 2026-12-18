@@ -290,7 +290,7 @@ export interface SimResult {
 }
 
 /** The Starter price, the cheapest paid plan ($/month). */
-export const SIM_DEFAULT_PRICE = 19;
+export const SIM_DEFAULT_PRICE = 12;
 
 /** A percent change as a multiplier: -100% to +1000%, missing = no change. */
 function factor(v: unknown): number {

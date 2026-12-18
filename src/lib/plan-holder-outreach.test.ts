@@ -11,12 +11,12 @@ describe("plan-holder email", () => {
     expect(planHolderFloor(9)).toBe(0);
   });
   test("it says how we got the name, links the list and states the price; no pressure wording", () => {
-    const body = planHolderBody({ county: "Loudoun County", floor: 270, listUrl: "https://www.contrax.company/contracts-in/virginia/construction?oc=1", price: 19 }).join("\n");
+    const body = planHolderBody({ county: "Loudoun County", floor: 270, listUrl: "https://www.contrax.company/contracts-in/virginia/construction?oc=1", price: 12 }).join("\n");
     expect(PLAN_HOLDER_SUBJECT).toBe("More Virginia public jobs like the one you pulled plans for");
     expect(body).toContain("on Loudoun County's plan holders list");
     expect(body).toContain("more than 270 open construction bids in Virginia");
     expect(body).toContain("https://www.contrax.company/contracts-in/virginia/construction?oc=1");
-    expect(body).toContain("It's $19 a month to open the documents");
+    expect(body).toContain("It's $12 a month to open the documents");
     expect(body).not.toMatch(/cancel anytime|free|guarantee|last chance|act now/i);
   });
   test("nothing is queued on a Sunday, Eastern time", () => {

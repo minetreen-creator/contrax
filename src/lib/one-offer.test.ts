@@ -20,7 +20,7 @@ describe("one offer", () => {
   });
   test("the bid lock's main button names the exact deal", () => {
     const bid = read("src/routes/bid.$bidId.tsx");
-    // A first-time buyer still sees the exact $5 deal (a used pass is told $19/month, owner 2026-11-08).
+    // A first-time buyer still sees the exact $5 deal (a used pass is told $12/month, owner 2026-11-08).
     expect(bid).toContain("`Open this bid + every new one: $${STARTER_FIRST_MONTH_PRICE} a month`");
     // Owner 2026-11-02: one lock for new and members-only bids, carrying the bid to the plan.
     expect(bid).toContain("href={bidStarterHref(bidId, signedIn)}");
@@ -98,7 +98,7 @@ describe("head start: no promise of a free date (owner 2026-11-01)", () => {
     const lock = read("src/components/HeadStartLock.tsx");
     expect(lock).not.toContain("opens for free accounts on {opens}");
     expect(lock).not.toContain("free on {opens}");
-    expect(lock).toContain("Open it today with Starter, $19 a month");
+    expect(lock).toContain("Open it today with Starter, $12 a month");
     expect(read("src/routes/upgrade.tsx")).not.toContain("free accounts wait");
   });
 });

@@ -312,3 +312,54 @@ export function mapDcPermit(r: DcPermitRow): PrivateLead | null {
     contractorPhone: null,
   };
 }
+
+/**
+ * Montgomery County, Maryland: commercial building permits (owner 2026-12-18, "lets look at maryland
+ * next", then "yes" to building this reader). The county's own open data, updated daily; it allows
+ * automated readers. A row gives the address, the work, the declared value and the building size.
+ * It names no owner and no builder, so these rows never count toward "who is running the job".
+ */
+export type MocoPermitRow = {
+  permitno?: string;
+  status?: string;
+  stno?: string;
+  stname?: string;
+  suffix?: string;
+  city?: string;
+  zip?: string;
+  addeddate?: string;
+  buildingarea?: string;
+  declaredvaluation?: string;
+  description?: string;
+  applicationtype?: string;
+  worktype?: string;
+  usecode?: string;
+};
+export const MOCO_SOURCE = "moco_permits";
+/** Work the list is not for: solar, signs, tents, cell antennas and paperwork-only revisions. */
+const MOCO_SKIP = /\b(solar|photovoltaic|pv system|sign\b|signage|tent|antenna|revision to|revise permit)/i;
+
+export function mapMocoPermit(r: MocoPermitRow): PrivateLead | null {
+  const ref = clean(r.permitno);
+  if (!ref) return null;
+  const value = num(r.declaredvaluation);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const desc = clean(r.description);
+  if (MOCO_SKIP.test(desc) || isPublicProject(desc)) return null;
+  const parts = [clean(r.worktype), clean(r.usecode), desc.slice(0, 140)].filter(Boolean);
+  const street = [clean(r.stno), clean(r.stname), clean(r.suffix)].filter(Boolean).join(" ");
+  const sqft = num(r.buildingarea);
+  return {
+    source: MOCO_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Montgomery County, MD",
+    title: [...new Set(parts)].join(" · ") || "Commercial permit",
+    address: [street, clean(r.city), clean(r.zip)].filter(Boolean).join(", ") || null,
+    value,
+    sqft: sqft && sqft > 0 ? sqft : null,
+    status: clean(r.status) || null,
+    appliedAt: day(r.addeddate),
+    issuedAt: null,
+  };
+}

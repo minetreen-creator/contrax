@@ -213,7 +213,7 @@ async function readLayer<T>(label: string, base: string, where: string, fields: 
 
 const BALT_COUNTY_FEED = "https://bcgisdata.baltimorecountymd.gov/arcgis/rest/services/DevelopmentManagement/ActiveDevelopment/MapServer/4";
 /** Baltimore County, Maryland: commercial permits applied for in the lookback window. */
-async function readBaltimoreCounty(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+async function readBaltimoreCounty(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const where = `APPL_DATE >= DATE '${since}' AND TYPEDESCRIPTION IN (${BALT_COUNTY_TYPES.map((t) => `'${t}'`).join(",")})`;
   const all = await readLayer<BaltCountyPermitRow>("Baltimore County", BALT_COUNTY_FEED, where, "PERMITNO,APPL_DATE,ISSDATE,OWNER_NAME,P_ADDRESS,ZIP,LANDUSE_TYPE,DESC_WORK,OWNERSHIP,EST_COST,FLOOR_AREA,STATUS,CONTRACTOR,TYPEDESCRIPTION,SUBTYPE_DESCRIPTION");
@@ -222,11 +222,15 @@ async function readBaltimoreCounty(): Promise<{ rows: PrivateLead[]; fetched: nu
 
 const BALT_CITY_FEED = "https://baltegis.baltimorecity.gov/mapping/rest/services/Housing/DHCD_Open_Baltimore_Datasets/FeatureServer/3";
 /** Baltimore City, Maryland: larger building permits issued in the lookback window. */
-async function readBaltimoreCity(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+async function readBaltimoreCity(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const where = `IssuedDate >= DATE '${since}' AND Cost >= ${PRIVATE_LEAD_MIN_VALUE}`;
   const all = await readLayer<BaltCityPermitRow>("Baltimore City", BALT_CITY_FEED, where, "CaseNumber,Description,IssuedDate,Address,ExistingUse,ProposedUse,Cost,PermitName");
-  return { rows: all.map(mapBaltCityPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };
+  const rows = all.map(mapBaltCityPermit).filter((x): x is PrivateLead => x != null);
+  const kept = new Set(rows.map((x) => x.ref));
+  // Rows the rules now leave out are taken from the store too, so the count on the site stays honest.
+  const dropped = all.map((r) => (r.CaseNumber ?? "").trim()).filter((ref) => ref && !kept.has(ref));
+  return { rows, fetched: all.length, dropped };
 }
 
 async function main() {
@@ -353,6 +357,9 @@ async function main() {
       f = m.fetched;
       const r = await upsertPrivateLeads(m.rows);
       a = r.added;
+      const out = m.dropped ?? [];
+      const gone = out.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${src.source} AND ref = ANY(${out}::text[]) RETURNING ref`) as unknown[]).length : 0;
+      if (gone) console.log(`${src.label}: ${gone} stored permits taken out (one trade's paperwork or amendments under the current rules)`);
       const named = m.rows.filter((x) => Boolean(x.contractor)).length;
       console.log(`${src.label}: ${m.fetched} ${src.what} in ${LOOKBACK_DAYS} days; ${m.rows.length} kept (not houses, small trades or public work); ${r.added} new, ${r.changed} changed status; ${named} name a contractor`);
     } catch (e) {

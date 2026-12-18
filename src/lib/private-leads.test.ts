@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
-import { isPublicOperator, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { isPublicOperator, mapBaltCityPermit, mapBaltCountyPermit, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -100,5 +100,40 @@ describe("Montgomery County, Maryland permits", () => {
     expect(mapMocoPermit({ ...row, description: "New illuminated sign for tenant" })).toBeNull();
     expect(mapMocoPermit({ ...row, description: "Renovation of fire station 12" })).toBeNull();
     expect(mapMocoPermit({ ...row, description: "Tenant fit-out for design studio" })).not.toBeNull();
+  });
+});
+
+describe("Baltimore County and Baltimore City permits", () => {
+  const co = { PERMITNO: "C-26-00123", APPL_DATE: 1796083200000, ISSDATE: null, OWNER_NAME: "", P_ADDRESS: "100 W PENNSYLVANIA AVE", ZIP: "21204", LANDUSE_TYPE: "OFFICE", DESC_WORK: "Interior fit-out for medical office", OWNERSHIP: "Private", EST_COST: "$425,000", FLOOR_AREA: "5200", STATUS: "OPEN", CONTRACTOR: null, TYPEDESCRIPTION: "Commercial Alteration", SUBTYPE_DESCRIPTION: "Comm. Alteration - Health/Medical" };
+  test("a county commercial permit becomes a lead; text costs are read", () => {
+    const l = mapBaltCountyPermit(co);
+    expect(l).toMatchObject({ source: "baltco_permits", ref: "C-26-00123", locality: "Baltimore County, MD", address: "100 W PENNSYLVANIA AVE, 21204", value: 425000, sqft: 5200, status: "OPEN", issuedAt: null, owner: null, contractor: null });
+    expect(l?.appliedAt).toMatch(/^2026-1[12]-\d\d$/);
+    expect(mapBaltCountyPermit({ ...co, CONTRACTOR: "Acme Builders Inc" })?.contractor).toBe("Acme Builders Inc");
+  });
+  test("county house work, signs, public work and small jobs are left out", () => {
+    expect(mapBaltCountyPermit({ ...co, TYPEDESCRIPTION: "Residential New" })).toBeNull();
+    expect(mapBaltCountyPermit({ ...co, TYPEDESCRIPTION: "Commercial Sign" })).toBeNull();
+    expect(mapBaltCountyPermit({ ...co, SUBTYPE_DESCRIPTION: "Sprinkler" })).toBeNull();
+    expect(mapBaltCountyPermit({ ...co, OWNERSHIP: "Public" })).toBeNull();
+    expect(mapBaltCountyPermit({ ...co, LANDUSE_TYPE: "PUBLIC SCHOOL OR SCHOOL SITE" })).toBeNull();
+    expect(mapBaltCountyPermit({ ...co, EST_COST: "49,000" })).toBeNull();
+    expect(mapBaltCountyPermit({ ...co, EST_COST: "" })).toBeNull();
+  });
+  const ci = { CaseNumber: "COM2026-55501", Description: "Tenant improvement, new restaurant kitchen and dining room", IssuedDate: 1797465600000, Address: "1200 LIGHT ST", ExistingUse: "Vacant House/Building/Structure", ProposedUse: "Restaurant", Cost: 310000, PermitName: "1200 Light St" };
+  test("a city permit becomes a lead with its use, cost and issue date, and names no one", () => {
+    const l = mapBaltCityPermit(ci);
+    expect(l).toMatchObject({ source: "baltcity_permits", ref: "COM2026-55501", locality: "Baltimore City, MD", address: "1200 LIGHT ST", value: 310000, status: "Issued", appliedAt: null });
+    expect(l?.issuedAt).toMatch(/^2026-12-\d\d$/);
+    expect(l?.title.startsWith("Restaurant · Tenant improvement")).toBe(true);
+    expect(l?.owner ?? null).toBeNull();
+  });
+  test("city houses and public work are left out; apartment buildings stay", () => {
+    expect(mapBaltCityPermit({ ...ci, ProposedUse: "Dwelling: Rowhouse" })).toBeNull();
+    expect(mapBaltCityPermit({ ...ci, ProposedUse: "Single Family Dwelling" })).toBeNull();
+    expect(mapBaltCityPermit({ ...ci, ProposedUse: "Library" })).toBeNull();
+    expect(mapBaltCityPermit({ ...ci, PermitName: "CITY HALL TUNNEL WATERPROOFING" })).toBeNull();
+    expect(mapBaltCityPermit({ ...ci, Cost: 20000 })).toBeNull();
+    expect(mapBaltCityPermit({ ...ci, ProposedUse: "Dwelling: Multi-Family" })).not.toBeNull();
   });
 });

@@ -21,7 +21,7 @@
  */
 import { sql } from "~/db";
 import {
-  MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
+  MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, BALT_COUNTY_SOURCE, BALT_COUNTY_TYPES, mapBaltCountyPermit, type BaltCountyPermitRow, BALT_CITY_SOURCE, mapBaltCityPermit, type BaltCityPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -194,6 +194,41 @@ async function readMontgomery(): Promise<{ rows: PrivateLead[]; fetched: number 
   return { rows: all.map(mapMocoPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };
 }
 
+/** One page-by-page read of an ArcGIS layer; the caller gives the filter. */
+async function readLayer<T>(label: string, base: string, where: string, fields: string): Promise<T[]> {
+  const all: T[] = [];
+  for (let offset = 0; offset < 12000; offset += 1000) {
+    const url = `${base}/query?where=${encodeURIComponent(where)}&outFields=${fields}&orderByFields=OBJECTID&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`${label} answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: T }[] };
+    if (j.error) throw new Error(`${label} answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  return all;
+}
+
+const BALT_COUNTY_FEED = "https://bcgisdata.baltimorecountymd.gov/arcgis/rest/services/DevelopmentManagement/ActiveDevelopment/MapServer/4";
+/** Baltimore County, Maryland: commercial permits applied for in the lookback window. */
+async function readBaltimoreCounty(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `APPL_DATE >= DATE '${since}' AND TYPEDESCRIPTION IN (${BALT_COUNTY_TYPES.map((t) => `'${t}'`).join(",")})`;
+  const all = await readLayer<BaltCountyPermitRow>("Baltimore County", BALT_COUNTY_FEED, where, "PERMITNO,APPL_DATE,ISSDATE,OWNER_NAME,P_ADDRESS,ZIP,LANDUSE_TYPE,DESC_WORK,OWNERSHIP,EST_COST,FLOOR_AREA,STATUS,CONTRACTOR,TYPEDESCRIPTION,SUBTYPE_DESCRIPTION");
+  return { rows: all.map(mapBaltCountyPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };
+}
+
+const BALT_CITY_FEED = "https://baltegis.baltimorecity.gov/mapping/rest/services/Housing/DHCD_Open_Baltimore_Datasets/FeatureServer/3";
+/** Baltimore City, Maryland: larger building permits issued in the lookback window. */
+async function readBaltimoreCity(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `IssuedDate >= DATE '${since}' AND Cost >= ${PRIVATE_LEAD_MIN_VALUE}`;
+  const all = await readLayer<BaltCityPermitRow>("Baltimore City", BALT_CITY_FEED, where, "CaseNumber,Description,IssuedDate,Address,ExistingUse,ProposedUse,Cost,PermitName");
+  return { rows: all.map(mapBaltCityPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -305,6 +340,27 @@ async function main() {
     console.warn(`  ! montgomery county md not read this run; stored rows kept: ${(e as Error).message}`);
   }
   await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${MOCO_SOURCE}, ${moFetched}, ${moAdded}, ${moErrors}, NOW())`;
+
+  for (const src of [
+    { source: BALT_COUNTY_SOURCE, label: "baltimore county md", read: readBaltimoreCounty, what: "commercial permits applied for" },
+    { source: BALT_CITY_SOURCE, label: "baltimore city md", read: readBaltimoreCity, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+  ]) {
+    let f = 0;
+    let a = 0;
+    let err = 0;
+    try {
+      const m = await src.read();
+      f = m.fetched;
+      const r = await upsertPrivateLeads(m.rows);
+      a = r.added;
+      const named = m.rows.filter((x) => Boolean(x.contractor)).length;
+      console.log(`${src.label}: ${m.fetched} ${src.what} in ${LOOKBACK_DAYS} days; ${m.rows.length} kept (not houses, small trades or public work); ${r.added} new, ${r.changed} changed status; ${named} name a contractor`);
+    } catch (e) {
+      err = 1;
+      console.warn(`  ! ${src.label} not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${src.source}, ${f}, ${a}, ${err}, NOW())`;
+  }
 
   const [t] = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads`) as { n: number }[];
   console.log(`private_leads now holds ${t.n} rows`);

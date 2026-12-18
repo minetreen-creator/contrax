@@ -363,3 +363,114 @@ export function mapMocoPermit(r: MocoPermitRow): PrivateLead | null {
     issuedAt: null,
   };
 }
+
+/**
+ * Baltimore County, Maryland: commercial building permits (owner 2026-12-18, "yes" to building the
+ * two Baltimore readers). The county's own map feed. Its permits layer is mostly house work
+ * (fences, decks, solar), so only the commercial new, alteration, addition and razing types are kept.
+ * The feed has owner and contractor columns, but on the larger commercial rows they are nearly
+ * always empty (5 and 14 of 310 when checked 2026-12-18), so it adds almost nothing to the named count.
+ */
+export type BaltCountyPermitRow = {
+  PERMITNO?: string | null;
+  APPL_DATE?: number | string | null;
+  ISSDATE?: number | string | null;
+  OWNER_NAME?: string | null;
+  P_ADDRESS?: string | null;
+  ZIP?: string | null;
+  LANDUSE_TYPE?: string | null;
+  DESC_WORK?: string | null;
+  OWNERSHIP?: string | null;
+  EST_COST?: string | null;
+  FLOOR_AREA?: string | null;
+  STATUS?: string | null;
+  CONTRACTOR?: string | null;
+  TYPEDESCRIPTION?: string | null;
+  SUBTYPE_DESCRIPTION?: string | null;
+};
+export const BALT_COUNTY_SOURCE = "baltco_permits";
+export const BALT_COUNTY_TYPES = ["Commercial New", "Commercial Alteration", "Commercial Addition", "Commercial Razing"] as const;
+const SMALL_TRADE = /\b(sign|sprinkler|solar|tank|antenna|fence|tent)s?\b/i;
+const money = (v: string | number | null | undefined): number | null => {
+  const n = Number(String(v ?? "").replace(/[^0-9.]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+const name = (v: string | null | undefined): string | null => {
+  const t = plain(v);
+  return t.length > 2 ? t : null;
+};
+
+export function mapBaltCountyPermit(r: BaltCountyPermitRow): PrivateLead | null {
+  const ref = plain(r.PERMITNO);
+  if (!ref) return null;
+  const type = plain(r.TYPEDESCRIPTION);
+  if (!(BALT_COUNTY_TYPES as readonly string[]).includes(type)) return null;
+  const value = money(r.EST_COST);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const desc = plain(r.DESC_WORK);
+  const sub = plain(r.SUBTYPE_DESCRIPTION);
+  if (SMALL_TRADE.test(sub) || /^public$/i.test(plain(r.OWNERSHIP)) || /public school/i.test(plain(r.LANDUSE_TYPE))) return null;
+  if (isPublicProject(desc) || isPublicOperator(r.OWNER_NAME)) return null;
+  const sqft = money(r.FLOOR_AREA);
+  return {
+    source: BALT_COUNTY_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Baltimore County, MD",
+    title: [...new Set([type, sub, desc.slice(0, 140)].filter(Boolean))].join(" · "),
+    address: [plain(r.P_ADDRESS), plain(r.ZIP)].filter(Boolean).join(", ") || null,
+    value,
+    sqft,
+    status: plain(r.STATUS) || null,
+    appliedAt: looseDay(r.APPL_DATE),
+    issuedAt: looseDay(r.ISSDATE),
+    owner: name(r.OWNER_NAME),
+    contractor: name(r.CONTRACTOR),
+  };
+}
+
+/**
+ * Baltimore City, Maryland: building permits issued (same owner yes). The city's open data, current
+ * to the day. Most rows are rowhouse and single-house work, so houses are left out; apartment
+ * buildings stay. A row gives the address, the work, the cost and the current and proposed use.
+ * It names no owner and no builder.
+ */
+export type BaltCityPermitRow = {
+  CaseNumber?: string | null;
+  Description?: string | null;
+  IssuedDate?: number | string | null;
+  Address?: string | null;
+  ExistingUse?: string | null;
+  ProposedUse?: string | null;
+  Cost?: number | string | null;
+  PermitName?: string | null;
+};
+export const BALT_CITY_SOURCE = "baltcity_permits";
+const BALT_CITY_HOUSE = /^(single family dwelling|two family dwelling|dwelling: (rowhouse|detached|semi-detached))/i;
+const BALT_CITY_PUBLIC_USE = /^(library|educational facility: primary|government|fire station|police|recreation center|park)/i;
+
+export function mapBaltCityPermit(r: BaltCityPermitRow): PrivateLead | null {
+  const ref = plain(r.CaseNumber);
+  if (!ref) return null;
+  const value = money(r.Cost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const use = plain(r.ProposedUse) || plain(r.ExistingUse);
+  if (!use || BALT_CITY_HOUSE.test(use) || BALT_CITY_PUBLIC_USE.test(use)) return null;
+  const desc = plain(r.Description);
+  const label = plain(r.PermitName);
+  if (isPublicProject(desc) || isPublicProject(label) || /\bcity hall\b|\bcity of baltimore\b|\bpublic school/i.test(`${desc} ${label}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc)) return null;
+  return {
+    source: BALT_CITY_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Baltimore City, MD",
+    title: [...new Set([use, desc.slice(0, 140)].filter(Boolean))].join(" · "),
+    address: plain(r.Address) || null,
+    value,
+    sqft: null,
+    status: "Issued",
+    appliedAt: null,
+    issuedAt: looseDay(r.IssuedDate),
+  };
+}

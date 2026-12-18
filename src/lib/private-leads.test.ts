@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
-import { isPublicOperator, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { isPublicOperator, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -80,5 +80,25 @@ describe("private work readers", () => {
     const job = readFileSync(new URL("../jobs/private-leads-sync.ts", import.meta.url), "utf8");
     const logs = job.split("\n").filter((l) => /console\.(log|warn|error)/.test(l)).join("\n");
     expect(logs).not.toMatch(/\.address|\.ref\b|\.title|permit_number|\.owner|x\.contractor\b(?!\))|contractorPhone/);
+  });
+});
+
+describe("Montgomery County, Maryland permits", () => {
+  const row = { permitno: " 1099001 ", status: "Open", stno: "7500", stname: "OLD GEORGETOWN", suffix: "RD", city: "BETHESDA", zip: "20814", addeddate: "2026-12-10T00:00:00.000", buildingarea: "12000", declaredvaluation: "850000", description: "Interior  alteration of 3rd floor office suite", worktype: "ALTER", usecode: "BUSINESS BUILDING" };
+  test("a commercial permit becomes a lead with its address, value and size, and names no one", () => {
+    const l = mapMocoPermit(row);
+    expect(l).toMatchObject({ source: "moco_permits", ref: "1099001", kind: "permit", locality: "Montgomery County, MD", address: "7500 OLD GEORGETOWN RD, BETHESDA, 20814", value: 850000, sqft: 12000, status: "Open", appliedAt: "2026-12-10", issuedAt: null });
+    expect(l?.title).toBe("ALTER · BUSINESS BUILDING · Interior alteration of 3rd floor office suite");
+    expect(l?.owner ?? null).toBeNull();
+    expect(l?.contractor ?? null).toBeNull();
+  });
+  test("small jobs, solar, signs and public work are left out", () => {
+    expect(mapMocoPermit({ ...row, declaredvaluation: "49999" })).toBeNull();
+    expect(mapMocoPermit({ ...row, declaredvaluation: undefined })).toBeNull();
+    expect(mapMocoPermit({ ...row, permitno: "" })).toBeNull();
+    expect(mapMocoPermit({ ...row, description: "Install rooftop solar array" })).toBeNull();
+    expect(mapMocoPermit({ ...row, description: "New illuminated sign for tenant" })).toBeNull();
+    expect(mapMocoPermit({ ...row, description: "Renovation of fire station 12" })).toBeNull();
+    expect(mapMocoPermit({ ...row, description: "Tenant fit-out for design studio" })).not.toBeNull();
   });
 });

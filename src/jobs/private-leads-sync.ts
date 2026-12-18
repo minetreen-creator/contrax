@@ -21,7 +21,7 @@
  */
 import { sql } from "~/db";
 import {
-  CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
+  MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -177,6 +177,23 @@ async function readDc(): Promise<{ rows: PrivateLead[]; fetched: number; dropped
   return { rows, fetched: all.length, dropped };
 }
 
+/** Montgomery County, Maryland: commercial building permits added in the lookback window. */
+async function readMontgomery(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `addeddate >= '${since}T00:00:00'`;
+  const all: MocoPermitRow[] = [];
+  for (let offset = 0; offset < 20000; offset += 1000) {
+    const url = `https://data.montgomerycountymd.gov/resource/i26v-w6bd.json?$where=${encodeURIComponent(where)}&$order=permitno&$limit=1000&$offset=${offset}`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Montgomery County answered ${r.status}`);
+    const page = (await r.json()) as MocoPermitRow[];
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  return { rows: all.map(mapMocoPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -273,6 +290,21 @@ async function main() {
     console.warn(`  ! washington dc not read this run; stored rows kept: ${(e as Error).message}`);
   }
   await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DC_SOURCE}, ${dcFetched}, ${dcAdded}, ${dcErrors}, NOW())`;
+
+  let moFetched = 0;
+  let moAdded = 0;
+  let moErrors = 0;
+  try {
+    const m = await readMontgomery();
+    moFetched = m.fetched;
+    const r = await upsertPrivateLeads(m.rows);
+    moAdded = r.added;
+    console.log(`montgomery county md: ${m.fetched} commercial permits added in ${LOOKBACK_DAYS} days; ${m.rows.length} kept ($${PRIVATE_LEAD_MIN_VALUE}+, not solar, signs or public work); ${r.added} new, ${r.changed} changed status`);
+  } catch (e) {
+    moErrors = 1;
+    console.warn(`  ! montgomery county md not read this run; stored rows kept: ${(e as Error).message}`);
+  }
+  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${MOCO_SOURCE}, ${moFetched}, ${moAdded}, ${moErrors}, NOW())`;
 
   const [t] = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads`) as { n: number }[];
   console.log(`private_leads now holds ${t.n} rows`);

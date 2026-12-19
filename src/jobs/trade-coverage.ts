@@ -1,55 +1,20 @@
-/**
- * Trade coverage — CLI entrypoint (`bun run trade-coverage`), run by hand from
- * .github/workflows/trade-coverage.yml (owner 2026-11-16: "we need more janitorial sources
- * nationwide"). For one trade it prints, per state, the open bids a member's Radar search would
- * show for that state and the sources they came from. READ-ONLY: it changes nothing and
- * sends nothing. The output between the markers is one JSON object.
- */
-import { sql } from "~/db";
-import { STATE_NAMES } from "~/lib/contract-map";
-import { defaultRadarMatches, stateRadarMatches } from "~/lib/radar-candidates";
-import { SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
-import { coverageRow, sourceTotals, thinnest } from "~/lib/trade-coverage";
-
+import { neon } from "@neondatabase/serverless";
+import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
+const s = neon(process.env.DATABASE_URL!);
+const DAY = `(created_at AT TIME ZONE 'America/New_York')::date`;
+async function q(label: string, text: string, params: any[] = []) {
+  try { const r = await s.query(text, params); console.log(label, JSON.stringify(r)); return r; } catch (e: any) { console.log(label, "ERR", String(e?.message ?? e).slice(0, 200)); return []; }
+}
 async function main() {
-  const slug = process.env.TRADE ?? "janitorial";
-  const trade = SEO_TRADE_BY_SLUG[slug as keyof typeof SEO_TRADE_BY_SLUG];
-  if (!trade) throw new Error(`Unknown trade "${slug}". Known: ${Object.keys(SEO_TRADE_BY_SLUG).join(", ")}`);
-  const rows = [];
-  let nationwide = 0;
-  for (const state of Object.keys(STATE_NAMES).sort()) {
-    const split = await stateRadarMatches(sql, { trade: trade.radarTerm, state });
-    rows.push(coverageRow(state, split.local));
-    nationwide = Math.max(nationwide, split.nationwide.length);
-  }
-  // Where the federal notices go (owner 2026-11-16: SAM reports 209 janitorial notices, a member
-  // sees 7). Counts only, read-only: what is stored, what is still open, and what a search with
-  // no state keeps.
-  const federal: Record<string, unknown> = {};
-  try {
-    const s = sql();
-    const like = slug === "janitorial" ? ["sam_naics_561720", "sam_psc_s201"] : [];
-    if (like.length) {
-      federal.stored = await s`SELECT source, count(*)::int AS n, count(*) FILTER (WHERE due_date > NOW())::int AS open, count(*) FILTER (WHERE due_date IS NULL)::int AS no_date FROM bids WHERE source = ANY(${like}) GROUP BY source`;
-      federal.openByType = await s`SELECT COALESCE(notice_type, '(none)') AS notice_type, count(*)::int AS n FROM bids WHERE source = ANY(${like}) AND due_date > NOW() GROUP BY 1 ORDER BY 2 DESC`;
-      federal.openBySetAside = await s`SELECT COALESCE(NULLIF(btrim(set_aside), ''), '(none)') AS set_aside, count(*)::int AS n FROM bids WHERE source = ANY(${like}) AND due_date > NOW() GROUP BY 1 ORDER BY 2 DESC LIMIT 15`;
-      federal.openByLocation = await s`SELECT COALESCE(NULLIF(btrim(location), ''), '(none)') AS location, count(*)::int AS n FROM bids WHERE source = ANY(${like}) AND due_date > NOW() GROUP BY 1 ORDER BY 2 DESC LIMIT 25`;
-    }
-    const anyState = await defaultRadarMatches(sql, { trade: trade.radarTerm, state: "" });
-    federal.searchWithNoState = { all: anyState.length, federal: anyState.filter((r: { source?: unknown }) => /^sam/i.test(String(r.source ?? ""))).length };
-  } catch (e) {
-    federal.error = e instanceof Error ? e.message : String(e);
-  }
-  console.log("===TRADE-COVERAGE-JSON-START===");
-  console.log(JSON.stringify({ trade: slug, nationwide, states: thinnest(rows).map((r) => ({ state: r.state, open: r.open, federal: r.federal, local: r.open - r.federal, sources: r.sources })), sources: sourceTotals(rows), federal }));
-  console.log("===TRADE-COVERAGE-JSON-END===");
+  console.log("===SCRATCH-START===");
+  await q("visitors_by_day", `SELECT ${DAY}::text AS d, COUNT(DISTINCT visitor_id) AS n FROM page_views WHERE created_at > NOW() - INTERVAL '4 days' AND NOT ${BOT_EXCLUSION_SQL} GROUP BY 1 ORDER BY 1`);
+  await q("yday_by_source", `WITH f AS (SELECT DISTINCT ON (visitor_id) visitor_id, COALESCE(NULLIF(source,''),'direct') AS src FROM page_views WHERE ${DAY} = DATE '2026-12-18' AND NOT ${BOT_EXCLUSION_SQL} ORDER BY visitor_id, created_at) SELECT src, COUNT(*) AS n FROM f GROUP BY 1 ORDER BY 2 DESC`);
+  await q("private_page", `SELECT ${DAY}::text AS d, COUNT(DISTINCT visitor_id) AS n, COUNT(DISTINCT visitor_id) FILTER (WHERE source = 'radar_zero' OR referrer ILIKE '%/radar%') AS from_radar FROM page_views WHERE path = '/private-projects' AND created_at > NOW() - INTERVAL '3 days' AND NOT ${BOT_EXCLUSION_SQL} GROUP BY 1 ORDER BY 1`);
+  await q("events_2d", `SELECT ${DAY}::text AS d, event_name, COUNT(*) AS n FROM funnel_events WHERE created_at > NOW() - INTERVAL '2 days' AND (event_name ILIKE '%private%' OR event_name ILIKE 'checkout%' OR event_name ILIKE 'purchase%' OR event_name = 'radar_zero_private_click') GROUP BY 1,2 ORDER BY 1,2`);
+  await q("checkouts_since_12", `SELECT event_name, label, source, (created_at AT TIME ZONE 'America/New_York')::text AS at FROM funnel_events WHERE event_name IN ('checkout_session_created','purchase_completed') AND created_at > TIMESTAMPTZ '2026-12-18 16:30:00-05' ORDER BY created_at`);
+  await q("trade_landings", `WITH f AS (SELECT DISTINCT ON (visitor_id) visitor_id, path FROM page_views WHERE created_at > NOW() - INTERVAL '2 days' AND NOT ${BOT_EXCLUSION_SQL} ORDER BY visitor_id, created_at) SELECT path, COUNT(*) AS n FROM f WHERE path ~ '^/(for|trades?)/' GROUP BY 1`);
+  await q("buffalo_customer", `SELECT path, COUNT(*) AS n, MAX((created_at AT TIME ZONE 'America/New_York'))::text AS last FROM page_views WHERE visitor_id = (SELECT visitor_id FROM funnel_events WHERE event_name='purchase_completed' ORDER BY created_at DESC LIMIT 1) GROUP BY 1 ORDER BY 3`);
+  await q("radar_zero_va_md_dc", `SELECT COUNT(DISTINCT visitor_id) AS n FROM page_views WHERE path='/radar' AND created_at > TIMESTAMPTZ '2026-12-18 17:10:00-05' AND region IN ('VA','MD','DC') AND NOT ${BOT_EXCLUSION_SQL}`);
+  console.log("===SCRATCH-END===");
 }
-
-if (import.meta.main) {
-  main()
-    .then(() => process.exit(0))
-    .catch((e) => {
-      console.error("💥 Trade coverage crashed:", e);
-      process.exit(1);
-    });
-}
+main().then(() => process.exit(0));

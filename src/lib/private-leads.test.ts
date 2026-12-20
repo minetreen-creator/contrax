@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
 import { isPublicOperator, isTradeOnlyPermit, mapBaltCityPermit, mapBaltCountyPermit, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { mapCharlottePlan, CHARLOTTE_SOURCE } from "./private-leads";
 import { mapBostonPermit, BOSTON_SOURCE, csvRowReader } from "./private-leads";
 
 describe("private work readers", () => {
@@ -510,4 +511,20 @@ test("the CSV row reader handles quotes, commas and line breaks across chunks", 
     { permitnumber: "A1", comments: 'New roof, with "green" deck\nand rails', declared_valuation: "$1,000.00" },
     { permitnumber: "A2", comments: "plain", declared_valuation: "5" },
   ]);
+});
+
+// Owner 2026-12-20: "test it" (Charlotte). The city's commercial land development plans.
+test("Charlotte keeps private commercial plans and leaves out schools, city work and withdrawn cases", () => {
+  const base = { ProjectNumber: "LDCP-2026-00830", ProjectName: "1304 Berryhill Multifamily", ProjectType: "Land Development Construction Plan", OpenDate: 1797206400000, Status: "In Progress", Address: "1304 BERRYHILL RD, CHARLOTTE, NC 28208", Category: "Active" };
+  const lead = mapCharlottePlan(base)!;
+  expect(lead.source).toBe(CHARLOTTE_SOURCE);
+  expect(lead.kind).toBe("plan");
+  expect(lead.title).toBe("Land development construction plan · 1304 Berryhill Multifamily");
+  expect(lead.address).toBe("1304 BERRYHILL RD, CHARLOTTE, NC 28208");
+  expect(lead.appliedAt).toMatch(/^2026-12-/);
+  expect(mapCharlottePlan({ ...base, ProjectName: "CMS New Middle School #3" })).toBeNull();
+  expect(mapCharlottePlan({ ...base, ProjectName: "City of Charlotte Hartley Street Facility" })).toBeNull();
+  expect(mapCharlottePlan({ ...base, Status: "Withdrawn" })).toBeNull();
+  expect(mapCharlottePlan({ ...base, ProjectType: "LandDevelopment - Targeted Question Review" })).toBeNull();
+  expect(mapCharlottePlan({ ...base, ProjectType: "Pre-Submittal Meeting - Urban" })!.title).toContain("Pre-submittal meeting");
 });

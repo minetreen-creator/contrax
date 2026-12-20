@@ -2140,5 +2140,26 @@
       "url": "https://www.wdbj7.com/2026/12/09/montgomery-roanoke-county-i-81-widening-project-gets-greenlight/"
     },
     "checked": "2026-12-20"
+  },
+  {
+    "slug": "von-braun-center-expansion-huntsville-al",
+    "company": "Von Braun Center (City of Huntsville)",
+    "project": "Von Braun Center expansion and modernization",
+    "city": "Huntsville",
+    "state": "AL",
+    "sector": "entertainment",
+    "amount": 244000000,
+    "amountNote": "Funded mostly by a downtown tax increment financing district, plus other sources including a 1% lodging tax",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Ground broken December 17, 2026",
+    "summary": "A $244 million expansion and modernization of Huntsville's downtown convention and events complex. The design ties the center to Big Spring Park and to the city's planned improvements along Pinhook Creek. Goodwyn Mills Cawood is the architecture firm. A general contractor has not been named in the reports checked.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "Axios Huntsville, December 2026",
+      "url": "https://axios.com/local/huntsville/2026/12/18/von-braun-center-expansion-huntsville-alabama-smd"
+    },
+    "checked": "2026-12-20"
   }
 ]

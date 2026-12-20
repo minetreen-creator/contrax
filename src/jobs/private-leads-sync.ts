@@ -30,6 +30,7 @@ import {
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
   BOSTON_SOURCE, mapBostonPermit, csvRowReader,
+  CHARLOTTE_SOURCE, CHARLOTTE_FIELDS, mapCharlottePlan, type CharlottePlanRow,
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
@@ -421,6 +422,29 @@ async function readBoston(): Promise<{ rows: PrivateLead[]; fetched: number; dro
   return { rows, fetched };
 }
 
+const CHARLOTTE_FEED = "https://gis.charlottenc.gov/arcgis/rest/services/PLN/LandDevCommercialProjects/MapServer/0";
+/** Charlotte: the city's commercial land development plans opened in the lookback window. */
+async function readCharlotte(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `OpenDate >= DATE '${since}'`;
+  const all: CharlottePlanRow[] = [];
+  for (let offset = 0; offset < 20000; offset += 1000) {
+    const url = `${CHARLOTTE_FEED}/query?where=${encodeURIComponent(where)}&outFields=${CHARLOTTE_FIELDS}&orderByFields=OBJECTID&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Charlotte answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: CharlottePlanRow }[] };
+    if (j.error) throw new Error(`Charlotte answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  // The layer draws one shape per parcel, so a project on several parcels comes back several times.
+  const seen = new Set<string>();
+  const rows = all.map(mapCharlottePlan).filter((x): x is PrivateLead => x != null && !seen.has(x.ref) && !!seen.add(x.ref));
+  return { rows, fetched: all.length };
+}
+
 const MIAMI_FEED = "https://services1.arcgis.com/CvuPhqcTQpZPT9qY/arcgis/rest/services/Building_Permits_Since_2014/FeatureServer/0";
 /** City of Miami: permits whose plans were created in the lookback window. The layer's id column is ObjectId, so it has its own loop. */
 async function readMiami(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
@@ -768,6 +792,7 @@ async function main() {
     { source: HAND_READ_SOURCE, label: "hand read (me, nh, ri, fl)", read: readHandRead, what: "planning agenda entries typed in" },
     { source: DEKALB_SOURCE, label: "dekalb county ga", read: readDekalb, what: "building applications filed" },
     { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
+    { source: CHARLOTTE_SOURCE, label: "charlotte nc", read: readCharlotte, what: "commercial land development plans" },
     { source: BOSTON_SOURCE, label: "boston ma", read: readBoston, what: `approved permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

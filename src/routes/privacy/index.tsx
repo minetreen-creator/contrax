@@ -8,7 +8,7 @@ export const Route = createFileRoute("/privacy/")({
       {
         name: "description",
         content:
-          "Learn how Contrax collects, uses, stores, and protects account, business, bid, and proposal information.",
+          "Learn how Contrax collects, uses, stores, and protects account, business and subscription information.",
       },
       { name: "robots", content: "index, follow" },
       // Open Graph
@@ -18,24 +18,24 @@ export const Route = createFileRoute("/privacy/")({
       {
         property: "og:description",
         content:
-          "Learn how Contrax collects, uses, stores, and protects account, business, bid, and proposal information.",
+          "Learn how Contrax collects, uses, stores, and protects account, business and subscription information.",
       },
       { property: "og:image", content: "https://www.contrax.company/logo-square.png" },
       { property: "og:image:type", content: "image/png" },
-      { property: "og:image:alt", content: "Contrax — Radar Finds Government Opportunities That Match Your Business" },
+      { property: "og:image:alt", content: "Contrax Private Projects" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:site_name", content: "Contrax Government Bids" },
+      { property: "og:site_name", content: "Contrax Private Projects" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Privacy Policy | Contrax" },
       {
         name: "twitter:description",
         content:
-          "Learn how Contrax collects, uses, stores, and protects account, business, bid, and proposal information.",
+          "Learn how Contrax collects, uses, stores, and protects account, business and subscription information.",
       },
       { name: "twitter:image", content: "https://www.contrax.company/logo-square.png" },
-      { name: "twitter:image:alt", content: "Contrax — Radar Finds Government Opportunities That Match Your Business" },
+      { name: "twitter:image:alt", content: "Contrax Private Projects" },
     ],
     links: [{ rel: "canonical", href: "https://www.contrax.company/privacy" }],
   }),
@@ -46,13 +46,13 @@ function PrivacyPage() {
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
         <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">Privacy Policy</h1>
-        <p className="mt-2 text-sm text-slate-500">Last updated: October 4, 2026</p>
+        <p className="mt-2 text-sm text-slate-500">Last updated: December 20, 2026</p>
         <div className="mt-10 space-y-8 text-slate-700 leading-relaxed">
           <p>Contrax LLC, doing business as Contrax, is responsible for the personal information described in this Policy. Contrax respects your privacy. This Privacy Policy explains what information we collect when you visit or use Contrax, how we use that information, and the choices available to you.</p>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">1. Information We Collect</h2>
             <h3 className="mt-4 text-base font-semibold text-slate-900">Information You Provide</h3>
-            <p className="mt-3">When you create an account, contact us, use Contrax, or otherwise provide information to us, we may collect information such as your name, email address, business information, contracting preferences, certifications, saved searches, proposal activity, and other information you choose to provide.</p>
+            <p className="mt-3">When you create an account, contact us, use Contrax, or otherwise provide information to us, we may collect information such as your name, email address, business information, the markets and plan you choose, and, for members of the earlier government bid service, contracting preferences, certifications, saved searches, proposal activity, and other information you choose to provide.</p>
             <h3 className="mt-4 text-base font-semibold text-slate-900">Information Collected Automatically</h3>
             <p className="mt-3">When you visit or interact with Contrax, we may automatically collect technical and usage information, including:</p>
             <ul className="mt-3 space-y-3 list-disc list-inside text-slate-700">
@@ -65,7 +65,7 @@ function PrivacyPage() {
               <li>pages viewed and features used;</li>
               <li>dates and times of visits;</li>
               <li>anonymous visitor and session identifiers;</li>
-              <li>interactions with features such as contract listings, Contrax Radar, example briefs, pricing pages, signup pages, and account activation; and</li>
+              <li>interactions with features such as the Private Projects List pages, project and contract listings, pricing pages, signup pages, and account activation; and</li>
               <li>information about the sequence of interactions during a visit or across return visits.</li>
             </ul>
             <p className="mt-3">This information allows Contrax to understand how visitors use the service, maintain security, diagnose technical problems, measure engagement, and improve the user experience.</p>
@@ -78,7 +78,8 @@ function PrivacyPage() {
             <p className="mt-3">We may use information we collect to:</p>
             <ul className="mt-3 space-y-3 list-disc list-inside text-slate-700">
               <li>provide, operate, maintain, and improve Contrax;</li>
-              <li>match businesses with federal, state, and local government contracting opportunities;</li>
+              <li>send subscribers the Private Projects List for the markets they chose;</li>
+              <li>for members of the earlier government bid service, match businesses with federal, state, and local government contracting opportunities;</li>
               <li>provide AI-powered summaries, analysis, proposal assistance, contracting intelligence, incumbent research, scoring, and compliance-related functionality;</li>
               <li>personalize the service based on business and contracting preferences;</li>
               <li>maintain accounts and authentication;</li>
@@ -182,7 +183,7 @@ function PrivacyPage() {
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">13. Children&rsquo;s Privacy</h2>
-            <p className="mt-3">Contrax is a business-oriented government contracting service and is not intended for children.</p>
+            <p className="mt-3">Contrax is a business-oriented construction project information service and is not intended for children.</p>
             <p className="mt-3">We do not knowingly collect personal information from children under 13. If we learn that such information has been collected, we will take reasonable steps to delete it.</p>
           </section>
           <section>

@@ -43,21 +43,21 @@ function CompareToolPage() {
         <section className="bg-slate-950 px-4 py-14 text-white">
           <div className="mx-auto max-w-4xl">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">{t.name} and Contrax</p>
-            <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">{t.name} gives you the tool. Contrax hands you the report.</h1>
+            <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">{t.name} is the full platform. Contrax is the plain list.</h1>
             <p className="mt-4 max-w-2xl text-slate-300">
-              {t.what} You run it. Contrax can do the same digging for you and send one document: the government contracts ending in your
-              trade and state, who holds them, and the open bids that fit.
+              {t.what} Contrax does one thing: it finds private construction projects early, from permits and site plans, and emails
+              you the list for your market every Monday, with who is behind each one wherever the record says.
             </p>
             {/* Owner 2026-11-14: the not-affiliated line sits under the headline, not only at the foot of the page. */}
             <p className="mt-3 text-xs text-slate-400">
               {t.name} is a trademark of its owner. Contrax is not affiliated with or endorsed by {t.name}.
             </p>
             <a
-              href="/sample-report"
+              href="/private-projects"
               onClick={() => trackEvent("compare_tool_click", `${t.slug}_sample`)}
               className="mt-6 inline-block rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
             >
-              Read a real sample report →
+              See this week&rsquo;s projects →
             </a>
           </div>
         </section>
@@ -101,16 +101,16 @@ function CompareToolPage() {
             <h2 className="text-xl font-bold text-slate-900">Which one should you choose?</h2>
             <p className="mt-3 text-sm text-slate-700"><strong>Choose {t.name}</strong> if {t.betterWhen}</p>
             <p className="mt-3 text-sm text-slate-700">
-              <strong>Choose Contrax</strong> if nobody on your team has the hours to search, and you would rather read one report than learn another
-              tool. You can also use both: their software for the people who dig, our report for the people who decide.
+              <strong>Choose Contrax</strong> if you are a small contractor, sub or supplier who wants to know what is being built near you and who to
+              call, at a price you can see before you talk to anyone. You can also use both: their platform for bidding, our list for getting there first.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <a
-                href="/teams#done-for-you"
+                href="/pricing"
                 onClick={() => trackEvent("compare_tool_click", `${t.slug}_order`)}
                 className="inline-block rounded-xl bg-slate-900 px-6 py-3 text-sm font-bold text-white hover:bg-slate-800"
               >
-                See the done-for-you reports →
+                See the plans →
               </a>
               <a href="/compare" className="text-sm font-semibold text-blue-700 hover:text-blue-600">Compare more options</a>
             </div>

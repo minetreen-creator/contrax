@@ -85,6 +85,15 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
       ORDER BY COUNT(*) DESC, COALESCE(SUM(value), 0) DESC
       LIMIT 15
     `) as Builder[];
+    // Owner 2026-12-20 ("1,2"): on Mondays, the projects a subscriber already has whose status changed since their last list.
+    const moved = first || daily ? [] : ((await sql()`
+      SELECT locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
+             owner, contractor, contractor_phone AS phone, designer
+      FROM private_leads
+      WHERE source = ANY(${sources}::text[]) AND status_changed_at >= ${since}::timestamptz AND first_seen < ${since}::timestamptz
+      ORDER BY status_changed_at DESC
+      LIMIT 15
+    `) as ListRow[]);
     if (daily && rows.length === 0) continue;
     // Owner 2026-12-20 ("yes"): every plan's Monday and first list carries the megaprojects in its states, with the
     // builder and the sign-up link. All-Access gets the whole East Coast.
@@ -97,7 +106,7 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
         bigJobs = [];
       }
     }
-    const mail = listEmail({ first, daily, bigJobs, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    const mail = listEmail({ first, daily, bigJobs, moved, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",

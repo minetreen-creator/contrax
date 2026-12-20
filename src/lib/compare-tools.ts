@@ -1,13 +1,12 @@
 /**
- * Comparison pages against the self-serve tools (owner 2026-11-14, competitor review idea 3:
- * "alternatives to X" pages are how buyers who are already shopping find a vendor). Every fact
- * about another company here is taken from that company's own public page, named in `source`,
- * on the date in CHECKED. Nothing is claimed about a competitor that its own page does not say,
- * and each page says plainly when the other tool is the better buy. PURE data.
+ * Comparison pages against the big construction lead services (owner 2026-12-20: "1,2 but take out
+ * cancel anytime"; "and do comparison pages too"). These replace the government-tool comparisons,
+ * which belonged to the product Contrax no longer sells. The rule is unchanged: every fact about
+ * another company is taken from that company's own public page, named in `source`, on the date in
+ * CHECKED. Nothing is claimed about a competitor that its own page does not say, and each page says
+ * plainly when the other service is the better buy. PURE data.
  */
-import { REPORT_PRICE } from "~/lib/pipeline-report";
-
-export const CHECKED = "November 14, 2026";
+export const CHECKED = "December 20, 2026";
 
 export interface CompareTool {
   slug: string;
@@ -23,80 +22,42 @@ export interface CompareTool {
 
 export const COMPARE_TOOLS: readonly CompareTool[] = [
   {
-    slug: "highergov",
-    name: "HigherGov",
-    what: "A self-serve platform for searching government opportunities and market data.",
+    slug: "constructconnect",
+    name: "ConstructConnect",
+    what: "A preconstruction platform that pairs public and private project data with takeoff, estimating and bid management tools.",
     facts: [
-      { label: "Entry price", value: "Starter plan, $500 a year, 1 user" },
-      { label: "Starter plan covers", value: "Market intelligence, federal opportunities and forecasts, and state and local opportunities" },
+      { label: "What it combines", value: "Project leads, takeoff, estimating, bid management and analytics" },
+      { label: "Who uses it", value: "Over 100,000 construction professionals, by its own count" },
+      { label: "Company contacts", value: "575,000+ construction companies" },
+      { label: "Price", value: "Not shown on its comparison page; you take a tour or get started through its site" },
     ],
-    source: { label: "HigherGov plans and pricing", url: "https://highergov.com/pricing/" },
-    betterWhen: "you have someone who will log in every week and run the searches. For data alone, it costs less than we do.",
+    source: { label: "ConstructConnect's own comparison page", url: "https://www.constructconnect.com/en/dodge-construction-network-alternative" },
+    betterWhen: "you want takeoff, estimating and bid management in the same software as your leads, and you have the staff to use them every day.",
   },
   {
-    slug: "govtribe",
-    name: "GovTribe",
-    what: "A federal market intelligence platform priced per seat.",
+    slug: "dodge-construction-network",
+    name: "Dodge Construction Network",
+    what: "A commercial construction project database with a subcontractor network, market intelligence and forecasting.",
     facts: [
-      { label: "Price per seat", value: "$1,900 a year for one seat, down to $1,200 at six or more" },
-      { label: "GovTribe Pro", value: "$2,100 a year per seat, down to $1,400" },
-      { label: "Trial", value: "7 days, no credit card" },
+      { label: "Projects", value: "10,000 added or updated daily, across every stage of a project" },
+      { label: "Firms", value: "677K+ firms with project details" },
+      { label: "Bid invitations", value: "99M+ sent a year through its network" },
+      { label: "Price", value: "Not published; you request a demo" },
     ],
-    source: { label: "GovTribe vs. HigherGov, by GovTribe", url: "https://govtribe.com/compare/govtribe-vs-highergov" },
-    betterWhen: "you run a capture team that needs several people working one shared pipeline every day.",
+    source: { label: "Dodge Construction Network for subcontractors", url: "https://www.construction.com/subcontractors/" },
+    betterWhen: "you work across the whole country, want invitations to bid from general contractors in its network, or need market forecasts.",
   },
   {
-    slug: "cleatus",
-    name: "CLEATUS",
-    what: "An AI platform that matches contracts, breaks down solicitations and drafts proposals.",
+    slug: "planhub",
+    name: "PlanHub",
+    what: "A preconstruction platform where general contractors post projects and subcontractors and suppliers find them and bid.",
     facts: [
-      { label: "Self-serve price", value: "$78 a month on annual plans for its data and AI plan" },
-      { label: "Trial", value: "7 days free" },
-      { label: "Built around", value: "Daily AI contract matching, automatic contract breakdown and an AI proposal writer" },
+      { label: "For general contractors", value: "Free to post projects; paid plans from $1,399 for advanced features" },
+      { label: "Price range it gives", value: "$1,999 to $4,369 a year, from its own pricing data" },
+      { label: "For subs and suppliers", value: "Two-week free trial; paid plans depend on mileage radius or market reach" },
     ],
-    source: { label: "CLEATUS comparison page", url: "https://www.cleat.ai/alternative/procurement-sciences" },
-    betterWhen: "your main need is writing proposals faster and you want to do that work in software yourself.",
-  },
-  // Owner 2026-11-14 ("expand /compare"): the three bid-notice and market-intelligence names
-  // buyers search for most. Same rule: only what each company's own page says.
-  {
-    slug: "bidnet-direct",
-    name: "BidNet Direct",
-    what: "A bid-notice service where state and local agencies post solicitations to registered vendors.",
-    facts: [
-      { label: "Free plan", value: "Limited Access, $0: bids from member agencies" },
-      { label: "Statewide Bids", value: "$36 a month, billed annually, for one state" },
-      { label: "Federal Bids", value: "$45 a month, billed annually: adds federal agencies in that state" },
-      { label: "Agencies posting directly", value: "Over 1,100" },
-    ],
-    source: { label: "BidNet Direct vendor plans", url: "https://www.bidnetdirect.com/vendor-solutions" },
-    betterWhen: "you want notices from the local agencies that post there, and you will read and sort them yourself. Its free plan costs nothing.",
-  },
-  {
-    slug: "govwin-iq",
-    name: "Deltek GovWin IQ",
-    what: "A market intelligence subscription for government contractors, sold in packages by market.",
-    facts: [
-      { label: "Price", value: "Not shown on its packages page; you request a demo" },
-      { label: "Federal packages", value: "Essentials, Professional and Advanced" },
-      { label: "Records requests", value: "FOIA services listed at an additional fee" },
-    ],
-    source: { label: "GovWin IQ federal subscription packages", url: "https://www.deltek.com/en/government-contracting/govwin/subscriptions" },
-    betterWhen: "you have a capture team that works on large federal pursuits long before the solicitation and wants analyst research behind it.",
-  },
-  {
-    slug: "demandstar",
-    name: "DemandStar",
-    what: "A bid-notice network where local governments post solicitations to registered suppliers.",
-    facts: [
-      { label: "Free plan", value: "Basic: notices from one agency" },
-      { label: "County plan", value: "From $60 a year per county" },
-      { label: "State plan", value: "$100 to $1,499 a year, by state" },
-      { label: "National plan", value: "$2,699 a year" },
-      { label: "Bid documents", value: "$5 per download outside your subscription area" },
-    ],
-    source: { label: "DemandStar business pricing", url: "https://network.demandstar.com/?p=80" },
-    betterWhen: "the cities and counties you sell to post there and you want their notices sent to you. One county plan costs less than one of our reports.",
+    source: { label: "PlanHub's own comparison page", url: "https://planhub.com/?p=32618" },
+    betterWhen: "you want invitations to bid on projects general contractors have posted, with the plans attached and bidding done in one dashboard.",
   },
 ];
 
@@ -104,12 +65,13 @@ export const COMPARE_BY_SLUG: Readonly<Record<string, CompareTool>> = Object.fro
 
 /** What Contrax offers beside any of them. The prices are the site's own. */
 export const CONTRAX_SIDE: { label: string; value: string }[] = [
-  { label: "Do it yourself", value: "Search open bids in your trade and state; start for $12" },
-  { label: "One report, prepared for you", value: `Pipeline Snapshot, ${REPORT_PRICE} once, in your inbox within 1 business day` },
-  { label: "Every month, prepared for you", value: "Contrax Managed, $499 a month, month to month" },
-  { label: "Who does the work", value: "We do. You read one report" },
+  { label: "What you get", value: "A list of private construction projects in your market, by email every Monday" },
+  { label: "Where it comes from", value: "Building permits, site plans and planning records, read every day" },
+  { label: "What each project shows", value: "What is being built, where, where it stands, and the owner, contractor and phone number wherever the record gives them" },
+  { label: "Price", value: "$49 a month for one market, $129 for up to four, $249 for every market. Published, no sales call" },
+  { label: "Where", value: "The East Coast, Maine to Florida" },
 ];
 
-export const compareTitle = (t: CompareTool) => `${t.name} Alternative: Have Your Government Contract Research Done for You | Contrax`;
+export const compareTitle = (t: CompareTool) => `${t.name} Alternative: Private Construction Leads from $49 a Month | Contrax`;
 export const compareDescription = (t: CompareTool) =>
-  `${t.name} is a tool you run yourself. Contrax prepares the report for you: the contracts ending in your trade and state, who holds them, and the open bids that fit. See how they differ.`;
+  `${t.name} is a full platform. Contrax is a plain list: private construction projects in your market from permits and site plans, emailed every Monday, from $49 a month. See how they differ.`;

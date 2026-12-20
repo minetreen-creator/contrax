@@ -1,0 +1,38 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { MARKET_LOCKED, MARKET_PAGES, marketCard, marketCta, marketFromSlug, marketPath, marketTitle } from "./market-pages";
+import { PRIVATE_MARKETS } from "./private-list";
+
+// Owner 2026-12-20 (pasted plan): one public page per market, with no freebies.
+test("every market sold has a page, a slug and sources", () => {
+  expect(MARKET_PAGES.map((p) => p.market)).toEqual([...PRIVATE_MARKETS]);
+  expect(marketPath("Washington, DC")).toBe("/projects/washington-dc");
+  expect(marketPath("New York City")).toBe("/projects/new-york-city");
+  expect(marketFromSlug("boston")?.sources).toContain("boston_ma_permits");
+  expect(marketFromSlug("atlantis")).toBeNull();
+  for (const p of MARKET_PAGES) expect(p.sources.length).toBeGreaterThan(0);
+  expect(marketTitle("Miami")).toBe("Miami Commercial Building Permits & Private Construction Projects | Contrax");
+  expect(marketCta("Miami", 515)).toBe("Get all 515 Miami projects every Monday: $49 a month, month to month");
+});
+
+test("a card never carries the stored title of a free-text source, an address or a name", () => {
+  const boston = { source: "boston_ma_permits", locality: "Boston, MA", title: "Long Form/Alteration Permit · Interior Renovation · Fit out for ACME DENTAL LLC at 100 Summer St", value: "1250000", sqft: "12000", status: "Open", applied: null, issued: "2026-12-01" };
+  const card = marketCard(boston)!;
+  expect(card).toEqual({ what: "Commercial project, about $1.3 million, 12,000 sq ft", where: "Boston, MA", when: "Permit issued December 1, 2026" });
+  expect(JSON.stringify(card)).not.toMatch(/ACME|Summer|Fit out/);
+  const nyc = { source: "nyc_dob_filings", locality: "New York City, NY", title: "Alteration · Renovation · secret", value: "2380000", sqft: "8400", status: "Approved", applied: "2026-11-20", issued: null };
+  expect(marketCard(nyc)!.what).toBe("Alteration, Renovation, about $2.4 million, 8,400 sq ft");
+  expect(marketCard({ ...boston, value: null, sqft: null })).toBeNull();
+  expect(marketCard({ ...boston, issued: null })).toBeNull();
+});
+
+test("the page shows the locked label and never selects a name, an address or a phone", () => {
+  const page = readFileSync("src/routes/projects.$market.tsx", "utf8");
+  expect(page).toContain("{MARKET_LOCKED}");
+  expect(MARKET_LOCKED).toBe("Subscriber access");
+  const data = readFileSync("src/lib/market-pages-data.ts", "utf8");
+  const select = data.slice(data.indexOf("SELECT source, locality"), data.indexOf("LIMIT 40"));
+  for (const col of ["address", "owner", "contractor", "designer", "contractor_phone"]) expect(select).not.toContain(col);
+  const map = readFileSync("scripts/generate-sitemap.mjs", "utf8");
+  for (const p of MARKET_PAGES) expect(map).toContain(`"/projects/${p.slug}"`);
+});

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privatePlanTerms, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privatePlanTerms, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -53,7 +53,7 @@ export function PrivatePlans({ where }: { where: string }) {
                 <span className="ml-1 text-base font-semibold text-slate-500">a month</span>
               </p>
               <p className="mt-2 text-base font-semibold text-slate-700">{plan.covers}</p>
-              {plan.id === "all" ? null : <p className="mt-2 text-sm text-slate-600">{PRIVATE_MARKETS_LINE}</p>}
+              {plan.id === "all" ? <p className="mt-2 text-sm text-slate-600">{PRIVATE_ALL_ACCESS_EXTRA_LINE}</p> : <p className="mt-2 text-sm text-slate-600">{PRIVATE_MARKETS_LINE}</p>}
               <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700 sm:text-base">
                 {plan.gets.map((g) => (
                   <li key={g} className="flex gap-2">

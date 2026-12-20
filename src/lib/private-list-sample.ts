@@ -176,3 +176,17 @@ export const PRIVATE_STARTING_SAMPLE: { what: string; where: string; stage: stri
   { what: "Cottage homes on 5.7 acres", where: "Fairfax, Arlington Boulevard", stage: "Site permit issued" },
   { what: "Residential development on 6.4 acres", where: "Fairfax, Jermantown Road", stage: "Site permit issued" },
 ];
+
+/**
+ * A spread of the described sample across its regions, in turn, so the homepage does not show one
+ * area only (2026-12-20: all six cards were Richmond-area). Real rows, in their stored order.
+ */
+export function privateSampleSpread(count: number, skip = 0): { region: string; what: string; where: string; stage: string }[] {
+  const rest = PRIVATE_SAMPLE.slice(skip);
+  const byRegion = PRIVATE_REGIONS.map((region) => rest.filter((p) => p.region === region));
+  const out: { region: string; what: string; where: string; stage: string }[] = [];
+  for (let i = 0; out.length < count && byRegion.some((list) => i < list.length); i++) {
+    for (const list of byRegion) if (i < list.length && out.length < count) out.push(list[i]);
+  }
+  return out;
+}

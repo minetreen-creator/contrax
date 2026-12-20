@@ -19,3 +19,12 @@ test("it keeps the footage and photograph and says nothing about government bids
   expect(page + read("./home-private.ts").replace(/\/\*\*[\s\S]*?\*\//, "")).not.toMatch(/open for bids|\/radar|\/bid\/|Starter|cancel anytime|\bfree\b/i);
   expect(HOME_PRIVATE_CREDITS).toContain("not Contrax customers");
 });
+
+import { PRIVATE_REGIONS, privateSampleSpread } from "./private-list-sample";
+
+test("the homepage sample is spread across regions, not one area (2026-12-20)", () => {
+  const six = privateSampleSpread(6, 1);
+  expect(six.length).toBe(6);
+  expect(new Set(six.map((p) => p.region)).size).toBe(Math.min(6, PRIVATE_REGIONS.length));
+  expect(read("../components/HomePrivate.tsx")).toContain("privateSampleSpread(6, 1)");
+});

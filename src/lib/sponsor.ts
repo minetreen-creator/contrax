@@ -21,6 +21,8 @@ export const CURRENT_SPONSOR: Sponsor | null = null;
 /** Where the line is left off: admin pages, and sign-in and checkout, where nothing should pull a buyer away. */
 export const SPONSOR_HIDDEN_ON = ["/admin", "/upgrade", "/signup", "/login", "/post-checkout", "/auth"] as const;
 
+/** Owner 2026-12-20 ("remove it"): the open sponsor spot is no longer offered on the site. A paid sponsor, if one is ever set, still shows. */
+export const SPONSOR_SPOT_OFFERED = false;
 export const SPONSOR_OPEN_LINE = `This spot is open: one sponsor, on every page. ${SPONSOR_PRICE} a month.`;
 export const SPONSOR_TAKEN_NOTE = "The sponsor spot is taken right now. Email contrax.companyllc@gmail.com to be told when it opens.";
 /** Exactly what the sponsor gets. */

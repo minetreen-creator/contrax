@@ -12,7 +12,7 @@
 import { emailFitsSite } from "~/lib/outreach";
 import { ensureOutreach, isNewAddress, queueSponsor } from "~/lib/outreach.server";
 import { extractEmails, siteHost } from "~/lib/prospect-finder";
-import { CURRENT_SPONSOR } from "~/lib/sponsor";
+import { CURRENT_SPONSOR, SPONSOR_SPOT_OFFERED } from "~/lib/sponsor";
 import { CONTACT_PATHS, nameOnSite } from "./partner-leads";
 import { fetchPage, siteEmails } from "./prospect-finder";
 import { SPONSOR_LEADS as CENTRAL_LEADS } from "./sponsor-leads";
@@ -44,6 +44,10 @@ async function publishedEmail(website: string, host: string, name: string): Prom
 
 async function main() {
   const apply = process.env.APPLY === "true";
+  if (!SPONSOR_SPOT_OFFERED) {
+    console.log("The sponsor spot is not offered any more: nothing queued.");
+    return;
+  }
   if (CURRENT_SPONSOR) {
     console.log("The sponsor spot is taken: nothing queued.");
     return;

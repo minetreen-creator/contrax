@@ -4,7 +4,7 @@ import { HOME_V3_PHOTOS, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3VideoSrc } fro
 import {
   HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_HEAD_2, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB,
 } from "~/lib/home-private";
-import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM } from "~/lib/private-list";
+import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM, PRIVATE_SEABOARD_LINE } from "~/lib/private-list";
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber,
 } from "~/lib/private-list-sample";
@@ -64,6 +64,7 @@ export function HomePrivate() {
               <span className="mt-3 block text-xl font-bold leading-snug text-slate-200 sm:text-2xl">{HOME_PRIVATE_HEAD_2}</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base text-slate-100 sm:text-lg">{HOME_PRIVATE_SUB}</p>
+            <p className="mt-3 max-w-2xl text-sm font-bold text-amber-300 sm:text-base">{PRIVATE_SEABOARD_LINE}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a href={listHref("home_private_hero")} onClick={() => trackEvent("home_private_click", "button")} className={BUTTON}>
                 {HOME_PRIVATE_BUTTON} →

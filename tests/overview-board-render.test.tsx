@@ -17,7 +17,7 @@ describe("overview board", () => {
     expect(html).toContain("People today");
     expect(html).toContain(">28<");
     expect(html).toContain("100 yesterday");
-    expect(html).toContain("People and bid readers");
+    expect(html).toContain("People and list readers");
     expect(html).toContain("Sales this month");
     expect(html).toContain("Greenville, SC");
     expect(html).toContain("/bid/2574238");

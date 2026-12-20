@@ -286,5 +286,101 @@
     "owner": null,
     "designer": null,
     "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "ga-atlanta-676-highland",
+    "locality": "Atlanta, GA",
+    "title": "Design review · Two restaurant spaces in a historic building combined into one, with new indoor and outdoor dining",
+    "address": "676 Highland Avenue NE, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review December 9, 2026",
+    "seen": "2026-12-09",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
+  },
+  {
+    "ref": "ga-atlanta-112-krog",
+    "locality": "Atlanta, GA",
+    "title": "Design review · Restaurant deck with direct Beltline access, new second-floor door and stairs",
+    "address": "112 Krog Street NE, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review December 9, 2026",
+    "seen": "2026-12-09",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
+  },
+  {
+    "ref": "ga-atlanta-490-angier",
+    "locality": "Atlanta, GA",
+    "title": "Design review · Five buildings to be demolished for a new multi-use building",
+    "address": "490 Angier Avenue NE, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review December 9, 2026",
+    "seen": "2026-12-09",
+    "owner": null,
+    "designer": "PEC",
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
+  },
+  {
+    "ref": "ga-atlanta-701-highland",
+    "locality": "Atlanta, GA",
+    "title": "Design review · Open-air garden bar on a vacant corner lot: bar pavilion, kitchen and restrooms",
+    "address": "701 Highland Avenue NE, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review December 9, 2026",
+    "seen": "2026-12-09",
+    "owner": "Electric Hospitality",
+    "designer": null,
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
+  },
+  {
+    "ref": "ga-atlanta-970-united",
+    "locality": "Atlanta, GA",
+    "title": "Design review · New apartment building, 208 units, on 5.38 acres with a Beltline trail connection",
+    "address": "970 United Avenue SE, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review December 9, 2026",
+    "seen": "2026-12-09",
+    "owner": null,
+    "designer": "Kimley-Horn",
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
+  },
+  {
+    "ref": "ga-atlanta-465-bishop",
+    "locality": "Atlanta, GA",
+    "title": "Design review · Existing building converted for electric vehicle fleet charging and parking, three facades renovated",
+    "address": "465 Bishop Street NW, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review November 18, 2026",
+    "seen": "2026-11-18",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
+  },
+  {
+    "ref": "ga-atlanta-597-auburn",
+    "locality": "Atlanta, GA",
+    "title": "Design review · Historic church converted into a bakery, with a new porch and covered patio",
+    "address": "597 Auburn Avenue NE, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review October 21, 2026",
+    "seen": "2026-10-21",
+    "owner": null,
+    "designer": "Lineweight Studio",
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
+  },
+  {
+    "ref": "ga-atlanta-148-flat-shoals",
+    "locality": "Atlanta, GA",
+    "title": "Design review · New two-story mixed-use building, four units, on a vacant lot",
+    "address": "148 Flat Shoals Avenue SE, Atlanta, GA",
+    "sqft": null,
+    "status": "Beltline design review October 21, 2026",
+    "seen": "2026-10-21",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Atlanta Beltline Design Review Committee agenda"
   }
 ]

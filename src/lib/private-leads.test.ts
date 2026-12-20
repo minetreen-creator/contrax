@@ -427,3 +427,24 @@ describe("Delaware approved development plans (owner 2026-12-20)", () => {
     expect(mapDelawareDevApp({ ...row, JURISDICTION: "New Castle County", COUNTY: "New Castle County" })!.locality).toBe("New Castle County, DE");
   });
 });
+
+import { mapHandRead, HAND_READ_SOURCE } from "./private-leads";
+
+describe("projects read by hand from planning agendas (owner 2026-12-20)", () => {
+  const all = JSON.parse(readFileSync(new URL("../data/hand-read-projects.json", import.meta.url), "utf8")) as Parameters<typeof mapHandRead>[0][];
+  test("every typed-in entry becomes an early-stage lead with a place, a day and its own reference", () => {
+    const leads = all.map(mapHandRead);
+    expect(leads.every((x) => x != null)).toBe(true);
+    expect(new Set(all.map((x) => x.ref)).size).toBe(all.length);
+    for (const x of leads) {
+      expect(x!.source).toBe(HAND_READ_SOURCE);
+      expect(x!.kind).toBe("plan");
+      expect(x!.value).toBeNull();
+      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE)$/);
+    }
+  });
+  test("an entry without a day or a state is refused", () => {
+    expect(mapHandRead({ ...all[0], seen: "December 3" })).toBeNull();
+    expect(mapHandRead({ ...all[0], locality: "Manchester" })).toBeNull();
+  });
+});

@@ -1026,6 +1026,50 @@ export function mapDekalbPermit(r: DekalbPermitRow): PrivateLead | null {
 }
 
 /**
+ * Projects read by hand (owner 2026-12-20: "is there anything we can do by hand instead of a reader
+ * like we have done before?"; "yes"). Where a state has no feed, the public planning board agendas
+ * and staff reports are read once a week and the building projects on them are typed into
+ * src/data/hand-read-projects.json. Early-stage: no cost. House-lot subdivisions and public
+ * buildings are not entered. An individual person named on an agenda is not entered; a company is.
+ */
+export type HandReadRow = {
+  ref: string;
+  locality: string;
+  title: string;
+  address: string | null;
+  sqft: number | null;
+  status: string;
+  /** The day of the meeting or report the project was read from. */
+  seen: string;
+  owner: string | null;
+  designer: string | null;
+  sourceName: string;
+};
+export const HAND_READ_SOURCE = "hand_read_plans";
+
+export function mapHandRead(r: HandReadRow): PrivateLead | null {
+  const ref = plain(r.ref);
+  const title = plain(r.title);
+  const locality = plain(r.locality);
+  if (!ref || !title || !/, [A-Z]{2}$/.test(locality) || !/^\d{4}-\d{2}-\d{2}$/.test(plain(r.seen))) return null;
+  return {
+    source: HAND_READ_SOURCE,
+    ref,
+    kind: "plan",
+    locality,
+    title: title.slice(0, 220),
+    address: plain(r.address) || null,
+    value: null,
+    sqft: typeof r.sqft === "number" && r.sqft >= 100 ? Math.round(r.sqft) : null,
+    status: plain(r.status) || null,
+    appliedAt: r.seen,
+    issuedAt: null,
+    owner: plain(r.owner) || null,
+    designer: plain(r.designer) || null,
+  };
+}
+
+/**
  * Delaware, statewide (owner 2026-12-20: "find more sources in states where coverage is thin";
  * "might have to do those differently"). Delaware has no usable permit feed, so this reads a
  * different kind of record: the Office of State Planning Coordination's list of development

@@ -907,6 +907,72 @@ export function mapHartfordPermit(r: HartfordPermitRow): PrivateLead | null {
 }
 
 /**
+ * Miami-Dade County, Florida: "miamidade_permit_data" (the county's ArcGIS open data: permits the
+ * county itself issues, mostly in the unincorporated area). Rows give the kind of work, the
+ * proposed use, the estimated value, the owner, the contractor with a phone number, and the
+ * architect. Only commercial building permits are read.
+ */
+export type MiamiDadePermitRow = {
+  PermitNumber?: string | null;
+  ProcessNumber?: string | null;
+  PermitIssuedDate?: string | number | null;
+  ApplicationDate?: string | number | null;
+  PermitType?: string | null;
+  ResidentialCommercial?: string | null;
+  EstimatedValue?: string | number | null;
+  ApplicationTypeDescription?: string | null;
+  ProposedUseDescription?: string | null;
+  DetailDescriptionComments?: string | null;
+  OwnerName?: string | null;
+  PropertyAddress?: string | null;
+  ArchitectName?: string | null;
+  ContractorName?: string | null;
+  ContractorPhone?: string | null;
+  SquareFootage?: string | number | null;
+  City?: string | null;
+};
+export const MIAMI_DADE_SOURCE = "miami_dade_permits";
+export const MIAMI_DADE_FIELDS = "PermitNumber,ProcessNumber,PermitIssuedDate,ApplicationDate,PermitType,ResidentialCommercial,EstimatedValue,ApplicationTypeDescription,ProposedUseDescription,DetailDescriptionComments,OwnerName,PropertyAddress,ArchitectName,ContractorName,ContractorPhone,SquareFootage,City";
+const NOT_A_FIRM = /^(owner|owner[- ]builder|not listed|none|n\/?a|unknown|tbd)$/i;
+
+export function mapMiamiDadePermit(r: MiamiDadePermitRow): PrivateLead | null {
+  const ref = plain(r.PermitNumber) || plain(r.ProcessNumber);
+  if (!ref) return null;
+  if (plain(r.PermitType).toUpperCase() !== "BLDG" || plain(r.ResidentialCommercial).toUpperCase() !== "C") return null;
+  const value = money(r.EstimatedValue);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const use = plain(r.ProposedUseDescription);
+  if (/single fam|duplex|town ?house|mobile home/i.test(use)) return null;
+  const work = plain(r.ApplicationTypeDescription);
+  if (/sign|fence|roof|pool|tent|awning|shutter|window|door/i.test(work)) return null;
+  const desc = plain(r.DetailDescriptionComments);
+  const owner = name(r.OwnerName);
+  if (isPublicOperator(owner) || isPublicProject(desc) || /miami[- ]dade county|school board|\bcity of\b|state of florida/i.test(`${owner ?? ""} ${desc}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const firm = plain(r.ContractorName);
+  const architect = plain(r.ArchitectName);
+  const phone = plain(r.ContractorPhone).replace(/\D/g, "");
+  const town = plain(r.City);
+  return {
+    source: MIAMI_DADE_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Miami-Dade County, FL",
+    title: [...new Set([work, use, desc.slice(0, 140)].filter(Boolean))].join(" · ") || "Building permit",
+    address: [plain(r.PropertyAddress), town].filter(Boolean).join(", ") || null,
+    value,
+    sqft: money(r.SquareFootage),
+    status: looseDay(r.PermitIssuedDate) ? "Issued" : "Applied",
+    appliedAt: looseDay(r.ApplicationDate),
+    issuedAt: looseDay(r.PermitIssuedDate),
+    owner,
+    contractor: firm && !NOT_A_FIRM.test(firm) ? name(firm) : null,
+    contractorPhone: phone.length === 10 ? `${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)}` : null,
+    designer: architect && !NOT_A_FIRM.test(architect) ? name(architect) : null,
+  };
+}
+
+/**
  * Cambridge, Massachusetts: "Building Permits: New Construction" (9qm7-wbdc) and "Building Permits:
  * Addition/Alteration" (qu2z-8suj) on the city's open data. Rows give the address, the work, the
  * total cost, the contractor's firm and the architecture firm. The applicant is a person's name and

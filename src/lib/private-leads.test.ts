@@ -336,3 +336,20 @@ test("Buffalo: whole-job permits on non-house property only", () => {
   expect(mapBuffaloPermit({ ...row, property_class_code: 220 })).toBeNull();
   expect(mapBuffaloPermit({ ...row, lictype: "HOMEOWNER" })!.contractor ?? null).toBeNull();
 });
+
+import { mapMiamiDadePermit } from "./private-leads";
+
+test("Miami-Dade County: commercial building permits with owner, contractor, phone and architect", () => {
+  const row = { PermitNumber: "2027000001", PermitIssuedDate: "2026-12-17", ApplicationDate: 1778644800000, PermitType: "BLDG", ResidentialCommercial: "C", EstimatedValue: "850000", ApplicationTypeDescription: "ALTERATION INTERIOR", ProposedUseDescription: "OFFICE BUILDING", DetailDescriptionComments: "TENANT BUILD OUT", OwnerName: "KENDALL PLAZA LLC", PropertyAddress: "100 SW 88 ST", ArchitectName: "SMITH ARCHITECTS INC", ContractorName: "ACME BUILDERS INC", ContractorPhone: "(305) 555-0100", SquareFootage: "4200", City: "MIAMI" };
+  const lead = mapMiamiDadePermit(row)!;
+  expect(lead.locality).toBe("Miami-Dade County, FL");
+  expect(lead.value).toBe(850000);
+  expect(lead.contractorPhone).toBe("305-555-0100");
+  expect(lead.designer).toBeTruthy();
+  expect(lead.issuedAt).toBe("2026-12-17");
+  expect(mapMiamiDadePermit({ ...row, ResidentialCommercial: "R" })).toBeNull();
+  expect(mapMiamiDadePermit({ ...row, EstimatedValue: "3000" })).toBeNull();
+  const bare = mapMiamiDadePermit({ ...row, ContractorName: "OWNER", ArchitectName: "NOT LISTED" })!;
+  expect(bare.contractor ?? null).toBeNull();
+  expect(bare.designer ?? null).toBeNull();
+});

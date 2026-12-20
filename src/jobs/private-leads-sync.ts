@@ -29,6 +29,7 @@ import {
   NJ_SOURCE, NJ_FIELDS, mapNjPermit, type NjPermitRow,
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
+  MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, NYC_PERMIT_FIELDS, nycContractors, type NycPermitRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
@@ -399,6 +400,28 @@ async function readNewJersey(): Promise<{ rows: PrivateLead[]; fetched: number; 
   return { rows: [...byRef.values()], fetched: all.length };
 }
 
+const MIAMI_DADE_FEED = "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/miamidade_permit_data/FeatureServer/0";
+/** Miami-Dade County: commercial building permits applied for in the lookback window. The value column is text, so the dollar floor is applied after the read. */
+async function readMiamiDade(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `ApplicationDate >= TIMESTAMP '${since} 00:00:00' AND PermitType = 'BLDG' AND ResidentialCommercial = 'C'`;
+  const all: MiamiDadePermitRow[] = [];
+  for (let offset = 0; offset < 30000; offset += 1000) {
+    const url = `${MIAMI_DADE_FEED}/query?where=${encodeURIComponent(where)}&outFields=${MIAMI_DADE_FIELDS}&orderByFields=ObjectId&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Miami-Dade answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: MiamiDadePermitRow }[] };
+    if (j.error) throw new Error(`Miami-Dade answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  const rows = all.map(mapMiamiDadePermit).filter((x): x is PrivateLead => x != null);
+  const byRef = new Map(rows.map((x) => [x.ref, x]));
+  return { rows: [...byRef.values()], fetched: all.length };
+}
+
 /** One Socrata dataset, page by page, three tries a page. */
 async function readSocrata<T>(label: string, base: string, query: string, order: string): Promise<T[]> {
   const all: T[] = [];
@@ -581,6 +604,7 @@ async function main() {
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
     { source: HARTFORD_SOURCE, label: "hartford ct", read: readHartford, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NJ_SOURCE, label: "new jersey statewide", read: readNewJersey, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
@@ -600,7 +624,7 @@ async function main() {
       const gone = out.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${src.source} AND ref = ANY(${out}::text[]) RETURNING ref`) as unknown[]).length : 0;
       if (gone) console.log(`${src.label}: ${gone} stored permits taken out (one trade's paperwork or amendments under the current rules)`);
       const named = m.rows.filter((x) => Boolean(x.contractor)).length;
-      console.log(`${src.label}: ${m.fetched} ${src.what} in ${LOOKBACK_DAYS} days; ${m.rows.length} kept (not houses, small trades or public work); ${r.added} new, ${r.changed} changed status; ${named} name a contractor`);
+      console.log(`${src.label}: ${m.fetched} ${src.what} in ${LOOKBACK_DAYS} days; ${m.rows.length} kept (not houses, small trades or public work); ${r.added} new, ${r.changed} changed status; ${named} name a contractor; ${m.rows.filter((x) => x.designer).length} name an architect or engineer`);
     } catch (e) {
       err = 1;
       console.warn(`  ! ${src.label} not read this run; stored rows kept: ${(e as Error).message}`);

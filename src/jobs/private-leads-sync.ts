@@ -702,7 +702,18 @@ async function main() {
     let a = 0;
     let err = 0;
     try {
-      const m = await src.read();
+      // Owner 2026-12-20 (Cary showed "error" on the board): a site that drops the connection once is
+      // asked one more time after a short wait before the run counts it as failed. A refusal (403) is
+      // not retried.
+      let m: Awaited<ReturnType<typeof src.read>>;
+      try {
+        m = await src.read();
+      } catch (first) {
+        if (/\b403\b/.test(String(first))) throw first;
+        console.log(`${src.label}: first try failed, trying once more in 10 seconds`);
+        await new Promise((res) => setTimeout(res, 10_000));
+        m = await src.read();
+      }
       f = m.fetched;
       const r = await upsertPrivateLeads(m.rows);
       a = r.added;

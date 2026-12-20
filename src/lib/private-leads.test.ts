@@ -442,7 +442,7 @@ describe("projects read by hand from planning agendas (owner 2026-12-20)", () =>
       expect(x!.source).toBe(HAND_READ_SOURCE);
       expect(x!.kind).toBe("plan");
       expect(x!.value).toBeNull();
-      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE)$/);
+      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE|NY)$/);
     }
   });
   test("an entry without a day or a state is refused", () => {

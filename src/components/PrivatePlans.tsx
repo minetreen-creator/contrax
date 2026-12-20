@@ -1,22 +1,26 @@
 import { useState } from "react";
-import { PRIVATE_METROS, PRIVATE_NAMES_INCLUDED, PRIVATE_NAMES_NAME, PRIVATE_NAMES_PRICE, PRIVATE_NAMES_WHAT, PRIVATE_PLANS, PRIVATE_STATES, privatePlanTerms, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privatePlanTerms, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /**
- * The Private Projects List plans with their buy buttons (owner 2026-12-20: Metro, State and All
- * States, with names and phone numbers as an add-on). Each button opens Stripe directly; no account
- * is needed. Metro and State ask for the area first, since that decides which list is sent.
+ * The Private Projects List plans with their buy buttons (owner 2026-12-20: Single Market,
+ * Multi-Market and East Coast All-Access). Each button opens Stripe directly; no account is needed.
+ * The first two ask which markets, since that decides which list is sent, and both show the live
+ * markets under the price so a buyer sees at once whether theirs is covered.
  */
 export function PrivatePlans({ where }: { where: string }) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [metro, setMetro] = useState("");
-  const [state, setState] = useState("");
-  const [names, setNames] = useState(false);
+  const [one, setOne] = useState("");
+  const [four, setFour] = useState<string[]>([]);
+  const toggle = (m: string) => {
+    setError(null);
+    setFour((now) => (now.includes(m) ? now.filter((x) => x !== m) : now.length >= 4 ? now : [...now, m]));
+  };
   const pay = async (plan: PrivatePlan) => {
-    const area = plan.id === "metro" ? metro : plan.id === "state" ? state : "";
-    if (plan.id !== "all_states" && !area) {
-      setError(plan.id === "metro" ? "Pick your metro area first." : "Pick your state first.");
+    const markets = plan.id === "one" ? (one ? [one] : []) : plan.id === "four" ? four : [];
+    if (plan.id !== "all" && markets.length === 0) {
+      setError(plan.id === "one" ? "Pick your market first." : "Pick one to four markets first.");
       return;
     }
     trackEvent("private_projects_pay_click", `${where}_${plan.id}`);
@@ -26,7 +30,7 @@ export function PrivatePlans({ where }: { where: string }) {
       const res = await fetch("/api/private-list/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: plan.id, metro: area || undefined, names }),
+        body: JSON.stringify({ plan: plan.id, markets }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
@@ -40,8 +44,7 @@ export function PrivatePlans({ where }: { where: string }) {
     <div>
       <ul className="grid gap-5 lg:grid-cols-3">
         {PRIVATE_PLANS.map((plan) => {
-          const main = plan.id === "state";
-          const pick = plan.id === "metro" ? { label: "Your metro area", value: metro, set: setMetro, options: PRIVATE_METROS as readonly string[] } : plan.id === "state" ? { label: "Your state", value: state, set: setState, options: PRIVATE_STATES as readonly string[] } : null;
+          const main = plan.id === "four";
           return (
             <li key={plan.id} className={`flex flex-col rounded-3xl border-2 bg-white p-6 text-[#0f1f38] shadow-sm sm:p-7 ${main ? "border-amber-400 shadow-md" : "border-slate-200"}`}>
               <p className="text-sm font-extrabold uppercase tracking-wide text-amber-600">{plan.name}</p>
@@ -50,6 +53,7 @@ export function PrivatePlans({ where }: { where: string }) {
                 <span className="ml-1 text-base font-semibold text-slate-500">a month</span>
               </p>
               <p className="mt-2 text-base font-semibold text-slate-700">{plan.covers}</p>
+              {plan.id === "all" ? null : <p className="mt-2 text-sm text-slate-600">{PRIVATE_MARKETS_LINE}</p>}
               <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700 sm:text-base">
                 {plan.gets.map((g) => (
                   <li key={g} className="flex gap-2">
@@ -58,23 +62,39 @@ export function PrivatePlans({ where }: { where: string }) {
                   </li>
                 ))}
               </ul>
-              {pick ? (
+              {plan.id === "one" ? (
                 <label className="mt-5 block text-sm font-semibold text-slate-700">
-                  {pick.label}
+                  Your market
                   <select
-                    value={pick.value}
+                    value={one}
                     onChange={(e) => {
-                      pick.set(e.target.value);
+                      setOne(e.target.value);
                       setError(null);
                     }}
                     className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]"
                   >
                     <option value="">Choose one</option>
-                    {pick.options.map((m) => (
+                    {PRIVATE_MARKETS.map((m) => (
                       <option key={m} value={m}>{m}</option>
                     ))}
                   </select>
                 </label>
+              ) : null}
+              {plan.id === "four" ? (
+                <fieldset className="mt-5">
+                  <legend className="text-sm font-semibold text-slate-700">Your markets ({four.length} of 4 picked)</legend>
+                  <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+                    {PRIVATE_MARKETS.map((m) => {
+                      const on = four.includes(m);
+                      return (
+                        <label key={m} className={`flex items-center gap-2 text-sm ${!on && four.length >= 4 ? "text-slate-400" : "text-slate-700"}`}>
+                          <input type="checkbox" checked={on} disabled={!on && four.length >= 4} onChange={() => toggle(m)} className="h-4 w-4 shrink-0" />
+                          <span>{m}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
               ) : null}
               <button
                 type="button"
@@ -84,20 +104,11 @@ export function PrivatePlans({ where }: { where: string }) {
               >
                 {pending === plan.id ? "Opening secure checkout…" : `Get ${plan.name} →`}
               </button>
-              <p className="mt-2 text-center text-xs text-slate-500">{privatePlanTerms(plan, names)}</p>
+              <p className="mt-2 text-center text-xs text-slate-500">{privatePlanTerms(plan)}</p>
             </li>
           );
         })}
       </ul>
-      {PRIVATE_NAMES_INCLUDED ? null : (
-      <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-slate-200 bg-white p-5 text-[#0f1f38]">
-        <input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
-        <span>
-          <span className="block text-base font-extrabold text-[#0a1f44]">Add {PRIVATE_NAMES_NAME.toLowerCase()} · {PRIVATE_NAMES_PRICE} more</span>
-          <span className="mt-1 block text-sm text-slate-600">{PRIVATE_NAMES_WHAT} Works with any plan.</span>
-        </span>
-      </label>
-      )}
       {error && <p role="alert" className="mt-4 text-center text-sm font-semibold text-red-600">{error}</p>}
       <p className="mt-4 text-center text-xs text-slate-500">Secure checkout by Stripe. No account needed. Your first list arrives by email within one business day.</p>
     </div>

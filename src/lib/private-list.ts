@@ -17,13 +17,9 @@ export const PRIVATE_LIST_TERMS = "$99 a month until you cancel. Monthly payment
 
 export type PrivateListMoment = "started" | "cancelled" | "payment_failed";
 
-export function privateListWelcome(planId?: unknown, metro?: unknown, names?: unknown): { subject: string; text: string } {
+export function privateListWelcome(planId?: unknown, markets?: unknown): { subject: string; text: string } {
   const plan = PRIVATE_PLANS.find((p) => p.id === planId) ?? null;
-  const area = typeof metro === "string" && metro ? metro : null;
-  const withNames = PRIVATE_NAMES_INCLUDED || names === true || names === "1" || names === "true";
-  const each = plan && !withNames
-    ? "Each project comes with what it is, where it is, where it stands and the next date that matters."
-    : "Each project comes with what it is, where it is, where it stands and the next date that matters. Where the record names the owner or the contractor, the list does too, with a phone number where the record gives one.";
+  const picked = plan ? privatePlanMarkets(plan, markets) : null;
   return {
     subject: "You're in: the Contrax Private Projects List",
     text: [
@@ -31,16 +27,14 @@ export function privateListWelcome(planId?: unknown, metro?: unknown, names?: un
       "",
       `Your first list arrives by email within ${PRIVATE_LIST_FIRST}. After that it comes every Monday.`,
       "",
-      ...(plan ? [`Your plan: ${plan.name}${plan.id !== "all_states" && area ? `, ${area}` : ""}${withNames && !PRIVATE_NAMES_INCLUDED ? ", with names and phone numbers" : ""}.`, ""] : []),
-      each,
+      ...(plan ? [`Your plan: ${plan.name}${plan.id === "all" ? ", every market" : picked && picked.length ? `: ${picked.join(", ")}` : ""}.`, ""] : []),
+      "Each project comes with what it is, where it is, where it stands and the next date that matters. Where the record names the owner or the contractor, the list does too, with a phone number where the record gives one.",
       "",
-      plan
-        ? "One thing that helps: reply and tell me your trade, and I will put the closest matches at the top of yours."
-        : "One thing that helps: reply and tell me your trade and where you work, and I will put the closest matches at the top of yours.",
+      "One thing that helps: reply and tell me your trade, and I will put the closest matches at the top of yours.",
       "",
       "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
       "",
-      plan ? privatePlanTerms(plan, privateNames(names)) : PRIVATE_LIST_TERMS,
+      plan ? privatePlanTerms(plan) : PRIVATE_LIST_TERMS,
       "",
       "Nathaniel",
       "Contrax",
@@ -51,7 +45,7 @@ export function privateListWelcome(planId?: unknown, metro?: unknown, names?: un
 export function privateListOwnerNotice(moment: PrivateListMoment, ref: string, email: string | null, planLine?: string): { subject: string; text: string } {
   const what = moment === "started" ? "A new subscriber paid for" : moment === "cancelled" ? "A subscriber cancelled" : "A payment failed on";
   return {
-    subject: moment === "started" ? `Paid: Private Projects List (${planLine ? planLine.replace(/^Plan: /, "").replace(/, (metro area|state|with names).*$/, "") : PRIVATE_LIST_PRICE})` : `Private Projects List: ${moment.replace("_", " ")}`,
+    subject: moment === "started" ? `Paid: Private Projects List (${planLine ? planLine.replace(/^Plan: /, "").replace(/, (markets:|every market).*$/, "") : PRIVATE_LIST_PRICE})` : `Private Projects List: ${moment.replace("_", " ")}`,
     text: [
       `${what} the Private Projects List.`,
       "",
@@ -67,77 +61,64 @@ export function privateListOwnerNotice(moment: PrivateListMoment, ref: string, e
 }
 
 /**
- * Plans by size (owner 2026-12-20: "you do the new pricing"; "maybe add a whole state package at a
- * more expensive price tag"; "do 1 and 2" to Metro $49, State $99, All States $249 and names for
- * $100 more). This replaces the Region and Region Plus plans that were live for a few minutes the
- * same morning. Prices are inline at checkout, so nothing is set up in Stripe.
+ * Plans by market (owner 2026-12-20: "you do the new pricing"; then a "Markets" proposal he passed
+ * along: one market $49, up to four $129, every market $249). A market is a place the list is
+ * actually read today, so the State and Metro split and its half-covered states are gone. This
+ * replaces Metro, State and All States from earlier the same morning. Names and phone numbers are
+ * in every plan, wherever the record gives them (owner, "yes"). Prices are inline at checkout, so
+ * nothing is set up in Stripe.
  */
-export type PrivatePlanId = "metro" | "state" | "all_states";
-export type PrivatePlan = { id: PrivatePlanId; name: string; cents: number; price: string; covers: string; gets: readonly string[] };
+export type PrivatePlanId = "one" | "four" | "all";
+export type PrivatePlan = { id: PrivatePlanId; name: string; cents: number; price: string; markets: number; covers: string; gets: readonly string[] };
+const NAMES_LINE = "The owner, contractor and phone number, wherever the record gives them";
 export const PRIVATE_PLANS: readonly PrivatePlan[] = [
   {
-    id: "metro", name: "Metro", cents: 4900, price: "$49 a month",
-    covers: "One metro area of your choice",
-    gets: ["Every project on the list in your metro area", "What it is, where it is and where it stands", "The owner, contractor and phone number, wherever the record gives them", "A new list every Monday"],
+    id: "one", name: "Single Market", cents: 4900, price: "$49 a month", markets: 1,
+    covers: "One market of your choice",
+    gets: ["Every project on the list in your market", "What it is, where it is and where it stands", NAMES_LINE, "A new list every Monday"],
   },
   {
-    id: "state", name: "State", cents: 9900, price: "$99 a month",
-    covers: "One whole state of your choice",
-    gets: ["Every project on the list in your state", "What it is, where it is and where it stands", "The owner, contractor and phone number, wherever the record gives them", "A new list every Monday"],
+    id: "four", name: "Multi-Market", cents: 12900, price: "$129 a month", markets: 4,
+    covers: "Up to four markets of your choice",
+    gets: ["Every project on the list in up to four markets", "Made for work across city and state lines", NAMES_LINE, "A new list every Monday"],
   },
   {
-    id: "all_states", name: "All States", cents: 24900, price: "$249 a month",
-    covers: "Every state on the list",
-    gets: ["Every project on the list, in every state", "New states as they are added, at the same price", "The owner, contractor and phone number, wherever the record gives them", "A new list every Monday"],
+    id: "all", name: "East Coast All-Access", cents: 24900, price: "$249 a month", markets: 0,
+    covers: "Every market on the list",
+    gets: ["Every project on the list, in every market", "New markets as they are added, at the same price", NAMES_LINE, "A new list every Monday, with a spreadsheet file"],
   },
 ];
 /** The pricing page sells these plans and nothing else. Set to false to put the earlier pricing page back. */
 export const PRIVATE_PRICING_LIVE = true;
-export const PRIVATE_PLAN_DEFAULT: PrivatePlanId = "state";
+export const PRIVATE_PLAN_DEFAULT: PrivatePlanId = "one";
 export const PRIVATE_PLAN_FROM = "From $49 a month";
-export const PRIVATE_METROS = ["Richmond area", "Hampton Roads", "Northern Virginia", "Western and Southern Virginia", "Baltimore area", "Maryland suburbs of DC", "Washington, DC", "Raleigh and Cary", "Philadelphia", "New York City", "Miami", "Orlando"] as const;
-/**
- * Maryland and Washington, DC are sold as one. A state that is read in only some places says which,
- * so nobody buys a whole state and finds two cities (added 2026-12-20 as each first read came back).
- */
-export const PRIVATE_STATES = ["Virginia", "Maryland and Washington, DC", "New Jersey", "New York (New York City)", "Pennsylvania (Philadelphia)", "North Carolina (Raleigh and Cary)", "Florida (Miami and Orlando)"] as const;
-/**
- * Names and phone numbers are in every plan (owner 2026-12-20: "Should we add names and phone number
- * to all plans, as thats what people want?"; "yes"). The $100 add-on that was live for a few minutes
- * is no longer offered; PRIVATE_NAMES_INCLUDED turns it off at the page and at checkout.
- */
-export const PRIVATE_NAMES_INCLUDED: boolean = true;
-export const PRIVATE_NAMES_CENTS = 10000;
-export const PRIVATE_NAMES_PRICE = "$100 a month";
-export const PRIVATE_NAMES_NAME = "Names and phone numbers";
-export const PRIVATE_NAMES_WHAT = "The owner and the contractor on each project where the record names them, and a phone number where the record gives one.";
+/** The places the list is read today. Add one only after its first read has come back with projects. */
+export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando"] as const;
+export const PRIVATE_MARKETS_LINE = `Pick from: ${PRIVATE_MARKETS.join(" · ")}`;
 
 export function privatePlan(id: unknown): PrivatePlan {
   return PRIVATE_PLANS.find((p) => p.id === id) ?? PRIVATE_PLANS.find((p) => p.id === PRIVATE_PLAN_DEFAULT)!;
 }
-/** A metro area from a request, or null when it is not one of ours. */
-export function privateMetro(v: unknown): string | null {
-  return typeof v === "string" && (PRIVATE_METROS as readonly string[]).includes(v) ? v : null;
+/** The markets from a request that are ours, in our order, with no repeats. Accepts a list or one "A; B" string. */
+export function privateMarkets(v: unknown): string[] {
+  const asked = Array.isArray(v) ? v : typeof v === "string" ? v.split(";") : [];
+  const want = new Set(asked.filter((x): x is string => typeof x === "string").map((x) => x.trim()));
+  return (PRIVATE_MARKETS as readonly string[]).filter((m) => want.has(m));
 }
-/** A state from a request, or null when it is not one of ours. */
-export function privateState(v: unknown): string | null {
-  return typeof v === "string" && (PRIVATE_STATES as readonly string[]).includes(v) ? v : null;
+/** The markets a plan may be bought with, or null when the choice does not fit the plan. All-Access takes none. */
+export function privatePlanMarkets(plan: PrivatePlan, v: unknown): string[] | null {
+  if (plan.id === "all") return [];
+  const picked = privateMarkets(v);
+  return picked.length >= 1 && picked.length <= plan.markets ? picked : null;
 }
-/** The area a plan needs chosen before checkout: a metro, a state, or nothing for All States. */
-export function privateArea(plan: PrivatePlan, v: unknown): string | null {
-  return plan.id === "metro" ? privateMetro(v) : plan.id === "state" ? privateState(v) : null;
-}
-/** Whether a checkout carries the paid names add-on: never while names are in every plan. */
-export const privateNames = (v: unknown): boolean => !PRIVATE_NAMES_INCLUDED && (v === true || v === "1" || v === "true");
-export function privatePlanTerms(plan: PrivatePlan, names = false): string {
-  const total = (plan.cents + (names ? PRIVATE_NAMES_CENTS : 0)) / 100;
-  return `$${total} a month until you cancel. Monthly payments are not refunded.`;
+export function privatePlanTerms(plan: PrivatePlan): string {
+  return `${plan.price} until you cancel. Monthly payments are not refunded.`;
 }
 /** The line for the owner's notice, so the right list is sent. */
-export function privatePlanLine(planId: unknown, area: unknown, names: unknown = false): string {
+export function privatePlanLine(planId: unknown, markets: unknown): string {
   const plan = privatePlan(planId);
-  const where = plan.id === "all_states" ? "" : `, ${plan.id === "metro" ? "metro area" : "state"}: ${privateArea(plan, area) ?? "not chosen, ask them"}`;
-  return `Plan: ${plan.name} (${plan.price})${where}${privateNames(names) ? `, with names and phone numbers (+${PRIVATE_NAMES_PRICE})` : ""}`;
+  const picked = privatePlanMarkets(plan, markets);
+  return `Plan: ${plan.name} (${plan.price})${plan.id === "all" ? ", every market" : `, markets: ${picked ? picked.join(", ") : "not chosen, ask them"}`}`;
 }
 
 /**

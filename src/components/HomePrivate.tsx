@@ -61,6 +61,8 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
         <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10 sm:block" />
         <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div>
+            {/* Owner 2026-12-20 ("agreed"): on narrow phones the header shows only the logo mark, so the slogan leads the page there. */}
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-white/80 min-[420px]:hidden">Contrax · First to the job</p>
             <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_PRIVATE_KICKER}</p>
             <h1 id="home-private-title" className="mt-6 font-extrabold tracking-tight text-white">
               <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl">{privateNumber(PRIVATE_TOTAL_COUNT)}</span>

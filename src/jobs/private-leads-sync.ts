@@ -27,6 +27,7 @@ import {
   ORLANDO_SOURCE, ORLANDO_FIELDS, mapOrlandoPermit, type OrlandoPermitRow,
   MIAMI_SOURCE, MIAMI_FIELDS, mapMiamiPermit, type MiamiPermitRow,
   NJ_SOURCE, NJ_FIELDS, mapNjPermit, type NjPermitRow,
+  HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -371,6 +372,20 @@ async function readNewJersey(): Promise<{ rows: PrivateLead[]; fetched: number; 
   return { rows: [...byRef.values()], fetched: all.length };
 }
 
+const HARTFORD_FEED = "https://utility.arcgis.com/usrsvcs/servers/d595ae995fb049d3ac54919ebf24b1ac/rest/services/HartfordOpenDataTables/FeatureServer/0";
+/**
+ * Hartford, Connecticut: permits of the minimum value or more, issued in the lookback window or not
+ * issued yet. The opened date arrives as text, so applications are narrowed to the window here.
+ */
+async function readHartford(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `Total_Construction_Cost >= ${PRIVATE_LEAD_MIN_VALUE} AND (DateIssued >= DATE '${since}' OR DateIssued IS NULL)`;
+  const all = await readLayer<HartfordPermitRow>("Hartford", HARTFORD_FEED, where, HARTFORD_FIELDS);
+  const rows = all.map(mapHartfordPermit).filter((x): x is PrivateLead => x != null && ((x.issuedAt ?? "") >= since || (x.appliedAt ?? "") >= since));
+  const byRef = new Map(rows.map((x) => [x.ref, x]));
+  return { rows: [...byRef.values()], fetched: all.length };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -489,6 +504,7 @@ async function main() {
     { source: RALEIGH_SOURCE, label: "raleigh nc", read: readRaleigh, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
+    { source: HARTFORD_SOURCE, label: "hartford ct", read: readHartford, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NJ_SOURCE, label: "new jersey statewide", read: readNewJersey, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: MIAMI_SOURCE, label: "miami fl", read: readMiami, what: "permits with plans created" },
     { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },

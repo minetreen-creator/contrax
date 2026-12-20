@@ -28,7 +28,8 @@ import { getNearYou, type NearYou } from "~/lib/near-you";
 import { pricingDue, pricingListContext, type PricingListContext } from "~/lib/pricing-context";
 import { trackEvent } from "~/lib/track";
 import { SERVICES, SERVICES_PATH, servicePath } from "~/lib/services";
-import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS } from "~/lib/private-list";
+import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS, PRIVATE_PRICING_LIVE } from "~/lib/private-list";
+import { PrivatePlans } from "~/components/PrivatePlans";
 import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber } from "~/lib/private-list-sample";
 
 // Owner 2026-10-19 (item 6): descriptive title (prices in the title itself);
@@ -283,6 +284,31 @@ function PricingPage() {
     if (yearlyFirst) void redirectToCheckout("starter", { interval: "year" });
     else void redirectToCheckout("starter");
   };
+  // Owner 2026-12-20: no government bids from this day forward, so the page sells the three Private
+  // Projects List plans and nothing else. Members who already paid keep their access until it runs out.
+  if (PRIVATE_PRICING_LIVE) {
+    return (
+      <div className="min-h-screen bg-[#f3f6fb] text-[#0f1f38]">
+        <SiteHeader />
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <p className="text-center text-xs font-extrabold uppercase tracking-widest text-amber-600">Contrax Private Projects List</p>
+          <h1 className="mt-3 text-center text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">Pick how much of the list you want</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-base text-slate-600 sm:text-lg">
+            {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects across Virginia, Maryland and Washington, DC, read from state, city and county records.{" "}
+            {privateNumber(PRIVATE_NAMED_COUNT)} of them name who is running the job.{" "}
+            <a href={`${PRIVATE_LIST_PATH}?source=pricing`} className="font-bold text-blue-700 underline">See what is on the list</a>
+          </p>
+          <div className="mt-10">
+            <PrivatePlans where="pricing" />
+          </div>
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-slate-500">
+            These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.
+            Already a Contrax member? Your access runs until the time you paid for ends.
+          </p>
+        </section>
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen bg-white">
       <script

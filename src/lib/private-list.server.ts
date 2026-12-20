@@ -7,15 +7,18 @@ import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
-  PRIVATE_LIST_CENTS, PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_LIST_TERMS,
-  privateListOwnerNotice, privateListWelcome, type PrivateListMoment,
+  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT,
+  privateListOwnerNotice, privateListWelcome, privateMetro, privatePlan, privatePlanLine, privatePlanTerms, type PrivateListMoment,
 } from "./private-list";
 
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
 
-export async function createPrivateListCheckout(stripe: Stripe = getStripe()): Promise<string> {
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT };
+export async function createPrivateListCheckout(choice: { plan?: unknown; metro?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+  const plan = privatePlan(choice.plan);
+  const metro = plan.id === "metro" ? privateMetro(choice.metro) : null;
+  if (plan.id === "metro" && !metro) throw new Error("Pick a metro area");
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, ...(metro ? { metro } : {}) };
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     metadata,
@@ -24,15 +27,15 @@ export async function createPrivateListCheckout(stripe: Stripe = getStripe()): P
       quantity: 1,
       price_data: {
         currency: "usd",
-        unit_amount: PRIVATE_LIST_CENTS,
+        unit_amount: plan.cents,
         recurring: { interval: "month" },
         product_data: {
-          name: PRIVATE_LIST_NAME,
-          description: `Private building projects in Virginia, found early, emailed every Monday. First list within ${PRIVATE_LIST_FIRST}.`,
+          name: `${PRIVATE_LIST_NAME}: ${plan.name}${metro ? ` (${metro})` : ""}`,
+          description: `${plan.covers}. Private building projects found early, emailed every Monday. First list within ${PRIVATE_LIST_FIRST}.`,
         },
       },
     }],
-    custom_text: { submit: { message: PRIVATE_LIST_TERMS } },
+    custom_text: { submit: { message: privatePlanTerms(plan) } },
     success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
     cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
   });
@@ -49,9 +52,9 @@ async function send(m: { to: string; subject: string; text: string; key: string 
   if (result.error) throw result.error;
 }
 
-async function tellOwner(moment: PrivateListMoment, ref: string, email: string | null): Promise<void> {
+async function tellOwner(moment: PrivateListMoment, ref: string, email: string | null, planLine?: string): Promise<void> {
   try {
-    await send({ to: OWNER, ...privateListOwnerNotice(moment, ref, email), key: `private-list-owner-${moment}-${ref}` });
+    await send({ to: OWNER, ...privateListOwnerNotice(moment, ref, email, planLine), key: `private-list-owner-${moment}-${ref}` });
   } catch (e) {
     console.error("[private-list] owner notice failed:", (e as Error).message);
   }
@@ -63,10 +66,11 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     const session = event.data.object as Stripe.Checkout.Session;
     if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
     const email = session.customer_details?.email ?? null;
-    await tellOwner("started", session.id, email);
+    const meta = session.metadata ?? {};
+    await tellOwner("started", session.id, email, meta.plan ? privatePlanLine(meta.plan, meta.metro) : undefined);
     if (email) {
       try {
-        await send({ to: email, ...privateListWelcome(), key: `private-list-welcome-${session.id}` });
+        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.metro), key: `private-list-welcome-${session.id}` });
       } catch (e) {
         console.error("[private-list] welcome email failed:", (e as Error).message);
       }

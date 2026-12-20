@@ -60,3 +60,37 @@ test("private jobs lead the homepage, above the government headline (owner 2026-
   expect(lead).toBeLessThan(home.indexOf('aria-labelledby="home-v3-title"'));
   expect(home).toContain("COMING_SOON_PATH");
 });
+
+import { PRIVATE_PLANS, privateMetro, privatePlan, privatePlanLine, privatePlanTerms } from "./private-list";
+
+test("three plans: Metro $49, Region $99, Region Plus $199 (owner 2026-12-20)", () => {
+  expect(PRIVATE_PLANS.map((p) => [p.name, p.cents])).toEqual([["Metro", 4900], ["Region", 9900], ["Region Plus", 19900]]);
+  expect(privatePlan("metro").price).toBe("$49 a month");
+  expect(privatePlan("nonsense").id).toBe("region");
+  expect(privatePlan(undefined).cents).toBe(9900);
+  expect(privateMetro("Richmond area")).toBe("Richmond area");
+  expect(privateMetro("Atlantis")).toBeNull();
+  for (const p of PRIVATE_PLANS) {
+    expect(privatePlanTerms(p)).toContain("not refunded");
+    expect(`${p.covers} ${p.gets.join(" ")}`).not.toMatch(/cancel anytime|\bfree\b|guarantee/i);
+  }
+});
+
+test("the owner's notice says which plan and metro, and only Region Plus is told it gets the names", () => {
+  expect(privatePlanLine("metro", "Hampton Roads")).toBe("Plan: Metro ($49 a month), metro area: Hampton Roads");
+  expect(privatePlanLine("metro", null)).toContain("not chosen");
+  expect(privatePlanLine("region_plus", null)).toBe("Plan: Region Plus ($199 a month)");
+  expect(privateListOwnerNotice("started", "cs_1", "a@b.co", privatePlanLine("metro", "Hampton Roads")).subject).toBe("Paid: Private Projects List (Metro ($49 a month))");
+  expect(privateListWelcome("metro", "Hampton Roads").text).toContain("Your plan: Metro, Hampton Roads.");
+  expect(privateListWelcome("metro").text).not.toContain("who is behind it");
+  expect(privateListWelcome("region_plus").text).toContain("who is behind it");
+  expect(privateListWelcome().text).toContain("who is behind it");
+});
+
+test("the pricing page sells the three plans and the checkout takes the plan", () => {
+  const pricing = readFileSync("src/routes/pricing/index.tsx", "utf8");
+  expect(pricing).toContain("if (PRIVATE_PRICING_LIVE) {");
+  expect(pricing).toContain('<PrivatePlans where="pricing" />');
+  expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("plan: body?.plan");
+  expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: plan.cents");
+});

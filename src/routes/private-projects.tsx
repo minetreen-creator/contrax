@@ -46,7 +46,7 @@ function PrivateProjectsPage() {
     setPending(true);
     setError(null);
     try {
-      const res = await fetch("/api/private-list/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const res = await fetch("/api/private-list/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: "region" }) });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
       window.location.href = data.url;
@@ -74,6 +74,9 @@ function PrivateProjectsPage() {
       </button>
       <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
         Secure checkout by Stripe. No account needed. {PRIVATE_LIST_TERMS}
+      </p>
+      <p className="mt-2 text-center text-sm font-semibold">
+        <a href="/pricing?source=private_projects" className="text-blue-700 underline dark:text-blue-300">One metro area for $49, or the names and phone numbers for $199: see all three plans</a>
       </p>
       {error && <p role="alert" className="mt-2 text-center text-sm font-semibold text-red-600">{error}</p>}
     </div>

@@ -29,6 +29,7 @@ import {
   NJ_SOURCE, NJ_FIELDS, mapNjPermit, type NjPermitRow,
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
+  DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, NYC_PERMIT_FIELDS, nycContractors, type NycPermitRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
@@ -400,6 +401,29 @@ async function readNewJersey(): Promise<{ rows: PrivateLead[]; fetched: number; 
   return { rows: [...byRef.values()], fetched: all.length };
 }
 
+const DEKALB_FEED = "https://dcgis.dekalbcountyga.gov/mapping/rest/services/Building_Permit_Applications/FeatureServer/0";
+/** DeKalb County, Georgia: building applications filed in the lookback window. The valuation column is text, so the dollar floor is applied after the read. */
+async function readDekalb(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `applicationDateTime>=DATE '${since}'`;
+  const all: DekalbPermitRow[] = [];
+  for (let offset = 0; offset < 40000; offset += 2000) {
+    const url = `${DEKALB_FEED}/query?where=${encodeURIComponent(where)}&outFields=${DEKALB_FIELDS}&orderByFields=OBJECTID&returnGeometry=false&resultOffset=${offset}&resultRecordCount=2000&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`DeKalb answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: DekalbPermitRow }[] };
+    if (j.error) throw new Error(`DeKalb answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    if (offset === 0 && page.length === 0) console.log(`dekalb county ga: first page came back empty; the answer held ${Object.keys(j).join(",") || "nothing"}`);
+    all.push(...page);
+    if (page.length < 2000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  const rows = all.map(mapDekalbPermit).filter((x): x is PrivateLead => x != null);
+  const byRef = new Map(rows.map((x) => [x.ref, x]));
+  return { rows: [...byRef.values()], fetched: all.length };
+}
+
 const MIAMI_DADE_FEED = "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/miamidade_permit_data/FeatureServer/0";
 /** Miami-Dade County: commercial building permits applied for in the lookback window. The value column is text, so the dollar floor is applied after the read. */
 async function readMiamiDade(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
@@ -606,6 +630,7 @@ async function main() {
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
     { source: HARTFORD_SOURCE, label: "hartford ct", read: readHartford, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: DEKALB_SOURCE, label: "dekalb county ga", read: readDekalb, what: "building applications filed" },
     { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

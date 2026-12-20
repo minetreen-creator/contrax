@@ -29,6 +29,7 @@ import {
   NJ_SOURCE, NJ_FIELDS, mapNjPermit, type NjPermitRow,
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
+  BOSTON_SOURCE, mapBostonPermit, csvRowReader,
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
@@ -392,6 +393,34 @@ async function readOrlando(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   return { rows, fetched: all.length, dropped };
 }
 
+const BOSTON_FILE = "https://data.boston.gov/dataset/cd1ec3ff-6ebf-4a65-af68-8329eceab740/resource/6ddcd912-32a0-43df-9908-63574f8c7e77/download";
+/** Boston: the city's whole approved-permits file, one download a day, read as it arrives; only permits issued in the lookback window are kept. */
+async function readBoston(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const r = await fetch(BOSTON_FILE, { headers: { "User-Agent": UA }, redirect: "follow" });
+  if (!r.ok || !r.body) throw new Error(`Boston answered ${r.status}`);
+  const rows: PrivateLead[] = [];
+  let fetched = 0;
+  const reader = csvRowReader((rec) => {
+    fetched++;
+    const issued = (rec.issued_date ?? "").slice(0, 10);
+    if (issued < since) return;
+    const lead = mapBostonPermit(rec);
+    if (lead) rows.push(lead);
+  });
+  const decoder = new TextDecoder();
+  const stream = r.body.getReader();
+  for (;;) {
+    const { done, value } = await stream.read();
+    if (done) break;
+    reader.push(decoder.decode(value, { stream: true }));
+  }
+  reader.push(decoder.decode());
+  reader.end();
+  if (fetched === 0) throw new Error("Boston sent a file with no rows");
+  return { rows, fetched };
+}
+
 const MIAMI_FEED = "https://services1.arcgis.com/CvuPhqcTQpZPT9qY/arcgis/rest/services/Building_Permits_Since_2014/FeatureServer/0";
 /** City of Miami: permits whose plans were created in the lookback window. The layer's id column is ObjectId, so it has its own loop. */
 async function readMiami(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
@@ -739,6 +768,7 @@ async function main() {
     { source: HAND_READ_SOURCE, label: "hand read (me, nh, ri, fl)", read: readHandRead, what: "planning agenda entries typed in" },
     { source: DEKALB_SOURCE, label: "dekalb county ga", read: readDekalb, what: "building applications filed" },
     { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
+    { source: BOSTON_SOURCE, label: "boston ma", read: readBoston, what: `approved permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NJ_SOURCE, label: "new jersey statewide", read: readNewJersey, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

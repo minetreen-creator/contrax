@@ -84,7 +84,7 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
               onClick={() => trackEvent("home_private_click", "featured")}
               className="block rounded-3xl border border-white/40 bg-[#061230]/85 p-6 text-white no-underline shadow-2xl ring-1 ring-black/30 backdrop-blur-md transition hover:border-amber-400 sm:p-8"
             >
-              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-400 sm:text-sm">On this week&rsquo;s list · {featured.region}</p>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-400 sm:text-sm">Featured early-stage project · {featured.region}</p>
               <p className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl">{featured.what}</p>
               <p className="mt-2 text-base font-medium text-slate-200 sm:text-lg">{featured.where}</p>
               <div className="mt-6 flex items-end justify-between gap-4 border-t border-white/20 pt-5">

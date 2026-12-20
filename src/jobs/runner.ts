@@ -2094,9 +2094,9 @@ export async function runSync(): Promise<SyncResult> {
     const notice = refusalNotice(items);
     if (notice) {
       console.error(`🚧 ${notice.subject}`);
-      if (process.env.RESEND_API_KEY) {
+      const { OWNER_EMAIL, BID_SOURCE_ALERTS_ON } = await import("./source-alerts");
+      if (BID_SOURCE_ALERTS_ON && process.env.RESEND_API_KEY) {
         const { Resend } = await import("resend");
-        const { OWNER_EMAIL } = await import("./source-alerts");
         await new Resend(process.env.RESEND_API_KEY).emails.send({ from: "Contrax <hello@contrax.company>", to: OWNER_EMAIL, subject: notice.subject, text: notice.text });
       }
     }

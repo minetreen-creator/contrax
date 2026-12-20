@@ -10,6 +10,12 @@
  * and a source that stays dead is reported once, not every four hours.
  */
 
+/**
+ * Owner 2026-12-20 ("yes to both"): no phone or email alerts for government bid sources. Contrax sells
+ * private projects only; the bid readers keep running for the members whose time has not run out.
+ */
+export const BID_SOURCE_ALERTS_ON = false;
+
 export interface SyncLogRow {
   fetched: number;
   errors: string | null;
@@ -186,6 +192,8 @@ export async function alertNewlyDeadSources(sql: any, failedThisRun: readonly st
     msg.text += `\n\nAlso: ${b.text}`;
   }
   console.error(`🚨 ${msg.subject}`);
+  // Owner 2026-12-20: government bids are no longer sold, so the phone and email alerts for bid sources are off. The log line above still records it.
+  if (!BID_SOURCE_ALERTS_ON) return dead;
   try {
     const { alertOwner } = await import("~/lib/live-push.server");
     await alertOwner(msg.push);

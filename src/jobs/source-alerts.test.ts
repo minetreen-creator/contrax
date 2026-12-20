@@ -123,3 +123,13 @@ describe("BidNet refusing as a whole is one event (owner 2026-12-14)", () => {
     expect(likelyCause("in_westfield unreachable: request failed: certificate has expired")).toContain("certificate expired");
   });
 });
+
+// Owner 2026-12-20: government bids are no longer sold; their source alerts stay off.
+test("bid source alerts are switched off and the sender stops before the push and the email", async () => {
+  const mod = await import("./source-alerts");
+  expect(mod.BID_SOURCE_ALERTS_ON).toBe(false);
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync("src/jobs/source-alerts.ts", "utf8");
+  expect(src.indexOf("if (!BID_SOURCE_ALERTS_ON) return dead;")).toBeGreaterThan(-1);
+  expect(src.indexOf("if (!BID_SOURCE_ALERTS_ON) return dead;")).toBeLessThan(src.indexOf("await alertOwner(msg.push)"));
+});

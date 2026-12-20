@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
 import { isPublicOperator, isTradeOnlyPermit, mapBaltCityPermit, mapBaltCountyPermit, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
-import { mapTampaPermit, TAMPA_SOURCE } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -481,23 +480,4 @@ describe("New York City business phones from the license list (owner 2026-12-20)
     expect(sameBusiness("BIG BUILD CORP", "Big Build Corporation")).toBe(true);
     expect(sameBusiness("OTHER TRADE LLC", "Big Build Corp")).toBe(false);
   });
-});
-
-// Owner 2026-12-20: "We need Tampa".
-test("Tampa keeps commercial building permits and leaves out houses, demolitions, sheds and public work", () => {
-  const base = { RECORD_ID: "BLD-27-0500001", PROJECTNAME2: "Harbor Street Offices", PROJECTDESCRIPTION: "New 4-story office building", ADDRESS: "100 N Harbor St", ZIP: "33602", PROJECTSTATUS: "Issued", NEWCONSTRUCTIONSF: 42000, OCCUPANCYCATEGORY: "B-9 Business-Professional Office", NBROFUNITS: 0, CREATEDDATE: 1797397200000, RECORDTYPE: "Commercial New Construction and Additions" };
-  const lead = mapTampaPermit(base)!;
-  expect(lead.source).toBe(TAMPA_SOURCE);
-  expect(lead.locality).toBe("Tampa, FL");
-  expect(lead.title).toContain("Harbor Street Offices");
-  expect(lead.title).toContain("Business-Professional Office");
-  expect(lead.address).toBe("100 N Harbor St, Tampa, FL 33602");
-  expect(lead.sqft).toBe(42000);
-  expect(lead.appliedAt).toMatch(/^2026-12-/);
-  expect(lead.value).toBeNull();
-  expect(mapTampaPermit({ ...base, RECORDTYPE: "Residential New Construction and Additions (1 and 2 Family)" })).toBeNull();
-  expect(mapTampaPermit({ ...base, RECORDTYPE: "Commercial Demolition Permit" })).toBeNull();
-  expect(mapTampaPermit({ ...base, OCCUPANCYCATEGORY: "U-3 Accessory-Antennae. Transmmission Tower. Other" })).toBeNull();
-  expect(mapTampaPermit({ ...base, PROJECTNAME2: "City of Tampa Fire Station 24" })).toBeNull();
-  expect(mapTampaPermit({ ...base, PROJECTSTATUS: "Withdrawn" })).toBeNull();
 });

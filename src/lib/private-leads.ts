@@ -840,6 +840,53 @@ export function csvRowReader(onRow: (row: Record<string, string>) => void): { pu
 }
 
 /**
+ * Charlotte, North Carolina (owner 2026-12-20: "test it"): the City of Charlotte's own "Land
+ * Development Commercial Projects" map layer: commercial site and construction plans in review,
+ * with the project name, the address, the kind of review and the status. These are plans filed
+ * with the city before building permits, so they are early-stage. No cost, owner or builder is
+ * given. Mecklenburg County's permit file is not read: the county says it does not support
+ * secondary distribution of that data.
+ */
+export type CharlottePlanRow = {
+  ProjectNumber?: string | null;
+  ProjectName?: string | null;
+  ProjectType?: string | null;
+  OpenDate?: number | string | null;
+  Status?: string | null;
+  StatusDate?: number | string | null;
+  Address?: string | null;
+  Category?: string | null;
+};
+export const CHARLOTTE_SOURCE = "charlotte_nc_plans";
+export const CHARLOTTE_FIELDS = "ProjectNumber,ProjectName,ProjectType,OpenDate,Status,StatusDate,Address,Category";
+
+export function mapCharlottePlan(r: CharlottePlanRow): PrivateLead | null {
+  const ref = plain(r.ProjectNumber);
+  const project = plain(r.ProjectName);
+  if (!ref || !project) return null;
+  const status = plain(r.Status);
+  if (/withdrawn|void|no show|not eligible|replaced|closed/i.test(status) || /^closed$/i.test(plain(r.Category))) return null;
+  const type = plain(r.ProjectType);
+  if (/targeted question|minor plat/i.test(type)) return null;
+  if (isPublicProject(project) || /\b(cms|charlotte[- ]mecklenburg|city of charlotte|mecklenburg county|cats\b|clt airport|charlotte douglas|charlotte water|fire station|police|library|elementary|middle school|high school|public school|park and rec|greenway)\b/i.test(project)) return null;
+  const stage = /pre-?submittal|sketch/i.test(type) ? "Pre-submittal meeting" : /revision/i.test(type) ? "Revision to an approved plan" : /construction plan/i.test(type) ? "Land development construction plan" : "Commercial plan review";
+  const address = plain(r.Address);
+  return {
+    source: CHARLOTTE_SOURCE,
+    ref,
+    kind: "plan",
+    locality: "Charlotte, NC",
+    title: [...new Set([stage, project.slice(0, 140)])].join(" · "),
+    address: address || null,
+    value: null,
+    sqft: null,
+    status: status || null,
+    appliedAt: looseDay(r.OpenDate),
+    issuedAt: null,
+  };
+}
+
+/**
  * City of Miami, Florida: "Building Permits Since 2014" (the city's ArcGIS open data, reloaded
  * daily). Read by plan-created date, so applications show before they are issued. Rows give the
  * scope of work, the total cost and the contractor's company; they name no owner.

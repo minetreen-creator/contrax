@@ -73,20 +73,21 @@ test("plans by size: Metro $49, State $99, All States $249, names for $100 more 
   expect(privateArea(privatePlan("state"), "Richmond area")).toBeNull();
   expect(privateArea(privatePlan("all_states"), "Virginia")).toBeNull();
   expect(privatePlanTerms(privatePlan("state"))).toBe("$99 a month until you cancel. Monthly payments are not refunded.");
-  expect(privatePlanTerms(privatePlan("state"), true)).toContain("$199 a month");
+  // Names and phone numbers are in every plan (owner 2026-12-20, "yes"); the add-on is not sold.
+  for (const p of PRIVATE_PLANS) expect(p.gets.join(" ")).toContain("owner, contractor and phone number, wherever the record gives them");
   for (const p of PRIVATE_PLANS) expect(`${p.covers} ${p.gets.join(" ")}`).not.toMatch(/cancel anytime|\bfree\b|guarantee/i);
 });
 
-test("the owner's notice says which plan, area and add-on; only buyers of the names are told they get them", () => {
+test("the owner's notice says which plan and area; every buyer is told the names come where the record has them", () => {
   expect(privatePlanLine("metro", "Hampton Roads")).toBe("Plan: Metro ($49 a month), metro area: Hampton Roads");
-  expect(privatePlanLine("state", "Virginia", "1")).toBe("Plan: State ($99 a month), state: Virginia, with names and phone numbers (+$100 a month)");
+  expect(privatePlanLine("state", "Virginia", "1")).toBe("Plan: State ($99 a month), state: Virginia");
   expect(privatePlanLine("state", null)).toContain("not chosen");
   expect(privatePlanLine("all_states", null)).toBe("Plan: All States ($249 a month)");
   expect(privateListOwnerNotice("started", "cs_1", "a@b.co", privatePlanLine("state", "Virginia", "1")).subject).toBe("Paid: Private Projects List (State ($99 a month))");
   expect(privateListWelcome("metro", "Hampton Roads").text).toContain("Your plan: Metro, Hampton Roads.");
-  expect(privateListWelcome("state", "Virginia").text).not.toContain("who is behind it");
-  expect(privateListWelcome("state", "Virginia", "1").text).toContain("who is behind it");
-  expect(privateListWelcome().text).toContain("who is behind it");
+  expect(privateListWelcome("state", "Virginia").text).toContain("Where the record names the owner or the contractor, the list does too");
+  expect(privateListWelcome("state", "Virginia").text).toContain("$99 a month until you cancel");
+  expect(privateListWelcome("state", "Virginia").text).toContain("Your plan: State, Virginia.");
 });
 
 test("the pricing page sells the three plans and the checkout takes the plan", () => {

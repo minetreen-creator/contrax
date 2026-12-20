@@ -404,7 +404,8 @@ const MIAMI_DADE_FEED = "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/res
 /** Miami-Dade County: commercial building permits applied for in the lookback window. The value column is text, so the dollar floor is applied after the read. */
 async function readMiamiDade(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
-  const where = `ApplicationDate >= TIMESTAMP '${since} 00:00:00' AND PermitType = 'BLDG' AND ResidentialCommercial = 'C'`;
+  // This exact wording was checked against the county's server on 2026-12-20 (689 rows since October).
+  const where = `PermitType='BLDG' AND ResidentialCommercial='C' AND ApplicationDate>=DATE '${since}'`;
   const all: MiamiDadePermitRow[] = [];
   for (let offset = 0; offset < 30000; offset += 1000) {
     const url = `${MIAMI_DADE_FEED}/query?where=${encodeURIComponent(where)}&outFields=${MIAMI_DADE_FIELDS}&orderByFields=ObjectId&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
@@ -413,6 +414,7 @@ async function readMiamiDade(): Promise<{ rows: PrivateLead[]; fetched: number; 
     const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: MiamiDadePermitRow }[] };
     if (j.error) throw new Error(`Miami-Dade answered ${j.error.code} ${j.error.message}`);
     const page = (j.features ?? []).map((f) => f.attributes);
+    if (offset === 0 && page.length === 0) console.log(`miami-dade county fl: first page came back empty; the answer held ${Object.keys(j).join(",") || "nothing"}`);
     all.push(...page);
     if (page.length < 1000) break;
     await new Promise((res) => setTimeout(res, 2000));

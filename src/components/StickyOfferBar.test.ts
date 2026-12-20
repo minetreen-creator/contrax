@@ -14,7 +14,8 @@ describe("page-worded offer bar", () => {
     expect(src).not.toMatch(/\bfree\b/i);
   });
   test("state pages name the state; clause pages name the clause", () => {
-    expect(read("../lib/seo-landing.tsx")).toContain("Get new ${STATE_NAMES[props.signupState]} bids in your trade emailed every morning");
+    // Owner 2026-12-20: the landing pages' bar points at the Private Projects List.
+    expect(read("../lib/seo-landing.tsx")).toContain('<StickyOfferBar text={PRIVATE_LIST_BAR} source="private-list-bar"');
     expect(read("../routes/clauses/$clauseNumber.tsx")).toContain("Bidding on contracts with ${sourceLabel} ${clause.clause_number}?");
   });
 });

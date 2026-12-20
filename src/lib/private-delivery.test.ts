@@ -39,3 +39,9 @@ test("the list email names the plan, shows the newest projects and says honestly
   expect(none.text).toContain("Nothing new turned up in your markets");
   expect(`${first.text} ${none.text}`).not.toMatch(/cancel anytime|guarantee|\bfree\b/i);
 });
+
+test("the All-Access line on the pricing page names exactly the extra places delivered", () => {
+  const line = readFileSync("src/lib/private-list.ts", "utf8");
+  expect(line).toContain("Also includes Cambridge, MA, Buffalo, NY and Hartford, CT.");
+  expect([...ALL_ACCESS_EXTRA].sort()).toEqual(["buffalo_ny_permits", "cambridge_ma_permits", "hartford_permits"]);
+});

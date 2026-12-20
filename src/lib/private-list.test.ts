@@ -61,29 +61,31 @@ test("private jobs lead the homepage, above the government headline (owner 2026-
   expect(home).toContain("COMING_SOON_PATH");
 });
 
-import { PRIVATE_PLANS, privateMetro, privatePlan, privatePlanLine, privatePlanTerms } from "./private-list";
+import { PRIVATE_PLANS, privateArea, privateMetro, privatePlan, privatePlanLine, privatePlanTerms, privateState } from "./private-list";
 
-test("three plans: Metro $49, Region $99, Region Plus $199 (owner 2026-12-20)", () => {
-  expect(PRIVATE_PLANS.map((p) => [p.name, p.cents])).toEqual([["Metro", 4900], ["Region", 9900], ["Region Plus", 19900]]);
+test("plans by size: Metro $49, State $99, All States $249, names for $100 more (owner 2026-12-20)", () => {
+  expect(PRIVATE_PLANS.map((p) => [p.name, p.cents])).toEqual([["Metro", 4900], ["State", 9900], ["All States", 24900]]);
   expect(privatePlan("metro").price).toBe("$49 a month");
-  expect(privatePlan("nonsense").id).toBe("region");
-  expect(privatePlan(undefined).cents).toBe(9900);
+  expect(privatePlan("nonsense").id).toBe("state");
   expect(privateMetro("Richmond area")).toBe("Richmond area");
   expect(privateMetro("Atlantis")).toBeNull();
-  for (const p of PRIVATE_PLANS) {
-    expect(privatePlanTerms(p)).toContain("not refunded");
-    expect(`${p.covers} ${p.gets.join(" ")}`).not.toMatch(/cancel anytime|\bfree\b|guarantee/i);
-  }
+  expect(privateState("North Carolina")).toBe("North Carolina");
+  expect(privateArea(privatePlan("state"), "Richmond area")).toBeNull();
+  expect(privateArea(privatePlan("all_states"), "Virginia")).toBeNull();
+  expect(privatePlanTerms(privatePlan("state"))).toBe("$99 a month until you cancel. Monthly payments are not refunded.");
+  expect(privatePlanTerms(privatePlan("state"), true)).toContain("$199 a month");
+  for (const p of PRIVATE_PLANS) expect(`${p.covers} ${p.gets.join(" ")}`).not.toMatch(/cancel anytime|\bfree\b|guarantee/i);
 });
 
-test("the owner's notice says which plan and metro, and only Region Plus is told it gets the names", () => {
+test("the owner's notice says which plan, area and add-on; only buyers of the names are told they get them", () => {
   expect(privatePlanLine("metro", "Hampton Roads")).toBe("Plan: Metro ($49 a month), metro area: Hampton Roads");
-  expect(privatePlanLine("metro", null)).toContain("not chosen");
-  expect(privatePlanLine("region_plus", null)).toBe("Plan: Region Plus ($199 a month)");
-  expect(privateListOwnerNotice("started", "cs_1", "a@b.co", privatePlanLine("metro", "Hampton Roads")).subject).toBe("Paid: Private Projects List (Metro ($49 a month))");
+  expect(privatePlanLine("state", "Virginia", "1")).toBe("Plan: State ($99 a month), state: Virginia, with names and phone numbers (+$100 a month)");
+  expect(privatePlanLine("state", null)).toContain("not chosen");
+  expect(privatePlanLine("all_states", null)).toBe("Plan: All States ($249 a month)");
+  expect(privateListOwnerNotice("started", "cs_1", "a@b.co", privatePlanLine("state", "Virginia", "1")).subject).toBe("Paid: Private Projects List (State ($99 a month))");
   expect(privateListWelcome("metro", "Hampton Roads").text).toContain("Your plan: Metro, Hampton Roads.");
-  expect(privateListWelcome("metro").text).not.toContain("who is behind it");
-  expect(privateListWelcome("region_plus").text).toContain("who is behind it");
+  expect(privateListWelcome("state", "Virginia").text).not.toContain("who is behind it");
+  expect(privateListWelcome("state", "Virginia", "1").text).toContain("who is behind it");
   expect(privateListWelcome().text).toContain("who is behind it");
 });
 
@@ -93,4 +95,6 @@ test("the pricing page sells the three plans and the checkout takes the plan", (
   expect(pricing).toContain('<PrivatePlans where="pricing" />');
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("plan: body?.plan");
   expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: plan.cents");
+  expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: PRIVATE_NAMES_CENTS");
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("PRIVATE_STATES");
 });

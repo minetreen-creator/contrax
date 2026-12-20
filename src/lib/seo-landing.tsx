@@ -56,7 +56,6 @@ import { resolveBidState, STATE_CODE_TO_NAME } from "~/lib/location-state";
 import { RELATED_SEO_TRADES, SEO_TRADES, SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 import type { TradeHub } from "~/lib/trade-hub";
 import { SiteHeader } from "~/components/SiteHeader";
-import { listUnlockButton, listUnlockText } from "~/lib/list-unlock-bar";
 import { StickyOfferBar } from "~/components/StickyOfferBar";
 import { HeadStartLock } from "~/components/HeadStartLock";
 import { applyHeadStart } from "~/lib/head-start";
@@ -638,6 +637,12 @@ export function seoSignupHref(source: "seo_page" | "local_page" = "seo_page", st
   return `/signup?${params.toString()}`;
 }
 
+/** Owner 2026-12-20: what every button on the old government pages offers now. */
+export const PRIVATE_LIST_HREF = "/private-projects";
+export const PRIVATE_LIST_BUTTON = "🏗️ See private construction projects →";
+export const PRIVATE_LIST_NOTE = "From building permits and site plans · plans from $49 a month";
+export const PRIVATE_LIST_BAR = "Contrax now lists private construction projects: what is being built, where, and who to call";
+
 export function SeoLanding(props: {
   eyebrow: string;
   headline: ReactNode;
@@ -682,14 +687,17 @@ export function SeoLanding(props: {
               on 2026-11-01, so the old trial button was a dead promise). */}
           <div className="mt-5 sm:mt-8">
             <a
-              href={props.listCta?.href ?? props.radarHref}
-              onClick={() => trackEvent("hero_cta_click", props.listCta ? "list_primary" : "radar_primary")}
+              // Owner 2026-12-20 ("yes" to swapping the government bid buttons on these pages for the
+              // Private Projects List): Contrax sells private projects only, so the main button on
+              // every one of these pages goes there. Members reach the bid search from their dashboard.
+              href={PRIVATE_LIST_HREF}
+              onClick={() => trackEvent("hero_cta_click", "private_primary")}
               className="inline-block rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 px-8 py-4 text-center text-base font-extrabold text-slate-950 shadow-xl shadow-amber-500/25 transition-all hover:from-amber-300 hover:to-amber-400 active:scale-[0.99] sm:text-lg"
             >
-              {props.listCta?.label ?? "🔍 See open bids now →"}
+              {PRIVATE_LIST_BUTTON}
             </a>
             <p className="mt-2 text-xs font-medium text-blue-200/60">
-              No card to search · $12 a month to open every notice
+              {PRIVATE_LIST_NOTE}
             </p>
           </div>
         </div>
@@ -712,32 +720,14 @@ export function SeoLanding(props: {
         </div>
       </div>
 
-      {/* Daily-email offer worded for this page (owner 2026-11-08). */}
-      {/* Owner 2026-12-11: on a trade-and-state list the bar says what the plan opens for this list. */}
-      {listUnlockText(props.unlockBar?.count, props.unlockBar?.what) ? (
-        <StickyOfferBar
-          text={listUnlockText(props.unlockBar?.count, props.unlockBar?.what) as string}
-          source={props.signupState ? `list-unlock-${props.signupState}` : "list-unlock"}
-          early
-          icon="🔒"
-          button={listUnlockButton(props.unlockBar?.count, STARTER_FIRST_MONTH_PRICE)}
-        />
-      ) : (
-      <StickyOfferBar
-        text={
-          props.signupState && STATE_NAMES[props.signupState]
-            ? `Get new ${STATE_NAMES[props.signupState]} bids in your trade emailed every morning`
-            : "Get new government bids in your trade emailed every morning"
-        }
-        source={props.signupState ? `seo-bar-${props.signupState}` : "seo-bar"}
-      />
-      )}
+      {/* Owner 2026-12-20: the bar offered the closed Starter plan; it now points at the Private Projects List. */}
+      <StickyOfferBar text={PRIVATE_LIST_BAR} source="private-list-bar" icon="🏗️" button="See the list" href={PRIVATE_LIST_HREF} />
 
       {/* Footer */}
       <footer className="border-t border-gray-800 bg-slate-900 py-10 text-gray-300">
         <div className="mx-auto max-w-6xl px-6">
           <p className="text-sm font-bold text-white">
-            Contrax: government bids for contractors, from cities, counties, schools, states and federal agencies
+            Contrax: private construction projects for contractors, subs and suppliers on the East Coast
           </p>
           <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <SeoFooterLinks />
@@ -759,6 +749,7 @@ export function SeoFooterLinks() {
   return (
     <>
       <a href="/" className="transition-colors hover:text-white">Home</a>
+      <a href="/private-projects" className="transition-colors hover:text-white">Private Projects List</a>
       <a href="/set-aside-contracts" className="transition-colors hover:text-white">Set-Aside Contracts</a>
       <a href="/8a-contracts" className="transition-colors hover:text-white">8(a) Contracts</a>
       <a href="/sdvosb-contracts" className="transition-colors hover:text-white">SDVOSB Contracts</a>
@@ -1066,17 +1057,17 @@ export function RegionView({ data }: { data: RegionData }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(regionBreadcrumbLd(name, null)) }} />
       <div className="mt-10 rounded-2xl bg-slate-900 p-6 text-center text-white">
         <h3 className="text-lg font-bold">
-          See every {name} bid and know if you qualify in seconds
+          Private construction projects, before the work is handed out
         </h3>
         <a
-          href={`/radar?state=${data.code}`}
-          onClick={() => trackEvent("hero_cta_click", "radar_primary")}
+          href={PRIVATE_LIST_HREF}
+          onClick={() => trackEvent("hero_cta_click", "private_primary")}
           className="mt-4 inline-block rounded-xl bg-amber-400 px-7 py-3.5 text-base font-extrabold text-slate-950 shadow-lg transition-all hover:bg-amber-300 active:scale-[0.99]"
         >
-          🔍 See open {name} bids →
+          {PRIVATE_LIST_BUTTON}
         </a>
         <p className="mt-2 text-xs text-blue-200/60">
-          No card to search · $12 a month to open every notice
+          {PRIVATE_LIST_NOTE}
         </p>
       </div>
     </div>

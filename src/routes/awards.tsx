@@ -579,11 +579,11 @@ function AwardsPage() {
             <a href="/dashboard" className="text-sm font-medium text-slate-500 hover:text-slate-700">Dashboard</a>
             {!currentUser && (
               <a
-                href="/signup?plan=professional&next=/awards"
+                href="/private-projects"
                 onClick={() => trackEvent("awards_signup_click", "header", "/awards")}
                 className="rounded-xl bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 whitespace-nowrap transition-colors hover:bg-amber-300"
               >
-                See Who Won This
+                Private Projects List
               </a>
             )}
           </div>
@@ -600,11 +600,11 @@ function AwardsPage() {
           <p className="mt-2 text-slate-500">These are open now, not awarded yet. Open one to see the incumbent and past prices for similar federal work.</p>
           {!currentUser && (
             <a
-              href="/signup?plan=professional&next=/awards"
+              href="/private-projects"
               onClick={() => trackEvent("awards_signup_click", "hero", "/awards")}
               className="mt-5 inline-flex items-center rounded-xl bg-amber-400 px-6 py-3 text-sm font-semibold text-slate-900 shadow-lg shadow-amber-500/25 transition-all hover:bg-amber-300 hover:shadow-xl active:scale-[0.98]"
             >
-              Get Incumbent Intel
+              See private construction projects
             </a>
           )}
         </div>

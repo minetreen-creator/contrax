@@ -117,7 +117,7 @@ function FindCompany() {
             <p className="mt-2 text-sm text-slate-700">
               Check the spelling, try fewer words, or leave the state open. A business appears here only if it is registered on
               SAM.gov as small in a trade we track.{" "}
-              <a href="/radar" className="font-semibold text-blue-700 hover:underline">See open bids by trade and state →</a>
+              <a href="/private-projects" className="font-semibold text-blue-700 hover:underline">See private construction projects →</a>
             </p>
           )}
           {d.hits.length >= 10 ? <p className="mt-3 text-sm text-slate-600">Showing the first 10. Add a word or pick a state to narrow it.</p> : null}

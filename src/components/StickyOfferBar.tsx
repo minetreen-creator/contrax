@@ -16,7 +16,7 @@ import { redirectToCheckout } from "~/lib/checkout";
 const DISMISS_KEY = "contrax_offer_bar_dismissed";
 const SNOOZE_MS = 7 * 86_400_000;
 
-export function StickyOfferBar({ text, source, early = false, icon = "📧", button }: { text: string; source: string; /** Button wording for a bid list; the plain price otherwise. */ button?: string | null; /** Show after a short scroll or a few seconds (bid lists, owner 2026-12-11). */ early?: boolean; icon?: string }) {
+export function StickyOfferBar({ text, source, early = false, icon = "📧", button, href }: { text: string; source: string; /** A plain link instead of the Starter checkout (owner 2026-12-20: the bar now points at the Private Projects List). */ href?: string; /** Button wording for a bid list; the plain price otherwise. */ button?: string | null; /** Show after a short scroll or a few seconds (bid lists, owner 2026-12-11). */ early?: boolean; icon?: string }) {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   useEffect(() => {
@@ -49,16 +49,17 @@ export function StickyOfferBar({ text, source, early = false, icon = "📧", but
       <div className="mx-auto flex max-w-5xl items-center gap-3">
         <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
           {icon} {text}
-          {button ? null : <span className="hidden font-normal text-slate-400 sm:inline"> · ${STARTER_FIRST_MONTH_PRICE} a month</span>}
+          {button || href ? null : <span className="hidden font-normal text-slate-400 sm:inline"> · ${STARTER_FIRST_MONTH_PRICE} a month</span>}
         </p>
         <a
-          href={`/upgrade?plan=starter&source=${encodeURIComponent(source)}`}
+          href={href ?? `/upgrade?plan=starter&source=${encodeURIComponent(source)}`}
           // Owner 2026-11-08 ("linking directly into your Stripe checkout"): the tap opens checkout itself.
           // It had been landing on the plans page first, and on 2026-12-16/17 three phone visitors who
           // tapped it left from that page without a second tap. The href stays as the fallback.
           onClick={(e) => {
-            e.preventDefault();
             trackEvent("offer_bar_click", source);
+            if (href) return;
+            e.preventDefault();
             void redirectToCheckout("starter");
           }}
           className="shrink-0 rounded-lg bg-amber-500 px-3 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400"

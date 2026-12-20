@@ -99,10 +99,11 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // Owner 2026-12-15 ("yes"): LS Cable's two Chesapeake plants are the newest entries, so they lead.
     // Owner 2026-12-18 ("Yes"): the National Harbor Sphere was re-checked and its job counts added, so it leads.
     // Owner 2026-12-20 (Charlotte Business Journal post): Project RA in Gastonia is the newest entry, so it leads.
+    // Owner 2026-12-20 (Newark Airport post): checked the same day as Project RA and smaller, so it is second.
     expect(slugs[0]).toBe("project-ra-gastonia-nc");
-    expect(slugs[1]).toBe("sphere-national-harbor-md");
-    expect(slugs[2]).toBe("ls-cable-advanced-materials-chesapeake-va");
-    expect(slugs[3]).toBe("ls-greenlink-submarine-cable-chesapeake-va");
+    expect(slugs[1]).toBe("newark-airport-terminal-b-nj");
+    expect(slugs[2]).toBe("sphere-national-harbor-md");
+    expect(slugs[3]).toBe("ls-cable-advanced-materials-chesapeake-va");
     const sphere = MEGAPROJECTS.find((p) => p.slug === "sphere-national-harbor-md")!;
     expect([sphere.amount, sphere.jobs, sphere.state, sphere.generalContractor]).toEqual([1400000000, 4750, "MD", null]);
     // The I-70 project left the top four when the casino was added; it is still listed (checked below).

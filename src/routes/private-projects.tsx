@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
-import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
+import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM } from "~/lib/private-list";
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_DC_COUNT, PRIVATE_MD_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_STARTING_SAMPLE, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
 } from "~/lib/private-list-sample";
@@ -33,52 +33,32 @@ export const Route = createFileRoute("/private-projects")({
 
 
 function PrivateProjectsPage() {
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<"" | "started" | "cancelled">("");
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     setState(q.get("started") === "1" ? "started" : q.get("order") === "cancelled" ? "cancelled" : "");
     trackEvent("private_projects_view");
   }, []);
-  const pay = async (where: string) => {
-    trackEvent("private_projects_pay_click", where);
-    setPending(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/private-list/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: "region" }) });
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
-      window.location.href = data.url;
-    } catch (e) {
-      setError((e as Error).message);
-      setPending(false);
-    }
-  };
+  // Owner 2026-12-20: the list is sold by size (Metro, State, All States), so the button leads to
+  // the plans instead of opening one fixed checkout.
   const button = (where: string) => (
     <div>
-      {/* Price stated on its own line, large, so it reads as the price and not fine print. */}
       <p className="mt-5 text-center text-3xl font-extrabold text-[#0f1f38] dark:text-white">
-        {PRIVATE_LIST_PRICE}
+        {PRIVATE_PLAN_FROM}
         <span className="ml-2 align-middle text-sm font-semibold text-slate-500 dark:text-slate-400">
           new list every Monday
         </span>
       </p>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => void pay(where)}
-        className="mt-3 block w-full rounded-xl bg-amber-400 px-6 py-4 text-center text-lg font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+      <a
+        href={`/pricing?source=private_projects_${where}`}
+        onClick={() => trackEvent("private_projects_pay_click", where)}
+        className="mt-3 block w-full rounded-xl bg-amber-400 px-6 py-4 text-center text-lg font-extrabold text-slate-950 no-underline hover:bg-amber-300"
       >
-        {pending ? "Opening secure checkout…" : `Get the full list · ${PRIVATE_LIST_PRICE} →`}
-      </button>
+        Pick your plan: one metro, one state or all of them →
+      </a>
       <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
-        Secure checkout by Stripe. No account needed. {PRIVATE_LIST_TERMS}
+        Secure checkout by Stripe. No account needed. Monthly payments are not refunded.
       </p>
-      <p className="mt-2 text-center text-sm font-semibold">
-        <a href="/pricing?source=private_projects" className="text-blue-700 underline dark:text-blue-300">One metro area for $49, or the names and phone numbers for $199: see all three plans</a>
-      </p>
-      {error && <p role="alert" className="mt-2 text-center text-sm font-semibold text-red-600">{error}</p>}
     </div>
   );
   return (

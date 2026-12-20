@@ -8,22 +8,32 @@ import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
   PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT,
-  privateListOwnerNotice, privateListWelcome, privateMetro, privatePlan, privatePlanLine, privatePlanTerms, type PrivateListMoment,
+  PRIVATE_NAMES_CENTS, PRIVATE_NAMES_NAME, PRIVATE_NAMES_WHAT, privateArea, privateListOwnerNotice, privateListWelcome, privateNames, privatePlan, privatePlanLine, privatePlanTerms, type PrivateListMoment,
 } from "./private-list";
 
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
 
-export async function createPrivateListCheckout(choice: { plan?: unknown; metro?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivateListCheckout(choice: { plan?: unknown; metro?: unknown; names?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const plan = privatePlan(choice.plan);
-  const metro = plan.id === "metro" ? privateMetro(choice.metro) : null;
-  if (plan.id === "metro" && !metro) throw new Error("Pick a metro area");
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, ...(metro ? { metro } : {}) };
+  // "metro" carries the chosen area for either plan that needs one: a metro area or a state.
+  const metro = privateArea(plan, choice.metro);
+  if (plan.id !== "all_states" && !metro) throw new Error("Pick an area");
+  const names = privateNames(choice.names);
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, ...(metro ? { metro } : {}), ...(names ? { names: "1" } : {}) };
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     metadata,
     subscription_data: { metadata },
-    line_items: [{
+    line_items: [...(names ? [{
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: PRIVATE_NAMES_CENTS,
+        recurring: { interval: "month" as const },
+        product_data: { name: `${PRIVATE_LIST_NAME}: ${PRIVATE_NAMES_NAME}`, description: PRIVATE_NAMES_WHAT },
+      },
+    }] : []), {
       quantity: 1,
       price_data: {
         currency: "usd",
@@ -35,7 +45,7 @@ export async function createPrivateListCheckout(choice: { plan?: unknown; metro?
         },
       },
     }],
-    custom_text: { submit: { message: privatePlanTerms(plan) } },
+    custom_text: { submit: { message: privatePlanTerms(plan, names) } },
     success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
     cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
   });
@@ -67,10 +77,10 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
     const email = session.customer_details?.email ?? null;
     const meta = session.metadata ?? {};
-    await tellOwner("started", session.id, email, meta.plan ? privatePlanLine(meta.plan, meta.metro) : undefined);
+    await tellOwner("started", session.id, email, meta.plan ? privatePlanLine(meta.plan, meta.metro, meta.names) : undefined);
     if (email) {
       try {
-        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.metro), key: `private-list-welcome-${session.id}` });
+        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.metro, session.metadata?.names), key: `private-list-welcome-${session.id}` });
       } catch (e) {
         console.error("[private-list] welcome email failed:", (e as Error).message);
       }

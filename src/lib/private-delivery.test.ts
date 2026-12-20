@@ -98,3 +98,11 @@ describe("megaprojects tied to the list (owner 2026-12-20)", () => {
     expect(megaListTie("ID", "Idaho")).toBeNull();
   });
 });
+
+test("the Monday email carries the projects whose status changed, and says nothing when none did (owner 2026-12-20)", () => {
+  const row = { locality: "Raleigh, NC", title: "Office fit-out", address: "1 Main St", value: "250000", sqft: null, status: "Permit issued", applied: "2026-11-01", issued: "2026-12-18", owner: null, contractor: "Acme Builders", phone: null, designer: null };
+  const withMoved = listEmail({ first: false, planName: "Single Market", markets: "Raleigh", rows: [], shown: 40, builders: [], moved: [row] });
+  expect(withMoved.text).toContain("WHAT MOVED THIS WEEK");
+  expect(withMoved.text).toContain("Office fit-out");
+  expect(listEmail({ first: false, planName: "Single Market", markets: "Raleigh", rows: [], shown: 40, builders: [], moved: [] }).text).not.toContain("WHAT MOVED THIS WEEK");
+});

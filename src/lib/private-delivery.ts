@@ -107,7 +107,7 @@ export function bigJobLines(list: readonly BigJob[], states: readonly string[] |
     });
 }
 
-export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[] }): { subject: string; text: string } {
+export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[] }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
   const lines = [
     o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
@@ -120,6 +120,9 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
     ...top.flatMap((r) => [rowText(r), ""]),
     ...(o.builders.length
       ? ["WHO IS BUILDING RIGHT NOW (contractors named on the most projects in the last 90 days)", "", ...o.builders.map((b) => `${b.locality}: ${b.contractor}, ${b.jobs} project${b.jobs === 1 ? "" : "s"}${dollars(b.total) ? `, ${dollars(b.total)}` : ""}${b.phone ? `, ${b.phone}` : ""}`), ""]
+      : []),
+    ...(o.moved && o.moved.length
+      ? ["WHAT MOVED THIS WEEK (projects from earlier lists whose status changed)", "", ...o.moved.flatMap((r) => [rowText(r), ""])]
       : []),
     ...(o.bigJobs && o.bigJobs.length ? ["BIG JOBS TO WATCH (megaprojects in your states: who is building and where to sign up)", "", ...o.bigJobs.flatMap((l) => [l, ""])] : []),
     "Owners, contractors, architects and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",

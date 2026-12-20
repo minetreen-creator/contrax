@@ -38,6 +38,8 @@ export type ListRow = {
   owner: string | null;
   contractor: string | null;
   phone: string | null;
+  /** The architect or engineer of record, where the source names one. */
+  designer?: string | null;
 };
 export type Builder = { locality: string; contractor: string; jobs: number; total: string; phone: string | null };
 
@@ -49,13 +51,13 @@ const csvCell = (v: string | null | undefined): string => {
   return /[",]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
-export const LIST_CSV_HEAD = "place,project,address,value,square feet,status,applied,issued,owner,contractor,phone";
+export const LIST_CSV_HEAD = "place,project,address,value,square feet,status,applied,issued,owner,contractor,phone,architect or engineer";
 export function listCsv(rows: ListRow[]): string {
-  return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", r.status, r.applied, r.issued, r.owner, r.contractor, r.phone].map(csvCell).join(","))].join("\r\n");
+  return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", r.status, r.applied, r.issued, r.owner, r.contractor, r.phone, r.designer].map(csvCell).join(","))].join("\r\n");
 }
 
 function rowText(r: ListRow): string {
-  const who = [r.owner ? `Owner: ${r.owner}` : "", r.contractor ? `Contractor: ${r.contractor}${r.phone ? `, ${r.phone}` : ""}` : ""].filter(Boolean).join(" · ");
+  const who = [r.owner ? `Owner: ${r.owner}` : "", r.contractor ? `Contractor: ${r.contractor}${r.phone ? `, ${r.phone}` : ""}` : "", r.designer ? `Architect or engineer: ${r.designer}` : ""].filter(Boolean).join(" · ");
   const when = r.applied ? `applied ${r.applied}` : r.issued ? `issued ${r.issued}` : "";
   return [
     `${r.locality}: ${r.title}`,
@@ -79,7 +81,7 @@ export function listEmail(o: { first: boolean; planName: string; markets: string
     ...(o.builders.length
       ? ["WHO IS BUILDING RIGHT NOW (contractors named on the most projects in the last 90 days)", "", ...o.builders.map((b) => `${b.locality}: ${b.contractor}, ${b.jobs} project${b.jobs === 1 ? "" : "s"}${dollars(b.total) ? `, ${dollars(b.total)}` : ""}${b.phone ? `, ${b.phone}` : ""}`), ""]
       : []),
-    "Names and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",
+    "Owners, contractors, architects and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",
     "",
     "Reply to this email with your trade and I will put the closest matches at the top of yours.",
     "",

@@ -30,6 +30,8 @@ test("the list email names the plan, shows the newest projects and says honestly
   expect(first.subject).toContain("first Private Projects List");
   expect(first.text).toContain("Your plan: Single Market (Philadelphia).");
   expect(first.text).toContain("Contractor: Acme Builders, Inc, 215-555-0100");
+  expect(listEmail({ first: true, planName: "Single Market", markets: "New York City", rows: [{ ...row, contractor: null, phone: null, designer: "Jane Doe, RA" }], shown: 40, builders: [] }).text).toContain("Architect or engineer: Jane Doe, RA");
+  expect(listCsv([{ ...row, designer: "Jane Doe, RA" }]).split("\r\n")[1].endsWith(',"Jane Doe, RA"')).toBe(true);
   expect(first.text).toContain("WHO IS BUILDING RIGHT NOW");
   expect(first.text).toContain("Acme Builders, Inc, 7 projects, $9,000,000");
   const none = listEmail({ first: false, planName: "Multi-Market", markets: "Miami, Orlando", rows: [], shown: 40, builders: [] });

@@ -2,6 +2,7 @@
 import { Resend } from "resend";
 import { sql } from "~/db";
 import { privatePlan, privatePlanMarkets } from "./private-list";
+import { ensurePrivateLeadsTable } from "./private-leads.server";
 import { listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
 
 const OWNER = "contrax.companyllc@gmail.com";
@@ -45,6 +46,8 @@ type Subscriber = { email: string; stripe_ref: string; plan: string; markets: st
  */
 export async function sendDueLists(now: Date, monday: boolean): Promise<{ first: number; weekly: number; failed: number }> {
   await ensureSubscribersTable();
+  // Makes sure every column the list reads exists, whichever job ran first.
+  await ensurePrivateLeadsTable();
   if (!process.env.RESEND_API_KEY) throw new Error("Email service unavailable");
   const resend = new Resend(process.env.RESEND_API_KEY);
   const subs = (await sql()`SELECT email, stripe_ref, plan, markets, last_sent_at::text AS last_sent_at FROM private_subscribers WHERE status = 'active'`) as Subscriber[];
@@ -62,7 +65,7 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
     const since = first ? new Date(now.getTime() - 120 * 86400000).toISOString() : s.last_sent_at!;
     const rows = (await sql()`
       SELECT locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
-             owner, contractor, contractor_phone AS phone
+             owner, contractor, contractor_phone AS phone, designer
       FROM private_leads
       WHERE source = ANY(${sources}::text[])
         AND (${first} OR first_seen > ${since}::timestamptz)

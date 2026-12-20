@@ -271,3 +271,34 @@ describe("New Jersey, statewide", () => {
     expect(mapNjPermit({ ...nj, constcost: "4000" })).toBeNull();
   });
 });
+
+import { mapHartfordPermit } from "./private-leads";
+
+describe("Hartford, Connecticut", () => {
+  const hfd = { RECORD_ID: "B-26-01234", DESCRIPTION: "Fit-out of second floor for medical offices", DATE_OPENED: "11/10/2026", B1_APP_TYPE_ALIAS: "Commercial Building Permit", RECORD_STATUS: "In Review", PROPERTY_ADDRESS: "100 PEARL ST", PROPERTY_ZIP: "06103", Total_Construction_Cost: 610000, DateIssued: null };
+  test("a Hartford commercial permit carries its cost, address and dates", () => {
+    expect(mapHartfordPermit(hfd)).toMatchObject({ source: "hartford_permits", ref: "B-26-01234", locality: "Hartford, CT", address: "100 PEARL ST, 06103", value: 610000, appliedAt: "2026-11-10", issuedAt: null });
+  });
+  test("houses, trade permits, small jobs and city work are left out", () => {
+    expect(mapHartfordPermit({ ...hfd, B1_APP_TYPE_ALIAS: "Residential Building Permit" })).toBeNull();
+    expect(mapHartfordPermit({ ...hfd, B1_APP_TYPE_ALIAS: "Electrical Permit" })).toBeNull();
+    expect(mapHartfordPermit({ ...hfd, Total_Construction_Cost: 8000 })).toBeNull();
+    expect(mapHartfordPermit({ ...hfd, DESCRIPTION: "City of Hartford library roof" })).toBeNull();
+  });
+});
+
+import { nycContractors } from "./private-leads";
+
+test("New York City: the general contractor's permit names the builder for a filing; trade permits do not", () => {
+  const firms = nycContractors([
+    { job_filing_number: "B001-I1", applicant_business_name: "Sparks Electric Corp", permittee_s_license_type: "EL", work_type: "Electrical" },
+    { job_filing_number: "B001-I1", applicant_business_name: "Acme Builders Inc", permittee_s_license_type: "GC", work_type: "General Construction" },
+    { job_filing_number: "B002-I1", applicant_business_name: "Hudson Construction LLC", permittee_s_license_type: "", work_type: "General Construction" },
+    { job_filing_number: "B003-I1", applicant_business_name: "Pipe Pros", permittee_s_license_type: "PL", work_type: "Plumbing" },
+    { job_filing_number: "B004-I1", applicant_business_name: "N/A", permittee_s_license_type: "GC", work_type: "General Construction" },
+  ]);
+  expect(firms.get("B001-I1")).toBe("Acme Builders Inc");
+  expect(firms.get("B002-I1")).toBe("Hudson Construction LLC");
+  expect(firms.has("B003-I1")).toBe(false);
+  expect(firms.has("B004-I1")).toBe(false);
+});

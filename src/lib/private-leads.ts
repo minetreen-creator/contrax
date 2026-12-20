@@ -838,3 +838,80 @@ export function mapNjPermit(r: NjPermitRow): PrivateLead | null {
     issuedAt: looseDay(r.permitdate),
   };
 }
+
+/**
+ * Hartford, Connecticut: "Building Permits 20200101 to Current" (the city's open data, loaded
+ * nightly from its permit system, public domain). Rows give the record type, a description, the
+ * address, the total construction cost, and the opened and issued dates. They name no owner or
+ * contractor.
+ */
+export type HartfordPermitRow = {
+  RECORD_ID?: string | null;
+  DESCRIPTION?: string | null;
+  DATE_OPENED?: string | null;
+  RECORD_TYPE_TYPE?: string | null;
+  B1_APP_TYPE_ALIAS?: string | null;
+  RECORD_STATUS?: string | null;
+  PROPERTY_ADDRESS?: string | null;
+  PROPERTY_ZIP?: string | null;
+  Total_Construction_Cost?: number | string | null;
+  DateIssued?: number | string | null;
+};
+export const HARTFORD_SOURCE = "hartford_permits";
+export const HARTFORD_FIELDS = "RECORD_ID,DESCRIPTION,DATE_OPENED,RECORD_TYPE_TYPE,B1_APP_TYPE_ALIAS,RECORD_STATUS,PROPERTY_ADDRESS,PROPERTY_ZIP,Total_Construction_Cost,DateIssued";
+
+export function mapHartfordPermit(r: HartfordPermitRow): PrivateLead | null {
+  const ref = plain(r.RECORD_ID);
+  if (!ref) return null;
+  const value = money(r.Total_Construction_Cost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const type = plain(r.B1_APP_TYPE_ALIAS) || plain(r.RECORD_TYPE_TYPE);
+  if (/resid|1\s*(&|and|-)?\s*2\s*family|single family/i.test(type)) return null;
+  if (/electrical|plumbing|mechanical|sign|fence|roof|solar|tank|tent|sprinkler|fire alarm/i.test(type)) return null;
+  if (/void|withdrawn|cancel|denied|expired/i.test(plain(r.RECORD_STATUS))) return null;
+  const desc = plain(r.DESCRIPTION);
+  if (isPublicProject(desc) || /\bcity of hartford\b|board of education|state of connecticut/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  return {
+    source: HARTFORD_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Hartford, CT",
+    title: [...new Set([type, desc.slice(0, 140)].filter(Boolean))].join(" · ") || "Building permit",
+    address: [plain(r.PROPERTY_ADDRESS), plain(r.PROPERTY_ZIP).slice(0, 5)].filter(Boolean).join(", ") || null,
+    value,
+    sqft: null,
+    status: plain(r.RECORD_STATUS) || null,
+    appliedAt: looseDay(r.DATE_OPENED),
+    issuedAt: looseDay(r.DateIssued),
+  };
+}
+
+/**
+ * New York City contractors (owner 2026-12-20: "so how do we do NY and NJ if no contractors are
+ * named?"). A job filing names no builder, but the city's "DOB NOW: Build - Approved Permits"
+ * dataset (rbx6-tga4) is issued to the firm doing the work. Matching a permit to its filing by job
+ * filing number fills in the contractor once a permit exists; a job with no permit yet keeps only
+ * its owner, which is the right contact that early.
+ */
+export type NycPermitRow = {
+  job_filing_number?: string | null;
+  applicant_business_name?: string | null;
+  permittee_s_license_type?: string | null;
+  work_type?: string | null;
+};
+export const NYC_PERMIT_FIELDS = "job_filing_number,applicant_business_name,permittee_s_license_type,work_type";
+
+/** The contractor for each job filing number: the general contractor's permit first, then a general construction permit; one-trade permits are not used. */
+export function nycContractors(rows: NycPermitRow[]): Map<string, string> {
+  const gc = new Map<string, string>();
+  const general = new Map<string, string>();
+  for (const r of rows) {
+    const job = plain(r.job_filing_number);
+    const firm = name(r.applicant_business_name);
+    if (!job || !firm || /^n\/?a$/i.test(firm)) continue;
+    if (/^gc$|general contractor/i.test(plain(r.permittee_s_license_type))) gc.set(job, firm);
+    else if (/general construction/i.test(plain(r.work_type))) general.set(job, firm);
+  }
+  return new Map([...general, ...gc]);
+}

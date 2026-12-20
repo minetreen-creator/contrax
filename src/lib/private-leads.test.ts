@@ -402,3 +402,28 @@ test("Charleston: only committee agendas are picked from the search page, not re
     { path: "/AgendaCenter/ViewFile/Agenda/_12032026-11380", day: "2026-12-03" },
   ]);
 });
+
+import { mapDelawareDevApp, DELAWARE_SOURCE } from "./private-leads";
+
+describe("Delaware approved development plans (owner 2026-12-20)", () => {
+  const row = { GLOBALID: "{FC8098B3-D0D4-467D-9D61-6B2587F00459}", OBJECTID: 3756, JURISDICTION: "Dover", PARCEL_ID: "0801800066", R_NR: "NR", R_UNITS: 0, NR_SF: 232000, NOTES: "Dover Industrial Phase 2 Warehouses", RECTYPE: "Approved Dev App", COUNTY: "Kent", P_YEAR: "2025" };
+  test("a non-residential plan becomes an early-stage lead with its size, town and parcel", () => {
+    const lead = mapDelawareDevApp(row)!;
+    expect(lead.source).toBe(DELAWARE_SOURCE);
+    expect(lead.kind).toBe("plan");
+    expect(lead.ref).toBe("FC8098B3-D0D4-467D-9D61-6B2587F00459");
+    expect(lead.locality).toBe("Dover, DE");
+    expect(lead.title).toBe("Approved development plan · Dover Industrial Phase 2 Warehouses · 232,000 sq ft non-residential");
+    expect(lead.address).toBe("Parcel 0801800066, Dover, DE");
+    expect(lead.value).toBeNull();
+    expect(lead.sqft).toBe(232000);
+    expect(lead.status).toBe("Plan approved 2025");
+  });
+  test("housing-only plans, tiny plans and public buildings are left out; a county plan names the county", () => {
+    expect(mapDelawareDevApp({ ...row, R_NR: "R", R_UNITS: 40, NR_SF: 0 })).toBeNull();
+    expect(mapDelawareDevApp({ ...row, NR_SF: 900 })).toBeNull();
+    expect(mapDelawareDevApp({ ...row, NOTES: "Town of Smyrna Police Station" })).toBeNull();
+    expect(mapDelawareDevApp({ ...row, R_NR: "Mixed", R_UNITS: 25, NR_SF: 0, NOTES: "124 East Main Street" })!.title).toContain("25 homes");
+    expect(mapDelawareDevApp({ ...row, JURISDICTION: "New Castle County", COUNTY: "New Castle County" })!.locality).toBe("New Castle County, DE");
+  });
+});

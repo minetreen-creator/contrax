@@ -46,7 +46,7 @@ export function marketCard(r: LiveSampleRow & { kind?: string | null }): MarketC
   const sqft = Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "";
   const what = ["Commercial project", aboutCost(r.value), sqft].filter(Boolean).join(", ");
   // A source that gives no cost or size (Charlotte's city plans) still shows what kind of record it is and when it was filed.
-  if (what === "Commercial project") return r.kind === "plan" ? { what: "Commercial development plan in city review", where: r.locality, when } : null;
+  if (what === "Commercial project") return r.kind === "plan" ? { what: r.source === "birmingham_al_plans" ? "Commercial project, planned or under construction" : "Commercial development plan in city review", where: r.locality, when: r.source === "birmingham_al_plans" ? when.replace(/^Filed/, "Added") : when } : null;
   return { what, where: r.locality, when };
 }
 

@@ -439,10 +439,10 @@ describe("projects read by hand from planning agendas (owner 2026-12-20)", () =>
     expect(leads.every((x) => x != null)).toBe(true);
     expect(new Set(all.map((x) => x.ref)).size).toBe(all.length);
     for (const x of leads) {
-      expect(x!.source).toBe(HAND_READ_SOURCE);
+      expect(x!.source).toBe(x!.locality.endsWith(", AL") ? "birmingham_al_plans" : HAND_READ_SOURCE);
       expect(x!.kind).toBe("plan");
       expect(x!.value).toBeNull();
-      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE|NY)$/);
+      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE|NY|AL)$/);
     }
   });
   test("an entry without a day or a state is refused", () => {

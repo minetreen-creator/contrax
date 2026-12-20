@@ -1,9 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { SiteHeader } from "~/components/SiteHeader";
 import { isHttpUrl } from "~/lib/bid-fit-review-link";
 
 export const Route = createFileRoute("/bid-fit-review")({
+  // Owner 2026-12-20 ("we will no longer do government bids from this day forward"): the $49 review
+  // of a government solicitation is no longer sold. Visitors land on the private projects page. The
+  // request page for anyone who already paid, and the admin queue, are left in place.
+  beforeLoad: () => {
+    throw redirect({ href: "/private-projects", statusCode: 302 });
+  },
   head: () => ({ meta: [
     { title: "Bid Fit Review: Is This Bid a Good Fit? | Contrax" },
     { name: "description", content: "A $49 one-time, source-cited review of one government solicitation for your business." },

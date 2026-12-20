@@ -73,7 +73,7 @@ const SEO_LANDING_PATHS = [
 const PRODUCT_PATHS = [
   ["/radar", "daily", "0.9"],
   ["/app", "weekly", "0.8"],
-  ["/bid-fit-review", "monthly", "0.8"],
+  // Owner 2026-12-20: the $49 Bid Fit Review is no longer sold; its page sends visitors to /private-projects.
   ["/trades", "weekly", "0.7"],
   ["/subcontracts", "daily", "0.7"],
   ["/forecasts", "weekly", "0.6"],

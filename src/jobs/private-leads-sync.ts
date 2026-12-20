@@ -23,6 +23,7 @@ import { sql } from "~/db";
 import {
   MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, BALT_COUNTY_SOURCE, BALT_COUNTY_TYPES, mapBaltCountyPermit, type BaltCountyPermitRow, BALT_CITY_SOURCE, mapBaltCityPermit, type BaltCityPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
+  RALEIGH_SOURCE, RALEIGH_FIELDS, CARY_SOURCE, mapRaleighPermit, mapCaryPermit, type BldsPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
 import { sheetRecords, unzip } from "~/lib/xlsx-lite";
@@ -233,6 +234,33 @@ async function readBaltimoreCity(): Promise<{ rows: PrivateLead[]; fetched: numb
   return { rows, fetched: all.length, dropped };
 }
 
+const RALEIGH_FEED = "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Building_Permits/FeatureServer/0";
+/** Raleigh, North Carolina: permits of the minimum value or more applied for in the lookback window. */
+async function readRaleigh(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `applieddate >= DATE '${since}' AND estprojectcost >= ${PRIVATE_LEAD_MIN_VALUE}`;
+  const all = await readLayer<BldsPermitRow>("Raleigh", RALEIGH_FEED, where, RALEIGH_FIELDS);
+  const rows = all.map(mapRaleighPermit).filter((x): x is PrivateLead => x != null);
+  const kept = new Set(rows.map((x) => x.ref));
+  const dropped = all.map((r) => (r.permitnum ?? "").trim()).filter((ref) => ref && !kept.has(ref));
+  return { rows, fetched: all.length, dropped };
+}
+
+/** Cary, North Carolina: permit applications of the minimum value or more in the lookback window, from the town's open data. */
+async function readCary(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `applieddate >= date'${since}' and projectcost >= ${PRIVATE_LEAD_MIN_VALUE}`;
+  const url = `https://data.townofcary.org/api/v2/catalog/datasets/permit-applications/exports/json?where=${encodeURIComponent(where)}&limit=5000`;
+  const r = await fetch(url, { headers: { "User-Agent": UA } });
+  if (!r.ok) throw new Error(`Cary answered ${r.status}`);
+  const all = (await r.json()) as BldsPermitRow[];
+  if (!Array.isArray(all)) throw new Error("Cary answered something that is not a list");
+  const rows = all.map(mapCaryPermit).filter((x): x is PrivateLead => x != null);
+  const kept = new Set(rows.map((x) => x.ref));
+  const dropped = all.map((x) => (x.permitnum ?? "").trim()).filter((ref) => ref && !kept.has(ref));
+  return { rows, fetched: all.length, dropped };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -348,6 +376,8 @@ async function main() {
   for (const src of [
     { source: BALT_COUNTY_SOURCE, label: "baltimore county md", read: readBaltimoreCounty, what: "commercial permits applied for" },
     { source: BALT_CITY_SOURCE, label: "baltimore city md", read: readBaltimoreCity, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: RALEIGH_SOURCE, label: "raleigh nc", read: readRaleigh, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
+    { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
   ]) {
     let f = 0;
     let a = 0;

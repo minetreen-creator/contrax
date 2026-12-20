@@ -158,3 +158,38 @@ describe("one trade's paperwork is not a building job (found 2026-12-18)", () =>
     expect(l?.title).toBe("ALTER · RESTAURANT · Convert tenant space to cafe");
   });
 });
+
+import { mapCaryPermit, mapRaleighPermit, RALEIGH_FIELDS } from "./private-leads";
+
+describe("Raleigh and Cary permits (North Carolina)", () => {
+  const ral = {
+    permitnum: " BLDNR-012345-2026 ", applieddate: 1796083200000, issueddate: null, estprojectcost: 850000, permitclassmapped: "Non-Residential",
+    workclassmapped: "Existing", permittypemapped: "Building", statuscurrentmapped: "In Review", proposedworkdescription: "Interior fit-out for a dental office",
+    projectname: "Glenwood Dental", originaladdress1: "100 Glenwood Ave", originalzip: "27603", totalsqft: 4200,
+    contractorcompanyname: "Acme Builders Inc", contractorphone: "919-555-0100", parcelownername: "Glenwood Holdings LLC", govtownedprop: 0,
+  };
+  test("a Raleigh commercial permit becomes a lead that names the owner, the contractor and a phone", () => {
+    expect(mapRaleighPermit(ral)).toMatchObject({
+      source: "raleigh_permits", ref: "BLDNR-012345-2026", locality: "Raleigh, NC", address: "100 Glenwood Ave, 27603", value: 850000, sqft: 4200,
+      status: "In Review", appliedAt: "2026-12-01", issuedAt: null, owner: "Glenwood Holdings LLC", contractor: "Acme Builders Inc", contractorPhone: "919-555-0100",
+    });
+  });
+  test("houses, small jobs, public property, cancelled permits and one-trade paperwork are left out", () => {
+    expect(mapRaleighPermit({ ...ral, permitclassmapped: "Residential" })).toBeNull();
+    expect(mapRaleighPermit({ ...ral, estprojectcost: 49000 })).toBeNull();
+    expect(mapRaleighPermit({ ...ral, govtownedprop: 1 })).toBeNull();
+    expect(mapRaleighPermit({ ...ral, parcelownername: "City of Raleigh" })).toBeNull();
+    expect(mapRaleighPermit({ ...ral, statuscurrentmapped: "Permit Cancelled" })).toBeNull();
+    expect(mapRaleighPermit({ ...ral, proposedworkdescription: "Fire alarm replacement" })).toBeNull();
+    expect(mapRaleighPermit({ ...ral, permittypemapped: "Electrical" })).toBeNull();
+    expect(mapRaleighPermit({ ...ral, permitnum: " " })).toBeNull();
+  });
+  test("a Cary application reads its own column names", () => {
+    const l = mapCaryPermit({ permitnum: "2600001234", applieddate: "2026-11-15", issuedate: "2026-12-02", projectcost: 300000, permitclassmapped: "Non-Residential", description: "Restaurant upfit", ownername: "Kildaire Partners LLC", originaladdress1: "1 Kildaire Farm Rd" });
+    expect(l).toMatchObject({ source: "cary_permits", locality: "Cary, NC", value: 300000, appliedAt: "2026-11-15", issuedAt: "2026-12-02", owner: "Kildaire Partners LLC", contractor: null });
+  });
+  test("the Raleigh reader asks only for columns the mapping reads", () => {
+    for (const f of ["permitnum", "estprojectcost", "contractorphone", "govtownedprop"]) expect(RALEIGH_FIELDS.split(",")).toContain(f);
+    expect(RALEIGH_FIELDS).not.toContain("contractoremail");
+  });
+});

@@ -22,15 +22,15 @@ export const getMarketPage = createServerFn({ method: "GET" })
                COUNT(*) FILTER (WHERE COALESCE(applied_at, issued_at, first_seen::date) >= CURRENT_DATE - 30)::int AS month
         FROM private_leads WHERE source = ANY(${sources}::text[])`) as MarketCounts[];
       const rows = (await sql()`
-        SELECT source, locality, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued
+        SELECT source, kind, locality, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued
         FROM private_leads
-        WHERE source = ANY(${sources}::text[]) AND (value BETWEEN 250000 AND 50000000 OR sqft > 2000)
+        WHERE source = ANY(${sources}::text[]) AND (value BETWEEN 250000 AND 50000000 OR sqft > 2000 OR (value IS NULL AND sqft IS NULL))
         ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
         LIMIT 40`) as LiveSampleRow[];
       const cards: MarketCard[] = [];
       for (const r of rows) {
         const card = marketCard(r);
-        if (card && !cards.some((x) => x.what === card.what)) cards.push(card);
+        if (card && !cards.some((x) => x.what === card.what && x.when === card.when)) cards.push(card);
         if (cards.length >= 5) break;
       }
       return { market: page.market, slug: page.slug, counts: c[0] ?? empty, cards };

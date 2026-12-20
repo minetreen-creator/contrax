@@ -32,6 +32,7 @@ test("the page shows the locked label and never selects a name, an address or a 
   expect(MARKET_LOCKED).toBe("Subscriber access");
   const data = readFileSync("src/lib/market-pages-data.ts", "utf8");
   const select = data.slice(data.indexOf("SELECT source, locality"), data.indexOf("LIMIT 40"));
+  expect(marketCard({ source: "charlotte_nc_plans", kind: "plan", locality: "Charlotte, NC", title: "Land development construction plan · ACME Tower", value: null, sqft: null, status: "In Progress", applied: "2026-12-10", issued: null })).toEqual({ what: "Commercial development plan in city review", where: "Charlotte, NC", when: "Filed December 10, 2026" });
   for (const col of ["address", "owner", "contractor", "designer", "contractor_phone"]) expect(select).not.toContain(col);
   const map = readFileSync("scripts/generate-sitemap.mjs", "utf8");
   for (const p of MARKET_PAGES) expect(map).toContain(`"/projects/${p.slug}"`);

@@ -30,7 +30,8 @@ describe("Mission Control money trail (owner 2026-12-01)", () => {
     expect(api).toContain("if (!user.is_admin)");
     expect(api).not.toMatch(/user_email\b(?!')/);
     expect(api).not.toContain("visitorId:");
-    expect(readFileSync("src/routes/admin/live.tsx", "utf8")).toContain("<MoneyTrail />");
+    // Owner 2026-12-20: the bid money trail is off Mission Control; the private list board took its place.
+    expect(readFileSync("src/routes/admin/live.tsx", "utf8")).toContain("<PrivateBoard />");
     expect(api).toContain("COUNT(DISTINCT COALESCE(visitor_id, ip, id::text))");
   });
 });

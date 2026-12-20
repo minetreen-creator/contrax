@@ -25,7 +25,8 @@ describe("Mission Control email results (owner 2026-12-01)", () => {
     expect(api).toContain("if (!user.is_admin)");
     expect(api).toContain("json_build_object('business', c.business, 'place', c.place)");
     expect(api).not.toContain("'email', c.email");
-    expect(readFileSync("src/routes/admin/live.tsx", "utf8")).toContain("<EmailResults />");
+    // Owner 2026-12-20: the government email batches are off Mission Control.
+    expect(readFileSync("src/routes/admin/live.tsx", "utf8")).toContain("<PrivateBoard />");
   });
 });
 

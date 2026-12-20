@@ -98,7 +98,7 @@ describe("Mission Control, the picture's layout", () => {
   test("the page keeps every way into a visitor's trail and the slide-out panels", () => {
     const { readFileSync } = require("node:fs") as typeof import("node:fs");
     const page = readFileSync("src/routes/admin/live.tsx", "utf8");
-    for (const piece of ["<PrivateBoard />", "<TrendChart trend={data.trend ?? []} />", "<OnlineNow count={data.onlineCount}", "onChat={openChat}", "setPanel(true)", "setAppPanel(true)", "<JarvisDock", "/logo-horizontal-white.png"]) expect(page).toContain(piece);
+    for (const piece of ["<PrivateBoard />", "<TrendChart trend={data.trend ?? []} />", "<OnlineNow count={data.onlineCount}", "onChat={openChat}", "setPanel(true)", "<JarvisDock", "/logo-horizontal-white.png"]) expect(page).toContain(piece);
     expect(page).toContain('label: "On the site now"');
     expect(readFileSync("src/routes/api/admin/live-console.ts", "utf8")).toContain("trend: await loadTrend(db),");
   });

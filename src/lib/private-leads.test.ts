@@ -289,7 +289,7 @@ describe("Hartford, Connecticut", () => {
 
 import { nycContractors } from "./private-leads";
 
-test("New York City: the general contractor's permit names the builder for a filing; trade permits do not", () => {
+test("New York City: the general contractor's permit names the builder; a job with only a trade permit names that firm with its trade", () => {
   const firms = nycContractors([
     { job_filing_number: "B001-I1", applicant_business_name: "Sparks Electric Corp", permittee_s_license_type: "EL", work_type: "Electrical" },
     { job_filing_number: "B001-I1", applicant_business_name: "Acme Builders Inc", permittee_s_license_type: "GC", work_type: "General Construction" },
@@ -299,6 +299,6 @@ test("New York City: the general contractor's permit names the builder for a fil
   ]);
   expect(firms.get("B001-I1")).toBe("Acme Builders Inc");
   expect(firms.get("B002-I1")).toBe("Hudson Construction LLC");
-  expect(firms.has("B003-I1")).toBe(false);
+  expect(firms.get("B003-I1")).toBe("Pipe Pros (Plumbing)");
   expect(firms.has("B004-I1")).toBe(false);
 });

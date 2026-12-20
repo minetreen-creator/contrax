@@ -902,16 +902,24 @@ export type NycPermitRow = {
 };
 export const NYC_PERMIT_FIELDS = "job_filing_number,applicant_business_name,permittee_s_license_type,work_type";
 
-/** The contractor for each job filing number: the general contractor's permit first, then a general construction permit; one-trade permits are not used. */
+/**
+ * The contractor for each job filing number: the general contractor's permit first, then a general
+ * construction permit. Where a job has neither, the firm on its trade permit is used with the trade
+ * beside the name, since on a plumbing or mechanical job that firm is the one doing the work
+ * (owner 2026-12-20, after the first match named 1,322 of 7,962: "thats a small contractor list").
+ */
 export function nycContractors(rows: NycPermitRow[]): Map<string, string> {
   const gc = new Map<string, string>();
   const general = new Map<string, string>();
+  const trade = new Map<string, string>();
   for (const r of rows) {
     const job = plain(r.job_filing_number);
     const firm = name(r.applicant_business_name);
     if (!job || !firm || /^n\/?a$/i.test(firm)) continue;
+    const work = plain(r.work_type);
     if (/^gc$|general contractor/i.test(plain(r.permittee_s_license_type))) gc.set(job, firm);
-    else if (/general construction/i.test(plain(r.work_type))) general.set(job, firm);
+    else if (/general construction/i.test(work)) general.set(job, firm);
+    else if (work && !/sign|scaffold|shed|fence|antenna|curb/i.test(work) && !trade.has(job)) trade.set(job, `${firm} (${work})`);
   }
-  return new Map([...general, ...gc]);
+  return new Map([...trade, ...general, ...gc]);
 }

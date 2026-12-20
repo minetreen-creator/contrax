@@ -18,8 +18,8 @@ const GREEN = "#4ade80";
 
 /**
  * Mission Control's overview board (owner 2026-12-02, from a reference screenshot): four tiles with
- * trend lines and rings, a two-line chart of people and bid readers, a sales bar card, where people
- * came from, and the newest bid readers. Real numbers only; refreshes every minute.
+ * trend lines and rings, a two-line chart of people and list readers, a sales bar card, where people
+ * came from, and the newest list readers (owner 2026-12-20: the board counts the private list pages, not bid pages). Real numbers only; refreshes every minute.
  */
 export function OverviewBoard() {
   const [data, setData] = useState<BoardData | null>(null);
@@ -71,18 +71,18 @@ export function BoardView({ data, now }: { data: BoardData; now: number }) {
     <div className="mt-4 space-y-4">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <SparkTile label="People today" value={today.people} note={`${yesterday.people} yesterday`} values={chart.map((d) => d.people)} color={TEAL} />
-        <SparkTile label="Read a bid today" value={today.readers} note={`${yesterday.readers} yesterday`} values={chart.map((d) => d.readers)} color={GREEN} />
-        <RingTile label="Bid readers who tapped a pay button" sub="Last 7 days" share={boardShare(taps7, readers7)} center={boardPct(taps7, readers7)} value={`${taps7} of ${readers7}`} color={ROSE} />
+        <SparkTile label="Saw the list or pricing today" value={today.readers} note={`${yesterday.readers} yesterday`} values={chart.map((d) => d.readers)} color={GREEN} />
+        <RingTile label="List readers who went to checkout" sub="Last 7 days" share={boardShare(taps7, readers7)} center={boardPct(taps7, readers7)} value={`${taps7} of ${readers7}`} color={ROSE} />
         <RingTile label="Checkouts that paid" sub="Last 30 days" share={boardShare(sales30, checkouts30)} center={boardPct(sales30, checkouts30)} value={`${sales30} of ${checkouts30}`} color={AMBER} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)]">
         <div className="mc-panel">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="mc-title !mb-0">People and bid readers</h2>
+            <h2 className="mc-title !mb-0">People and list readers</h2>
             <div className="flex items-center gap-4 text-xs text-slate-300">
               <Legend color={TEAL} text="People" />
-              <Legend color={ROSE} text="Read a bid" />
+              <Legend color={ROSE} text="Saw the list or pricing" />
               <span className="text-slate-500">Last {BOARD_CHART_DAYS} days</span>
             </div>
           </div>
@@ -103,7 +103,7 @@ export function BoardView({ data, now }: { data: BoardData; now: number }) {
             </div>
             <div>
               <div className="text-xl font-semibold tabular-nums" style={{ color: ROSE }}>{sales30 > 0 ? Math.round(sum(days, "readers") / sales30) : "–"}</div>
-              <div className="text-xs text-slate-400">Bid readers per sale</div>
+              <div className="text-xs text-slate-400">List readers per sale</div>
             </div>
           </div>
         </div>
@@ -127,9 +127,9 @@ export function BoardView({ data, now }: { data: BoardData; now: number }) {
           )}
         </div>
         <div className="mc-panel">
-          <h2 className="mc-title">Newest bid readers</h2>
+          <h2 className="mc-title">Newest list readers</h2>
           {data.readers.length === 0 ? (
-            <p className="text-sm text-slate-400">Nobody has opened a bid in the last two days.</p>
+            <p className="text-sm text-slate-400">Nobody has opened the list or the pricing page in the last two days.</p>
           ) : (
             <ul className="divide-y divide-slate-700/50">
               {data.readers.map((r) => (
@@ -217,7 +217,7 @@ function LineChart({ labels, a, b }: { labels: string[]; a: number[]; b: number[
   const every = Math.ceil(labels.length / 7);
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="People and bid readers per day" onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="People and list readers per day" onMouseLeave={() => setHover(null)}>
         {ticks.map((t) => {
           const y = T + (H - B - T) * (1 - t);
           return (
@@ -243,7 +243,7 @@ function LineChart({ labels, a, b }: { labels: string[]; a: number[]; b: number[
         <div className="pointer-events-none absolute top-1 rounded-md border border-slate-600 bg-slate-900/95 px-2.5 py-1.5 text-xs text-slate-200 shadow-lg" style={{ left: `${Math.min(78, Math.max(6, (pa[hover].x / W) * 100))}%` }}>
           <div className="font-semibold">{labels[hover]}</div>
           <div><span style={{ color: TEAL }}>●</span> {a[hover]} people</div>
-          <div><span style={{ color: ROSE }}>●</span> {b[hover]} read a bid</div>
+          <div><span style={{ color: ROSE }}>●</span> {b[hover]} saw the list or pricing</div>
         </div>
       )}
     </div>

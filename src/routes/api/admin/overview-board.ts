@@ -2,7 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "~/db";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
-import { BID_PAGE_SQL, MONEY_CLICKED_SQL, MONEY_OPENED_SQL, placeLabel } from "~/lib/live-console";
+import { MONEY_CLICKED_SQL, MONEY_OPENED_SQL, placeLabel } from "~/lib/live-console";
+import { PRIVATE_CHECKOUT_EVENT } from "~/lib/private-board";
+
+/** The pages that sell the private list (owner 2026-12-20: Mission Control counts these, not bid pages). */
+const LIST_PAGE_SQL = "(path LIKE '/private-projects%' OR path LIKE '/pricing%')";
 import { PAID_EVENT, PREP_CHECKOUT_EVENT, PREP_TAP_EVENTS, trailSource } from "~/lib/money-trail";
 import { BOARD_DAYS, boardDayKeys, type BoardData, type BoardDay, type BoardSource } from "~/lib/overview-board";
 import { adminFunnelExclusionSQL, qaFunnelExclusionSQL } from "~/lib/qa-exclusion";
@@ -10,8 +14,8 @@ import { adminFunnelExclusionSQL, qaFunnelExclusionSQL } from "~/lib/qa-exclusio
 const ET_DAY = "(created_at AT TIME ZONE 'America/New_York')::date::text";
 
 /**
- * GET /api/admin/overview-board — thirty days of daily people, bid readers, pay-button taps,
- * checkouts and sales; where the last seven days' people came from; and the newest bid readers.
+ * GET /api/admin/overview-board — thirty days of daily people, list readers, pay-button taps,
+ * checkouts and sales; where the last seven days' people came from; and the newest list readers.
  * Admin only. Robots, test accounts and the owner's own visits are left out, as on the money trail.
  */
 async function handler({ request }: { request: Request }) {
@@ -25,12 +29,12 @@ async function handler({ request }: { request: Request }) {
   const db = sql();
   const clean = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
   const day = db.unsafe(ET_DAY);
-  const tapSql = db.unsafe(`(${MONEY_CLICKED_SQL} OR event_name IN (${PREP_TAP_EVENTS.map((e) => `'${e}'`).join(", ")}))`);
-  const checkoutSql = db.unsafe(`(${MONEY_OPENED_SQL} OR event_name = '${PREP_CHECKOUT_EVENT}')`);
+  const tapSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_CLICKED_SQL} OR event_name IN (${PREP_TAP_EVENTS.map((e) => `'${e}'`).join(", ")}))`);
+  const checkoutSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_OPENED_SQL} OR event_name = '${PREP_CHECKOUT_EVENT}')`);
   try {
     const views = (await db`
       SELECT ${day} AS d, COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS people,
-             COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE ${db.unsafe(BID_PAGE_SQL)})::int AS readers
+             COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE ${db.unsafe(LIST_PAGE_SQL)})::int AS readers
       FROM page_views WHERE created_at >= ${since} AND ${clean} GROUP BY 1`) as { d: string; people: number; readers: number }[];
     const events = (await db`
       SELECT ${day} AS d,
@@ -43,7 +47,7 @@ async function handler({ request }: { request: Request }) {
       FROM page_views WHERE created_at >= ${since} AND ${day} >= ${since7[0]} AND ${clean} GROUP BY 1, 2`) as { d: string; source: string; people: number }[];
     const latest = (await db`
       SELECT DISTINCT ON (COALESCE(visitor_id, ip)) created_at AS at, city, region, path, source
-      FROM page_views WHERE created_at >= ${new Date(now - 2 * 86_400_000).toISOString()} AND ${db.unsafe(BID_PAGE_SQL)} AND ${clean}
+      FROM page_views WHERE created_at >= ${new Date(now - 2 * 86_400_000).toISOString()} AND ${db.unsafe(LIST_PAGE_SQL)} AND ${clean}
       ORDER BY COALESCE(visitor_id, ip), created_at DESC`) as { at: string | Date; city: string | null; region: string | null; path: string | null; source: string | null }[];
 
     const v = new Map(views.map((r) => [r.d, r]));

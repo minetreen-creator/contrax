@@ -36,9 +36,9 @@ test("a market's row adds its sources, and an all-markets plan counts toward eve
 test("a source is marked when it has no recent run, an error, or nothing kept", () => {
   const now = Date.parse("2026-12-20T15:00:00Z");
   const runs = [
-    { source: "raleigh_permits", fetched: 985, added: 0, errors: null, at: "2026-12-20 13:30:00+00" },
-    { source: "miami_permits", fetched: 4445, added: 0, errors: null, at: "2026-12-10 13:30:00+00" },
-    { source: "hartford_permits", fetched: 1120, added: 0, errors: "answered 500", at: "2026-12-20 13:30:00+00" },
+    { source: "raleigh_permits", fetched: 985, added: 0, errors: "0", at: "2026-12-20T13:30:00Z" },
+    { source: "miami_permits", fetched: 4445, added: 0, errors: null, at: "2026-12-10T13:30:00Z" },
+    { source: "hartford_permits", fetched: 1120, added: 0, errors: "answered 500", at: "2026-12-20T13:30:00Z" },
   ];
   const s = boardSources(counts, runs, now);
   const stale = (name: string) => s.find((x) => x.source === name)!.stale;
@@ -47,6 +47,10 @@ test("a source is marked when it has no recent run, an error, or nothing kept", 
   expect(stale("hartford_permits")).toBe(true);
   expect(stale("cary_permits")).toBe(true);
   expect(s[0].stale).toBe(true);
+  // Owner 2026-12-20, from the live board: every source read "Invalid Date · error". The job stores
+  // "0" for a clean run, and the stored time was in a form the browser could not read.
+  expect(s.find((x) => x.source === "raleigh_permits")!.errors).toBeNull();
+  expect(readFileSync("src/routes/api/admin/private-board.ts", "utf8")).toContain('HH24:MI:SS"Z"');
 });
 
 test("the board is on Mission Control, admin only, and returns counts with no email or project name", () => {

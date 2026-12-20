@@ -8,7 +8,10 @@ import type { PrivateBoardData } from "~/lib/private-board";
  * and the members still on an earlier government plan. Refreshes every minute.
  */
 const num = (n: number) => n.toLocaleString("en-US");
-const day = (iso: string | null) => (iso ? new Date(iso.replace(" ", "T")).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "never");
+const day = (iso: string | null) => {
+  const t = iso ? Date.parse(iso) : NaN;
+  return Number.isNaN(t) ? "never" : new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+};
 const SOURCE_NAMES: Record<string, string> = {
   va_deq_stormwater: "Virginia site filings", norfolk_permits: "Norfolk", vb_permits: "Virginia Beach", henrico_permits: "Henrico", cville_permits: "Charlottesville",
   moco_permits: "Montgomery County, MD", baltco_permits: "Baltimore County", baltcity_permits: "Baltimore City", dc_permits: "Washington, DC",

@@ -55,8 +55,11 @@ export function boardSources(counts: BoardSourceCount[], runs: BoardSourceRun[],
   for (const r of runs) if (!last.has(r.source) || r.at > last.get(r.source)!.at) last.set(r.source, r);
   return known.map((source) => {
     const run = last.get(source) ?? null;
-    const stale = !run || now - Date.parse(run.at) > 2 * 86_400_000 || Boolean(run.errors) || (kept.get(source) ?? 0) === 0;
-    return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: run?.errors ?? null, lastRunAt: run?.at ?? null, stale };
+    const ranAt = run ? Date.parse(run.at) : NaN;
+    // The job stores an error count as text, so "0" and blank mean a clean run.
+    const failed = Boolean(run?.errors && run.errors.trim() !== "0");
+    const stale = !run || Number.isNaN(ranAt) || now - ranAt > 2 * 86_400_000 || failed || (kept.get(source) ?? 0) === 0;
+    return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: failed ? run!.errors : null, lastRunAt: run?.at ?? null, stale };
   }).sort((a, b) => Number(b.stale) - Number(a.stale) || a.source.localeCompare(b.source));
 }
 

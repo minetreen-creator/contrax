@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { checkIpLimit, rateLimitedResponse } from "~/lib/rate-limit";
 import { isBlockedIp } from "~/lib/request-ip";
@@ -5,6 +6,7 @@ import { createBidPackCheckout } from "~/lib/bid-pack.server";
 
 /** POST → { url } for the $19 one-time Public Bid Paperwork Pack. */
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   const ip = await checkIpLimit(request, "bid_pack_checkout_ip", 10, 3600);
   if (!ip.allowed) return rateLimitedResponse(ip);

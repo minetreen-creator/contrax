@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { checkIpLimit, rateLimitedResponse } from "~/lib/rate-limit";
 import { isBlockedIp } from "~/lib/request-ip";
@@ -6,6 +7,7 @@ import { createServiceCheckout } from "~/lib/services.server";
 
 /** POST { service: "sam-renewal" | … } → { url } for a one-time done-for-you service order. */
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   const ip = await checkIpLimit(request, "services_checkout_ip", 10, 3600);
   if (!ip.allowed) return rateLimitedResponse(ip);

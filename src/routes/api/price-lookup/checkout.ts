@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { isBlockedIp } from "~/lib/request-ip";
 
@@ -6,6 +7,7 @@ import { isBlockedIp } from "~/lib/request-ip";
  * only when the bid has similar federal awards on record, so nothing is sold that comes back empty.
  */
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   let bidId = 0;
   try {

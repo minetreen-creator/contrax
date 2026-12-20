@@ -1,8 +1,10 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { createOperationsCheckout } from "~/lib/contractor-operations-billing.server";
 
 async function post({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   const user = await getUserFromRequest(request);
   if (!user) return Response.json({ error: "Sign in to subscribe" }, { status: 401 });
   const body = await request.json().catch(() => null);

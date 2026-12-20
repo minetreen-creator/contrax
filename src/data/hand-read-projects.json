@@ -178,5 +178,113 @@
     "owner": "Tampa Park Apartments, Inc.",
     "designer": null,
     "sourceName": "Tampa City Council rezoning"
+  },
+  {
+    "ref": "fl-tampa-rez-26-30",
+    "locality": "Tampa, FL",
+    "title": "Rezoning request · Planned development with housing, storefront commercial, retail and restaurant space",
+    "address": "1220 Scott Street, Tampa, FL",
+    "sqft": null,
+    "status": "Rezoning hearing at Tampa City Council December 3, 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-rez-26-84",
+    "locality": "Tampa, FL",
+    "title": "Rezoning request · Planned development amended to allow storefront commercial space",
+    "address": "405 North Armenia Avenue, Tampa, FL",
+    "sqft": null,
+    "status": "Rezoning hearing at Tampa City Council December 10, 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-rez-26-101",
+    "locality": "Tampa, FL",
+    "title": "Rezoning request · Office and attached homes in Ybor City",
+    "address": "2706 North 12th Street, Tampa, FL",
+    "sqft": null,
+    "status": "Rezoning hearing at Tampa City Council December 10, 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-rez-26-105",
+    "locality": "Tampa, FL",
+    "title": "Rezoning request · Bank with drive-in, office and medical office",
+    "address": "20610 Bruce B Downs Boulevard, Tampa, FL",
+    "sqft": null,
+    "status": "Rezoning hearing at Tampa City Council December 10, 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-rez-26-110",
+    "locality": "Tampa, FL",
+    "title": "Rezoning request · Planned development amended for hotel, office, retail, restaurant and parking",
+    "address": "1710 North Tampa Street, Tampa, FL",
+    "sqft": null,
+    "status": "Rezoning hearing at Tampa City Council December 10, 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-rez-26-19",
+    "locality": "Tampa, FL",
+    "title": "Rezoning request · Commercial site to a planned development, under design review",
+    "address": "1350 South Howard Avenue, Tampa, FL",
+    "sqft": null,
+    "status": "Architectural Review Commission recommendation continued, date to be set",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-su1-27-03",
+    "locality": "Tampa, FL",
+    "title": "Special use request · Drive-in restaurant",
+    "address": "1902 North Dale Mabry Highway, Tampa, FL",
+    "sqft": null,
+    "status": "Special use application under city review, December 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-su1-27-19",
+    "locality": "Tampa, FL",
+    "title": "Special use request · Private recreation facility",
+    "address": "501 South Dale Mabry Highway, Tampa, FL",
+    "sqft": null,
+    "status": "Special use application under city review, December 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
+  },
+  {
+    "ref": "fl-tampa-arc-27-20",
+    "locality": "Tampa, FL",
+    "title": "Design review · Addition to a downtown building, with site improvements",
+    "address": "220 East Madison Street, Tampa, FL",
+    "sqft": null,
+    "status": "Architectural Review Commission hearing December 9, 2026",
+    "seen": "2026-12-20",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Tampa Development Coordination monthly case list (December 2026)"
   }
 ]

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { afterWakeWord, bootReport, isWakePhrase, JARVIS_VISUALS, type JarvisAction, type JarvisServerStats, type JarvisSnapshot, type JarvisVisual, type SimMonth, type SimResult } from "~/lib/jarvis";
 import { announcements, isRedAlert, pageName, type Announcement, type AnnounceState } from "~/lib/hot-leads";
 import { speakable } from "~/lib/speakable";
-import { Search, UserPlus, Timer, CreditCard, PartyPopper, Radio, Flame, DollarSign, X, Volume2, VolumeX, ScanEye, Mic, TrendingUp, Smartphone, Users, Eye } from "lucide-react";
-import type { AppStats, AppWindowCounts } from "~/lib/app-stats";
+import { Search, UserPlus, Timer, CreditCard, PartyPopper, Radio, Flame, DollarSign, X, Volume2, VolumeX, ScanEye, Mic, TrendingUp, Users, Eye } from "lucide-react";
+import type { AppStats } from "~/lib/app-stats";
 import { dollars, weekGrowthLabel, type InvestorNumbers } from "~/lib/investor-numbers";
 import { getCurrentUser } from "~/lib/auth";
 import { TRIAL_DAYS } from "~/lib/trial";
@@ -583,70 +583,6 @@ function InvestorPanel({ n }: { n: InvestorNumbers }) {
           <p className="mt-0.5 text-[11px] leading-snug text-slate-500">{t.note}</p>
         </div>
       ))}
-    </div>
-  );
-}
-
-/**
- * The App card (owner 2026-11-07: "Is there a way to track downloads of the
- * app?"). Installs = Android's install event, or the first open from the home
- * screen on iPhone (Apple gives no install event). Counts only.
- */
-function AppPanel({ app }: { app: AppStats }) {
-  const cols: { key: "today" | "week" | "sinceLaunch"; label: string }[] = [
-    { key: "today", label: "Today" },
-    { key: "week", label: "7 days" },
-    { key: "sinceLaunch", label: "Since launch" },
-  ];
-  const rows: { label: string; value: (w: AppWindowCounts) => number; note?: string }[] = [
-    { label: "Installs", value: (w) => w.installs },
-    { label: "  iPhone", value: (w) => w.iphone },
-    { label: "  Android", value: (w) => w.android },
-    { label: "Opened the app page", value: (w) => w.opened },
-    { label: "Clicked an app link", value: (w) => w.linkClicks, note: "homepage, bid page or phone banner" },
-    { label: "Tapped $9 for alerts", value: (w) => w.starterClicks },
-    { label: "Turned alerts on", value: (w) => w.alertsTurnedOn },
-  ];
-  return (
-    <div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Installs</p>
-          <p className="mt-1 text-2xl font-extrabold text-amber-300">{app.sinceLaunch.installs}</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">{app.today.installs} today</p>
-        </div>
-        <div className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Phones with alerts on</p>
-          <p className="mt-1 text-2xl font-extrabold text-emerald-300">{app.alertsOnNow}</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">paid members only</p>
-        </div>
-      </div>
-      <table className="mt-4 w-full text-sm">
-        <thead>
-          <tr className="text-left text-[11px] uppercase tracking-wide text-slate-500">
-            <th className="py-1 font-semibold" />
-            {cols.map((c) => (
-              <th key={c.key} className="py-1 text-right font-semibold">{c.label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.label} className="border-t border-slate-800">
-              <td className={`py-1.5 ${r.label.startsWith("  ") ? "pl-4 text-slate-400" : "text-slate-200"}`}>
-                {r.label.trim()}
-                {r.note ? <span className="block text-[11px] text-slate-500">{r.note}</span> : null}
-              </td>
-              {cols.map((c) => (
-                <td key={c.key} className="py-1.5 text-right font-semibold text-white">{r.value(app[c.key])}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-3 text-[11px] leading-snug text-slate-500">
-        An install is Android&apos;s install signal, or the first time Contrax opens from an iPhone home screen (Apple sends no install signal). People, not taps; bots, test traffic and your own visits are left out.
-      </p>
     </div>
   );
 }
@@ -1568,7 +1504,6 @@ function LivePage() {
   const [track, setTrack] = useState<{ vid: string; label: string } | null>(null);
   const [reload, setReload] = useState(0);
   const [panel, setPanel] = useState(false);
-  const [appPanel, setAppPanel] = useState(false);
   const openTrack = (v: OnlineVisitor) => setTrack({ vid: v.vid, label: `${v.place ?? "Unknown location"} · ${v.path}` });
   // Owner 2026-11-01: the live chat with visitors is removed; every visitor click
   // (map dot, hot-lead list, red alert) opens the visitor trail instead.
@@ -1621,8 +1556,8 @@ function LivePage() {
         {/* Owner 2026-11-16 ("I want it to look just like screenshot"): the layout of a dashboard
             picture the owner liked, filled with Mission Control's own numbers. A logo bar; four
             tiles; the latest searches beside the map; a 14-day chart beside what just happened;
-            then who is on the site, since every visitor there opens a trail. Money, trials and
-            the app still slide out; Jarvis is still the button in the corner. */}
+            then who is on the site, since every visitor there opens a trail. Money and trials
+            still slide out (owner 2026-12-20: "remove app from mission control"); Jarvis is still the button in the corner. */}
         <section className="live-shell live-cockpit mc-shell">
           <div className="mc-topbar">
             <div className="flex min-w-0 items-center gap-3">
@@ -1632,10 +1567,6 @@ function LivePage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <VoiceToggle on={voice.on} onToggle={voice.toggle} supported={voice.supported} />
-              <button type="button" onClick={() => setAppPanel(true)} className="live-panel-btn">
-                <Smartphone size={14} aria-hidden="true" /> App
-                {data?.app?.sinceLaunch.installs ? <span className="live-panel-count">{data.app.sinceLaunch.installs}</span> : null}
-              </button>
               <button type="button" onClick={() => setPanel(true)} className="live-panel-btn">
                 <DollarSign size={14} aria-hidden="true" /> Money &amp; trials
                 {data?.trials.length ? <span className="live-panel-count">{data.trials.length}</span> : null}
@@ -1677,14 +1608,6 @@ function LivePage() {
           )}
         </section>
       </main>
-      {appPanel && data ? (
-        <SidePanel onClose={() => setAppPanel(false)}>
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-300">
-            <Smartphone size={15} aria-hidden="true" /> The Contrax app
-          </h2>
-          {data.app ? <AppPanel app={data.app} /> : <p className="text-sm text-slate-400">App numbers are unavailable right now.</p>}
-        </SidePanel>
-      ) : null}
       {panel && data ? (
         <SidePanel onClose={() => setPanel(false)}>
           {data.investor ? (

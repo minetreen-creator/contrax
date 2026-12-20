@@ -61,35 +61,38 @@ test("private jobs lead the homepage, above the government headline (owner 2026-
   expect(home).toContain("COMING_SOON_PATH");
 });
 
-import { PRIVATE_PLANS, privateArea, privateMetro, privatePlan, privatePlanLine, privatePlanTerms, privateState } from "./private-list";
+import { PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privateMarkets, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms } from "./private-list";
 
-test("plans by size: Metro $49, State $99, All States $249, names for $100 more (owner 2026-12-20)", () => {
-  expect(PRIVATE_PLANS.map((p) => [p.name, p.cents])).toEqual([["Metro", 4900], ["State", 9900], ["All States", 24900]]);
-  expect(privatePlan("metro").price).toBe("$49 a month");
-  expect(privatePlan("nonsense").id).toBe("state");
-  expect(privateMetro("Richmond area")).toBe("Richmond area");
-  expect(privateMetro("Atlantis")).toBeNull();
-  expect(privateState("New Jersey")).toBe("New Jersey");
-  expect(privateState("Florida (Miami and Orlando)")).toBe("Florida (Miami and Orlando)");
-  expect(privateState("Florida")).toBeNull();
-  expect(privateArea(privatePlan("state"), "Richmond area")).toBeNull();
-  expect(privateArea(privatePlan("all_states"), "Virginia")).toBeNull();
-  expect(privatePlanTerms(privatePlan("state"))).toBe("$99 a month until you cancel. Monthly payments are not refunded.");
-  // Names and phone numbers are in every plan (owner 2026-12-20, "yes"); the add-on is not sold.
-  for (const p of PRIVATE_PLANS) expect(p.gets.join(" ")).toContain("owner, contractor and phone number, wherever the record gives them");
-  for (const p of PRIVATE_PLANS) expect(`${p.covers} ${p.gets.join(" ")}`).not.toMatch(/cancel anytime|\bfree\b|guarantee/i);
+test("plans by market: Single Market $49, Multi-Market $129 (up to four), East Coast All-Access $249 (owner 2026-12-20)", () => {
+  expect(PRIVATE_PLANS.map((p) => [p.name, p.cents, p.markets])).toEqual([["Single Market", 4900, 1], ["Multi-Market", 12900, 4], ["East Coast All-Access", 24900, 0]]);
+  expect(privatePlan("nonsense").id).toBe("one");
+  expect(PRIVATE_MARKETS.length).toBe(9);
+  expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando");
+  expect(privateMarkets(["Miami", "Atlantis", "Virginia", "Miami"])).toEqual(["Virginia", "Miami"]);
+  expect(privateMarkets("New York City; New Jersey; Philadelphia")).toEqual(["New Jersey", "New York City", "Philadelphia"]);
+  expect(privatePlanMarkets(privatePlan("one"), ["Orlando"])).toEqual(["Orlando"]);
+  expect(privatePlanMarkets(privatePlan("one"), ["Orlando", "Miami"])).toBeNull();
+  expect(privatePlanMarkets(privatePlan("one"), [])).toBeNull();
+  expect(privatePlanMarkets(privatePlan("four"), ["Virginia", "Maryland", "Washington, DC"])?.length).toBe(3);
+  expect(privatePlanMarkets(privatePlan("four"), ["Virginia", "Maryland", "Washington, DC", "Raleigh", "Miami"])).toBeNull();
+  expect(privatePlanMarkets(privatePlan("all"), ["Virginia"])).toEqual([]);
+  expect(privatePlanTerms(privatePlan("four"))).toBe("$129 a month until you cancel. Monthly payments are not refunded.");
+  for (const p of PRIVATE_PLANS) {
+    expect(p.gets.join(" ")).toContain("owner, contractor and phone number, wherever the record gives them");
+    expect(`${p.covers} ${p.gets.join(" ")}`).not.toMatch(/cancel anytime|\bfree\b|guarantee/i);
+  }
 });
 
-test("the owner's notice says which plan and area; every buyer is told the names come where the record has them", () => {
-  expect(privatePlanLine("metro", "Hampton Roads")).toBe("Plan: Metro ($49 a month), metro area: Hampton Roads");
-  expect(privatePlanLine("state", "Virginia", "1")).toBe("Plan: State ($99 a month), state: Virginia");
-  expect(privatePlanLine("state", null)).toContain("not chosen");
-  expect(privatePlanLine("all_states", null)).toBe("Plan: All States ($249 a month)");
-  expect(privateListOwnerNotice("started", "cs_1", "a@b.co", privatePlanLine("state", "Virginia", "1")).subject).toBe("Paid: Private Projects List (State ($99 a month))");
-  expect(privateListWelcome("metro", "Hampton Roads").text).toContain("Your plan: Metro, Hampton Roads.");
-  expect(privateListWelcome("state", "Virginia").text).toContain("Where the record names the owner or the contractor, the list does too");
-  expect(privateListWelcome("state", "Virginia").text).toContain("$99 a month until you cancel");
-  expect(privateListWelcome("state", "Virginia").text).toContain("Your plan: State, Virginia.");
+test("the owner's notice and the welcome say which plan and markets", () => {
+  expect(privatePlanLine("one", "Orlando")).toBe("Plan: Single Market ($49 a month), markets: Orlando");
+  expect(privatePlanLine("four", "Virginia; Maryland; Washington, DC")).toBe("Plan: Multi-Market ($129 a month), markets: Virginia, Maryland, Washington, DC");
+  expect(privatePlanLine("one", null)).toContain("not chosen");
+  expect(privatePlanLine("all", null)).toBe("Plan: East Coast All-Access ($249 a month), every market");
+  expect(privateListOwnerNotice("started", "cs_1", "a@b.co", privatePlanLine("four", "Virginia; Maryland")).subject).toBe("Paid: Private Projects List (Multi-Market ($129 a month))");
+  expect(privateListWelcome("one", "Orlando").text).toContain("Your plan: Single Market: Orlando.");
+  expect(privateListWelcome("all").text).toContain("Your plan: East Coast All-Access, every market.");
+  expect(privateListWelcome("four", "Virginia; Maryland").text).toContain("$129 a month until you cancel");
+  expect(privateListWelcome("one", "Orlando").text).toContain("Where the record names the owner or the contractor, the list does too");
 });
 
 test("the pricing page sells the three plans and the checkout takes the plan", () => {
@@ -98,8 +101,8 @@ test("the pricing page sells the three plans and the checkout takes the plan", (
   expect(pricing).toContain('<PrivatePlans where="pricing" />');
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("plan: body?.plan");
   expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: plan.cents");
-  expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: PRIVATE_NAMES_CENTS");
-  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("PRIVATE_STATES");
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("{PRIVATE_MARKETS_LINE}");
+  expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("markets: body?.markets");
 });
 
 import { PRIVATE_LIVE_STATES, PRIVATE_SEABOARD_LINE } from "./private-list";

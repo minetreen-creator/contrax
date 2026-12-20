@@ -39,7 +39,7 @@ function PrivateProjectsPage() {
     setState(q.get("started") === "1" ? "started" : q.get("order") === "cancelled" ? "cancelled" : "");
     trackEvent("private_projects_view");
   }, []);
-  // Owner 2026-12-20: the list is sold by size (Metro, State, All States), so the button leads to
+  // Owner 2026-12-20: the list is sold by market (one, up to four, or all), so the button leads to
   // the plans instead of opening one fixed checkout.
   const button = (where: string) => (
     <div>
@@ -54,7 +54,7 @@ function PrivateProjectsPage() {
         onClick={() => trackEvent("private_projects_pay_click", where)}
         className="mt-3 block w-full rounded-xl bg-amber-400 px-6 py-4 text-center text-lg font-extrabold text-slate-950 no-underline hover:bg-amber-300"
       >
-        Pick your plan: one metro, one state or all of them →
+        Pick your markets: one, up to four, or all of them →
       </a>
       <p className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400">
         Secure checkout by Stripe. No account needed. Monthly payments are not refunded.

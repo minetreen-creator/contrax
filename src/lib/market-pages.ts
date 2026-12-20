@@ -1,0 +1,52 @@
+/**
+ * Public pages for each market the Private Projects List sells (owner 2026-12-20, pasted plan:
+ * "10-Market SEO Page Structure"). One indexable page per market with live counts and a few
+ * described projects. No freebies holds: a card carries only the kind of work, the size, the cost,
+ * the place and the date. It never carries an address, an owner, a contractor, an architect, a
+ * phone number or free text. Pure and client-safe.
+ */
+import { PRIVATE_MARKETS } from "./private-list";
+import { MARKET_SOURCES } from "./private-delivery";
+import { SAMPLE_SOURCES, aboutCost, sampleCard, type LiveSampleRow } from "./private-samples";
+
+export const marketSlug = (market: string): string => market.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const MARKET_PAGES: readonly { market: string; slug: string; sources: readonly string[] }[] = PRIVATE_MARKETS.map((m) => ({ market: m, slug: marketSlug(m), sources: MARKET_SOURCES[m] ?? [] }));
+export const marketFromSlug = (slug: string) => MARKET_PAGES.find((p) => p.slug === String(slug || "").toLowerCase()) ?? null;
+export const marketPath = (market: string): string => `/projects/${marketSlug(market)}`;
+
+export const marketTitle = (market: string): string => `${market} Commercial Building Permits & Private Construction Projects | Contrax`;
+export const marketHeading = (market: string): string => `Private Construction Projects & Commercial Permits in ${market}`;
+export const marketDescription = (market: string, total: number): string =>
+  `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${market} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. The full list with names and phone numbers comes by email every Monday, from $49 a month.`;
+
+export type MarketCounts = { total: number; early: number; filed: number; contractor: number; designer: number; owner: number; month: number };
+export type MarketCard = { what: string; where: string; when: string };
+export type MarketPageData = { market: string; slug: string; counts: MarketCounts; cards: MarketCard[] } | null;
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const day = (iso: string | null): string => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+  return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : "";
+};
+
+/**
+ * One described project. Sources whose stored title starts with a plain category (the homepage's
+ * list) show that category; every other source shows a generic kind, because its title is free text
+ * that can name a business.
+ */
+export function marketCard(r: LiveSampleRow): MarketCard | null {
+  const when = r.applied ? `Filed ${day(r.applied)}` : r.issued ? `Permit issued ${day(r.issued)}` : "";
+  if (!when) return null;
+  if (SAMPLE_SOURCES.some((s) => s.source === r.source)) {
+    const card = sampleCard(r);
+    return card ? { what: card.what, where: r.locality, when } : null;
+  }
+  const sqft = Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "";
+  const what = ["Commercial project", aboutCost(r.value), sqft].filter(Boolean).join(", ");
+  return what === "Commercial project" ? null : { what, where: r.locality, when };
+}
+
+/** The words every card shows where the paid details would be. */
+export const MARKET_LOCKED = "Subscriber access";
+export const marketCta = (market: string, total: number): string =>
+  `Get ${total > 0 ? `all ${total.toLocaleString("en-US")} ` : ""}${market} projects every Monday: $49 a month, month to month`;

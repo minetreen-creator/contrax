@@ -7,6 +7,7 @@ import {
 } from "~/lib/private-list-sample";
 import { seoHead } from "~/lib/seo-landing";
 import { trackEvent } from "~/lib/track";
+import { MARKET_PAGES, marketPath } from "~/lib/market-pages";
 
 /**
  * /private-projects — the Private Projects List: private building projects across Virginia found
@@ -175,6 +176,15 @@ function PrivateProjectsPage() {
           talking to a builder. We report what the record shows and say so when we are not sure.
         </p>
       </div>
+      {/* Owner 2026-12-20: a public page per market, linked here so visitors and search engines find them. */}
+      <section className="mx-auto max-w-4xl px-4 py-10">
+        <h2 className="text-lg font-bold text-slate-900">Projects by market</h2>
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          {MARKET_PAGES.map((p) => (
+            <li key={p.slug}><a href={marketPath(p.market)} className="font-semibold text-blue-700 hover:text-blue-600">{p.market}</a></li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

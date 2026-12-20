@@ -18,10 +18,12 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   Raleigh: ["raleigh_permits", "cary_permits"],
   Miami: ["miami_permits", "miami_dade_permits"],
   Orlando: ["orlando_permits"],
+  // Owner 2026-12-20 ("East Coast gaps"): Boston read 762 on its first run; Cambridge moves in with it.
+  Boston: ["boston_ma_permits", "cambridge_ma_permits"],
 };
 
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
-export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "cambridge_ma_permits", "boston_ma_permits", "buffalo_ny_permits", "dekalb_ga_permits", "charleston_sc_plans", "delaware_dev_plans", "hand_read_plans"];
+export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "dekalb_ga_permits", "charleston_sc_plans", "delaware_dev_plans", "hand_read_plans"];
 
 /** The stored sources for a subscriber's markets; every market's sources, and the extra places, when the plan covers all of them. */
 export function sourcesFor(markets: readonly string[], all: boolean): string[] {
@@ -81,7 +83,7 @@ export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT
  * the public facts. PURE.
  */
 /** The state each market sits in, so a subscriber gets the megaprojects in the states they bought. */
-export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL" };
+export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA" };
 
 type BigJob = { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string; generalContractor?: { name: string; url: string | null } | null; supplierUrl?: { label: string; url: string } | null };
 

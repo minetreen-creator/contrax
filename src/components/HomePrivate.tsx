@@ -4,7 +4,7 @@ import { HOME_V3_PHOTOS, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3VideoSrc } fro
 import {
   HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_HEAD_2, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB,
 } from "~/lib/home-private";
-import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
+import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM } from "~/lib/private-list";
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber,
 } from "~/lib/private-list-sample";
@@ -68,7 +68,7 @@ export function HomePrivate() {
               <a href={listHref("home_private_hero")} onClick={() => trackEvent("home_private_click", "button")} className={BUTTON}>
                 {HOME_PRIVATE_BUTTON} →
               </a>
-              <p className="text-sm text-slate-200 sm:text-base">{PRIVATE_LIST_PRICE}. A new list every Monday.</p>
+              <p className="text-sm text-slate-200 sm:text-base">{PRIVATE_PLAN_FROM}. A new list every Monday.</p>
             </div>
           </div>
           {featured ? (
@@ -165,7 +165,10 @@ export function HomePrivate() {
             <a href={listHref("home_private_offer")} onClick={() => trackEvent("home_private_click", "offer")} className={`mt-7 ${BUTTON}`}>
               {HOME_PRIVATE_BUTTON} →
             </a>
-            <p className="mt-4 text-sm text-slate-300">{PRIVATE_LIST_TERMS}</p>
+            <p className="mt-4 text-sm text-slate-300">
+              {PRIVATE_PLAN_FROM}.{" "}
+              <a href="/pricing?source=home_private" onClick={() => trackEvent("home_private_click", "plans")} className="font-bold text-white underline">See the three plans</a>
+            </p>
           </div>
           <img src={HOME_V3_PHOTOS.street.src} alt={HOME_V3_PHOTOS.street.alt} loading="lazy" className="h-64 w-full object-cover lg:h-full" />
         </div>

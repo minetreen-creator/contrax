@@ -36,7 +36,7 @@ import {
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
-  NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, NYC_PERMIT_FIELDS, nycContractors, type NycPermitRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
+  NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, NYC_PERMIT_FIELDS, nycContractors, nycContractorLicenses, nycLicensePhones, sameBusiness, type NycLicenseRow, type NycPermitRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
 import { sheetRecords, unzip } from "~/lib/xlsx-lite";
@@ -324,6 +324,34 @@ async function readNyc(): Promise<{ rows: PrivateLead[]; fetched: number; droppe
       }
     }
     console.log(`new york city permits: ${permits.length} approved permits read; ${named} filings now name their contractor`);
+    // Business phones from the city's public license list, matched by license number and checked by name.
+    try {
+      const licenses = nycContractorLicenses(permits);
+      const wanted = [...new Set([...byRef.values()].filter((l) => l.contractor).map((l) => licenses.get(l.ref)).filter((x): x is string => Boolean(x)))];
+      const found: NycLicenseRow[] = [];
+      for (let i = 0; i < wanted.length; i += 80) {
+        const inList = wanted.slice(i, i + 80).flatMap((k) => [`'${k}'`, `'${k.padStart(6, "0")}'`, `'${k.padStart(7, "0")}'`]).join(",");
+        const url = `https://data.cityofnewyork.us/resource/t8hj-ruu2.json?$select=license_number,business_name,business_phone_number&$where=${encodeURIComponent(`license_number in (${inList})`)}&$limit=5000`;
+        const r = await fetch(url, { headers: { "User-Agent": UA } });
+        if (!r.ok) throw new Error(`answered ${r.status}`);
+        found.push(...((await r.json()) as NycLicenseRow[]));
+        await new Promise((res) => setTimeout(res, 800));
+      }
+      const phones = [...nycLicensePhones(found).entries()];
+      let withPhone = 0;
+      for (const lead of byRef.values()) {
+        const key = lead.contractor ? licenses.get(lead.ref) : undefined;
+        if (!key || !lead.contractor) continue;
+        const hit = phones.find(([k, v]) => k.startsWith(`${key}|`) && sameBusiness(v.business, lead.contractor!));
+        if (hit) {
+          lead.contractorPhone = hit[1].phone;
+          withPhone++;
+        }
+      }
+      console.log(`new york city licenses: ${wanted.length} license numbers looked up; ${withPhone} filings now carry a business phone`);
+    } catch (e) {
+      console.warn(`  ! new york city license list not read this run; contractors kept without phones: ${(e as Error).message}`);
+    }
   } catch (e) {
     console.warn(`  ! new york city approved permits not read this run; filings kept without contractors: ${(e as Error).message}`);
   }

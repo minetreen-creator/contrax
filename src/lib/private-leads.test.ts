@@ -457,3 +457,27 @@ test("the Virginia early projects the homepage counts are stored for the emailed
   expect(leads.every((x) => x != null && x.kind === "plan" && x.locality.endsWith(", VA"))).toBe(true);
   expect(new Set(leads.map((x) => x!.ref)).size).toBe(PRIVATE_SAMPLE.length);
 });
+
+import { nycContractorLicenses, nycLicensePhones, sameBusiness, nycLicenseKey } from "./private-leads";
+
+describe("New York City business phones from the license list (owner 2026-12-20)", () => {
+  test("the license behind the chosen firm is found, general contractor first", () => {
+    const m = nycContractorLicenses([
+      { job_filing_number: "B1", applicant_business_name: "ABC PLUMBING", permittee_s_license_type: "MP", work_type: "Plumbing", applicant_license: "001234" },
+      { job_filing_number: "B1", applicant_business_name: "BIG BUILD CORP", permittee_s_license_type: "GC", work_type: "General Construction", applicant_license: "0627522" },
+    ]);
+    expect(m.get("B1")).toBe("627522");
+    expect(nycLicenseKey("GC-0627522")).toBe("627522");
+  });
+  test("a phone is kept only as ten digits, and a match needs the same business", () => {
+    const phones = nycLicensePhones([
+      { license_number: "627522", business_name: "BIG BUILD CORP", business_phone_number: "7185551234" },
+      { license_number: "627522", business_name: "OTHER TRADE LLC", business_phone_number: "2125550000" },
+      { license_number: "111111", business_name: "NO PHONE INC", business_phone_number: "555" },
+    ]);
+    expect(phones.get("627522|big build corp")).toEqual({ phone: "718-555-1234", business: "BIG BUILD CORP" });
+    expect(phones.has("111111|no phone inc")).toBe(false);
+    expect(sameBusiness("BIG BUILD CORP", "Big Build Corporation")).toBe(true);
+    expect(sameBusiness("OTHER TRADE LLC", "Big Build Corp")).toBe(false);
+  });
+});

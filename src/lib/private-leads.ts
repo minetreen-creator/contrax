@@ -729,3 +729,54 @@ export function mapOrlandoPermit(r: OrlandoPermitRow): PrivateLead | null {
     contractorPhone: plain(r.contractor_phone_number) || null,
   };
 }
+
+/**
+ * City of Miami, Florida: "Building Permits Since 2014" (the city's ArcGIS open data, reloaded
+ * daily). Read by plan-created date, so applications show before they are issued. Rows give the
+ * scope of work, the total cost and the contractor's company; they name no owner.
+ */
+export type MiamiPermitRow = {
+  PermitNumber?: string | null;
+  ApplicationNumber?: string | null;
+  ProcessNumber?: string | null;
+  PropertyType?: string | null;
+  ScopeofWork?: string | null;
+  WorkItems?: string | null;
+  TotalCost?: string | number | null;
+  TotalSQFT?: number | string | null;
+  CompanyName?: string | null;
+  DeliveryAddress?: string | null;
+  IssuedDate?: number | string | null;
+  PlanCreatedDate?: number | string | null;
+  BuildingPermitStatusDescription?: string | null;
+};
+export const MIAMI_SOURCE = "miami_permits";
+export const MIAMI_FIELDS = "PermitNumber,ApplicationNumber,ProcessNumber,PropertyType,ScopeofWork,WorkItems,TotalCost,TotalSQFT,CompanyName,DeliveryAddress,IssuedDate,PlanCreatedDate,BuildingPermitStatusDescription";
+
+export function mapMiamiPermit(r: MiamiPermitRow): PrivateLead | null {
+  const ref = plain(r.PermitNumber) || plain(r.ApplicationNumber) || plain(r.ProcessNumber);
+  if (!ref) return null;
+  const value = money(r.TotalCost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const kind = plain(r.PropertyType);
+  if (/resid|single|duplex/i.test(kind)) return null;
+  if (/cancel|void|withdrawn|denied|expired|revoked/i.test(plain(r.BuildingPermitStatusDescription))) return null;
+  const scope = plain(r.ScopeofWork);
+  const items = plain(r.WorkItems);
+  if (isPublicProject(scope) || /\bcity of miami\b|miami-dade county|school board/i.test(scope)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(`${scope} ${items}`) || isTradeOnlyPermit(scope)) return null;
+  return {
+    source: MIAMI_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Miami, FL",
+    title: [...new Set([kind, scope.slice(0, 140) || items.slice(0, 140)].filter(Boolean))].join(" · ") || "Building permit",
+    address: plain(r.DeliveryAddress) || null,
+    value,
+    sqft: money(r.TotalSQFT),
+    status: plain(r.BuildingPermitStatusDescription) || null,
+    appliedAt: looseDay(r.PlanCreatedDate),
+    issuedAt: looseDay(r.IssuedDate),
+    contractor: name(r.CompanyName),
+  };
+}

@@ -31,6 +31,7 @@ import {
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
+  HAND_READ_SOURCE, mapHandRead, type HandReadRow,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
@@ -460,6 +461,14 @@ async function readDelaware(): Promise<{ rows: PrivateLead[]; fetched: number; d
   return { rows: [...byPlan.values()], fetched: all.length };
 }
 
+/** Projects typed in from the weekly hand read of planning agendas in states with no feed. */
+async function readHandRead(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const mod = await import("../data/hand-read-projects.json");
+  const all = (mod.default ?? mod) as unknown as HandReadRow[];
+  const rows = all.map(mapHandRead).filter((x): x is PrivateLead => x != null);
+  return { rows, fetched: all.length };
+}
+
 async function readDekalb(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const where = `applicationDateTime>=DATE '${since}'`;
@@ -689,6 +698,7 @@ async function main() {
     { source: HARTFORD_SOURCE, label: "hartford ct", read: readHartford, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CHARLESTON_SOURCE, label: "charleston sc", read: readCharleston, what: "plan review entries" },
     { source: DELAWARE_SOURCE, label: "delaware statewide", read: readDelaware, what: "approved development plans" },
+    { source: HAND_READ_SOURCE, label: "hand read (me, nh, ri)", read: readHandRead, what: "planning agenda entries typed in" },
     { source: DEKALB_SOURCE, label: "dekalb county ga", read: readDekalb, what: "building applications filed" },
     { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

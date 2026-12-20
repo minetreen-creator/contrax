@@ -1026,6 +1026,62 @@ export function mapDekalbPermit(r: DekalbPermitRow): PrivateLead | null {
 }
 
 /**
+ * Delaware, statewide (owner 2026-12-20: "find more sources in states where coverage is thin";
+ * "might have to do those differently"). Delaware has no usable permit feed, so this reads a
+ * different kind of record: the Office of State Planning Coordination's list of development
+ * applications that the counties and towns approved, with the project name, the town, the parcel
+ * and the non-residential square footage. The state adds a year at a time, so these are approved
+ * plans, not this week's filings. No cost, owner or builder is given. Housing-only plans are left out.
+ */
+export type DelawareDevRow = {
+  GLOBALID?: string | null;
+  OBJECTID?: number | null;
+  JURISDICTION?: string | null;
+  PARCEL_ID?: string | null;
+  R_NR?: string | null;
+  R_UNITS?: number | null;
+  NR_SF?: number | null;
+  NOTES?: string | null;
+  RECTYPE?: string | null;
+  COUNTY?: string | null;
+  P_YEAR?: string | null;
+};
+export const DELAWARE_SOURCE = "delaware_dev_plans";
+/** A plan smaller than this is a shed or a kiosk, not a job worth a call. */
+export const DELAWARE_MIN_SQFT = 2000;
+
+export function mapDelawareDevApp(r: DelawareDevRow): PrivateLead | null {
+  const ref = plain(r.GLOBALID).replace(/[{}]/g, "") || (r.OBJECTID != null ? `de-${r.OBJECTID}` : "");
+  if (!ref) return null;
+  const type = plain(r.R_NR).toUpperCase();
+  if (type !== "NR" && type !== "MIXED") return null;
+  const sqft = typeof r.NR_SF === "number" && r.NR_SF > 0 ? Math.round(r.NR_SF) : null;
+  const units = typeof r.R_UNITS === "number" && r.R_UNITS > 0 ? Math.round(r.R_UNITS) : 0;
+  if ((sqft ?? 0) < DELAWARE_MIN_SQFT && !(type === "MIXED" && units >= 5)) return null;
+  const name = plain(r.NOTES);
+  if (!name) return null;
+  if (isPublicProject(name) || /(school district|state of delaware|city of|town of|county of|fire (co|company|station)|library|police)/i.test(name)) return null;
+  const year = /^\d{4}$/.test(plain(r.P_YEAR)) ? plain(r.P_YEAR) : "";
+  const town = plain(r.JURISDICTION);
+  const county = plain(r.COUNTY).replace(/ county$/i, "");
+  const place = town && !/county$/i.test(town) ? `${town}, DE` : county ? `${county} County, DE` : "Delaware";
+  const parcel = plain(r.PARCEL_ID);
+  return {
+    source: DELAWARE_SOURCE,
+    ref,
+    kind: "plan",
+    locality: place,
+    title: [...new Set(["Approved development plan", name.slice(0, 120), sqft ? `${sqft.toLocaleString("en-US")} sq ft non-residential` : "", units ? `${units} homes` : ""].filter(Boolean))].join(" · "),
+    address: parcel ? `Parcel ${parcel}, ${place}` : null,
+    value: null,
+    sqft,
+    status: year ? `Plan approved ${year}` : "Plan approved",
+    appliedAt: year ? `${year}-12-31` : null,
+    issuedAt: null,
+  };
+}
+
+/**
  * Charleston, South Carolina (owner 2026-12-20: "do it"): the city's Technical Review Committee
  * agendas, posted weekly as PDFs. Each lists the site plans under review with the project name,
  * the address, the city's project number, the owner and the applicant, which is the engineering

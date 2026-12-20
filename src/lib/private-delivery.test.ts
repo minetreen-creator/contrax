@@ -42,8 +42,8 @@ test("the list email names the plan, shows the newest projects and says honestly
 
 test("the All-Access line on the pricing page names exactly the extra places delivered", () => {
   const line = readFileSync("src/lib/private-list.ts", "utf8");
-  expect(line).toContain("Also includes Cambridge, MA, Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta) and Charleston, SC.");
-  expect([...ALL_ACCESS_EXTRA].sort()).toEqual(["buffalo_ny_permits", "cambridge_ma_permits", "charleston_sc_plans", "dekalb_ga_permits", "hartford_permits"]);
+  expect(line).toContain("Also includes Cambridge, MA, Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), Charleston, SC and approved development plans across Delaware.");
+  expect([...ALL_ACCESS_EXTRA].sort()).toEqual(["buffalo_ny_permits", "cambridge_ma_permits", "charleston_sc_plans", "dekalb_ga_permits", "delaware_dev_plans", "hartford_permits"]);
 });
 
 // Owner 2026-12-20 ("do all that is still open"): daily alerts for the all-markets plan, the

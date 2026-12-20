@@ -30,6 +30,7 @@ import {
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
+  DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
@@ -436,6 +437,29 @@ async function readCharleston(): Promise<{ rows: PrivateLead[]; fetched: number;
 
 const DEKALB_FEED = "https://dcgis.dekalbcountyga.gov/mapping/rest/services/Building_Permit_Applications/FeatureServer/0";
 /** DeKalb County, Georgia: building applications filed in the lookback window. The valuation column is text, so the dollar floor is applied after the read. */
+const DELAWARE_FEED = "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/2";
+/** Delaware statewide: development plans the counties and towns approved, this year and last. The state posts a year at a time. */
+async function readDelaware(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const from = String(new Date().getUTCFullYear() - 1);
+  const where = `P_YEAR>='${from}' AND R_NR<>'R'`;
+  const all: DelawareDevRow[] = [];
+  for (let offset = 0; offset < 10000; offset += 1000) {
+    const url = `${DELAWARE_FEED}/query?where=${encodeURIComponent(where)}&outFields=*&orderByFields=OBJECTID&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Delaware answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: DelawareDevRow }[] };
+    if (j.error) throw new Error(`Delaware answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  const rows = all.map(mapDelawareDevApp).filter((x): x is PrivateLead => x != null);
+  // The state lists a plan once per parcel; one line per project and place is enough.
+  const byPlan = new Map(rows.map((x) => [`${x.locality}|${x.title}`, x]));
+  return { rows: [...byPlan.values()], fetched: all.length };
+}
+
 async function readDekalb(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const where = `applicationDateTime>=DATE '${since}'`;
@@ -664,6 +688,7 @@ async function main() {
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
     { source: HARTFORD_SOURCE, label: "hartford ct", read: readHartford, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CHARLESTON_SOURCE, label: "charleston sc", read: readCharleston, what: "plan review entries" },
+    { source: DELAWARE_SOURCE, label: "delaware statewide", read: readDelaware, what: "approved development plans" },
     { source: DEKALB_SOURCE, label: "dekalb county ga", read: readDekalb, what: "building applications filed" },
     { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

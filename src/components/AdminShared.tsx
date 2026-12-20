@@ -125,8 +125,9 @@ export const ADMIN_TABS: { key: AdminTab; label: string; href: string; group: Ad
   { key: "outreach", label: "Outreach", href: "/admin/outreach", group: "Leads & Signups" },
   { key: "stories", label: "Success Stories", href: "/admin/stories", group: "Leads & Signups" },
   { key: "customers", label: "Customers", href: "/admin/customers", group: "Revenue" },
-  { key: "payments", label: "Contrax Payments", href: "/admin/payments", group: "Revenue" },
-  { key: "data-access", label: "Data API", href: "/admin/data-access", group: "Revenue" },
+  // Owner 2026-12-20 ("yes"): Contrax Payments and the Data API were sold beside the closed
+  // government product and never had a subscriber, so they are off the menu too. The pages still
+  // open at their own addresses.
 ];
 
 export const ADMIN_SECTIONS: AdminSection[] = ["Overview", "Visitors", "Leads & Signups", "Revenue"];

@@ -100,7 +100,8 @@ test("the pricing page sells the three plans and the checkout takes the plan", (
   expect(pricing).toContain("if (PRIVATE_PRICING_LIVE) {");
   expect(pricing).toContain('<PrivatePlans where="pricing" />');
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("plan: body?.plan");
-  expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: plan.cents");
+  // Owner 2026-12-20: the same plan can be paid yearly at ten months' price.
+  expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: yearly ? privateYearlyCents(plan) : plan.cents");
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("{PRIVATE_MARKETS_LINE}");
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("markets: body?.markets");
 });
@@ -112,4 +113,13 @@ test("the Eastern Seaboard line says where the list is going and where it is liv
   expect(PRIVATE_SEABOARD_LINE).toContain(`Live today: ${PRIVATE_LIVE_STATES}.`);
   for (const place of ["New Jersey", "New York City", "Philadelphia", "Miami", "Orlando"]) expect(PRIVATE_LIVE_STATES).toContain(place);
   for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("{PRIVATE_SEABOARD_LINE}");
+});
+
+import { PRIVATE_PLANS as YEAR_PLANS, privatePlanTerms as yearTerms, privateYearlyCents, privateYearlyPrice } from "./private-list";
+
+test("the yearly plan costs ten months and says so (owner 2026-12-20)", () => {
+  expect(YEAR_PLANS.map(privateYearlyCents)).toEqual([49000, 129000, 249000]);
+  expect(YEAR_PLANS.map(privateYearlyPrice)).toEqual(["$490 a year", "$1,290 a year", "$2,490 a year"]);
+  expect(yearTerms(YEAR_PLANS[0], true)).toBe("$490 a year until you cancel: two months free compared with paying monthly. Yearly payments are not refunded.");
+  expect(yearTerms(YEAR_PLANS[0])).toBe("$49 a month until you cancel. Monthly payments are not refunded.");
 });

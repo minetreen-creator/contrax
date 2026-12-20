@@ -113,8 +113,21 @@ export function privatePlanMarkets(plan: PrivatePlan, v: unknown): string[] | nu
   const picked = privateMarkets(v);
   return picked.length >= 1 && picked.length <= plan.markets ? picked : null;
 }
-export function privatePlanTerms(plan: PrivatePlan): string {
-  return `${plan.price} until you cancel. Monthly payments are not refunded.`;
+/**
+ * Owner 2026-12-20 ("1,5"): a yearly plan at ten times the monthly price, so a year costs what ten
+ * months do. Same list, same markets; only the billing differs.
+ */
+export const PRIVATE_YEARLY_MONTHS = 10;
+export function privateYearlyCents(plan: PrivatePlan): number {
+  return plan.cents * PRIVATE_YEARLY_MONTHS;
+}
+export function privateYearlyPrice(plan: PrivatePlan): string {
+  return `$${(privateYearlyCents(plan) / 100).toLocaleString("en-US")} a year`;
+}
+export function privatePlanTerms(plan: PrivatePlan, yearly = false): string {
+  return yearly
+    ? `${privateYearlyPrice(plan)} until you cancel: two months free compared with paying monthly. Yearly payments are not refunded.`
+    : `${plan.price} until you cancel. Monthly payments are not refunded.`;
 }
 /** The line for the owner's notice, so the right list is sent. */
 export function privatePlanLine(planId: unknown, markets: unknown): string {

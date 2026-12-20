@@ -22,10 +22,10 @@ export const Route = createFileRoute("/terms/")({
       },
       { property: "og:image", content: "https://www.contrax.company/logo-square.png" },
       { property: "og:image:type", content: "image/png" },
-      { property: "og:image:alt", content: "Contrax — Radar Finds Government Opportunities That Match Your Business" },
+      { property: "og:image:alt", content: "Contrax Private Projects" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:site_name", content: "Contrax Government Bids" },
+      { property: "og:site_name", content: "Contrax Private Projects" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Terms of Service | Contrax" },
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/terms/")({
           "Read Contrax's Terms of Service covering accounts, billing, AI-generated content, acceptable use, and your responsibilities.",
       },
       { name: "twitter:image", content: "https://www.contrax.company/logo-square.png" },
-      { name: "twitter:image:alt", content: "Contrax — Radar Finds Government Opportunities That Match Your Business" },
+      { name: "twitter:image:alt", content: "Contrax Private Projects" },
     ],
     links: [{ rel: "canonical", href: "https://www.contrax.company/terms" }],
   }),
@@ -46,7 +46,7 @@ function TermsPage() {
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-3xl px-6 py-16 sm:py-24">
         <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">Terms of Service</h1>
-        <p className="mt-2 text-sm text-slate-500">Last updated: December 1, 2026</p>
+        <p className="mt-2 text-sm text-slate-500">Last updated: December 20, 2026</p>
         <div className="mt-10 space-y-8 text-slate-700 leading-relaxed">
           <section>
             <h2 className="text-xl font-semibold text-slate-900">1. Acceptance of Terms</h2>
@@ -54,11 +54,11 @@ function TermsPage() {
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">2. Description of Service</h2>
-            <p className="mt-3">Contrax is a service that helps small businesses discover, understand, and respond to government contract opportunities with AI-powered tools. Tell Contrax what your business does and Radar finds the opportunities that match.</p>
+            <p className="mt-3">Contrax is a service that gathers private commercial construction projects from public permit and plan records and sends subscribers a list of them, with the owner, contractor, architect or engineer and phone number wherever the public record gives them. A project on the list is not an invitation to bid, and Contrax does not verify the companies or people named in a record. Until December 20, 2026 Contrax also sold government bid search; members who bought a government bid plan before that date keep what they paid for until it runs out.</p>
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">3. Accounts and Billing</h2>
-            <p className="mt-3">You must create an account to access paid features. Starter is $12 a month: your card is charged $12 when you start and $12 each month after that until you cancel, and we email a reminder three days before each charge. A Starter pass bought before November 22, 2026 was a one-time payment for 30 days; it does not renew and is not charged again. Monthly and yearly plans are billed in advance via Stripe. You may cancel a plan at any time in Settings (Manage subscription); cancellation takes effect at the end of the current billing period. All sales are final: a monthly payment is not refunded, in full or in part. A yearly plan is charged once for 12 months and renews each year until you cancel; yearly plans are not refunded.</p>
+            <p className="mt-3">The Private Projects List is sold in three monthly plans: Single Market at $49 a month, Multi-Market at $129 a month for up to four markets, and East Coast All-Access at $249 a month. Your card is charged when you start and each month after that until you cancel; cancellation takes effect at the end of the current billing period, and monthly payments are not refunded. The following terms apply to government bid plans bought before December 20, 2026, which are no longer sold. You must create an account to access paid features. Starter is $12 a month: your card is charged $12 when you start and $12 each month after that until you cancel, and we email a reminder three days before each charge. A Starter pass bought before November 22, 2026 was a one-time payment for 30 days; it does not renew and is not charged again. Monthly and yearly plans are billed in advance via Stripe. You may cancel a plan at any time in Settings (Manage subscription); cancellation takes effect at the end of the current billing period. All sales are final: a monthly payment is not refunded, in full or in part. A yearly plan is charged once for 12 months and renews each year until you cancel; yearly plans are not refunded.</p>
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">4. Acceptable Use</h2>
@@ -80,8 +80,8 @@ function TermsPage() {
               may be done with Contrax data however it was obtained. */}
           <section>
             <h2 className="text-xl font-semibold text-slate-900">4B. Use of Contrax Data</h2>
-            <p className="mt-3">Individual government notices are public at their original sources. The Contrax database is not: our selection and arrangement of listings, and the summaries, descriptions, classifications, matches and other content Contrax creates, are the work product of Contrax LLC. You may use the Service for your own business&apos;s search for work and share individual listings in the normal course of that work.</p>
-            <p className="mt-3">Without a written data license from Contrax LLC, you may not, however the data was obtained: (a) use data or content from the Service to build, train, or improve a product or service that competes with Contrax, or any database, dataset or index of bid or contract opportunities; (b) use it to train or fine-tune a machine learning or AI model; or (c) resell, redistribute, republish, sublicense, or make it available to third parties in bulk. An AI assistant or search engine may read a public page to answer a person&apos;s question and link to that page; it may not store or reuse Contrax content beyond that.</p>
+            <p className="mt-3">Individual public records (permits, plan filings and government notices) are public at their original sources. The Contrax database is not: our selection and arrangement of listings, and the summaries, descriptions, classifications, matches and other content Contrax creates, are the work product of Contrax LLC. You may use the Service for your own business&apos;s search for work and share individual listings in the normal course of that work.</p>
+            <p className="mt-3">Without a written data license from Contrax LLC, you may not, however the data was obtained: (a) use data or content from the Service to build, train, or improve a product or service that competes with Contrax, or any database, dataset or index of construction projects, bids or contract opportunities; (b) use it to train or fine-tune a machine learning or AI model; or (c) resell, redistribute, republish, sublicense, or make it available to third parties in bulk. An AI assistant or search engine may read a public page to answer a person&apos;s question and link to that page; it may not store or reuse Contrax content beyond that.</p>
             <p className="mt-3">Pages of the Service may carry identifying marks that let Contrax trace copies. Removing or altering them is a violation of these terms. The liquidated damages in Section 4A apply to a violation of this section, counted for each page or listing used.</p>
           </section>
           <section>
@@ -90,11 +90,11 @@ function TermsPage() {
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">6. Intellectual Property</h2>
-            <p className="mt-3">The Contrax platform (code, design, logos) and the content Contrax creates, including bid summaries, descriptions, classifications, and the selection and arrangement of listings, are owned and operated by Contrax LLC. You retain ownership of content you create using the Service. By using the Service, you grant us a limited license to process your content solely to provide the Service.</p>
+            <p className="mt-3">The Contrax platform (code, design, logos) and the content Contrax creates, including project and bid summaries, descriptions, classifications, and the selection and arrangement of listings, are owned and operated by Contrax LLC. You retain ownership of content you create using the Service. By using the Service, you grant us a limited license to process your content solely to provide the Service.</p>
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">7. Third-Party Services</h2>
-            <p className="mt-3">The Service integrates with government procurement databases, Stripe, OpenAI, and other third-party services. We are not responsible for their availability, accuracy, or content.</p>
+            <p className="mt-3">The Service draws on public permit, plan and procurement record sources and integrates with Stripe, OpenAI, and other third-party services. We are not responsible for their availability, accuracy, or content.</p>
           </section>
           <section>
             <h2 className="text-xl font-semibold text-slate-900">8. Limitation of Liability</h2>

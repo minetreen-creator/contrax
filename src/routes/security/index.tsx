@@ -19,16 +19,16 @@ export const Route = createFileRoute("/security/")({
       { property: "og:description", content: DESC },
       { property: "og:image", content: `${PROD_URL}/logo-square.png` },
       { property: "og:image:type", content: "image/png" },
-      { property: "og:image:alt", content: "Contrax — Radar Finds Government Opportunities That Match Your Business" },
+      { property: "og:image:alt", content: "Contrax Private Projects" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:site_name", content: "Contrax Government Bids" },
+      { property: "og:site_name", content: "Contrax Private Projects" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESC },
       { name: "twitter:image", content: `${PROD_URL}/logo-square.png` },
-      { name: "twitter:image:alt", content: "Contrax — Radar Finds Government Opportunities That Match Your Business" },
+      { name: "twitter:image:alt", content: "Contrax Private Projects" },
     ],
     links: [{ rel: "canonical", href: `${PROD_URL}/security` }],
   }),
@@ -50,7 +50,7 @@ function SecurityPage() {
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-blue-100/80 sm:text-xl">
-            Your bids, business data, and proposal work are business-critical.
+            Your account and business data are business-critical.
             Here's exactly how we protect them — from infrastructure and
             encryption to access controls, data handling, and incident response.
           </p>
@@ -196,7 +196,7 @@ function SecurityPage() {
             {[
               {
                 title: "What we store",
-                detail: "Account and business profile data (name, email, business details, preferences), bid and opportunity data you interact with, AI-generated summaries and proposals, team activity, and payment records through Stripe. We do not sell your data and do not use advertising trackers.",
+                detail: "Account and business profile data (name, email, business details, the markets and plan you chose), the lists we send you, payment records through Stripe, and, for members of the earlier government bid service, bid and opportunity data you interacted with and AI-generated summaries and proposals. We do not sell your data.",
               },
               {
                 title: "Retention",
@@ -278,7 +278,7 @@ function SecurityPage() {
               <tbody className="divide-y divide-gray-100">
                 {[
                   ["Vercel", "Hosting and content delivery", "Application data served to you; server logs"],
-                  ["Neon", "Database hosting", "Account, business, bid, and proposal data"],
+                  ["Neon", "Database hosting", "Account, business and subscription data, and the project records Contrax gathers"],
                   ["OpenAI", "AI processing (summaries, scoring, drafting)", "Content needed for the requested feature"],
                   ["Stripe", "Payments and billing", "Payment details, billing records, and transaction data"],
                   ["Resend", "Transactional email", "Recipient email addresses and message content"],
@@ -306,16 +306,16 @@ function SecurityPage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 py-20">
         <div className="relative mx-auto max-w-3xl px-6 text-center">
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Focus on winning bids — we'll handle security
+            Focus on finding work. We'll handle security
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-blue-100/80">
-            Start competing for government contracts with confidence.
+            See who is building in your market.
           </p>
           <a
-            href="/signup"
+            href="/pricing"
             className="mt-8 inline-flex items-center rounded-xl bg-amber-500 px-8 py-4 text-base font-semibold text-white shadow-lg shadow-amber-500/25 transition-all hover:bg-amber-400 hover:shadow-xl active:scale-[0.98]"
           >
-            Get Started
+            See plans
             <svg className="ml-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>

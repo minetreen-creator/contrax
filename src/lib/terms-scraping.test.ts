@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 // Owner 2026-11-06 ("do those 2"): scraping ban with liquidated damages and fees, and a court carve-out from arbitration.
 test("the Terms ban automated access, set liquidated damages, and keep scraping claims out of arbitration", () => {
   const t = readFileSync("src/routes/terms/index.tsx", "utf8");
-  expect(t).toContain("Last updated: December 1, 2026");
+  expect(t).toContain("Last updated: December 20, 2026");
   expect(t).toContain("4A. Automated Access and Scraping");
   expect(t).toContain("$10 for each page of the Service you access or copy");
   expect(t).toContain("the fee Contrax would have charged under its standard data license");
@@ -42,7 +42,7 @@ test("the privacy policy also has one copy (the live page showed September 24; t
   const entry = readFileSync("vercel-entry.ts", "utf8");
   expect(entry).not.toContain("PRIVACY_HTML");
   expect(entry).not.toContain('url.pathname === "/privacy"');
-  expect(readFileSync("src/routes/privacy/index.tsx", "utf8")).toContain("Last updated: October 4, 2026");
+  expect(readFileSync("src/routes/privacy/index.tsx", "utf8")).toContain("Last updated: December 20, 2026");
 });
 
 // Owner 2026-11-11 ("add them"), after reading a competitor's Terms: three protections ours lacked.

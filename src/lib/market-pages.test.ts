@@ -36,3 +36,10 @@ test("the page shows the locked label and never selects a name, an address or a 
   const map = readFileSync("scripts/generate-sitemap.mjs", "utf8");
   for (const p of MARKET_PAGES) expect(map).toContain(`"/projects/${p.slug}"`);
 });
+
+test("pool, accessory and fence permits are not used as sample cards", () => {
+  const orl = { source: "orlando_permits", locality: "Orlando, FL", title: "Pool · x", value: "450000", sqft: "1574", status: "Issued", applied: "2026-12-17", issued: null };
+  expect(marketCard(orl)).toBeNull();
+  expect(marketCard({ ...orl, title: "Accessory · x" })).toBeNull();
+  expect(marketCard({ ...orl, title: "Alteration · x" })!.what).toContain("Alteration");
+});

@@ -1,4 +1,4 @@
-import { CURRENT_SPONSOR, SPONSOR_HIDDEN_ON, SPONSOR_OPEN_LINE, SPONSOR_PATH } from "~/lib/sponsor";
+import { CURRENT_SPONSOR, SPONSOR_HIDDEN_ON, SPONSOR_OPEN_LINE, SPONSOR_PATH, SPONSOR_SPOT_OFFERED } from "~/lib/sponsor";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -10,6 +10,7 @@ import { trackEvent } from "~/lib/track";
 export function SponsorSpot({ pathname }: { pathname: string }) {
   if (pathname.startsWith(SPONSOR_PATH) || SPONSOR_HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
   const s = CURRENT_SPONSOR;
+  if (!s && !SPONSOR_SPOT_OFFERED) return null;
   return (
     <aside aria-label="Sponsor" className="border-t border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm text-slate-700">
       {s ? (

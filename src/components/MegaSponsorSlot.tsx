@@ -1,4 +1,4 @@
-import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE, SPONSOR_WHO } from "~/lib/sponsor";
+import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE, SPONSOR_SPOT_OFFERED, SPONSOR_WHO } from "~/lib/sponsor";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -9,6 +9,7 @@ import { trackEvent } from "~/lib/track";
  */
 export function MegaSponsorSlot({ where }: { where: string }) {
   const s = CURRENT_SPONSOR;
+  if (!s && !SPONSOR_SPOT_OFFERED) return null;
   if (s) {
     return (
       <aside aria-label="Sponsor" className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">

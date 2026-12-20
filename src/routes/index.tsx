@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE } from "~/lib/sponsor";
+import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE, SPONSOR_SPOT_OFFERED } from "~/lib/sponsor";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { SUPPLIER_ANY_STATE_NOTE, SUPPLIER_EYEBROW, SUPPLIER_SAMPLE_COUNT_WORD, SUPPLIER_CLOSING_NOTE, SUPPLIER_FINE_PRINT_SHORT, SUPPLIER_SAMPLE_HIDDEN, SUPPLIER_INCLUDES, SUPPLIER_SUBHEAD, SUPPLIER_SAMPLE_STATES, supplierDay, supplierMoney, type SupplierSample } from "~/lib/supplier-report";
 import { SupplierRequestForm } from "~/components/SupplierRequestForm";
@@ -348,7 +348,7 @@ function Home() {
       </section>
       {/* Owner 2026-11-30 ("put the sponsor page ... somewhere on the homepage, your choice"): in the
           lane for businesses that sell to contractors, who are the ones a sponsor spot is for. */}
-      {!CURRENT_SPONSOR && (
+      {!CURRENT_SPONSOR && SPONSOR_SPOT_OFFERED && (
         <section aria-labelledby="home-sponsor-title" className="bg-[#f5f7fa] px-4 pb-10 sm:px-8">
           <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 sm:flex-row sm:items-center sm:justify-between">
             <div>

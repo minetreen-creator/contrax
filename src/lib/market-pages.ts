@@ -39,6 +39,8 @@ export function marketCard(r: LiveSampleRow): MarketCard | null {
   if (!when) return null;
   if (SAMPLE_SOURCES.some((s) => s.source === r.source)) {
     const card = sampleCard(r);
+    // Pools, fences, signs and accessory structures undersell the list (seen on the live Orlando page, 2026-12-20).
+    if (card && /^(pool|accessory|fence|sign|shed|deck|tent|awning|solar)\b/i.test(card.what)) return null;
     return card ? { what: card.what, where: r.locality, when } : null;
   }
   const sqft = Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "";

@@ -273,9 +273,19 @@ async function readNyc(): Promise<{ rows: PrivateLead[]; fetched: number; droppe
   const all: NycFilingRow[] = [];
   for (let offset = 0; offset < 40000; offset += 1000) {
     const url = `https://data.cityofnewyork.us/resource/w9ak-ipjd.json?$select=${NYC_FIELDS}&$where=${encodeURIComponent(where)}&$order=job_filing_number&$limit=1000&$offset=${offset}`;
-    const r = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!r.ok) throw new Error(`New York City answered ${r.status}`);
-    const page = (await r.json()) as NycFilingRow[];
+    // The first run (2026-12-20) lost its connection part-way through, so each page gets three tries.
+    let page: NycFilingRow[] | null = null;
+    for (let attempt = 1; attempt <= 3 && page == null; attempt++) {
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": UA } });
+        if (!r.ok) throw new Error(`New York City answered ${r.status}`);
+        page = (await r.json()) as NycFilingRow[];
+      } catch (e) {
+        if (attempt === 3 || /answered 4\d\d/.test((e as Error).message)) throw e;
+        await new Promise((res) => setTimeout(res, 5000 * attempt));
+      }
+    }
+    if (page == null) throw new Error("New York City gave no page");
     all.push(...page);
     if (page.length < 1000) break;
     await new Promise((res) => setTimeout(res, 1500));

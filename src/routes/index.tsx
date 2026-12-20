@@ -27,7 +27,6 @@ import { BRAND_MESSAGE, BRAND_STEPS } from "~/lib/brand-message";
 import { BID_PREP_DELIVERY, BID_PREP_FEDERAL_DELIVERY, BID_PREP_FEDERAL_MIN_BUSINESS_DAYS, BID_PREP_FEDERAL_PRICE, BID_PREP_FOUNDER_NOTE, BID_PREP_INCLUDES, BID_PREP_MIN_DAYS, BID_PREP_NO_PROMISE, BID_PREP_PRICE, BID_PREP_YOU_PROVIDE } from "~/lib/bid-prep";
 import { STARTER_PASS_ANCHOR, STARTER_PASS_NOTE } from "~/lib/starter-pass";
 import { SiteHeader } from "~/components/SiteHeader";
-import { AskChatGpt } from "~/components/AskChatGpt";
 import { PUBLIC_OPEN_BIDS_WHERE } from "~/lib/open-count";
 import {
   buildContractMap,
@@ -1012,57 +1011,25 @@ function Navbar() {
 
 // ── Footer ────────────────────────────────────────────────────────────────────
 
+// Owner 2026-12-20: no government bids from this day forward, so the footer carries the private
+// jobs list, megaprojects (kept on the owner's word) and the company pages, and nothing else.
 const FOOTER_GROUPS = [
   {
-    title: "Explore",
+    title: "Private jobs",
     links: [
-      // Owner 2026-11-03 ("do 2 and 3"): only the search and the $5 pass are
-      // offered until there are paying customers; the other products stay
-      // reachable by their own links.
-      // Owner 2026-11-18: suppliers lead the site; contractors have their own page.
-      // Owner 2026-11-30 ("yes"): the three "For..." links first, then the bid pages. Pricing and
-      // Blog moved to About Contrax; the Tampa page sits with the local bids, not the nationwide tools.
-      { href: "/suppliers", label: "For suppliers" },
-      { href: "/contractors", label: "For contractors" },
-      { href: "/teams", label: "For sales teams" },
-      { href: "/radar", label: "Search bids" },
-      { href: "/local-bids", label: "City & County Bids" },
-      { href: "/tampa-contractors", label: "Tampa: bids and subs" },
-    ],
-  },
-  {
-    // Owner 2026-11-09: the Contrax Pathway tools.
-    title: "Win contracts",
-    links: [
-      { href: "/pathway", label: "The Contrax Pathway" },
-      { href: "/gap-map", label: "Gap Map" },
-      { href: "/roadmap", label: "Your Roadmap" },
-      { href: "/co-op-contracts", label: "Co-op contracts" },
-      // Moved off the homepage (owner 2026-11-10 cleanup).
-      { href: "/recompetes", label: "Contracts ending soon" },
-    ],
-  },
-  {
-    // Owner 2026-11-11 ("fix this too"): one column held ten links beside two of four. The
-    // prime and subcontractor tools get their own column so the four are about even.
-    title: "Primes and subs",
-    links: [
-      { href: "/prime-finder", label: "Prime Finder" },
-      { href: "/sub-finder", label: "Sub Finder" },
-      { href: "/subs-wanted", label: "Subs Wanted" },
+      { href: "/private-projects", label: "Private Projects List" },
+      { href: "/pricing", label: "Plans and prices" },
       { href: "/megaprojects", label: "Megaprojects" },
     ],
   },
   {
     title: "About Contrax",
     links: [
-      { href: "/pricing", label: "Pricing" },
       { href: "/about", label: "About" },
       { href: "/our-story", label: "Our Story" },
       { href: "/from-the-ceo", label: "From the CEO" },
-      { href: "/blog", label: "Blog" },
-      { href: "/sponsor", label: "Sponsor Contrax" },
       { href: "mailto:contrax.companyllc@gmail.com", label: "Contact" },
+      { href: "/login", label: "Member sign in" },
     ],
   },
 ];
@@ -1073,21 +1040,12 @@ const FOOTER_LEGAL_LINKS = [
   { href: "/terms", label: "Terms" },
 ];
 
-// Owner 2026-11-14: the comparison pages get footer links without a fifth column, so the four
-// columns stay about the same length (owner 2026-11-11). One row under them.
-const FOOTER_COMPARE_LINKS = [
-  { href: "/compare/highergov", label: "Contrax vs. HigherGov" },
-  { href: "/compare/govtribe", label: "Contrax vs. GovTribe" },
-  { href: "/compare/cleatus", label: "Contrax vs. CLEATUS" },
-  { href: "/compare", label: "All comparisons" },
-];
-
 export function Footer() {
   const linkClass = "inline-block rounded-sm py-1 leading-6 hover:text-[#0f1f38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current dark:hover:text-white";
   return (
     <footer className="pt-14 pb-9 text-sm text-[#56647a] dark:text-[#9fb0c8]">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[#dde3ec] py-8 lg:grid-cols-4 lg:gap-10 dark:border-[#24334f]">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[#dde3ec] py-8 lg:gap-10 dark:border-[#24334f]">
           {FOOTER_GROUPS.map((group) => (
             <div key={group.title} className="min-w-0">
               <h2 className="mb-3 font-semibold text-[#0f1f38] dark:text-white">{group.title}</h2>
@@ -1101,17 +1059,8 @@ export function Footer() {
             </div>
           ))}
         </nav>
-        <nav aria-label="Compare" className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-[#dde3ec] py-4 dark:border-[#24334f]">
-          <span className="font-semibold text-[#0f1f38] dark:text-white">Compare</span>
-          {FOOTER_COMPARE_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className={linkClass}>{link.label}</a>
-          ))}
-        </nav>
-        <div className="border-t border-[#dde3ec] py-4 dark:border-[#24334f]">
-          <AskChatGpt where="home_footer" />
-        </div>
         <div className="flex flex-col gap-4 border-t border-[#dde3ec] pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#24334f]">
-          <span>Contrax Government Bids &middot; &copy; {new Date().getFullYear()} Contrax LLC</span>
+          <span>Contrax Private Projects &middot; &copy; {new Date().getFullYear()} Contrax LLC</span>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-1">
             {FOOTER_LEGAL_LINKS.map((link) => (
               <a key={link.href} href={link.href} className={linkClass}>{link.label}</a>

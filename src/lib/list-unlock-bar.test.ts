@@ -14,7 +14,8 @@ describe("the bar on a trade-and-state list", () => {
     expect(listUnlockButton(274, 12)).toBe("Open all 274 bids: $12 a month");
     expect(listUnlockButton(1, 12)).toBe("Open this bid: $12 a month");
     expect(listUnlockButton(0, 12)).toBeNull();
-    expect(read("./seo-landing.tsx")).toContain("button={listUnlockButton(props.unlockBar?.count, STARTER_FIRST_MONTH_PRICE)}");
+    // Owner 2026-12-20: the bar on these pages points at the Private Projects List, not the closed Starter plan.
+    expect(read("./seo-landing.tsx")).toContain('button="See the list" href={PRIVATE_LIST_HREF}');
   });
   test("says nothing for an empty list or a missing name", () => {
     expect(listUnlockText(0, "Virginia construction")).toBeNull();

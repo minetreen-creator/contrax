@@ -70,7 +70,8 @@ describe("a state-and-trade page sends its main button to its own bids (owner 20
     const page = readFileSync("src/routes/contracts-in.$state_.$trade.tsx", "utf8");
     expect(page).toContain("listCta={data.count > 0 && !endingFirst ?");
     const lib = readFileSync("src/lib/seo-landing.tsx", "utf8");
-    expect(lib).toContain("href={props.listCta?.href ?? props.radarHref}");
+    // Owner 2026-12-20: Contrax sells private projects only, so the main button now goes to that list.
+    expect(lib).toContain("href={PRIVATE_LIST_HREF}");
     expect(lib).toContain('<section id={REGION_BIDS_ANCHOR}');
   });
 });

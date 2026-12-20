@@ -9,7 +9,7 @@ import { PRIVATE_MARKETS } from "./private-list";
 
 /** The readers behind each market (src/lib/private-leads.ts). A market with no source here sends nothing. */
 export const MARKET_SOURCES: Record<string, readonly string[]> = {
-  Virginia: ["va_deq_stormwater", "norfolk_permits", "vb_permits", "henrico_permits", "cville_permits"],
+  Virginia: ["va_deq_stormwater", "norfolk_permits", "vb_permits", "henrico_permits", "cville_permits", "va_early_plans"],
   Maryland: ["moco_permits", "baltco_permits", "baltcity_permits"],
   "Washington, DC": ["dc_permits"],
   "New Jersey": ["nj_dca_permits"],

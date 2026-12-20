@@ -1026,6 +1026,33 @@ export function mapDekalbPermit(r: DekalbPermitRow): PrivateLead | null {
 }
 
 /**
+ * Owner 2026-12-20 ("is the count and everything on the homepage accurate?"): the homepage counts
+ * the Virginia early-stage projects read by hand on 2026-12-17, but they lived only on the public
+ * page, so a subscriber's emailed list did not carry them. They are stored like any other early
+ * plan, as the page describes them: what, where and the stage. No names were kept for these rows.
+ */
+export const VA_EARLY_SOURCE = "va_early_plans";
+export function mapVaEarly(r: { region: string; what: string; where: string; stage: string }): PrivateLead | null {
+  const what = plain(r.what);
+  const where = plain(r.where);
+  if (!what || !where) return null;
+  const ref = `${where}-${what}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90);
+  return {
+    source: VA_EARLY_SOURCE,
+    ref,
+    kind: "plan",
+    locality: `${where}, VA`,
+    title: what.slice(0, 220),
+    address: null,
+    value: null,
+    sqft: null,
+    status: plain(r.stage) || null,
+    appliedAt: "2026-12-17",
+    issuedAt: null,
+  };
+}
+
+/**
  * Projects read by hand (owner 2026-12-20: "is there anything we can do by hand instead of a reader
  * like we have done before?"; "yes"). Where a state has no feed, the public planning board agendas
  * and staff reports are read once a week and the building projects on them are typed into

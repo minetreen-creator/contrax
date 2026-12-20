@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { excelDay, sheetRecords } from "./xlsx-lite";
 import { isPublicOperator, isTradeOnlyPermit, mapBaltCityPermit, mapBaltCountyPermit, mapMocoPermit, mapDcPermit, mapDeqStormwater, mapHenricoPermit, looseDay, mapCvillePermit, mapNorfolkPermit, mapVbPermit, PRIVATE_LEAD_MIN_VALUE } from "./private-leads";
+import { mapBostonPermit, BOSTON_SOURCE, csvRowReader } from "./private-leads";
 
 describe("private work readers", () => {
   test("a Norfolk permit becomes a lead with its value, dates and a readable title", () => {
@@ -480,4 +481,33 @@ describe("New York City business phones from the license list (owner 2026-12-20)
     expect(sameBusiness("BIG BUILD CORP", "Big Build Corporation")).toBe(true);
     expect(sameBusiness("OTHER TRADE LLC", "Big Build Corp")).toBe(false);
   });
+});
+
+// Owner 2026-12-20: "East Coast gaps". Boston's approved permits file.
+test("Boston keeps larger commercial permits, drops houses, trades and public owners, and never stores a person as owner", () => {
+  const base = { permitnumber: "ALT1700001", worktype: "INTREN", permittypedescr: "Long Form/Alteration Permit", description: "Interior Renovation", comments: "Fit out third floor office suite", declared_valuation: "$250,000.00", issued_date: "2026-12-01 10:00:00", status: "Open", occupancytype: "Comm", sq_feet: "12000", address: "100 Summer St", city: "Boston", zip: "02110", owner: "SUMMER STREET PROPERTIES LLC", applicant: "Pat Example" };
+  const lead = mapBostonPermit(base)!;
+  expect(lead.source).toBe(BOSTON_SOURCE);
+  expect(lead.value).toBe(250000);
+  expect(lead.address).toBe("100 Summer St, Boston, MA 02110");
+  expect(lead.issuedAt).toBe("2026-12-01");
+  expect(lead.owner).toBeTruthy();
+  expect(JSON.stringify(lead)).not.toContain("Pat Example");
+  expect(mapBostonPermit({ ...base, owner: "JANE Q RESIDENT" })!.owner).toBeNull();
+  expect(mapBostonPermit({ ...base, occupancytype: "1-2FAM" })).toBeNull();
+  expect(mapBostonPermit({ ...base, declared_valuation: "4000" })).toBeNull();
+  expect(mapBostonPermit({ ...base, permittypedescr: "Electrical Permit" })).toBeNull();
+  expect(mapBostonPermit({ ...base, owner: "CITY OF BOSTON" })).toBeNull();
+});
+
+test("the CSV row reader handles quotes, commas and line breaks across chunks", () => {
+  const got: Record<string, string>[] = [];
+  const r = csvRowReader((row) => got.push(row));
+  const text = 'PermitNumber,Comments,Declared_Valuation\r\nA1,"New roof, with ""green"" deck\nand rails","$1,000.00"\r\nA2,plain,5';
+  for (let i = 0; i < text.length; i += 7) r.push(text.slice(i, i + 7));
+  r.end();
+  expect(got).toEqual([
+    { permitnumber: "A1", comments: 'New roof, with "green" deck\nand rails', declared_valuation: "$1,000.00" },
+    { permitnumber: "A2", comments: "plain", declared_valuation: "5" },
+  ]);
 });

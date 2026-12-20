@@ -750,6 +750,96 @@ export function mapOrlandoPermit(r: OrlandoPermitRow): PrivateLead | null {
 }
 
 /**
+ * Boston, Massachusetts (owner 2026-12-20: "East Coast gaps"): the city's "Approved Building
+ * Permits" file on its open data site, refreshed daily. The site's lookup service is closed to
+ * automated readers, so the whole published file is downloaded once a day and read row by row.
+ * Rows give the permit type, the scope, the declared value, the occupancy type, the square feet
+ * and the address. The applicant is usually a person and is not read; the owner is kept only when
+ * it reads as a company.
+ */
+export type BostonPermitRow = Record<string, string | undefined>;
+export const BOSTON_SOURCE = "boston_ma_permits";
+const BOSTON_COMPANY = /\b(llc|l\.l\.c|inc|corp|corporation|company|co\b|lp|llp|ltd|trust|trs|realty|properties|partners|associates|holdings|group|development|ventures|bank|university|college|hospital|church)\b/i;
+
+export function mapBostonPermit(r: BostonPermitRow): PrivateLead | null {
+  const ref = plain(r.permitnumber);
+  if (!ref) return null;
+  const value = money(r.declared_valuation);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const type = plain(r.permittypedescr);
+  if (!/long form|erect|new construction|foundation|short form/i.test(type) || /amendment/i.test(type)) return null;
+  const occupancy = plain(r.occupancytype);
+  if (/^1-|^1unit|^2unit|^3unit|^4unit/i.test(occupancy)) return null;
+  if (/void|revoked|denied|cancel|expired/i.test(plain(r.status))) return null;
+  const work = plain(r.description);
+  const scope = plain(r.comments);
+  const ownerRaw = plain(r.owner);
+  if (isPublicProject(scope) || /\b(city of boston|boston public|boston housing auth|boston redevelopment|bpda|commonwealth of mass|\bmbta\b|massport|mass(achusetts)? bay transp|united states)/i.test(`${ownerRaw} ${scope}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(`${work} ${scope}`) || isTradeOnlyPermit(scope) || isTradeOnlyPermit(work)) return null;
+  const street = plain(r.address);
+  const city = plain(r.city) || "Boston";
+  const zip = plain(r.zip);
+  return {
+    source: BOSTON_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Boston, MA",
+    title: [...new Set([type, work, scope.slice(0, 160)].filter(Boolean))].join(" · ") || "Building permit",
+    address: street ? `${street}, ${city}, MA${zip ? ` ${zip}` : ""}` : null,
+    value,
+    sqft: money(r.sq_feet),
+    status: plain(r.status) || "Issued",
+    appliedAt: null,
+    issuedAt: looseDay(r.issued_date),
+    owner: BOSTON_COMPANY.test(ownerRaw) ? name(ownerRaw) : null,
+  };
+}
+
+/**
+ * Reads CSV text a piece at a time and hands back each finished row as a record keyed by the
+ * header row (lower-cased). Quoted fields may hold commas, quotes and line breaks. Used for files
+ * too large to hold in memory whole.
+ */
+export function csvRowReader(onRow: (row: Record<string, string>) => void): { push: (chunk: string) => void; end: () => void } {
+  let header: string[] | null = null;
+  let field = "";
+  let row: string[] = [];
+  let quoted = false;
+  let quotePending = false;
+  const finishRow = () => {
+    row.push(field);
+    field = "";
+    if (row.length > 1 || row[0] !== "") {
+      if (!header) header = row.map((h) => h.trim().toLowerCase());
+      else {
+        const rec: Record<string, string> = {};
+        for (let i = 0; i < header.length; i++) rec[header[i]] = row[i] ?? "";
+        onRow(rec);
+      }
+    }
+    row = [];
+  };
+  const push = (chunk: string) => {
+    for (let i = 0; i < chunk.length; i++) {
+      const c = chunk[i];
+      if (quoted) {
+        if (quotePending) {
+          quotePending = false;
+          if (c === '"') { field += '"'; continue; }
+          quoted = false;
+        } else if (c === '"') { quotePending = true; continue; } else { field += c; continue; }
+      }
+      if (c === '"') quoted = true;
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n") finishRow();
+      else if (c !== "\r") field += c;
+    }
+  };
+  const end = () => { if (field !== "" || row.length) finishRow(); };
+  return { push, end };
+}
+
+/**
  * City of Miami, Florida: "Building Permits Since 2014" (the city's ArcGIS open data, reloaded
  * daily). Read by plan-created date, so applications show before they are issued. Rows give the
  * scope of work, the total cost and the contractor's company; they name no owner.

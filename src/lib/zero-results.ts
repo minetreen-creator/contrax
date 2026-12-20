@@ -1,4 +1,4 @@
-import { PRIVATE_DC_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_MD_COUNT, PRIVATE_NEW_STATES_COUNT, PRIVATE_STARTING_COUNT, privateNumber } from "./private-list-sample";
+import { PRIVATE_DC_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_MD_COUNT, PRIVATE_NEW_STATES_COUNT, PRIVATE_NEW_STATES_EARLY, PRIVATE_STARTING_COUNT, privateNumber } from "./private-list-sample";
 /**
  * What to offer when a search finds nothing (owner 2026-11-16: "what can we do to get more
  * searches?"; 34 visitors searched in a week and only 18 saw a match). PURE.
@@ -32,7 +32,7 @@ const BUILDING_TRADE = /millwork|casework|cabinet|carpent|wood|construct|contrac
 const PRIVATE_BY_STATE: Record<string, { place: string; count: number }> = {
   DC: { place: "Washington, DC", count: PRIVATE_DC_COUNT },
   MD: { place: "Maryland", count: PRIVATE_MD_COUNT },
-  VA: { place: "Virginia", count: PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT - PRIVATE_DC_COUNT - PRIVATE_MD_COUNT - PRIVATE_NEW_STATES_COUNT },
+  VA: { place: "Virginia", count: PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT - PRIVATE_DC_COUNT - PRIVATE_MD_COUNT - PRIVATE_NEW_STATES_COUNT - PRIVATE_NEW_STATES_EARLY },
 };
 
 /**

@@ -141,7 +141,9 @@ export function privateKind(what: string): string | null {
  * the date. Raise them from the job's own counts; never round up.
  */
 export const PRIVATE_COUNTS_AS_OF = "December 20";
-export const PRIVATE_EARLY_COUNT = PRIVATE_SAMPLE.length + 32;
+/** Charleston, SC site plans under city review, as stored after the 2026-12-20 sync: early-stage, like the Virginia plans. */
+export const PRIVATE_NEW_STATES_EARLY = 54;
+export const PRIVATE_EARLY_COUNT = PRIVATE_SAMPLE.length + 32 + PRIVATE_NEW_STATES_EARLY;
 /** State filings, Norfolk, Virginia Beach, Henrico, and (owner 2026-12-17: "should we also do DC?" then "yes") Washington DC: 424. */
 export const PRIVATE_DC_COUNT = 424;
 /**
@@ -157,8 +159,12 @@ export const PRIVATE_MD_COUNT = 288 + 86 + 217;
  * statewide 3,144, Miami 273 and Orlando 342. Of those, the ones that name a contractor: Raleigh
  * 212, Cary 24, Philadelphia 643, Miami 271, Orlando 275. New York City and New Jersey name none.
  */
-export const PRIVATE_NEW_STATES_COUNT = 245 + 34 + 644 + 7962 + 3144 + 273 + 342;
-export const PRIVATE_NEW_STATES_NAMED = 212 + 24 + 643 + 271 + 275;
+// Added later the same day (owner: "we need as many sources as we can for all listed states"), as
+// stored after the 10 AM sync: Miami-Dade County 242, Cambridge MA 136, Buffalo NY 84, Hartford CT 87,
+// DeKalb County GA 295. Naming a contractor: Miami-Dade 242, Cambridge 121, Buffalo 74, and 1,604 New
+// York City filings matched to an approved permit. Hartford and DeKalb name none.
+export const PRIVATE_NEW_STATES_COUNT = 245 + 34 + 644 + 7962 + 3144 + 273 + 342 + 242 + 136 + 84 + 87 + 295;
+export const PRIVATE_NEW_STATES_NAMED = 212 + 24 + 643 + 271 + 275 + 242 + 121 + 74 + 1604;
 export const PRIVATE_STARTING_COUNT = 351 + 251 + 241 + 79 + PRIVATE_DC_COUNT + PRIVATE_MD_COUNT + PRIVATE_NEW_STATES_COUNT;
 export const PRIVATE_NAMED_COUNT = 351 + 79 + PRIVATE_NEW_STATES_NAMED;
 export const PRIVATE_TOTAL_COUNT = PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT;

@@ -89,7 +89,7 @@ function PrivateProjectsPage() {
             <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_STARTING_COUNT)}</p>
             <p className="mt-1 font-semibold">sites starting and permits filed</p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              State site filings and commercial permits, {privateNumber(PRIVATE_DC_COUNT)} of them in Washington, DC and {privateNumber(PRIVATE_MD_COUNT)} in Maryland (Montgomery County, Baltimore County and Baltimore City). {privateNumber(PRIVATE_NAMED_COUNT)} name who is running the job, with the phone number on the filing. For subcontractors.
+              State site filings and commercial permits, {privateNumber(PRIVATE_DC_COUNT)} of them in Washington, DC and {privateNumber(PRIVATE_MD_COUNT)} in Maryland (Montgomery County, Baltimore County and Baltimore City). {privateNumber(PRIVATE_NAMED_COUNT)} name who is running the job, and some of those filings carry a phone number. For subcontractors.
             </p>
           </div>
         </div>

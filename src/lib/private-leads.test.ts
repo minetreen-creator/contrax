@@ -271,3 +271,18 @@ describe("New Jersey, statewide", () => {
     expect(mapNjPermit({ ...nj, constcost: "4000" })).toBeNull();
   });
 });
+
+import { mapHartfordPermit } from "./private-leads";
+
+describe("Hartford, Connecticut", () => {
+  const hfd = { RECORD_ID: "B-26-01234", DESCRIPTION: "Fit-out of second floor for medical offices", DATE_OPENED: "11/10/2026", B1_APP_TYPE_ALIAS: "Commercial Building Permit", RECORD_STATUS: "In Review", PROPERTY_ADDRESS: "100 PEARL ST", PROPERTY_ZIP: "06103", Total_Construction_Cost: 610000, DateIssued: null };
+  test("a Hartford commercial permit carries its cost, address and dates", () => {
+    expect(mapHartfordPermit(hfd)).toMatchObject({ source: "hartford_permits", ref: "B-26-01234", locality: "Hartford, CT", address: "100 PEARL ST, 06103", value: 610000, appliedAt: "2026-11-10", issuedAt: null });
+  });
+  test("houses, trade permits, small jobs and city work are left out", () => {
+    expect(mapHartfordPermit({ ...hfd, B1_APP_TYPE_ALIAS: "Residential Building Permit" })).toBeNull();
+    expect(mapHartfordPermit({ ...hfd, B1_APP_TYPE_ALIAS: "Electrical Permit" })).toBeNull();
+    expect(mapHartfordPermit({ ...hfd, Total_Construction_Cost: 8000 })).toBeNull();
+    expect(mapHartfordPermit({ ...hfd, DESCRIPTION: "City of Hartford library roof" })).toBeNull();
+  });
+});

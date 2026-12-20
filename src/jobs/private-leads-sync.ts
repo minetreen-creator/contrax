@@ -32,6 +32,7 @@ import {
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
+  VA_EARLY_SOURCE, mapVaEarly,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
@@ -461,6 +462,14 @@ async function readDelaware(): Promise<{ rows: PrivateLead[]; fetched: number; d
   return { rows: [...byPlan.values()], fetched: all.length };
 }
 
+/** The Virginia early-stage projects described on the public page, so the emailed list carries what the homepage counts. */
+async function readVaEarly(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const { PRIVATE_SAMPLE } = await import("~/lib/private-list-sample");
+  const rows = PRIVATE_SAMPLE.map(mapVaEarly).filter((x): x is PrivateLead => x != null);
+  const byRef = new Map(rows.map((x) => [x.ref, x]));
+  return { rows: [...byRef.values()], fetched: PRIVATE_SAMPLE.length };
+}
+
 /** Projects typed in from the weekly hand read of planning agendas in states with no feed. */
 async function readHandRead(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const mod = await import("../data/hand-read-projects.json");
@@ -698,7 +707,8 @@ async function main() {
     { source: HARTFORD_SOURCE, label: "hartford ct", read: readHartford, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CHARLESTON_SOURCE, label: "charleston sc", read: readCharleston, what: "plan review entries" },
     { source: DELAWARE_SOURCE, label: "delaware statewide", read: readDelaware, what: "approved development plans" },
-    { source: HAND_READ_SOURCE, label: "hand read (me, nh, ri)", read: readHandRead, what: "planning agenda entries typed in" },
+    { source: VA_EARLY_SOURCE, label: "virginia early plans (hand read 12-17)", read: readVaEarly, what: "early-stage projects from the public page" },
+    { source: HAND_READ_SOURCE, label: "hand read (me, nh, ri, fl)", read: readHandRead, what: "planning agenda entries typed in" },
     { source: DEKALB_SOURCE, label: "dekalb county ga", read: readDekalb, what: "building applications filed" },
     { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

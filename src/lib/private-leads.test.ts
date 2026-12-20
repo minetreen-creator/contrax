@@ -448,3 +448,12 @@ describe("projects read by hand from planning agendas (owner 2026-12-20)", () =>
     expect(mapHandRead({ ...all[0], locality: "Manchester" })).toBeNull();
   });
 });
+
+import { mapVaEarly } from "./private-leads";
+import { PRIVATE_SAMPLE } from "./private-list-sample";
+
+test("the Virginia early projects the homepage counts are stored for the emailed list, one row each (owner 2026-12-20)", () => {
+  const leads = PRIVATE_SAMPLE.map(mapVaEarly);
+  expect(leads.every((x) => x != null && x.kind === "plan" && x.locality.endsWith(", VA"))).toBe(true);
+  expect(new Set(leads.map((x) => x!.ref)).size).toBe(PRIVATE_SAMPLE.length);
+});

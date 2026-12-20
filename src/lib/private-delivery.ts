@@ -16,14 +16,17 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   "New York City": ["nyc_dob_filings"],
   Philadelphia: ["philly_permits"],
   Raleigh: ["raleigh_permits", "cary_permits"],
-  Miami: ["miami_permits"],
+  Miami: ["miami_permits", "miami_dade_permits"],
   Orlando: ["orlando_permits"],
 };
 
-/** The stored sources for a subscriber's markets; every market's sources when the plan covers all of them. */
+/** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
+export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "cambridge_ma_permits", "buffalo_ny_permits"];
+
+/** The stored sources for a subscriber's markets; every market's sources, and the extra places, when the plan covers all of them. */
 export function sourcesFor(markets: readonly string[], all: boolean): string[] {
   const list = all ? (PRIVATE_MARKETS as readonly string[]) : markets;
-  return [...new Set(list.flatMap((m) => MARKET_SOURCES[m] ?? []))];
+  return [...new Set([...list.flatMap((m) => MARKET_SOURCES[m] ?? []), ...(all ? ALL_ACCESS_EXTRA : [])])];
 }
 
 export type ListRow = {

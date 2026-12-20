@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { PRIVATE_MARKETS } from "./private-list";
-import { LIST_CSV_HEAD, MARKET_SOURCES, listCsv, listEmail, sourcesFor, type ListRow } from "./private-delivery";
+import { LIST_CSV_HEAD, MARKET_SOURCES, listCsv, listEmail, sourcesFor, type ListRow, ALL_ACCESS_EXTRA } from "./private-delivery";
 
 const row: ListRow = { locality: "Philadelphia, PA", title: "New Construction · Five-story mixed-use", address: "1200 MARKET ST, 19107", value: "2400000", sqft: "12000", status: "Issued", applied: null, issued: "2026-12-01", owner: "MARKET ST PARTNERS LP", contractor: "Acme Builders, Inc", phone: "215-555-0100" };
 
@@ -11,8 +11,9 @@ test("every market on sale has stored sources behind it, and no source feeds two
   expect(new Set(all).size).toBe(all.length);
   const sync = readFileSync("src/lib/private-leads.ts", "utf8");
   for (const s of all) expect([s, sync.includes(`"${s}"`)]).toEqual([s, true]);
-  expect(sourcesFor(["Raleigh", "Miami"], false)).toEqual(["raleigh_permits", "cary_permits", "miami_permits"]);
-  expect(sourcesFor([], true).length).toBe(all.length);
+  expect(sourcesFor(["Raleigh", "Miami"], false)).toEqual(["raleigh_permits", "cary_permits", "miami_permits", "miami_dade_permits"]);
+  expect(sourcesFor([], true).length).toBe(all.length + ALL_ACCESS_EXTRA.length);
+  for (const s of ALL_ACCESS_EXTRA) expect([s, sync.includes(`"${s}"`), all.includes(s)]).toEqual([s, true, false]);
   expect(sourcesFor(["Atlantis"], false)).toEqual([]);
 });
 

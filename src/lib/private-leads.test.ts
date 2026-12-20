@@ -312,3 +312,44 @@ test("New York City: the architect or engineer of record is kept, and only a lic
   expect(nycDesigner({ applicant_professional_title: "RA" })).toBeNull();
   expect(mapNycFiling({ job_filing_number: "B1-I1", initial_cost: "90000", job_type: "Alteration", building_type: "Other", applicant_first_name: "JANE", applicant_last_name: "DOE", applicant_professional_title: "RA" })?.designer).toBe("Jane Doe, RA");
 });
+
+import { mapCambridgePermit, mapBuffaloPermit } from "./private-leads";
+
+test("Cambridge: firm and architect are read, houses and small jobs are not", () => {
+  const row = { id: 1232800, full_address: "22 Water St, Cambridge, MA 02141", status: "Active", issue_date: "2026-12-18T00:00:00.000", permit_type: "Building: Alteration and Addition", building_use: "Multi Family (3 or more dwelling units)", detailed_description_of_work: "interior common area renovations", total_cost: "1169294.4", gross_square_footage: "411106", firm_name: "JDL Corporate Interiors, INC", licensed_name: "CHRISTOPHER FERRAGAMO", architecture_firm: "Burton Visnick" };
+  const lead = mapCambridgePermit(row)!;
+  expect(lead.locality).toBe("Cambridge, MA");
+  expect(lead.value).toBe(1169294.4);
+  expect(lead.contractor).toContain("JDL");
+  expect(lead.designer).toBe("Burton Visnick");
+  expect(mapCambridgePermit({ ...row, building_use: "Single Family" })).toBeNull();
+  expect(mapCambridgePermit({ ...row, total_cost: "20000" })).toBeNull();
+  expect(mapCambridgePermit({ ...row, firm_name: null })!.contractor ?? null).toBeNull();
+});
+
+test("Buffalo: whole-job permits on non-house property only", () => {
+  const row = { apno: "GC26-1", aptype: "GC", issued: "2026-12-01T00:00:00.000", stname: "100 MAIN ST", zip: "14202", applicant: "ACME BUILDERS INC", lictype: "GENERAL CONTRACTOR", value: 250000, descofwork: "Interior renovation of offices", property_class_code: 464 };
+  const lead = mapBuffaloPermit(row)!;
+  expect(lead.locality).toBe("Buffalo, NY");
+  expect(lead.contractor).toBeTruthy();
+  expect(mapBuffaloPermit({ ...row, aptype: "HEATING" })).toBeNull();
+  expect(mapBuffaloPermit({ ...row, property_class_code: 220 })).toBeNull();
+  expect(mapBuffaloPermit({ ...row, lictype: "HOMEOWNER" })!.contractor ?? null).toBeNull();
+});
+
+import { mapMiamiDadePermit } from "./private-leads";
+
+test("Miami-Dade County: commercial building permits with owner, contractor, phone and architect", () => {
+  const row = { PermitNumber: "2027000001", PermitIssuedDate: "2026-12-17", ApplicationDate: 1778644800000, PermitType: "BLDG", ResidentialCommercial: "C", EstimatedValue: "850000", ApplicationTypeDescription: "ALTERATION INTERIOR", ProposedUseDescription: "OFFICE BUILDING", DetailDescriptionComments: "TENANT BUILD OUT", OwnerName: "KENDALL PLAZA LLC", PropertyAddress: "100 SW 88 ST", ArchitectName: "SMITH ARCHITECTS INC", ContractorName: "ACME BUILDERS INC", ContractorPhone: "(305) 555-0100", SquareFootage: "4200", City: "MIAMI" };
+  const lead = mapMiamiDadePermit(row)!;
+  expect(lead.locality).toBe("Miami-Dade County, FL");
+  expect(lead.value).toBe(850000);
+  expect(lead.contractorPhone).toBe("305-555-0100");
+  expect(lead.designer).toBeTruthy();
+  expect(lead.issuedAt).toBe("2026-12-17");
+  expect(mapMiamiDadePermit({ ...row, ResidentialCommercial: "R" })).toBeNull();
+  expect(mapMiamiDadePermit({ ...row, EstimatedValue: "3000" })).toBeNull();
+  const bare = mapMiamiDadePermit({ ...row, ContractorName: "OWNER", ArchitectName: "NOT LISTED" })!;
+  expect(bare.contractor ?? null).toBeNull();
+  expect(bare.designer ?? null).toBeNull();
+});

@@ -20,7 +20,7 @@ test("its price matches the plan's price everywhere", () => {
 
 test("search engines and AI assistants can find it; contractor footers stay one offer", () => {
   expect(read("scripts/generate-sitemap.mjs")).toContain('["/consultants", "weekly", "0.7"]');
-  expect(read("public/llms.txt")).toContain("https://www.contrax.company/consultants");
+  expect(read("public/llms.txt")).not.toContain("https://www.contrax.company/consultants");
   expect(read("src/routes/index.tsx")).not.toContain('href: "/consultants"');
   expect(read("src/lib/seo-landing.tsx")).not.toContain('href="/consultants"');
 });

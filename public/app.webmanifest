@@ -1,8 +1,8 @@
 {
   "id": "/app",
-  "name": "Contrax: Public Bids Near You",
+  "name": "Contrax Private Projects",
   "short_name": "Contrax",
-  "description": "Open government bids in your trade and area, with alerts the minute they post.",
+  "description": "Private commercial construction projects on the East Coast, with owner and contractor names, every Monday.",
   "start_url": "/app?source=homescreen",
   "scope": "/",
   "display": "standalone",

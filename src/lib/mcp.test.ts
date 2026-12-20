@@ -74,7 +74,7 @@ test("the route is POST-only JSON, rate-limits data calls and reads through the 
   expect(route).toContain('checkIpLimit(request, "mcp_tools_call_ip", 40, 3600)');
   expect(route).toContain("reportData(state, trade, 12)");
   expect(route).toContain("GET: notAllowed");
-  expect(readFileSync("public/llms.txt", "utf8")).toContain("https://www.contrax.company/api/mcp");
+  expect(readFileSync("public/llms.txt", "utf8")).not.toContain("https://www.contrax.company/api/mcp");
 });
 
 // Owner 2026-11-14 (traffic idea 3): a public page for the connection, and the offer on state pages.
@@ -87,7 +87,7 @@ test("the /mcp page reads its tools from the endpoint's own list and is in the s
   expect(page).toContain("export const MCP_CALLS_PER_HOUR = 40;");
   expect(readFileSync("src/routes/api/mcp.ts", "utf8")).toContain('"mcp_tools_call_ip", 40, 3600');
   expect(readFileSync("scripts/generate-sitemap.mjs", "utf8")).toContain('["/mcp", "monthly", "0.6"]');
-  expect(readFileSync("public/llms.txt", "utf8")).toContain("https://www.contrax.company/mcp)");
+  expect(readFileSync("public/llms.txt", "utf8")).not.toContain("https://www.contrax.company/mcp)");
 });
 
 test("state pages name both prepared reports at the site's prices", async () => {

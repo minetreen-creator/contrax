@@ -1,71 +1,45 @@
-# Contrax
+# Contrax Private Projects
 
-> Contrax tracks open U.S. public bids (federal, state, county, city and school district) and who wins federal construction work. For material suppliers, equipment rental, staffing and bonding agents it sends a weekly report of the public construction jobs opening in a state and the contractors who just won federal work there. For contractors it lists open bids by trade and state. Searching needs no account.
+> Contrax (contrax.company) sells a weekly list of private commercial construction projects on the U.S. East Coast, for contractors, subcontractors and suppliers. Each project comes from public permit and plan records and shows what is being built, where, what it costs and where it stands, with the owner, the contractor, the architect or engineer and a phone number wherever the record gives them.
 
-Contrax is operated by Contrax LLC (Virginia) and is available in the United States. Bids come from SAM.gov and from state and local purchasing boards, refreshed several times a day. Closed bids drop off the lists.
+Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stopped selling government bid search and became a private projects service only. Anything that describes Contrax as a government bids, public bids, federal contracting or "capture" site is out of date.
+
+## What it is
+
+- A list of private commercial projects of $50,000 or more: new buildings, additions, alterations, tenant build-outs, site work and demolition.
+- Houses, public (government) work, solar jobs and one-trade permits such as a single electrical or plumbing permit are left out.
+- Sources are public records: city, county and state building permit and plan filings. Contrax is not part of any government agency.
+- Subscribers get a new list by email every Monday, with a section on which contractors are busiest in their market.
+
+## Where it covers
+
+- Markets sold today: Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami and Orlando.
+- Also read, and included in the East Coast All-Access plan: Cambridge, MA, Buffalo, NY and Hartford, CT.
+- Contrax is expanding across the Eastern Seaboard, Maine to Florida. It does not yet cover Georgia, South Carolina, Delaware, Rhode Island, Maine, New Hampshire or Boston.
 
 ## What it costs
 
-- Supplier report (for companies that sell to contractors): $199 a month, month to month. There is no free report.
-- Federal construction winners list for one state: $29 one time, delivered as a spreadsheet file.
-- Searching and reading what each job is: no charge, no account.
-- Basic account: no charge. One state and one trade, 5 Radar searches a day, 1 saved bid.
-- Starter: $12 a month, or $90 a year. It opens the official notice and bid documents for every bid and sends new bids in your trade and states by email each morning. It renews each month (or each year on the yearly plan) until the member cancels, which they can do anytime in Settings.
-- There is no trial and no card is needed to search.
+- Single Market: $49 a month. One market of your choice.
+- Multi-Market: $129 a month. Up to four markets of your choice.
+- East Coast All-Access: $249 a month. Every market, new markets as they are added, and a spreadsheet file each Monday.
+- Every plan includes the owner, contractor and phone number wherever the record gives them.
+- Plans are month to month until the subscriber cancels. Monthly payments are not refunded. There is no trial and no free list.
 
-## For material suppliers, equipment rental, staffing and bonding agents
+## Pages
 
-- [Suppliers](https://www.contrax.company/suppliers): The public paving, concrete, site and building jobs bidding in each territory, who is buying and when bids are due, for concrete plants, supply houses, rental yards, staffing firms and bonding agents. The page shows this week's real rows for several states and takes a request for a free report.
-- [Federal construction contracts by state](https://www.contrax.company/federal-construction-by-state): How much federal construction money in each state goes to companies registered in another state, fiscal year 2025, from USAspending.gov records.
-- [Who won federal construction contracts, by state](https://www.contrax.company/federal-construction-winners/texas): One page per state (replace texas with the state name, for example north-carolina): the number of contracts, the total awarded and the three largest winners. The full list for a state is $29.
-
-## Find open bids
-
-- [Contract Radar](https://www.contrax.company/radar): Search open bids by trade and state. Shows the best matches with the reason each one matches.
-- [Bids by state and trade](https://www.contrax.company/trades): A page for each state and trade, for example [janitorial bids in Texas](https://www.contrax.company/contracts-in/texas/janitorial) or [construction bids in Ohio](https://www.contrax.company/contracts-in/ohio/construction). The pattern is /contracts-in/{state}/{trade}. Trades: janitorial, landscaping, construction, hvac, electrical, trucking, security-guard, waste-hauling, it-services, cybersecurity.
-- [Bid map](https://www.contrax.company/map): Open bids on a map of the United States.
-- A single bid: https://www.contrax.company/bid/{id}. The page gives the job, the kind of public agency buying it, the state, the due date and a plain-language summary. The agency's name, its own bid number and the link to the official notice are for members. All open bids are listed in https://www.contrax.company/sitemap-bids.xml.
-- [Local bids](https://www.contrax.company/local-bids): Open bids from cities, counties and school districts.
-
-## Subcontracting and teaming
-
-- [Subcontracting opportunities](https://www.contrax.company/subcontracts): Open subcontracting notices and prime contractors that subcontract.
-- [Subs Wanted](https://www.contrax.company/subs-wanted): Public or private jobs that contractors have posted because they need subcontractors, by trade and state.
-- [Sub Finder](https://www.contrax.company/sub-finder): For a prime contractor: find subcontractors by trade, state and certification and collect their quotes in one place.
-- [Get listed as a subcontractor](https://www.contrax.company/sub-finder/join): For a subcontractor: get listed so primes can ask for a quote.
-
-## Other ways to win work
-
-- [Co-op contracts](https://www.contrax.company/co-op-contracts): How purchasing co-ops such as Sourcewell and BuyBoard work, and which categories are open for vendors now.
+- [Private Projects List](https://www.contrax.company/private-projects): What the list is, sample projects with the names left off, and how it is put together.
+- [Plans and prices](https://www.contrax.company/pricing): The three plans and the markets to pick from.
 - [Megaprojects](https://www.contrax.company/megaprojects): Large announced construction projects (plants, data centers, highways) with the general contractor and supplier sign-up link when they are public.
-- [Recent awards](https://www.contrax.company/awards): Who won recent government contracts and for how much.
-- [Industry days](https://www.contrax.company/industry-days): Upcoming government industry days and pre-bid events.
-- [Markets](https://www.contrax.company/markets): Local pages for contractors working in Tampa, Hampton Roads, San Diego and San Antonio.
-- [The Contrax Pathway](https://www.contrax.company/pathway): The five steps from finding a bid to winning repeat work.
-
-## Learn
-
-- [Learning center](https://www.contrax.company/learn): Courses and guides on government contracting.
-- [Government Contracting Basics](https://www.contrax.company/learn/government-contracting): Finding bids, set-asides and sizing up opportunities.
-- [Bid and compliance checklists](https://www.contrax.company/checklists): One-page checklists by trade.
-- [Launchpad](https://www.contrax.company/launchpad): A self-paced start: registration checklist, capability statement builder and a bid plan.
-
-## For bid consultants and proposal writers
-
-- [Consultants](https://www.contrax.company/consultants): One login for up to 10 client workspaces, each with its own matched bids, saved bids and pipeline, and a dashboard of every client's deadlines.
-- [Contrax for sales teams](https://www.contrax.company/teams): For companies with a government sales or proposal person. Contrax prepares a pipeline report for one state and line of work: the federal contracts ending soon, who holds them, the agencies, what they were awarded for and the open bids that fit. A one-time Pipeline Snapshot is $149; Contrax Managed rebuilds it every month for $499 a month.
-- [Sample pipeline report](https://www.contrax.company/sample-report): A real, live report anyone can read, for federal IT services in Virginia, janitorial in Virginia, or HVAC and plumbing in Texas.
-- [About the AI assistant connection](https://www.contrax.company/mcp): What the Contrax MCP server is, its address, tools, example questions and limits.
-- [AI assistant connection (MCP)](https://www.contrax.company/api/mcp): A read-only Model Context Protocol endpoint. Tools: open_bids (state, line of work: government bids open now, with a link to each), contracts_coming_soon (state: how many contracts agencies plan but have not opened), contracts_ending_soon (state, line of work: federal contracts ending soon) and list_trades.
+- [About Contrax](https://www.contrax.company/about): The facts about the company, for customers and reporters.
+- [Our Story](https://www.contrax.company/our-story): Why Contrax moved from government bids to private projects.
+- [From the CEO](https://www.contrax.company/from-the-ceo): A note from the founder.
+- [Contact](https://www.contrax.company/contact)
 
 ## Good to know when citing Contrax
 
-- A bid page is the listing, not the official notice. The buyer's own notice has the full scope, the documents and how to submit.
-- Due dates and times are shown as the buyer posted them. Check the official notice before relying on a deadline.
-- Contrax does not verify companies, licenses or awards, and it is not part of any government agency.
-
-## Optional
-
-- [Pricing](https://www.contrax.company/pricing)
-- [About Contrax](https://www.contrax.company/about)
-- [Security](https://www.contrax.company/security), [Privacy policy](https://www.contrax.company/privacy) and [Terms of service](https://www.contrax.company/terms).
+- Not every record names an owner, a contractor or an architect. New Jersey's records name neither an owner nor a contractor and give no street address. New York City names the architect or engineer on nearly every project and the contractor on about one in five.
+- Costs are the figures filed with the permit office, not contract prices.
+- A project on the list is not an invitation to bid. It tells a contractor who is building and whom to call.
+- Contrax does not verify companies or licenses.
+- Public pages describe projects without names or addresses. The names are in the paid list.
+- People who bought a government bid plan before December 20, 2026 keep what they paid for until it runs out. Those plans are no longer sold.

@@ -9,20 +9,20 @@ import { getStripe } from "./stripe";
 import {
   PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT,
   privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, privateYearlyCents, type PrivateListMoment,
-} from "./private-list";
+ privateTrade } from "./private-list";
 
 import { endSubscriber, recordSubscriber } from "./private-delivery.server";
 
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
 
-export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const yearly = choice.yearly === true;
   const plan = privatePlan(choice.plan);
   const markets = privatePlanMarkets(plan, choice.markets);
   if (markets == null) throw new Error("Pick your markets");
   // Stripe metadata values are text, so the markets travel as "A; B".
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}) };
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}), ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     metadata,
@@ -75,7 +75,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     if (email) {
       // Remember the plan and markets so the delivery job can send this subscriber's list (2026-12-20).
       try {
-        await recordSubscriber({ email, ref: session.id, subscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null, plan: meta.plan, markets: meta.markets });
+        await recordSubscriber({ email, ref: session.id, subscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null, plan: meta.plan, markets: meta.markets, trade: meta.trade, billing: meta.billing });
       } catch (e) {
         console.error("[private-list] subscriber not recorded:", (e as Error).message);
       }

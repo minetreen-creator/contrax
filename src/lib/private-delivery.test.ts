@@ -106,3 +106,11 @@ test("the Monday email carries the projects whose status changed, and says nothi
   expect(withMoved.text).toContain("Office fit-out");
   expect(listEmail({ first: false, planName: "Single Market", markets: "Raleigh", rows: [], shown: 40, builders: [], moved: [] }).text).not.toContain("WHAT MOVED THIS WEEK");
 });
+
+test("the list says the subscriber's trade and how many projects name it (owner 2026-12-20)", () => {
+  const r1 = { locality: "Raleigh, NC", title: "New roof on warehouse", address: "1 Main St", value: "250000", sqft: null, status: "Issued", applied: "2026-12-01", issued: null, owner: null, contractor: null, phone: null, designer: null };
+  const withTrade = listEmail({ first: false, planName: "Single Market", markets: "Raleigh", rows: [r1], shown: 40, builders: [], trade: "Roofing", tradeMatched: 1 });
+  expect(withTrade.text).toContain("Your trade is Roofing: the 1 project that name it come first");
+  expect(withTrade.text).not.toContain("Reply to this email with your trade");
+  expect(listEmail({ first: false, planName: "Single Market", markets: "Raleigh", rows: [r1], shown: 40, builders: [] }).text).toContain("Reply to this email with your trade");
+});

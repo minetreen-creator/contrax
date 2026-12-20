@@ -10,11 +10,11 @@ async function handler({ request }: { request: Request }) {
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   const ip = await checkIpLimit(request, "private_list_checkout_ip", 10, 3600);
   if (!ip.allowed) return rateLimitedResponse(ip);
-  const body = (await request.json().catch(() => ({}))) as { plan?: unknown; markets?: unknown; yearly?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown };
   const chosen = privatePlan(body?.plan);
   if (privatePlanMarkets(chosen, body?.markets) == null) return Response.json({ error: chosen.markets === 1 ? "Pick your market first." : `Pick one to ${chosen.markets} markets first.` }, { status: 400 });
   try {
-    const url = await createPrivateListCheckout({ plan: body?.plan, markets: body?.markets, yearly: body?.yearly === true });
+    const url = await createPrivateListCheckout({ plan: body?.plan, markets: body?.markets, yearly: body?.yearly === true, trade: body?.trade });
     // One row per trip to the payment page, for Mission Control's count. It carries the plan and nothing about the person.
     try {
       const { sql } = await import("~/db");

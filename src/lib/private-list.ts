@@ -136,3 +136,12 @@ export function privatePlanLine(planId: unknown, area: unknown, names: unknown =
   const where = plan.id === "all_states" ? "" : `, ${plan.id === "metro" ? "metro area" : "state"}: ${privateArea(plan, area) ?? "not chosen, ask them"}`;
   return `Plan: ${plan.name} (${plan.price})${where}${privateNames(names) ? `, with names and phone numbers (+${PRIVATE_NAMES_PRICE})` : ""}`;
 }
+
+/**
+ * Owner 2026-12-20: "Might as well add the entire eastern seaboard"; "might as well say the entire
+ * eastern seaboard". The site says where the list is going and, in the same breath, where it is
+ * live today, so nobody pays for a state that has no projects yet. Update PRIVATE_LIVE_STATES as
+ * each new state's first read comes back with projects.
+ */
+export const PRIVATE_LIVE_STATES = "Virginia, Maryland, Washington, DC and North Carolina";
+export const PRIVATE_SEABOARD_LINE = `Expanding across the entire Eastern Seaboard, Maine to Florida. Live today: ${PRIVATE_LIVE_STATES}.`;

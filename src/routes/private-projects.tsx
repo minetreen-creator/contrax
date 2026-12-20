@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
-import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM } from "~/lib/private-list";
+import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM, PRIVATE_SEABOARD_LINE } from "~/lib/private-list";
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_DC_COUNT, PRIVATE_MD_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_STARTING_SAMPLE, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
 } from "~/lib/private-list-sample";
@@ -75,7 +75,7 @@ function PrivateProjectsPage() {
             Checkout was canceled. No payment was made.
           </p>
         )}
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Private work · Virginia, Maryland and DC</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Private work · {PRIVATE_SEABOARD_LINE}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
           {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects across Virginia, Maryland and Washington, DC, from the plan to the permit.
         </h1>

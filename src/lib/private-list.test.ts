@@ -99,3 +99,11 @@ test("the pricing page sells the three plans and the checkout takes the plan", (
   expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: PRIVATE_NAMES_CENTS");
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("PRIVATE_STATES");
 });
+
+import { PRIVATE_LIVE_STATES, PRIVATE_SEABOARD_LINE } from "./private-list";
+
+test("the Eastern Seaboard line says where the list is going and where it is live today (owner 2026-12-20)", () => {
+  expect(PRIVATE_SEABOARD_LINE).toContain("entire Eastern Seaboard");
+  expect(PRIVATE_SEABOARD_LINE).toContain(`Live today: ${PRIVATE_LIVE_STATES}.`);
+  for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("{PRIVATE_SEABOARD_LINE}");
+});

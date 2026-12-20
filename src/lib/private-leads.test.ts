@@ -222,3 +222,19 @@ describe("New York City and Philadelphia", () => {
     expect(mapPhillyPermit({ ...phl, typeofwork: "Minor Alteration" })).toBeNull();
   });
 });
+
+import { mapOrlandoPermit } from "./private-leads";
+
+describe("Orlando, Florida", () => {
+  const orl = { permit_number: "BLD2026-12345", application_type: "Building Permit", worktype: "Alteration/Tenant Improvement", permit_address: "100 S ORANGE AVE", property_owner_name: "Orange Ave Holdings LLC", contractor_name: "Acme Builders Inc", contractor_phone_number: "407-555-0100", plan_review_type: "Commercial", estimated_cost: "420000", processed_date: "2026-11-18T00:00:00.000", issue_permit_date: null, project_name: "Restaurant build-out", application_status: "Under Review", square_footage: "3600" };
+  test("an Orlando commercial application names the owner, the contractor and a phone", () => {
+    expect(mapOrlandoPermit(orl)).toMatchObject({ source: "orlando_permits", ref: "BLD2026-12345", locality: "Orlando, FL", value: 420000, sqft: 3600, appliedAt: "2026-11-18", issuedAt: null, owner: "Orange Ave Holdings LLC", contractor: "Acme Builders Inc", contractorPhone: "407-555-0100" });
+  });
+  test("houses, small jobs, trade permits, city work and withdrawn applications are left out", () => {
+    expect(mapOrlandoPermit({ ...orl, plan_review_type: "Residential 1 & 2 Family" })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, estimated_cost: 12000 })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, application_type: "Electrical Permit" })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, property_owner_name: "City of Orlando" })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, application_status: "Withdrawn" })).toBeNull();
+  });
+});

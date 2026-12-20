@@ -24,6 +24,7 @@ import {
   MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, BALT_COUNTY_SOURCE, BALT_COUNTY_TYPES, mapBaltCountyPermit, type BaltCountyPermitRow, BALT_CITY_SOURCE, mapBaltCityPermit, type BaltCityPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
   RALEIGH_SOURCE, RALEIGH_FIELDS, CARY_SOURCE, mapRaleighPermit, mapCaryPermit, type BldsPermitRow,
+  ORLANDO_SOURCE, ORLANDO_FIELDS, mapOrlandoPermit, type OrlandoPermitRow,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -297,6 +298,26 @@ async function readPhilly(): Promise<{ rows: PrivateLead[]; fetched: number; dro
   return { rows, fetched: j.rows.length, dropped };
 }
 
+/** Orlando, Florida: permit applications of the minimum value or more processed in the lookback window. */
+async function readOrlando(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `processed_date >= '${since}T00:00:00' AND estimated_cost >= ${PRIVATE_LEAD_MIN_VALUE}`;
+  const all: OrlandoPermitRow[] = [];
+  for (let offset = 0; offset < 20000; offset += 1000) {
+    const url = `https://data.cityoforlando.net/resource/ryhf-m453.json?$select=${ORLANDO_FIELDS}&$where=${encodeURIComponent(where)}&$order=permit_number&$limit=1000&$offset=${offset}`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Orlando answered ${r.status}`);
+    const page = (await r.json()) as OrlandoPermitRow[];
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  const rows = all.map(mapOrlandoPermit).filter((x): x is PrivateLead => x != null);
+  const kept = new Set(rows.map((x) => x.ref));
+  const dropped = all.map((x) => (x.permit_number ?? "").trim()).filter((ref) => ref && !kept.has(ref));
+  return { rows, fetched: all.length, dropped };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -415,6 +436,7 @@ async function main() {
     { source: RALEIGH_SOURCE, label: "raleigh nc", read: readRaleigh, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
+    { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: PHILLY_SOURCE, label: "philadelphia pa", read: readPhilly, what: "commercial building permits issued" },
   ]) {
     let f = 0;

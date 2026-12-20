@@ -671,3 +671,61 @@ export function mapPhillyPermit(r: PhillyPermitRow): PrivateLead | null {
     contractor: name(r.contractorname),
   };
 }
+
+/**
+ * Orlando, Florida: the city's "Permit Applications" open dataset (data.cityoforlando.net,
+ * ryhf-m453), linked from the city's own "View Permitting Data" page. Applications, so early. Rows
+ * give the estimated cost, the project name, the owner, and the contractor with a phone number.
+ */
+export type OrlandoPermitRow = {
+  permit_number?: string | null;
+  application_type?: string | null;
+  worktype?: string | null;
+  permit_address?: string | null;
+  property_owner_name?: string | null;
+  contractor_name?: string | null;
+  contractor_phone_number?: string | null;
+  plan_review_type?: string | null;
+  estimated_cost?: string | number | null;
+  processed_date?: string | null;
+  issue_permit_date?: string | null;
+  project_name?: string | null;
+  application_status?: string | null;
+  square_footage?: string | number | null;
+};
+export const ORLANDO_SOURCE = "orlando_permits";
+export const ORLANDO_FIELDS = "permit_number,application_type,worktype,permit_address,property_owner_name,contractor_name,contractor_phone_number,plan_review_type,estimated_cost,processed_date,issue_permit_date,project_name,application_status,square_footage";
+const ORLANDO_HOUSE = /\b(residential|single[- ]family|1\s*(&|and|\/|-)?\s*2\s*family|duplex|townho|mobile home)\b/i;
+
+export function mapOrlandoPermit(r: OrlandoPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_number);
+  if (!ref) return null;
+  const value = money(r.estimated_cost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const type = plain(r.application_type);
+  if (!/building|demolition|site/i.test(type) || /sign|fence|roof|pool|tent/i.test(type)) return null;
+  const work = plain(r.worktype);
+  const review = plain(r.plan_review_type);
+  if (ORLANDO_HOUSE.test(review) || ORLANDO_HOUSE.test(work) || ORLANDO_HOUSE.test(type)) return null;
+  if (/withdrawn|cancel|void|denied|expired/i.test(plain(r.application_status))) return null;
+  const owner = name(r.property_owner_name);
+  const project = plain(r.project_name);
+  if (isPublicOperator(owner) || isPublicProject(project) || /\bcity of orlando\b|orange county (public|government|bcc)/i.test(`${owner ?? ""} ${project}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(`${work} ${project}`) || isTradeOnlyPermit(project) || isTradeOnlyPermit(work)) return null;
+  return {
+    source: ORLANDO_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Orlando, FL",
+    title: [...new Set([work || type, project.slice(0, 140)].filter(Boolean))].join(" · ") || "Permit application",
+    address: plain(r.permit_address) || null,
+    value,
+    sqft: money(r.square_footage),
+    status: plain(r.application_status) || null,
+    appliedAt: looseDay(r.processed_date),
+    issuedAt: looseDay(r.issue_permit_date),
+    owner,
+    contractor: name(r.contractor_name),
+    contractorPhone: plain(r.contractor_phone_number) || null,
+  };
+}

@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { sql } from "~/db";
 import { privatePlan, privatePlanMarkets } from "./private-list";
 import { ensurePrivateLeadsTable } from "./private-leads.server";
-import { bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
+import { MARKET_STATE, bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
 
 const OWNER = "contrax.companyllc@gmail.com";
 
@@ -86,12 +86,13 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
       LIMIT 15
     `) as Builder[];
     if (daily && rows.length === 0) continue;
-    // Owner 2026-12-20: the All-Access list carries the East Coast megaprojects on Mondays and on the first list.
+    // Owner 2026-12-20 ("yes"): every plan's Monday and first list carries the megaprojects in its states, with the
+    // builder and the sign-up link. All-Access gets the whole East Coast.
     let bigJobs: string[] = [];
-    if (plan.id === "all" && !daily) {
+    if (!daily) {
       try {
         const mod = await import("../data/megaprojects.json");
-        bigJobs = bigJobLines((mod.default ?? mod) as unknown as Parameters<typeof bigJobLines>[0]);
+        bigJobs = bigJobLines((mod.default ?? mod) as unknown as Parameters<typeof bigJobLines>[0], plan.id === "all" ? null : [...new Set(markets.map((m) => MARKET_STATE[m]).filter(Boolean))]);
       } catch {
         bigJobs = [];
       }

@@ -80,12 +80,15 @@ describe("megaprojects tied to the list (owner 2026-12-20)", () => {
     { company: "Micron", project: "Fab", city: "Boise", state: "ID", amount: 15e9, status: "Under way", checked: "2026-12-21" },
     { company: "Old Co", project: "Mill", city: "Dover", state: "DE", amount: 2.5e9, status: "Announced", checked: "2026-10-01" },
   ];
-  test("the Monday email lists East Coast megaprojects only, newest check first, biggest first on the same day", () => {
+  test("the Monday email lists megaprojects in the subscriber's states with the builder and the sign-up link", () => {
+    const withGc = [...list, { company: "LS Cable", project: "Cable plant", city: "Chesapeake", state: "VA", amount: 689000000, status: "Site bought", checked: "2026-12-15", generalContractor: { name: "Acme Builders", url: null }, supplierUrl: { label: "Register", url: "https://example.com/subs" } }];
     expect(bigJobLines(list)).toEqual([
-      "Gastonia, NC: Unnamed, Plant ($898 million). Proposed.",
-      "Newark, NJ: Port Authority, Terminal B ($230 million). Design funded.",
-      "Dover, DE: Old Co, Mill ($2.5 billion). Announced.",
+      "Gastonia, NC: Unnamed, Plant ($898 million). Proposed. General contractor not announced.",
+      "Newark, NJ: Port Authority, Terminal B ($230 million). Design funded. General contractor not announced.",
+      "Dover, DE: Old Co, Mill ($2.5 billion). Announced. General contractor not announced.",
     ]);
+    expect(bigJobLines(withGc, ["VA"])).toEqual(["Chesapeake, VA: LS Cable, Cable plant ($689 million). Site bought. Built by Acme Builders. Sign up as a sub or supplier: https://example.com/subs"]);
+    expect(bigJobLines(withGc, ["GA"])).toEqual([]);
     const mail = listEmail({ first: false, planName: "East Coast All-Access", markets: "every market", rows: [], shown: 40, builders: [], bigJobs: bigJobLines(list) });
     expect(mail.text).toContain("BIG JOBS TO WATCH");
     expect(listEmail({ first: false, planName: "Single Market", markets: "Richmond", rows: [], shown: 40, builders: [] }).text).not.toContain("BIG JOBS TO WATCH");

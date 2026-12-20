@@ -80,10 +80,14 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
             an unreadable 44px; the header shows the mark beside the name instead. */}
         <a href="/" className="flex shrink-0 items-center gap-2 no-underline" aria-label="Contrax home">
           <img src="/logo-mark.png" alt="" height={32} width={51} className="block h-8 w-auto" />
-          <span className="hidden text-xl font-extrabold tracking-[0.12em] text-[#0f1f38] min-[420px]:inline">
-            CONTRA<span className="text-[#1677ff]">X</span>
-            {/* Owner 2026-11-06: claim the name (™ needs no registration; the registered-mark symbol would). */}
-            <sup className="ml-0.5 align-super text-[10px] font-semibold tracking-normal text-[#56647a]">™</sup>
+          <span className="hidden min-[420px]:block">
+            <span className="block text-xl font-extrabold leading-none tracking-[0.12em] text-[#0f1f38]">
+              CONTRA<span className="text-[#1677ff]">X</span>
+              {/* Owner 2026-11-06: claim the name (™ needs no registration; the registered-mark symbol would). */}
+              <sup className="ml-0.5 align-super text-[10px] font-semibold tracking-normal text-[#56647a]">™</sup>
+            </span>
+            {/* Owner 2026-12-20 ("first to the job"): the slogan sits under the name, top left. */}
+            <span className="mt-1 block text-[10px] font-bold uppercase leading-none tracking-[0.2em] text-[#56647a]">First to the job</span>
           </span>
         </a>
         <nav className="flex items-center gap-4 text-sm sm:gap-[26px] sm:text-[15px]">

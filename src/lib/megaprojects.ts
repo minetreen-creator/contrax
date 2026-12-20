@@ -76,8 +76,10 @@ export const LOCAL_WORK = [
  */
 
 /** Where a free visitor goes to get the member view. */
-export const MEGA_UNLOCK_HREF = "/upgrade?plan=starter&from=megaprojects";
-export const MEGA_LOCKED_LINE = "Who is building it and where to sign up as a subcontractor or supplier: for Contrax Starter members.";
+// Owner 2026-12-20 ("2,3,4,5"): megaprojects are the free front door to the Private Projects List. The
+// Starter plan is closed, so the link goes to the list. The builder name and sign-up link stay members-only.
+export const MEGA_UNLOCK_HREF = "/private-projects?from=megaprojects";
+export const MEGA_LOCKED_LINE = "Who is building it and where to sign up as a subcontractor or supplier are kept for Contrax members.";
 
 /**
  * The copy a visitor without a paid plan gets (owner 2026-12-04: the project, the money and the

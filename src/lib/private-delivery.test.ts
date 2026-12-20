@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { PRIVATE_MARKETS } from "./private-list";
 import { LIST_CSV_HEAD, MARKET_SOURCES, listCsv, listEmail, sourcesFor, type ListRow, ALL_ACCESS_EXTRA } from "./private-delivery";
@@ -68,4 +68,30 @@ test("the supplier page sells the same plans, names no one and is linked from th
   expect(readFileSync("src/routes/index.tsx", "utf8")).toContain('{ href: "/for-suppliers", label: "For suppliers and rental yards" }');
   expect(readFileSync("scripts/generate-sitemap.mjs", "utf8")).toContain('["/for-suppliers", "weekly", "0.8"]');
   expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeInsurance privateWork />");
+});
+
+import { bigJobLines } from "./private-delivery";
+import { megaListTie, PRIVATE_STATE_FLOORS } from "./private-list-sample";
+
+describe("megaprojects tied to the list (owner 2026-12-20)", () => {
+  const list = [
+    { company: "Unnamed", project: "Plant", city: "Gastonia", state: "NC", amount: 898000000, status: "Proposed", checked: "2026-12-20" },
+    { company: "Port Authority", project: "Terminal B", city: "Newark", state: "NJ", amount: 230000000, status: "Design funded.", checked: "2026-12-20" },
+    { company: "Micron", project: "Fab", city: "Boise", state: "ID", amount: 15e9, status: "Under way", checked: "2026-12-21" },
+    { company: "Old Co", project: "Mill", city: "Dover", state: "DE", amount: 2.5e9, status: "Announced", checked: "2026-10-01" },
+  ];
+  test("the Monday email lists East Coast megaprojects only, newest check first, biggest first on the same day", () => {
+    expect(bigJobLines(list)).toEqual([
+      "Gastonia, NC: Unnamed, Plant ($898 million). Proposed.",
+      "Newark, NJ: Port Authority, Terminal B ($230 million). Design funded.",
+      "Dover, DE: Old Co, Mill ($2.5 billion). Announced.",
+    ]);
+    const mail = listEmail({ first: false, planName: "East Coast All-Access", markets: "every market", rows: [], shown: 40, builders: [], bigJobs: bigJobLines(list) });
+    expect(mail.text).toContain("BIG JOBS TO WATCH");
+    expect(listEmail({ first: false, planName: "Single Market", markets: "Richmond", rows: [], shown: 40, builders: [] }).text).not.toContain("BIG JOBS TO WATCH");
+  });
+  test("a megaproject page says how many private projects the list holds in its state, and nothing where it holds none", () => {
+    expect(megaListTie("NJ", "New Jersey")).toContain(`${PRIVATE_STATE_FLOORS.NJ.toLocaleString("en-US")} more private projects in New Jersey`);
+    expect(megaListTie("ID", "Idaho")).toBeNull();
+  });
 });

@@ -1,5 +1,6 @@
 import { MEGA_LOCKED_LINE, MEGA_SECTORS, MEGA_UNLOCK_HREF, megaMoney, megaprojectHref, type Megaproject } from "~/lib/megaprojects";
 import { STATE_CODE_TO_NAME } from "~/lib/location-state";
+import { megaListTie } from "~/lib/private-list-sample";
 import { trackEvent } from "~/lib/track";
 
 /** One megaproject: sourced facts and how to get on the sub list. Used by the list, state and project pages. */
@@ -42,6 +43,14 @@ export function MegaprojectCard({ p, linkTitle = true }: { p: Megaproject; linkT
         <span className="text-slate-600">🏗️ {p.status}</span>
       </div>
       <p className="mt-3 text-slate-700">{p.summary}</p>
+      {megaListTie(p.state, STATE_CODE_TO_NAME[p.state] ?? p.state) ? (
+        <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-slate-800">
+          {megaListTie(p.state, STATE_CODE_TO_NAME[p.state] ?? p.state)}{" "}
+          <a href="/private-projects?from=megaprojects" onClick={() => trackEvent("megaprojects_list_click", p.slug)} className="font-semibold text-blue-700 underline">
+            See the list →
+          </a>
+        </p>
+      ) : null}
       <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-slate-800">
         <p className="font-bold">How to get on the sub list</p>
         {p.accessLocked && (p.contractorNamed || p.signupLinked) ? (
@@ -49,7 +58,7 @@ export function MegaprojectCard({ p, linkTitle = true }: { p: Megaproject; linkT
           <p className="mt-1">
             🔒 {MEGA_LOCKED_LINE}{" "}
             <a href={MEGA_UNLOCK_HREF} onClick={() => trackEvent("megaprojects_unlock_click", p.slug)} className="font-semibold text-blue-700 underline">
-              See them with Starter →
+              See the Private Projects List →
             </a>
           </p>
         ) : (

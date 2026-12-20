@@ -205,3 +205,31 @@ export function privateSampleSpread(count: number, skip = 0): { region: string; 
   }
   return out;
 }
+
+/**
+ * Owner 2026-12-20 ("2,3,4,5" on megaprojects): what the list holds in each state, so a megaproject
+ * page can say how many smaller private jobs sit around the big one. Floors from the same job counts
+ * as above; a state with no reader is left out, so nothing is claimed there.
+ */
+export const PRIVATE_STATE_FLOORS: Record<string, number> = {
+  VA: PRIVATE_EARLY_COUNT + PRIVATE_STARTING_COUNT - PRIVATE_DC_COUNT - PRIVATE_MD_COUNT - PRIVATE_NEW_STATES_COUNT - PRIVATE_NEW_STATES_EARLY,
+  DC: PRIVATE_DC_COUNT,
+  MD: PRIVATE_MD_COUNT,
+  NC: 245 + 34,
+  PA: 644,
+  NY: 7962 + 84,
+  NJ: 3144,
+  FL: 273 + 342 + 242,
+  MA: 136,
+  CT: 87,
+  GA: 295,
+  SC: 54,
+  DE: 78,
+};
+
+/** The line a megaproject in that state carries, or null where the list has nothing to point at. PURE. */
+export function megaListTie(state: string, stateName: string): string | null {
+  const n = PRIVATE_STATE_FLOORS[(state || "").toUpperCase()];
+  if (!n) return null;
+  return `This is one job. The Private Projects List has ${privateNumber(n)} more private projects in ${stateName} as of ${PRIVATE_COUNTS_AS_OF}: the smaller ones a local contractor can win, with who is building and who to call where the record gives it.`;
+}

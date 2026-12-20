@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 
 const title = "The Story Behind Contrax | Nathaniel Minetree";
-const description = "Why Nathaniel Minetree founded Contrax: helping smaller businesses find government opportunities, understand requirements, and have a fair chance to compete.";
+const description = "Why Nathaniel Minetree founded Contrax, and why it moved from government bids to private building projects found early in public records.";
 const url = "https://www.contrax.company/our-story";
 const portrait = "https://www.contrax.company/images/nathaniel-minetree-portrait.webp";
 
@@ -44,21 +44,20 @@ function OurStoryPage() {
           <article aria-labelledby="story-title">
             <p className="text-sm font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-300">A note from the founder</p>
             <h1 id="story-title" className="mt-3 font-serif text-4xl font-bold leading-tight sm:text-5xl">The Story Behind Contrax</h1>
-            <p className="mt-6 text-xl font-semibold leading-relaxed sm:text-2xl">I started Contrax because I was tired of seeing the “little guy” lose to big companies.</p>
+            {/* Owner 2026-12-20 ("I like it"): the story after the move from government bids to private jobs. */}
+            <p className="mt-6 text-xl font-semibold leading-relaxed sm:text-2xl">I started Contrax because I was tired of seeing the little guy lose to big companies.</p>
             <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate-700 dark:text-slate-300">
-              <p>A small business owner can have the skill, experience, and determination to do excellent work. But competing for government contracts also takes time: finding opportunities, understanding requirements, and deciding which bids are worth pursuing. For someone already handling customers, employees, and bills, that can be a lot to take on.</p>
-              <p>I wanted to build something that could help.</p>
-              <p>Contrax grew from a simple belief: smaller businesses deserve a fair chance to compete. I want to help owners find opportunities and understand them well enough to make their own informed decisions.</p>
-              <p>That mission also shaped our free government contracting courses. All three are free for everyone, and they will stay free. Learning how to get started should be accessible, even when someone isn’t ready to pay for a business tool.</p>
-              <p>Contrax is an independent, founder-led company. I set its direction and oversee its development, using AI tools to support research, software development, and operations. I remain responsible for the platform, its promises, and the people we serve.</p>
-              <p>I’m still building and improving Contrax. I listen to feedback because I want it to solve practical problems for the business owners who use it.</p>
-              <p>I can’t promise anyone a government contract. What I can do is keep working to make opportunities easier to find, requirements easier to understand, and the path forward a little clearer.</p>
-              <p className="font-semibold text-slate-900 dark:text-white">I built Contrax for the little guy—because a smaller company deserves a chance to do big things.</p>
+              <p>A small contractor can have the skill, the experience and the drive to do excellent work, and still lose a job he never knew existed. The big firms have people whose whole job is hearing about projects early. The small shop hears about them when the fence is already up.</p>
+              <p>I built Contrax this fall to help small businesses find government bids. I learned something doing it. Public bid notices are easy to find, and that is not where smaller contractors are losing. They are losing on private work, which gets handed out quietly, months before anything is built.</p>
+              <p>So I changed what Contrax does. Every week we read the records cities and counties publish, such as rezonings, site plans and building permits, and turn them into one list of private building projects, found early.</p>
+              <p>Contrax is an independent, founder-led company. I set its direction and oversee its development, using AI tools to support the research, the software and the operations. I remain responsible for the list, its promises and the people who use it.</p>
+              <p>I can’t promise anyone a job. Plans change, get delayed and get cancelled. What I can do is make sure you hear about the work while there is still time to go after it.</p>
+              <p className="font-semibold text-slate-900 dark:text-white">I built Contrax for the little guy, because a smaller company deserves a chance to do big things.</p>
             </div>
             <p className="mt-8 font-semibold">Nathaniel Minetree<br /><span className="text-sm font-normal text-slate-600 dark:text-slate-300">Founder &amp; CEO, Contrax LLC</span></p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <a href="/radar" className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">Find opportunities →</a>
-              <a href="/learn" className="rounded-xl border border-slate-300 px-5 py-3 font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-900">Explore the free courses →</a>
+              <a href="/private-projects" className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">See the private jobs →</a>
+              <a href="/pricing" className="rounded-xl border border-slate-300 px-5 py-3 font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-900">Plans and prices →</a>
             </div>
           </article>
         </div>

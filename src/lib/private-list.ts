@@ -20,10 +20,10 @@ export type PrivateListMoment = "started" | "cancelled" | "payment_failed";
 export function privateListWelcome(planId?: unknown, metro?: unknown, names?: unknown): { subject: string; text: string } {
   const plan = PRIVATE_PLANS.find((p) => p.id === planId) ?? null;
   const area = typeof metro === "string" && metro ? metro : null;
-  const withNames = names === true || names === "1" || names === "true";
+  const withNames = PRIVATE_NAMES_INCLUDED || names === true || names === "1" || names === "true";
   const each = plan && !withNames
     ? "Each project comes with what it is, where it is, where it stands and the next date that matters."
-    : "Each project comes with what it is, where it is, who is behind it, where it stands and the next date that matters. Where a builder already looks to be chosen, the list says so.";
+    : "Each project comes with what it is, where it is, where it stands and the next date that matters. Where the record names the owner or the contractor, the list does too, with a phone number where the record gives one.";
   return {
     subject: "You're in: the Contrax Private Projects List",
     text: [
@@ -31,7 +31,7 @@ export function privateListWelcome(planId?: unknown, metro?: unknown, names?: un
       "",
       `Your first list arrives by email within ${PRIVATE_LIST_FIRST}. After that it comes every Monday.`,
       "",
-      ...(plan ? [`Your plan: ${plan.name}${plan.id !== "all_states" && area ? `, ${area}` : ""}${withNames ? ", with names and phone numbers" : ""}.`, ""] : []),
+      ...(plan ? [`Your plan: ${plan.name}${plan.id !== "all_states" && area ? `, ${area}` : ""}${withNames && !PRIVATE_NAMES_INCLUDED ? ", with names and phone numbers" : ""}.`, ""] : []),
       each,
       "",
       plan
@@ -40,7 +40,7 @@ export function privateListWelcome(planId?: unknown, metro?: unknown, names?: un
       "",
       "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
       "",
-      plan ? privatePlanTerms(plan, withNames) : PRIVATE_LIST_TERMS,
+      plan ? privatePlanTerms(plan, privateNames(names)) : PRIVATE_LIST_TERMS,
       "",
       "Nathaniel",
       "Contrax",
@@ -78,17 +78,17 @@ export const PRIVATE_PLANS: readonly PrivatePlan[] = [
   {
     id: "metro", name: "Metro", cents: 4900, price: "$49 a month",
     covers: "One metro area of your choice",
-    gets: ["Every project on the list in your metro area", "What it is, where it is and where it stands", "The next date that matters on each one", "A new list every Monday"],
+    gets: ["Every project on the list in your metro area", "What it is, where it is and where it stands", "The owner, contractor and phone number, wherever the record gives them", "A new list every Monday"],
   },
   {
     id: "state", name: "State", cents: 9900, price: "$99 a month",
     covers: "One whole state of your choice",
-    gets: ["Every project on the list in your state", "What it is, where it is and where it stands", "The next date that matters on each one", "A new list every Monday"],
+    gets: ["Every project on the list in your state", "What it is, where it is and where it stands", "The owner, contractor and phone number, wherever the record gives them", "A new list every Monday"],
   },
   {
     id: "all_states", name: "All States", cents: 24900, price: "$249 a month",
     covers: "Every state on the list",
-    gets: ["Every project on the list, in every state", "New states as they are added, at the same price", "What it is, where it is and where it stands", "A new list every Monday"],
+    gets: ["Every project on the list, in every state", "New states as they are added, at the same price", "The owner, contractor and phone number, wherever the record gives them", "A new list every Monday"],
   },
 ];
 /** The pricing page sells these plans and nothing else. Set to false to put the earlier pricing page back. */
@@ -98,7 +98,12 @@ export const PRIVATE_PLAN_FROM = "From $49 a month";
 export const PRIVATE_METROS = ["Richmond area", "Hampton Roads", "Northern Virginia", "Western and Southern Virginia", "Baltimore area", "Maryland suburbs of DC", "Washington, DC", "Raleigh and Cary"] as const;
 /** Maryland and Washington, DC are sold as one. North Carolina joined 2026-12-20 with Raleigh and Cary. */
 export const PRIVATE_STATES = ["Virginia", "Maryland and Washington, DC", "North Carolina"] as const;
-/** Names add-on: the owner, the contractor and a phone number where the record gives them. */
+/**
+ * Names and phone numbers are in every plan (owner 2026-12-20: "Should we add names and phone number
+ * to all plans, as thats what people want?"; "yes"). The $100 add-on that was live for a few minutes
+ * is no longer offered; PRIVATE_NAMES_INCLUDED turns it off at the page and at checkout.
+ */
+export const PRIVATE_NAMES_INCLUDED: boolean = true;
 export const PRIVATE_NAMES_CENTS = 10000;
 export const PRIVATE_NAMES_PRICE = "$100 a month";
 export const PRIVATE_NAMES_NAME = "Names and phone numbers";
@@ -119,7 +124,8 @@ export function privateState(v: unknown): string | null {
 export function privateArea(plan: PrivatePlan, v: unknown): string | null {
   return plan.id === "metro" ? privateMetro(v) : plan.id === "state" ? privateState(v) : null;
 }
-export const privateNames = (v: unknown): boolean => v === true || v === "1" || v === "true";
+/** Whether a checkout carries the paid names add-on: never while names are in every plan. */
+export const privateNames = (v: unknown): boolean => !PRIVATE_NAMES_INCLUDED && (v === true || v === "1" || v === "true");
 export function privatePlanTerms(plan: PrivatePlan, names = false): string {
   const total = (plan.cents + (names ? PRIVATE_NAMES_CENTS : 0)) / 100;
   return `$${total} a month until you cancel. Monthly payments are not refunded.`;

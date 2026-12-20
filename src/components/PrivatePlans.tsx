@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVATE_METROS, PRIVATE_NAMES_NAME, PRIVATE_NAMES_PRICE, PRIVATE_NAMES_WHAT, PRIVATE_PLANS, PRIVATE_STATES, privatePlanTerms, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_METROS, PRIVATE_NAMES_INCLUDED, PRIVATE_NAMES_NAME, PRIVATE_NAMES_PRICE, PRIVATE_NAMES_WHAT, PRIVATE_PLANS, PRIVATE_STATES, privatePlanTerms, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -89,6 +89,7 @@ export function PrivatePlans({ where }: { where: string }) {
           );
         })}
       </ul>
+      {PRIVATE_NAMES_INCLUDED ? null : (
       <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-slate-200 bg-white p-5 text-[#0f1f38]">
         <input type="checkbox" checked={names} onChange={(e) => setNames(e.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
         <span>
@@ -96,6 +97,7 @@ export function PrivatePlans({ where }: { where: string }) {
           <span className="mt-1 block text-sm text-slate-600">{PRIVATE_NAMES_WHAT} Works with any plan.</span>
         </span>
       </label>
+      )}
       {error && <p role="alert" className="mt-4 text-center text-sm font-semibold text-red-600">{error}</p>}
       <p className="mt-4 text-center text-xs text-slate-500">Secure checkout by Stripe. No account needed. Your first list arrives by email within one business day.</p>
     </div>

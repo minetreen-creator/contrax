@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { PRIVATE_LIST_CENTS, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS, privateListOwnerNotice, privateListWelcome } from "./private-list";
+import { PRIVATE_LIST_CENTS, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS, privateListOwnerNotice, privateListWelcome, tradeFirst, privateTrade, privateRenewalNotice } from "./private-list";
 
 test("the private projects list is $99 a month and never says cancel anytime", () => {
   expect(PRIVATE_LIST_CENTS).toBe(9900);
@@ -122,4 +122,23 @@ test("the yearly plan costs ten months and says so (owner 2026-12-20)", () => {
   expect(YEAR_PLANS.map(privateYearlyPrice)).toEqual(["$490 a year", "$1,290 a year", "$2,490 a year"]);
   expect(yearTerms(YEAR_PLANS[0], true)).toBe("$490 a year until you cancel: two months free compared with paying monthly. Yearly payments are not refunded.");
   expect(yearTerms(YEAR_PLANS[0])).toBe("$49 a month until you cancel. Monthly payments are not refunded.");
+});
+
+// Owner 2026-12-20, from the competitor review: trade matching and a renewal warning.
+test("a picked trade puts the projects that name it first, and an unknown trade changes nothing", () => {
+  const rows = [{ title: "Alteration · Office fit-out" }, { title: "New roof on warehouse" }, { title: "Retail shell" }, { title: "Re-roof and gutters" }];
+  const r = tradeFirst(rows, "roofing");
+  expect(r.matched).toBe(2);
+  expect(r.rows.map((x) => x.title)).toEqual(["New roof on warehouse", "Re-roof and gutters", "Alteration · Office fit-out", "Retail shell"]);
+  expect(tradeFirst(rows, "underwater-basket-weaving")).toEqual({ rows, matched: 0 });
+  expect(privateTrade("hvac")).toBe("hvac");
+  expect(privateTrade("<script>")).toBe("");
+});
+
+test("the renewal note names the date and the price, says how to stop it, and never says cancel anytime", () => {
+  const n = privateRenewalNotice("one", "November 28, 2027");
+  expect(n.subject).toBe("Your Contrax yearly plan renews on November 28, 2027");
+  expect(n.text).toContain("$490 a year");
+  expect(n.text).toContain("reply to this email before November 28, 2027");
+  expect(n.text.toLowerCase()).not.toContain("cancel anytime");
 });

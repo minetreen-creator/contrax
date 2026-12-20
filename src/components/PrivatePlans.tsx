@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -13,6 +13,8 @@ export function PrivatePlans({ where }: { where: string }) {
   const [error, setError] = useState<string | null>(null);
   const [one, setOne] = useState("");
   const [four, setFour] = useState<string[]>([]);
+  // Owner 2026-12-20: the buyer's trade, so the projects that name it lead their list. Optional.
+  const [trade, setTrade] = useState("");
   const toggle = (m: string) => {
     setError(null);
     setFour((now) => (now.includes(m) ? now.filter((x) => x !== m) : now.length >= 4 ? now : [...now, m]));
@@ -30,7 +32,7 @@ export function PrivatePlans({ where }: { where: string }) {
       const res = await fetch("/api/private-list/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: plan.id, markets, yearly }),
+        body: JSON.stringify({ plan: plan.id, markets, yearly, trade }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
@@ -42,6 +44,15 @@ export function PrivatePlans({ where }: { where: string }) {
   };
   return (
     <div>
+      <label className="mx-auto mb-5 block max-w-md text-sm font-semibold text-amber-500">
+        Your trade (optional): projects that name it come first on your list
+        <select value={trade} onChange={(e) => setTrade(e.target.value)} className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]">
+          <option value="">Any trade</option>
+          {PRIVATE_TRADES.map((t) => (
+            <option key={t.id} value={t.id}>{t.name}</option>
+          ))}
+        </select>
+      </label>
       <ul className="grid gap-5 lg:grid-cols-3">
         {PRIVATE_PLANS.map((plan) => {
           const main = plan.id === "four";
@@ -114,7 +125,7 @@ export function PrivatePlans({ where }: { where: string }) {
         })}
       </ul>
       {error && <p role="alert" className="mt-4 text-center text-sm font-semibold text-red-600">{error}</p>}
-      <p className="mt-4 text-center text-xs text-slate-500">Secure checkout by Stripe. No account needed. Your first list arrives by email within one business day.</p>
+      <p className="mt-4 text-center text-xs text-slate-500">Secure checkout by Stripe. No account needed. Month to month, with no annual contract, no demo and no sales call. Yearly plans get an email two weeks before they renew. Your first list arrives by email within one business day.</p>
     </div>
   );
 }

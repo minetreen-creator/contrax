@@ -2,7 +2,7 @@
 import { INSURANCE_REFERRAL_DEFAULT_URL } from "./insurance-referral";
 import { Resend } from "resend";
 import { sql } from "~/db";
-import { privatePlan, privatePlanMarkets } from "./private-list";
+import { PRIVATE_RENEWAL_NOTICE_DAYS, privatePlan, privatePlanMarkets, privateRenewalNotice, privateTrade, privateTradeName, tradeFirst } from "./private-list";
 import { ensurePrivateLeadsTable } from "./private-leads.server";
 import { MARKET_STATE, bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
 
@@ -21,16 +21,20 @@ export async function ensureSubscribersTable(): Promise<void> {
       last_sent_at TIMESTAMPTZ,
       PRIMARY KEY (stripe_ref)
     )`;
+  // Added 2026-12-20: the trade picked at checkout, month or year billing, and the renewal date last warned about.
+  await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS trade TEXT NOT NULL DEFAULT ''`;
+  await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS billing TEXT NOT NULL DEFAULT 'month'`;
+  await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS renewal_notice_for DATE`;
 }
 
 /** Called when a checkout completes: remember who bought which plan and markets, so their list can be sent. */
-export async function recordSubscriber(s: { email: string; ref: string; subscriptionId: string | null; plan: unknown; markets: unknown }): Promise<void> {
+export async function recordSubscriber(s: { email: string; ref: string; subscriptionId: string | null; plan: unknown; markets: unknown; trade?: unknown; billing?: unknown }): Promise<void> {
   const plan = privatePlan(s.plan);
   const markets = privatePlanMarkets(plan, s.markets) ?? [];
   await ensureSubscribersTable();
   await sql()`
-    INSERT INTO private_subscribers (email, stripe_ref, subscription_id, plan, markets)
-    VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")})
+    INSERT INTO private_subscribers (email, stripe_ref, subscription_id, plan, markets, trade, billing)
+    VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")}, ${privateTrade(s.trade)}, ${s.billing === "year" ? "year" : "month"})
     ON CONFLICT (stripe_ref) DO NOTHING`;
 }
 
@@ -39,7 +43,7 @@ export async function endSubscriber(subscriptionId: string): Promise<void> {
   await sql()`UPDATE private_subscribers SET status = 'cancelled' WHERE subscription_id = ${subscriptionId}`;
 }
 
-type Subscriber = { email: string; stripe_ref: string; plan: string; markets: string; last_sent_at: string | null };
+type Subscriber = { email: string; stripe_ref: string; plan: string; markets: string; trade: string; last_sent_at: string | null };
 
 /**
  * Send every list that is due: a first list to anyone who has not had one, and on Mondays the week's
@@ -51,7 +55,7 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
   await ensurePrivateLeadsTable();
   if (!process.env.RESEND_API_KEY) throw new Error("Email service unavailable");
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const subs = (await sql()`SELECT email, stripe_ref, plan, markets, last_sent_at::text AS last_sent_at FROM private_subscribers WHERE status = 'active'`) as Subscriber[];
+  const subs = (await sql()`SELECT email, stripe_ref, plan, markets, trade, last_sent_at::text AS last_sent_at FROM private_subscribers WHERE status = 'active'`) as Subscriber[];
   const out = { first: 0, weekly: 0, daily: 0, failed: 0 };
   for (const s of subs) {
     const first = s.last_sent_at == null;
@@ -66,7 +70,7 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
       continue;
     }
     const since = first ? new Date(now.getTime() - 120 * 86400000).toISOString() : s.last_sent_at!;
-    const rows = (await sql()`
+    const found = (await sql()`
       SELECT locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
              owner, contractor, contractor_phone AS phone, designer
       FROM private_leads
@@ -76,6 +80,9 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
       ORDER BY COALESCE(applied_at, issued_at, first_seen::date) DESC, value DESC NULLS LAST
       LIMIT 10000
     `) as ListRow[];
+    // The subscriber's trade, where they picked one: the projects that name it come first.
+    const ordered = tradeFirst(found, s.trade);
+    const rows = ordered.rows;
     const builders = (await sql()`
       SELECT locality, contractor, COUNT(*)::int AS jobs, COALESCE(SUM(value), 0)::text AS total, MAX(contractor_phone) AS phone
       FROM private_leads
@@ -106,7 +113,7 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
         bigJobs = [];
       }
     }
-    const mail = listEmail({ first, daily, bigJobs, moved, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    const mail = listEmail({ first, daily, bigJobs, moved, trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",
@@ -126,6 +133,41 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
     if (first) out.first++;
     else if (daily) out.daily++;
     else out.weekly++;
+  }
+  return out;
+}
+
+/**
+ * Yearly subscribers hear two weeks before each renewal, once per renewal date (owner 2026-12-20).
+ * Returns how many notes went out; no address is logged.
+ */
+export async function sendRenewalNotices(now: Date): Promise<{ sent: number; failed: number }> {
+  await ensureSubscribersTable();
+  if (!process.env.RESEND_API_KEY) throw new Error("Email service unavailable");
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const due = (await sql()`
+    SELECT email, stripe_ref, plan, started_at::text AS started_at, renewal_notice_for::text AS renewal_notice_for
+    FROM private_subscribers WHERE status = 'active' AND billing = 'year'`) as { email: string; stripe_ref: string; plan: string; started_at: string; renewal_notice_for: string | null }[];
+  const out = { sent: 0, failed: 0 };
+  for (const s of due) {
+    const start = new Date(s.started_at);
+    const next = new Date(start);
+    while (next.getTime() <= now.getTime()) next.setUTCFullYear(next.getUTCFullYear() + 1);
+    const daysLeft = (next.getTime() - now.getTime()) / 86400000;
+    const iso = next.toISOString().slice(0, 10);
+    if (daysLeft > PRIVATE_RENEWAL_NOTICE_DAYS || s.renewal_notice_for === iso) continue;
+    const renewsOn = next.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+    const mail = privateRenewalNotice(s.plan, renewsOn);
+    const r = await resend.emails.send(
+      { from: "Nathaniel at Contrax <hello@contrax.company>", to: [s.email], replyTo: OWNER, subject: mail.subject, text: mail.text },
+      { idempotencyKey: `private-renewal-${s.stripe_ref}-${iso}` },
+    );
+    if (r.error) {
+      out.failed++;
+      continue;
+    }
+    await sql()`UPDATE private_subscribers SET renewal_notice_for = ${iso}::date WHERE stripe_ref = ${s.stripe_ref}`;
+    out.sent++;
   }
   return out;
 }

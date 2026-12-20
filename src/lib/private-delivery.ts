@@ -109,7 +109,7 @@ export function bigJobLines(list: readonly BigJob[], states: readonly string[] |
     });
 }
 
-export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[] }): { subject: string; text: string } {
+export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
   const lines = [
     o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
@@ -119,6 +119,7 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
       ? "Nothing new turned up in your markets since your last list. The readers run every day, and the next list comes Monday."
       : `${o.rows.length.toLocaleString("en-US")} project${o.rows.length === 1 ? "" : "s"} ${o.first ? "on your list" : "new since your last list"}. The ${top.length} newest are below; every one is in the attached spreadsheet file.`,
     "",
+    ...(o.trade && o.rows.length ? [o.tradeMatched ? `Your trade is ${o.trade}: the ${o.tradeMatched.toLocaleString("en-US")} project${o.tradeMatched === 1 ? "" : "s"} that name it come first, here and in the spreadsheet.` : `Your trade is ${o.trade}. None of this list's projects name it in the scope, so they are in date order.`, ""] : []),
     ...top.flatMap((r) => [rowText(r), ""]),
     ...(o.builders.length
       ? ["WHO IS BUILDING RIGHT NOW (contractors named on the most projects in the last 90 days)", "", ...o.builders.map((b) => `${b.locality}: ${b.contractor}, ${b.jobs} project${b.jobs === 1 ? "" : "s"}${dollars(b.total) ? `, ${dollars(b.total)}` : ""}${b.phone ? `, ${b.phone}` : ""}`), ""]
@@ -130,7 +131,7 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
     "Owners, contractors, architects and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",
     "",
     ...(o.insuranceUrl ? [`Most owners and general contractors ask for a certificate of insurance before you set foot on site. Free quote from NEXT Insurance: ${o.insuranceUrl}`, "(Partner link. Contrax may earn a referral fee if you request a quote, at no cost to you.)", ""] : []),
-    "Reply to this email with your trade and I will put the closest matches at the top of yours.",
+    ...(o.trade ? [] : ["Reply to this email with your trade and I will put the closest matches at the top of yours."]),
     "",
     "Nathaniel",
     "Contrax",

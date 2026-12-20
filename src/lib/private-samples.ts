@@ -36,8 +36,9 @@ export function aboutCost(value: string | null): string {
 export function sampleCard(r: LiveSampleRow): SampleCard | null {
   const src = SAMPLE_SOURCES.find((s) => s.source === r.source);
   if (!src) return null;
-  const kind = r.title.split(" · ").slice(0, src.parts).map((p) => p.trim()).filter((p) => p && p.length <= 40 && !/\d{3,}|\bllc\b|\binc\b|#/i.test(p)).join(", ");
-  if (!kind) return null;
+  const kind = r.title.split(" · ").slice(0, src.parts).map((p) => p.trim()).filter((p) => p && p.length <= 40 && !/\d{3,}|\bllc\b|\binc\b|#/i.test(p))
+    // A raw catch-all category ("Other") reads like a database dump on the homepage (2026-12-20).
+    .filter((p) => !/^(others?|misc(ellaneous)?|n\/?a|unknown|general)$/i.test(p)).join(", ") || "Commercial alteration";
   const sqft = Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "";
   const when = r.applied ? `filed ${day(r.applied)}` : r.issued ? `permit issued ${day(r.issued)}` : "";
   const status = (r.status ?? "").trim();

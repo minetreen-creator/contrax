@@ -28,7 +28,7 @@ export function HomePrivateProjects({ lead = false }: { lead?: boolean }) {
               <span className="mt-3 block">private building projects, from the plan to the permit</span>
             </h2>
             <p className="mt-4 max-w-2xl text-base text-slate-100 sm:text-lg">
-              Not government and not out for bid. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites
+              Not government work. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites
               starting or permits filed, and {privateNumber(PRIVATE_NAMED_COUNT)} of those name who is running the job. Read from state, city and county records across Virginia, Maryland and Washington, DC.
             </p>
             <p className="mt-3 max-w-2xl text-sm text-slate-300">
@@ -68,7 +68,7 @@ export function HomePrivateProjects({ lead = false }: { lead?: boolean }) {
               <span className="text-4xl sm:text-5xl">{privateNumber(PRIVATE_TOTAL_COUNT)}</span> private building projects, from the plan to the permit
             </h2>
             <p className="mt-3 max-w-2xl text-base text-[#3e5478] sm:text-lg">
-              Not government and not out for bid. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites
+              Not government work. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites
               starting or permits filed, and {privateNumber(PRIVATE_NAMED_COUNT)} of those name who is running the job. Read from state, city and county records across Virginia, Maryland and Washington, DC.
             </p>
             <p className="mt-2 max-w-2xl text-sm text-[#3e5478]">

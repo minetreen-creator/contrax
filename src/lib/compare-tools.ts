@@ -69,9 +69,20 @@ export const CONTRAX_SIDE: { label: string; value: string }[] = [
   { label: "Where it comes from", value: "Building permits, site plans and planning records, read every day" },
   { label: "What each project shows", value: "What is being built, where, where it stands, and the owner, contractor and phone number wherever the record gives them" },
   { label: "Price", value: "$49 a month for one market, $129 for up to four, $249 for every market. Published, no sales call" },
+  { label: "Contract", value: "Month to month. No annual contract, no demo and no sales call. Yearly plans get an email two weeks before they renew" },
   { label: "Where", value: "The East Coast, Maine to Florida" },
+];
+
+/**
+ * The plain case for Contrax on every comparison page (owner 2026-12-20, pasted block). Only our
+ * own facts. PlanHub's yearly range is quoted on PlanHub's own page only, since it is PlanHub's figure.
+ */
+export const CONTRAX_REASONS: { head: string; text: string }[] = [
+  { head: "Month to month, no annual contract", text: "$49 a month for one market, $129 for up to four, or $249 for East Coast All-Access. The price is on the page before you talk to anyone." },
+  { head: "No sales calls or demos", text: "Pick your market and check out online. Your first list arrives by email within one business day, then every Monday." },
+  { head: "Straight from public records", text: "Rezonings, site plans and commercial building permits read from city, county and state records, with the owner, contractor and architect wherever the record names them." },
 ];
 
 export const compareTitle = (t: CompareTool) => `${t.name} Alternative: Private Construction Leads from $49 a Month | Contrax`;
 export const compareDescription = (t: CompareTool) =>
-  `${t.name} is a full platform. Contrax is a plain list: private construction projects in your market from permits and site plans, emailed every Monday, from $49 a month. See how they differ.`;
+  `${t.name} is a full platform. Contrax is a plain list: private construction projects in your market from permits and site plans, emailed every Monday, from $49 a month without an annual contract. See how they differ.`;

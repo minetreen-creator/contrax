@@ -144,3 +144,54 @@ export function privatePlanLine(planId: unknown, markets: unknown): string {
  */
 export const PRIVATE_LIVE_STATES = "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando and Boston";
 export const PRIVATE_SEABOARD_LINE = `Expanding across the entire Eastern Seaboard, Maine to Florida. Live today: ${PRIVATE_LIVE_STATES}.`;
+
+/**
+ * Trades a subscriber can pick at checkout (owner 2026-12-20, from the competitor review: match
+ * projects to the sub's trade). The words are what a permit or plan title says when the trade is
+ * named in the scope. A project that names no trade still goes on the list, below the matches.
+ */
+export const PRIVATE_TRADES: readonly { id: string; name: string; words: RegExp }[] = [
+  { id: "electrical", name: "Electrical", words: /\b(electric(al)?|lighting|generator|switchgear|ev charg\w*|low voltage)\b/i },
+  { id: "plumbing", name: "Plumbing", words: /\b(plumb\w*|sewer|water (line|service|heater)|sprinkler|backflow)\b/i },
+  { id: "hvac", name: "HVAC and mechanical", words: /\b(hvac|mechanical|air condition\w*|heat pump|boiler|chiller|duct\w*|rooftop unit|rtu)\b/i },
+  { id: "roofing", name: "Roofing", words: /\b(re-?roof\w*|roof\w*)\b/i },
+  { id: "concrete", name: "Concrete and masonry", words: /\b(concrete|foundation|slab|masonry|brick|block wall|footing\w*)\b/i },
+  { id: "framing", name: "Framing, drywall and interiors", words: /\b(fram(e|ing)|drywall|partition\w*|interior (renovation|alteration|fit|build)\w*|fit-?out|build-?out|tenant (improvement|fit|build)\w*)\b/i },
+  { id: "painting", name: "Painting and finishes", words: /\b(paint\w*|finish(es)?|flooring|floor covering|carpet|tile)\b/i },
+  { id: "sitework", name: "Site work and paving", words: /\b(site ?work|grading|excavat\w*|paving|parking lot|storm ?water|land disturb\w*|demoli\w*|utilities)\b/i },
+  { id: "supplier", name: "Supplier or equipment rental", words: /\b(new (construction|building)|erect\w*|addition|shell|ground-?up)\b/i },
+  { id: "cleaning", name: "Cleaning and janitorial", words: /\b(new (construction|building)|office|retail|medical|clinic|restaurant|school|tenant)\b/i },
+];
+export function privateTrade(v: unknown): string {
+  return typeof v === "string" && PRIVATE_TRADES.some((t) => t.id === v) ? v : "";
+}
+export const privateTradeName = (id: string): string => PRIVATE_TRADES.find((t) => t.id === id)?.name ?? "";
+/** The rows whose title names the trade first, in their given order, then the rest. Returns how many matched. */
+export function tradeFirst<T extends { title: string }>(rows: T[], trade: string): { rows: T[]; matched: number } {
+  const t = PRIVATE_TRADES.find((x) => x.id === trade);
+  if (!t) return { rows, matched: 0 };
+  const hit = rows.filter((r) => t.words.test(r.title));
+  return { rows: [...hit, ...rows.filter((r) => !t.words.test(r.title))], matched: hit.length };
+}
+
+/**
+ * The note a yearly subscriber gets two weeks before the plan renews (owner 2026-12-20, from the
+ * competitor review: their loudest complaint is a renewal charge nobody was warned about).
+ */
+export const PRIVATE_RENEWAL_NOTICE_DAYS = 14;
+export function privateRenewalNotice(planId: unknown, renewsOn: string): { subject: string; text: string } {
+  const plan = privatePlan(planId);
+  return {
+    subject: `Your Contrax yearly plan renews on ${renewsOn}`,
+    text: [
+      `A heads-up so there are no surprises: your Private Projects List yearly plan (${plan.name}) renews on ${renewsOn} for ${privateYearlyPrice(plan)}.`,
+      "",
+      "If you want to keep getting the list, there is nothing to do.",
+      "",
+      `If you would rather not renew, reply to this email before ${renewsOn} and I will stop the renewal.`,
+      "",
+      "Nathaniel",
+      "Contrax",
+    ].join("\n"),
+  };
+}

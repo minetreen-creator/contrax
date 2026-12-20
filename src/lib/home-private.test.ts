@@ -34,7 +34,9 @@ import { aboutCost, sampleCard, sampleCards } from "./private-samples";
 
 test("cards from other markets carry the kind, size, cost and place, and never a name or address", () => {
   const nyc = { source: "nyc_dob_filings", locality: "New York City, NY", title: "Alteration · Other", value: "2380000", sqft: "8400", status: "Approved", applied: "2026-11-20", issued: null };
-  expect(sampleCard(nyc)).toEqual({ region: "New York City", what: "Alteration, Other, about $2.4 million, 8,400 sq ft", where: "New York City, NY", stage: "Approved, filed November 20" });
+  expect(sampleCard(nyc)).toEqual({ region: "New York City", what: "Alteration, about $2.4 million, 8,400 sq ft", where: "New York City, NY", stage: "Approved, filed November 20" });
+  // 2026-12-20: a title that is only a catch-all category reads as "Commercial alteration", never "Other".
+  expect(sampleCard({ ...nyc, title: "Other" })!.what).toBe("Commercial alteration, about $2.4 million, 8,400 sq ft");
   const phl = { source: "philly_permits", locality: "Philadelphia, PA", title: "New Construction · Erection of a five-story building for ACME HOLDINGS LLC at 1200 Market", value: null, sqft: null, status: "Issued", applied: null, issued: "2026-12-01" };
   expect(sampleCard(phl)).toEqual({ region: "Philadelphia", what: "New Construction", where: "Philadelphia, PA", stage: "Issued, permit issued December 1" });
   expect(JSON.stringify(sampleCard(phl))).not.toMatch(/ACME|1200 Market/);

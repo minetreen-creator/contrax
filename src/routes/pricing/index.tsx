@@ -500,7 +500,7 @@ function PricingPage() {
             <p className="text-xs font-bold uppercase tracking-widest text-amber-700">Private jobs · Virginia, Maryland and Washington, DC</p>
             <p className="mt-2 text-2xl font-bold text-slate-900">The Private Projects List: $99 a month</p>
             <p className="mt-2 text-sm text-slate-700">
-              {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects, not government and not out for bid. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is
+              {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects, not government work. {privateNumber(PRIVATE_EARLY_COUNT)} are plans filed before a builder is
               picked. {privateNumber(PRIVATE_STARTING_COUNT)} are sites starting or permits filed, and {privateNumber(PRIVATE_NAMED_COUNT)} of those name who is running the job. A new list
               arrives by email every Monday.
             </p>

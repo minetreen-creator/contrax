@@ -586,5 +586,17 @@
     "owner": null,
     "designer": null,
     "sourceName": "City of Charlotte rezoning petitions (2026)"
+  },
+  {
+    "ref": "nc-greensboro-college-25-acres",
+    "locality": "Greensboro, NC",
+    "title": "Rezoning request · About 25 acres of college land for commercial uses",
+    "address": "Greensboro College property, Greensboro, NC",
+    "sqft": null,
+    "status": "Rezoning request reported December 2026",
+    "seen": "2026-12-20",
+    "owner": "Greensboro College",
+    "designer": null,
+    "sourceName": "Business journal report, December 2026"
   }
 ]

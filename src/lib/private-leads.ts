@@ -886,3 +886,32 @@ export function mapHartfordPermit(r: HartfordPermitRow): PrivateLead | null {
     issuedAt: looseDay(r.DateIssued),
   };
 }
+
+/**
+ * New York City contractors (owner 2026-12-20: "so how do we do NY and NJ if no contractors are
+ * named?"). A job filing names no builder, but the city's "DOB NOW: Build - Approved Permits"
+ * dataset (rbx6-tga4) is issued to the firm doing the work. Matching a permit to its filing by job
+ * filing number fills in the contractor once a permit exists; a job with no permit yet keeps only
+ * its owner, which is the right contact that early.
+ */
+export type NycPermitRow = {
+  job_filing_number?: string | null;
+  applicant_business_name?: string | null;
+  permittee_s_license_type?: string | null;
+  work_type?: string | null;
+};
+export const NYC_PERMIT_FIELDS = "job_filing_number,applicant_business_name,permittee_s_license_type,work_type";
+
+/** The contractor for each job filing number: the general contractor's permit first, then a general construction permit; one-trade permits are not used. */
+export function nycContractors(rows: NycPermitRow[]): Map<string, string> {
+  const gc = new Map<string, string>();
+  const general = new Map<string, string>();
+  for (const r of rows) {
+    const job = plain(r.job_filing_number);
+    const firm = name(r.applicant_business_name);
+    if (!job || !firm || /^n\/?a$/i.test(firm)) continue;
+    if (/^gc$|general contractor/i.test(plain(r.permittee_s_license_type))) gc.set(job, firm);
+    else if (/general construction/i.test(plain(r.work_type))) general.set(job, firm);
+  }
+  return new Map([...general, ...gc]);
+}

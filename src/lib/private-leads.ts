@@ -907,6 +907,120 @@ export function mapHartfordPermit(r: HartfordPermitRow): PrivateLead | null {
 }
 
 /**
+ * Cambridge, Massachusetts: "Building Permits: New Construction" (9qm7-wbdc) and "Building Permits:
+ * Addition/Alteration" (qu2z-8suj) on the city's open data. Rows give the address, the work, the
+ * total cost, the contractor's firm and the architecture firm. The applicant is a person's name and
+ * is not read. The two datasets name some columns differently, so each is tried.
+ */
+export type CambridgePermitRow = {
+  id?: string | number | null;
+  full_address?: string | null;
+  status?: string | null;
+  applicant_submit_date?: string | null;
+  issue_date?: string | null;
+  permit_type?: string | null;
+  proposed_building_use?: string | null;
+  building_use?: string | null;
+  current_property_use?: string | null;
+  description_of_work?: string | null;
+  detailed_description_of_work?: string | null;
+  total_cost_of_construction?: string | number | null;
+  total_cost?: string | number | null;
+  gross_square_footage?: string | number | null;
+  licensed_name?: string | null;
+  firm_name?: string | null;
+  architect_firm?: string | null;
+  architecture_firm?: string | null;
+};
+export const CAMBRIDGE_SOURCE = "cambridge_ma_permits";
+const CAMBRIDGE_HOUSE = /\b(single|one|1|two|2)[- ]?famil|\b1 and 2 family|\bduplex\b/i;
+
+export function mapCambridgePermit(r: CambridgePermitRow): PrivateLead | null {
+  const ref = plain(r.id == null ? "" : String(r.id));
+  if (!ref) return null;
+  const value = money(r.total_cost_of_construction) ?? money(r.total_cost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const use = plain(r.proposed_building_use) || plain(r.building_use) || plain(r.current_property_use);
+  if (CAMBRIDGE_HOUSE.test(use)) return null;
+  if (/void|withdrawn|cancel|denied|expired|rejected/i.test(plain(r.status))) return null;
+  const desc = plain(r.description_of_work) || plain(r.detailed_description_of_work);
+  if (isPublicProject(desc) || /\bcity of cambridge\b|cambridge public schools|commonwealth of massachusetts|\bmbta\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const type = plain(r.permit_type).replace(/^Building:\s*/i, "");
+  // The firm column is the company; licensed_name is often the license holder, a person, so it is
+  // used only when it reads as a company.
+  const licensed = plain(r.licensed_name);
+  const contractor = name(r.firm_name) ?? (/\b(llc|inc|corp|co\b|company|construction|builders|contract|group|associates|ltd|lp)\b/i.test(licensed) ? name(licensed) : null);
+  return {
+    source: CAMBRIDGE_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Cambridge, MA",
+    title: [...new Set([type, use, desc.slice(0, 140)].filter(Boolean))].join(" · ") || "Building permit",
+    address: plain(r.full_address) || null,
+    value,
+    sqft: money(r.gross_square_footage),
+    status: plain(r.status) || null,
+    appliedAt: looseDay(r.applicant_submit_date),
+    issuedAt: looseDay(r.issue_date),
+    contractor,
+    designer: name(r.architect_firm) ?? name(r.architecture_firm),
+  };
+}
+
+/**
+ * Buffalo, New York: "Permits" (9p2d-f3yt) on the city's open data. Rows give the permit type, the
+ * address, the work, the value and the applicant with its license type. Only whole-job permit types
+ * are read; heating, electrical and plumbing permits are one-trade paperwork. The state's property
+ * class code tells houses (200s) from the rest.
+ */
+export type BuffaloPermitRow = {
+  apno?: string | null;
+  aptype?: string | null;
+  issued?: string | null;
+  stname?: string | null;
+  zip?: string | null;
+  applicant?: string | null;
+  lictype?: string | null;
+  value?: string | number | null;
+  descofwork?: string | null;
+  property_class_code?: string | number | null;
+};
+export const BUFFALO_SOURCE = "buffalo_ny_permits";
+export const BUFFALO_FIELDS = "apno,aptype,issued,stname,zip,applicant,lictype,value,descofwork,property_class_code";
+export const BUFFALO_TYPES = ["GC", "REPAIR", "REP-PLANS", "INTBLDOUT", "DEMOLITION", "PARKINGLOT", "TEAROUT"];
+
+export function mapBuffaloPermit(r: BuffaloPermitRow): PrivateLead | null {
+  const ref = plain(r.apno);
+  if (!ref) return null;
+  const value = money(r.value);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const type = plain(r.aptype).toUpperCase();
+  if (!BUFFALO_TYPES.includes(type)) return null;
+  const cls = plain(r.property_class_code == null ? "" : String(r.property_class_code));
+  if (/^2\d\d$/.test(cls)) return null;
+  const desc = plain(r.descofwork);
+  if (isPublicProject(desc) || /\bcity of buffalo\b|buffalo public schools|\bbmha\b|\bnfta\b|erie county/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const label: Record<string, string> = { GC: "General construction", REPAIR: "Repair", "REP-PLANS": "Repair with plans", INTBLDOUT: "Interior build-out", DEMOLITION: "Demolition", PARKINGLOT: "Parking lot", TEAROUT: "Tear-out" };
+  const applicant = name(r.applicant);
+  return {
+    source: BUFFALO_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Buffalo, NY",
+    title: [...new Set([label[type] ?? type, desc.slice(0, 140)].filter(Boolean))].join(" · "),
+    address: [plain(r.stname), plain(r.zip).slice(0, 5)].filter(Boolean).join(", ") || null,
+    value,
+    sqft: null,
+    status: "Issued",
+    appliedAt: null,
+    issuedAt: looseDay(r.issued),
+    contractor: /contractor/i.test(plain(r.lictype)) ? applicant : null,
+  };
+}
+
+/**
  * New York City contractors (owner 2026-12-20: "so how do we do NY and NJ if no contractors are
  * named?"). A job filing names no builder, but the city's "DOB NOW: Build - Approved Permits"
  * dataset (rbx6-tga4) is issued to the firm doing the work. Matching a permit to its filing by job

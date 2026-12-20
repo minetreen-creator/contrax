@@ -26,11 +26,11 @@ test("the webhook hands this product's events to its own step before the plan fl
   expect(readFileSync("src/lib/stripe.ts", "utf8")).toContain("handlePrivateListEvent(event)");
 });
 
-import { PRIVATE_EARLY_COUNT as EARLY, PRIVATE_NAMED_COUNT as NAMED, PRIVATE_SAMPLE as SAMPLE, PRIVATE_STARTING_COUNT as STARTING, PRIVATE_TOTAL_COUNT as TOTAL } from "./private-list-sample";
+import { PRIVATE_NEW_STATES_EARLY as NEW_EARLY, PRIVATE_EARLY_COUNT as EARLY, PRIVATE_NAMED_COUNT as NAMED, PRIVATE_SAMPLE as SAMPLE, PRIVATE_STARTING_COUNT as STARTING, PRIVATE_TOTAL_COUNT as TOTAL } from "./private-list-sample";
 import { readFileSync as read3 } from "node:fs";
 
 test("the page's counts add up and do not claim a name or a builder decision where the record has none", () => {
-  expect(EARLY).toBe(SAMPLE.length + 32);
+  expect(EARLY).toBe(SAMPLE.length + 32 + NEW_EARLY);
   expect(TOTAL).toBe(EARLY + STARTING);
   expect(NAMED).toBeLessThan(STARTING);
   const page = read3(new URL("../routes/private-projects.tsx", import.meta.url), "utf8");
@@ -50,7 +50,7 @@ test("the Northern Virginia site filings on the page are described, not named, a
     expect(`${r.what} ${r.where} ${r.stage}`).not.toMatch(/\bLLC\b|\bInc\b|Homes?,|\(\d{3}\)|\d{3}-\d{4}/);
     expect(r.where).not.toMatch(/\d/);
   }
-  expect(EARLY).toBe(SAMPLE.length + 32);
+  expect(EARLY).toBe(SAMPLE.length + 32 + NEW_EARLY);
 });
 
 test("private jobs lead the homepage, above the government headline (owner 2026-12-20)", () => {

@@ -55,7 +55,7 @@ async function main() {
   const places = locality ? locality.split(",").map((x) => `%${x.trim().toLowerCase()}%`).filter((x) => x.length > 2) : [];
   const rows = (await sql()`
     SELECT source, kind, locality, title, address, value::text AS value, status, applied_at::text AS applied, issued_at::text AS issued,
-           owner, contractor, contractor_phone AS phone, ref
+           owner, contractor, contractor_phone AS phone, designer, ref
     FROM private_leads
     WHERE (${source} = '' OR source = ${source})
       AND (${kind} = '' OR kind = ${kind})
@@ -64,8 +64,8 @@ async function main() {
     LIMIT ${limit}
   `) as Record<string, string | null>[];
   const line = (r: Record<string, string | null>) =>
-    [r.locality, r.kind, r.title, r.address, r.value ? `$${Math.round(Number(r.value))}` : "", r.status, r.applied ?? r.issued, r.owner, r.contractor, r.phone, r.ref, r.source].map((x) => (x ?? "").replace(/\s*\|\s*/g, " / ")).join(" | ");
-  const text = ["locality | kind | project | address | value | status | date | owner | contractor | phone | ref | source", ...rows.map(line)].join("\n");
+    [r.locality, r.kind, r.title, r.address, r.value ? `$${Math.round(Number(r.value))}` : "", r.status, r.applied ?? r.issued, r.owner, r.contractor, r.phone, r.designer, r.ref, r.source].map((x) => (x ?? "").replace(/\s*\|\s*/g, " / ")).join(" | ");
+  const text = ["locality | kind | project | address | value | status | date | owner | contractor | phone | architect or engineer | ref | source", ...rows.map(line)].join("\n");
   const subject = `Private leads export: ${rows.length} rows${source ? `, ${source}` : ""}${locality ? `, ${locality}` : ""}${kind ? `, ${kind}` : ""}`;
   const ok = await sendBasicEmail({ to: OWNER_INBOX, subject, text, html: `<pre style="font:12px monospace;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` });
   console.log(`export: ${rows.length} rows ${ok ? "emailed to the owner's inbox" : "NOT sent"}`);

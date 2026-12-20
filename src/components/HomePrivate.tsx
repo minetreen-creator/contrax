@@ -8,6 +8,7 @@ import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM, PRIVATE_SEABOARD_LINE } from "~/l
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber, privateSampleSpread,
 } from "~/lib/private-list-sample";
+import type { SampleCard } from "~/lib/private-samples";
 import { trackEvent } from "~/lib/track";
 
 const listHref = (source: string) => `${PRIVATE_LIST_PATH}?source=${source}`;
@@ -19,7 +20,7 @@ const BUTTON =
  * behind the headline, same clip beside "How it works", same street photograph; every word and
  * number is about the Private Projects List. Projects are described, never named (no freebies).
  */
-export function HomePrivate() {
+export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
   // The clip is chosen after load, by screen width, so a phone never downloads the large one.
   const [videoSrc, setVideoSrc] = useState("");
   const [workSrc, setWorkSrc] = useState("");
@@ -40,7 +41,8 @@ export function HomePrivate() {
   }, []);
   const featured = PRIVATE_SAMPLE[0];
   // One from each region in turn, so a visitor outside Richmond sees their own area too.
-  const more = privateSampleSpread(6, 1);
+  // Real stored projects from the other markets first, then Virginia to fill the six (owner 2026-12-20: "not all should be in VA").
+  const more = [...live.slice(0, 4), ...privateSampleSpread(6, 1)].slice(0, 6);
   return (
     <div className="bg-white text-[#0f172a]">
       <section aria-labelledby="home-private-title" className="relative isolate overflow-hidden bg-[#0a1f44]">

@@ -1,0 +1,62 @@
+/**
+ * Sample cards for the homepage from the stored projects, so the six cards are not all Virginia
+ * (owner 2026-12-20, with a picture of the homepage: "not all should be in VA"). No freebies still
+ * holds: a card is built only from the kind of work, the size, the cost and the place. It never
+ * carries an address, an owner, a contractor or the free-text description, which can name a business.
+ * Pure and client-safe.
+ */
+export type LiveSampleRow = { source: string; locality: string; title: string; value: string | null; sqft: string | null; status: string | null; applied: string | null; issued: string | null };
+export type SampleCard = { region: string; what: string; where: string; stage: string };
+
+/** The sources a card may come from, in the order the homepage prefers them, with how many leading parts of the stored title are a category (not free text). */
+export const SAMPLE_SOURCES: readonly { source: string; market: string; parts: number }[] = [
+  { source: "nyc_dob_filings", market: "New York City", parts: 2 },
+  { source: "philly_permits", market: "Philadelphia", parts: 1 },
+  { source: "miami_permits", market: "Miami", parts: 1 },
+  { source: "nj_dca_permits", market: "New Jersey", parts: 2 },
+  { source: "moco_permits", market: "Maryland", parts: 1 },
+  { source: "dc_permits", market: "Washington, DC", parts: 1 },
+  { source: "orlando_permits", market: "Orlando", parts: 1 },
+  { source: "raleigh_permits", market: "Raleigh", parts: 1 },
+];
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const day = (iso: string | null): string => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+  return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}` : "";
+};
+/** "about $2.4 million", or "about $420,000" under a million, rounded so the figure does not pin down one permit. */
+export function aboutCost(value: string | null): string {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return "";
+  if (n >= 1_000_000) return `about $${(Math.round(n / 100_000) / 10).toFixed(1).replace(/\.0$/, "")} million`;
+  return `about $${(Math.round(n / 10_000) * 10_000).toLocaleString("en-US")}`;
+}
+
+export function sampleCard(r: LiveSampleRow): SampleCard | null {
+  const src = SAMPLE_SOURCES.find((s) => s.source === r.source);
+  if (!src) return null;
+  const kind = r.title.split(" · ").slice(0, src.parts).map((p) => p.trim()).filter((p) => p && p.length <= 40 && !/\d{3,}|\bllc\b|\binc\b|#/i.test(p)).join(", ");
+  if (!kind) return null;
+  const sqft = Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "";
+  const when = r.applied ? `filed ${day(r.applied)}` : r.issued ? `permit issued ${day(r.issued)}` : "";
+  const status = (r.status ?? "").trim();
+  const stage = [status && status.length <= 30 ? status : "", when].filter(Boolean).join(", ");
+  return {
+    region: src.market,
+    what: [kind, aboutCost(r.value), sqft].filter(Boolean).join(", "),
+    where: r.locality,
+    stage: stage ? stage.charAt(0).toUpperCase() + stage.slice(1) : "On this week's list",
+  };
+}
+
+/** Up to `count` cards, one per market, in the preferred order. */
+export function sampleCards(rows: LiveSampleRow[], count: number): SampleCard[] {
+  const out: SampleCard[] = [];
+  for (const s of SAMPLE_SOURCES) {
+    const row = rows.find((r) => r.source === s.source);
+    const card = row ? sampleCard(row) : null;
+    if (card && out.length < count) out.push(card);
+  }
+  return out;
+}

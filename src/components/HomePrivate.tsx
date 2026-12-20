@@ -6,7 +6,7 @@ import {
 } from "~/lib/home-private";
 import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM, PRIVATE_SEABOARD_LINE } from "~/lib/private-list";
 import {
-  PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber,
+  PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber, privateSampleSpread,
 } from "~/lib/private-list-sample";
 import { trackEvent } from "~/lib/track";
 
@@ -39,7 +39,8 @@ export function HomePrivate() {
     return () => seen.disconnect();
   }, []);
   const featured = PRIVATE_SAMPLE[0];
-  const more = PRIVATE_SAMPLE.slice(1, 7);
+  // One from each region in turn, so a visitor outside Richmond sees their own area too.
+  const more = privateSampleSpread(6, 1);
   return (
     <div className="bg-white text-[#0f172a]">
       <section aria-labelledby="home-private-title" className="relative isolate overflow-hidden bg-[#0a1f44]">

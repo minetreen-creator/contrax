@@ -52,3 +52,11 @@ test("the Northern Virginia site filings on the page are described, not named, a
   }
   expect(EARLY).toBe(SAMPLE.length + 32);
 });
+
+test("private jobs lead the homepage, above the government headline (owner 2026-12-20)", () => {
+  const home = read3(new URL("../components/HomeV3.tsx", import.meta.url), "utf8");
+  const lead = home.indexOf("<HomePrivateProjects lead />");
+  expect(lead).toBeGreaterThan(-1);
+  expect(lead).toBeLessThan(home.indexOf('aria-labelledby="home-v3-title"'));
+  expect(home).toContain("COMING_SOON_PATH");
+});

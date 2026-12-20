@@ -6,6 +6,7 @@ import { HomePrivateProjects } from "~/components/HomePrivateProjects";
 import { HOLIDAY_FOUNDER_NOTE, HOLIDAY_SHORT, holidaySaleOn } from "~/lib/holiday-sale";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
 import { BID_PREP_FOUNDER_NOTE } from "~/lib/bid-prep";
+import { COMING_SOON_PATH } from "~/lib/planned-bids";
 import { BID_DESK_NAME, BID_DESK_PATH } from "~/lib/bid-desk";
 import { REGISTER_NAME, REGISTER_PATH } from "~/lib/get-registered";
 import { NOT_A_JOB_BOARD, bigNumber } from "~/lib/home-big-number";
@@ -36,6 +37,7 @@ const MORE: readonly { label: string; href: string }[] = [
   { label: REGISTER_NAME, href: REGISTER_PATH },
   { label: "For agencies: post bids free", href: AGENCY_POST_PATH },
   { label: "For suppliers", href: "/suppliers" },
+  { label: "Planned government contracts", href: COMING_SOON_PATH },
   { label: "Plans and prices", href: "/pricing" },
 ];
 
@@ -81,6 +83,9 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
         </a>
       ) : null}
 
+      {/* Private jobs lead the page; government bids follow (owner 2026-12-20). */}
+      <HomePrivateProjects lead />
+
       <section aria-labelledby="home-v3-title" className="relative isolate overflow-hidden bg-[#0a1f44]">
         <video
           // Phones show the whole frame as a band above the headline (owner 2026-12-15: "do it");
@@ -99,7 +104,7 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
         <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:grid-cols-[1.25fr_1fr] lg:items-center [@media(min-width:1024px)_and_(max-height:860px)]:pb-6 [@media(min-width:1024px)_and_(max-height:860px)]:pt-6">
           <div>
             <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_V3_KICKER}</p>
-            <h1 id="home-v3-title" className="mt-6 font-extrabold tracking-tight text-white [@media(min-width:1024px)_and_(max-height:860px)]:mt-4">
+            <h1 id="home-v3-title" className="mt-6 scroll-mt-6 font-extrabold tracking-tight text-white [@media(min-width:1024px)_and_(max-height:860px)]:mt-4">
               {count ? <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl [@media(min-width:1024px)_and_(max-height:860px)]:text-8xl">{count}</span> : null}
               <span className="mt-3 block text-3xl leading-tight sm:text-5xl">{count ? HOME_V3_HEAD : HOME_V3_HEAD_NO_COUNT}</span>
               <span className="mt-3 block text-xl font-bold leading-snug text-slate-200 sm:text-2xl">{HOME_V3_HEAD_2}</span>
@@ -208,7 +213,6 @@ export function HomeV3({ sample, openTotal }: { sample: EverydaySampleBid[]; ope
         </div>
       </section>
 
-      <HomePrivateProjects />
       <HomeInsurance />
 
       <HomeContractFinder sample={sample} openTotal={openTotal} heading="h2" underBand />

@@ -17,6 +17,7 @@ import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { HomeV2 } from "~/components/HomeV2";
 import { HomeV3 } from "~/components/HomeV3";
 import { HomePrivate } from "~/components/HomePrivate";
+import type { SampleCard } from "~/lib/private-samples";
 import { HOME_PRIVATE_LIVE, showHomePrivate } from "~/lib/home-private";
 import { HOME_V3_LIVE, homeV3Preview, showHomeV3 } from "~/lib/home-v3";
 import { HOME_V2_LIVE, homeV2Preview } from "~/lib/home-v2";
@@ -170,10 +171,21 @@ const getHomeSubsBoard = createServerFn({ method: "GET" }).handler(async (): Pro
   return fresh.jobs.length === 3 ? fresh : subWorkJobs({ limit: 3 });
 });
 
+/** One real stored project per market for the homepage cards, described without names (owner 2026-12-20: "not all should be in VA"). Empty if the read fails. */
+const getPrivateLiveSamples = createServerFn({ method: "GET" }).handler(async (): Promise<SampleCard[]> => {
+  try {
+    const { loadLiveSamples } = await import("~/lib/private-samples.server");
+    return await loadLiveSamples(4);
+  } catch {
+    return [];
+  }
+});
+
 export const Route = createFileRoute("/")({
   loader: async () => {
     const [landing, sample, supplierSamples, subsBoard, ending] = await Promise.all([getLandingData(), getEverydaySample(), getSupplierSamples(), getHomeSubsBoard(), getHomeEnding()]);
-    return { ...landing, sample, supplierSamples, subsBoard, ending };
+    const privateSamples = await getPrivateLiveSamples();
+    return { ...landing, sample, supplierSamples, subsBoard, ending, privateSamples };
   },
   component: Home,
   head: () => ({
@@ -226,7 +238,7 @@ function Home() {
   }, []);
 
   const { contractMap } = Route.useLoaderData();
-  const { sample, supplierSamples, subsBoard, ending } = Route.useLoaderData();
+  const { sample, supplierSamples, subsBoard, ending, privateSamples } = Route.useLoaderData();
   // The simplified homepage (owner 2026-12-10), switched off: only the owner's preview address
   // (/?preview=v2) shows it until HOME_V2_LIVE is turned on. Read after load, so the page every
   // visitor and search engine gets is unchanged.
@@ -259,7 +271,7 @@ function Home() {
       {showHomePrivate(HOME_PRIVATE_LIVE, previewV2, previewV3) ? (
         <>
           {/* Owner 2026-12-20: no government bids from this day forward; the homepage is the private jobs list. */}
-          <HomePrivate />
+          <HomePrivate live={privateSamples} />
           <Footer />
         </>
       ) : showHomeV3(HOME_V3_LIVE, previewV2, previewV3) ? (

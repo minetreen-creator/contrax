@@ -16,7 +16,7 @@ const SOURCE_NAMES: Record<string, string> = {
   va_deq_stormwater: "Virginia site filings", norfolk_permits: "Norfolk", vb_permits: "Virginia Beach", henrico_permits: "Henrico", cville_permits: "Charlottesville",
   moco_permits: "Montgomery County, MD", baltco_permits: "Baltimore County", baltcity_permits: "Baltimore City", dc_permits: "Washington, DC",
   nj_dca_permits: "New Jersey", nyc_dob_filings: "New York City", philly_permits: "Philadelphia", raleigh_permits: "Raleigh", cary_permits: "Cary",
-  miami_permits: "Miami", miami_dade_permits: "Miami-Dade County", orlando_permits: "Orlando", hartford_permits: "Hartford", cambridge_ma_permits: "Cambridge, MA",
+  miami_permits: "Miami", miami_dade_permits: "Miami-Dade County", orlando_permits: "Orlando", tampa_permits: "Tampa", hartford_permits: "Hartford", cambridge_ma_permits: "Cambridge, MA",
   buffalo_ny_permits: "Buffalo", dekalb_ga_permits: "DeKalb County, GA", charleston_sc_plans: "Charleston, SC",
 };
 

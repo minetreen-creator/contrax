@@ -659,6 +659,13 @@ function BidDetailPage() {
         and the old small "CONTRAX" label left them no way to search, see pricing or sign in. */}
     <SiteHeader />
     <main className="min-h-screen bg-slate-950 text-slate-100">
+      {/* Owner 2026-12-20: old Facebook posts still send people to government bid pages, which Contrax no
+          longer sells. A visitor who is not signed in is told what Contrax offers now. Members see the page as before. */}
+      {!signedIn && (
+        <a href="/private-projects" className="block border-b border-amber-400/40 bg-amber-400 px-4 py-3 text-center text-sm font-bold text-slate-950 hover:bg-amber-300">
+          Contrax now covers private construction projects: what is being built, where, and who to call. See the list →
+        </a>
+      )}
       <div className="mx-auto w-full max-w-2xl px-5 py-8">
 
         {!bid && (

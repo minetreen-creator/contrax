@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privatePlanTerms, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -17,20 +17,20 @@ export function PrivatePlans({ where }: { where: string }) {
     setError(null);
     setFour((now) => (now.includes(m) ? now.filter((x) => x !== m) : now.length >= 4 ? now : [...now, m]));
   };
-  const pay = async (plan: PrivatePlan) => {
+  const pay = async (plan: PrivatePlan, yearly = false) => {
     const markets = plan.id === "one" ? (one ? [one] : []) : plan.id === "four" ? four : [];
     if (plan.id !== "all" && markets.length === 0) {
       setError(plan.id === "one" ? "Pick your market first." : "Pick one to four markets first.");
       return;
     }
-    trackEvent("private_projects_pay_click", `${where}_${plan.id}`);
+    trackEvent("private_projects_pay_click", `${where}_${plan.id}${yearly ? "_year" : ""}`);
     setPending(plan.id);
     setError(null);
     try {
       const res = await fetch("/api/private-list/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: plan.id, markets }),
+        body: JSON.stringify({ plan: plan.id, markets, yearly }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
@@ -105,6 +105,10 @@ export function PrivatePlans({ where }: { where: string }) {
                 {pending === plan.id ? "Opening secure checkout…" : `Get ${plan.name} →`}
               </button>
               <p className="mt-2 text-center text-xs text-slate-500">{privatePlanTerms(plan)}</p>
+              {/* Owner 2026-12-20 ("1,5"): the same plan paid yearly, two months free. */}
+              <button type="button" disabled={pending != null} onClick={() => void pay(plan, true)} className="mt-3 block w-full text-center text-sm font-bold text-blue-700 underline disabled:opacity-60">
+                Or pay yearly: {privateYearlyPrice(plan)}, two months free →
+              </button>
             </li>
           );
         })}

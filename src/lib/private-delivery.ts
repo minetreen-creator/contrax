@@ -80,14 +80,31 @@ export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT
  * biggest first among the same day. The project, the money, the town and the status only; these are
  * the public facts. PURE.
  */
-export function bigJobLines(list: readonly { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string }[], n = 5): string[] {
+/** The state each market sits in, so a subscriber gets the megaprojects in the states they bought. */
+export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL" };
+
+type BigJob = { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string; generalContractor?: { name: string; url: string | null } | null; supplierUrl?: { label: string; url: string } | null };
+
+/**
+ * Owner 2026-12-20 ("yes"): who is building a megaproject and where to sign up as a subcontractor
+ * or supplier come with the Private Projects List, by email, since list subscribers have no login.
+ * `states` null means the whole East Coast (All-Access); otherwise the states of the subscriber's
+ * markets. Newest check first, biggest first on the same day. PURE.
+ */
+export function bigJobLines(list: readonly BigJob[], states: readonly string[] | null = null, n = 6): string[] {
   const money = (a: number | null): string => (a == null ? "" : a >= 1e9 ? `$${Math.round(a / 1e8) / 10} billion` : `$${Math.round(a / 1e6)} million`);
+  const want = states ?? EAST_COAST_STATES;
   return list
-    .filter((p) => EAST_COAST_STATES.includes(p.state))
+    .filter((p) => want.includes(p.state))
     .slice()
     .sort((a, b) => b.checked.localeCompare(a.checked) || (b.amount ?? -1) - (a.amount ?? -1))
     .slice(0, n)
-    .map((p) => `${p.city}, ${p.state}: ${p.company}, ${p.project}${money(p.amount) ? ` (${money(p.amount)})` : ""}. ${p.status}.`.replace(/\.\.$/, "."));
+    .map((p) => {
+      const head = `${p.city}, ${p.state}: ${p.company}, ${p.project}${money(p.amount) ? ` (${money(p.amount)})` : ""}. ${p.status}.`.replace(/\.\.$/, ".");
+      const gc = p.generalContractor?.name ? ` Built by ${p.generalContractor.name}${p.generalContractor.url ? ` (${p.generalContractor.url})` : ""}.` : " General contractor not announced.";
+      const signup = p.supplierUrl?.url ? ` Sign up as a sub or supplier: ${p.supplierUrl.url}` : "";
+      return `${head}${gc}${signup}`;
+    });
 }
 
 export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[] }): { subject: string; text: string } {
@@ -104,7 +121,7 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
     ...(o.builders.length
       ? ["WHO IS BUILDING RIGHT NOW (contractors named on the most projects in the last 90 days)", "", ...o.builders.map((b) => `${b.locality}: ${b.contractor}, ${b.jobs} project${b.jobs === 1 ? "" : "s"}${dollars(b.total) ? `, ${dollars(b.total)}` : ""}${b.phone ? `, ${b.phone}` : ""}`), ""]
       : []),
-    ...(o.bigJobs && o.bigJobs.length ? ["BIG JOBS TO WATCH (East Coast megaprojects in the news; details at contrax.company/megaprojects)", "", ...o.bigJobs, ""] : []),
+    ...(o.bigJobs && o.bigJobs.length ? ["BIG JOBS TO WATCH (megaprojects in your states: who is building and where to sign up)", "", ...o.bigJobs.flatMap((l) => [l, ""])] : []),
     "Owners, contractors, architects and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",
     "",
     ...(o.insuranceUrl ? [`Most owners and general contractors ask for a certificate of insurance before you set foot on site. Free quote from NEXT Insurance: ${o.insuranceUrl}`, "(Partner link. Contrax may earn a referral fee if you request a quote, at no cost to you.)", ""] : []),

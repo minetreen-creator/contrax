@@ -973,6 +973,59 @@ export function mapMiamiDadePermit(r: MiamiDadePermitRow): PrivateLead | null {
 }
 
 /**
+ * DeKalb County, Georgia (metro Atlanta): "Hansen Building Applications" on the county's GIS
+ * server. Rows give the application name, the work, the occupancy type, the declared valuation,
+ * the square footage and the address. The contact on a row is the person who applied, so it is
+ * not read: no owner or contractor is taken from this source.
+ */
+export type DekalbPermitRow = {
+  applicationNumber?: string | null;
+  applicationName?: string | null;
+  applicationDateTime?: number | string | null;
+  issuedDateTime?: number | string | null;
+  declaredValuation?: string | number | null;
+  comments?: string | null;
+  locationLine1?: string | null;
+  OccupancyTypeDescription?: string | null;
+  WorkTypeDescription?: string | null;
+  squareFootage?: string | number | null;
+  statusDescription?: string | null;
+  processState?: string | null;
+};
+export const DEKALB_SOURCE = "dekalb_ga_permits";
+export const DEKALB_FIELDS = "applicationNumber,applicationName,applicationDateTime,issuedDateTime,declaredValuation,comments,locationLine1,OccupancyTypeDescription,WorkTypeDescription,squareFootage,statusDescription,processState";
+
+export function mapDekalbPermit(r: DekalbPermitRow): PrivateLead | null {
+  const ref = plain(r.applicationNumber);
+  if (!ref) return null;
+  const value = money(r.declaredValuation);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const use = plain(r.OccupancyTypeDescription);
+  if (!use || /single family|duplex|town ?ho|mobile|manufactured|residential accessory/i.test(use)) return null;
+  const work = plain(r.WorkTypeDescription);
+  if (/sign|fence|roof|pool|tent|electrical|plumbing|mechanical|hvac|low voltage/i.test(work)) return null;
+  if (/void|withdrawn|cancel|denied|expired|closed/i.test(plain(r.statusDescription))) return null;
+  const project = plain(r.applicationName);
+  const desc = plain(r.comments);
+  if (isPublicProject(`${project} ${desc}`) || /dekalb county|board of education|\bmarta\b|state of georgia|\bcity of\b/i.test(`${project} ${desc}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const sqft = money(r.squareFootage);
+  return {
+    source: DEKALB_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "DeKalb County, GA",
+    title: [...new Set([work === "County Review" ? "" : work, use, project.slice(0, 80), desc.slice(0, 140)].filter(Boolean))].join(" · ") || "Building application",
+    address: plain(r.locationLine1) ? `${plain(r.locationLine1)}, DeKalb County, GA` : null,
+    value,
+    sqft: sqft != null && sqft >= 100 ? sqft : null,
+    status: plain(r.processState) || plain(r.statusDescription) || null,
+    appliedAt: looseDay(r.applicationDateTime),
+    issuedAt: looseDay(r.issuedDateTime),
+  };
+}
+
+/**
  * Cambridge, Massachusetts: "Building Permits: New Construction" (9qm7-wbdc) and "Building Permits:
  * Addition/Alteration" (qu2z-8suj) on the city's open data. Rows give the address, the work, the
  * total cost, the contractor's firm and the architecture firm. The applicant is a person's name and

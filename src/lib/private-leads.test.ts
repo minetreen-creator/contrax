@@ -353,3 +353,17 @@ test("Miami-Dade County: commercial building permits with owner, contractor, pho
   expect(bare.contractor ?? null).toBeNull();
   expect(bare.designer ?? null).toBeNull();
 });
+
+import { mapDekalbPermit } from "./private-leads";
+
+test("DeKalb County: commercial applications by declared value, no applicant's name kept", () => {
+  const row = { applicationNumber: "3193134", applicationName: "Medi-Cure Adult Day Care", applicationDateTime: 1797638400000, declaredValuation: "75000", comments: "INSTALL ACCESSIBLE PARKING SPACE, AISLE & RAMPS", locationLine1: "1966 MONTREAL RD W", OccupancyTypeDescription: "Institutional", WorkTypeDescription: "County Review", squareFootage: "2244", statusDescription: "Open", processState: "Pre-Screen Review", primaryContactName: "SOMEONE" } as never;
+  const lead = mapDekalbPermit(row)!;
+  expect(lead.locality).toBe("DeKalb County, GA");
+  expect(lead.value).toBe(75000);
+  expect(lead.owner ?? null).toBeNull();
+  expect(lead.contractor ?? null).toBeNull();
+  expect(JSON.stringify(lead)).not.toContain("SOMEONE");
+  expect(mapDekalbPermit({ ...(row as object), OccupancyTypeDescription: "Single Family Detached" } as never)).toBeNull();
+  expect(mapDekalbPermit({ ...(row as object), declaredValuation: "7800" } as never)).toBeNull();
+});

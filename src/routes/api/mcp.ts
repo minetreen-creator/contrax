@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MCP_BID_ROWS, handleMcp, type McpDeps } from "~/lib/mcp";
+import { MCP_ROWS, handleMcp, type McpDeps } from "~/lib/mcp";
 import { checkIpLimit } from "~/lib/rate-limit";
 import { isBlockedIp } from "~/lib/request-ip";
 
@@ -11,36 +11,30 @@ import { isBlockedIp } from "~/lib/request-ip";
 const HEADERS = { "content-type": "application/json", "cache-control": "no-store" };
 
 const deps: McpDeps = {
-  market: async (state, trade) => {
-    const { reportData } = await import("~/lib/pipeline-report-data.server");
-    return reportData(state, trade, 12);
-  },
-  // The same rows, in the same public form, as /contracts-in/{state}/{trade}: Radar's matches in the
-  // state, the buyer described and not named, no description and no official link.
-  openBids: async (state, trade) => {
+  // Counts for the market's stored sources, and a few projects in the same name-free form the
+  // homepage cards use (private-samples.ts). Virginia's cards come from the page's own sample list.
+  privateProjects: async (market) => {
     const { sql } = await import("~/db");
-    const { stateRadarMatches } = await import("~/lib/radar-candidates");
-    const { mapSeoBid, filterBidsToState } = await import("~/lib/seo-landing");
-    const { biddableFirst } = await import("~/lib/biddable-first");
-    const { SEO_TRADE_BY_SLUG } = await import("~/lib/seo-trades");
-    const { STATE_NAMES } = await import("~/lib/contract-map");
-    const row = SEO_TRADE_BY_SLUG[trade];
-    const split = await stateRadarMatches(sql, { trade: row.radarTerm, state });
-    const local = filterBidsToState(split.local.map((r: any) => mapSeoBid(r)), state);
-    return {
-      state,
-      stateName: STATE_NAMES[state],
-      trade,
-      tradeLabel: row.label,
-      count: local.length,
-      nationwideCount: split.nationwide.length,
-      bids: biddableFirst(local).slice(0, MCP_BID_ROWS).map((b) => ({ id: b.id, title: b.title, buyer: b.agency, place: b.location, due: b.due_date, setAside: b.set_aside })),
-    };
-  },
-  planned: async (state) => {
-    const { getPlannedTotals } = await import("~/lib/planned-bids-read");
-    const totals = await getPlannedTotals();
-    return { inState: totals.states.find((s) => s.code === state)?.count ?? 0, total: totals.total };
+    const { MARKET_SOURCES } = await import("~/lib/private-delivery");
+    const { sampleCard } = await import("~/lib/private-samples");
+    const sources = [...(MARKET_SOURCES[market] ?? [])];
+    const [t] = (await sql()`
+      SELECT COUNT(*)::int AS n, COUNT(owner)::int AS o, COUNT(contractor)::int AS c, COUNT(designer)::int AS d
+      FROM private_leads WHERE source = ANY(${sources}::text[])
+    `) as { n: number; o: number; c: number; d: number }[];
+    const rows = (await sql()`
+      SELECT source, locality, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued
+      FROM private_leads
+      WHERE source = ANY(${sources}::text[]) AND value BETWEEN 500000 AND 25000000
+      ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
+      LIMIT 40
+    `) as Parameters<typeof sampleCard>[0][];
+    let samples = rows.map(sampleCard).filter((x): x is NonNullable<typeof x> => x != null).slice(0, MCP_ROWS).map((s) => ({ what: s.what, where: s.where, stage: s.stage }));
+    if (!samples.length && market === "Virginia") {
+      const { privateSampleSpread } = await import("~/lib/private-list-sample");
+      samples = privateSampleSpread(MCP_ROWS).map((s) => ({ what: s.what, where: s.where, stage: s.stage }));
+    }
+    return { market, projects: t?.n ?? 0, nameOwner: t?.o ?? 0, nameContractor: t?.c ?? 0, nameDesigner: t?.d ?? 0, samples };
   },
 };
 

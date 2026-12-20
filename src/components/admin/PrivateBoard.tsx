@@ -92,7 +92,7 @@ export function PrivateBoard() {
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-[11px] text-slate-500">All-Access extras (Cambridge, Buffalo, Hartford, DeKalb County): {num(data.extras.projects)} projects.</p>
+          <p className="mt-2 text-[11px] text-slate-500">All-Access extras (Cambridge, Buffalo, Hartford, DeKalb County, Charleston): {num(data.extras.projects)} projects.</p>
         </div>
 
         <div className="mc-panel">

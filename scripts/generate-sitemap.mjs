@@ -105,6 +105,7 @@ const PRODUCT_PATHS = [
   ["/projects/orlando", "weekly", "0.8"],
   ["/projects/boston", "weekly", "0.8"],
   ["/projects/charlotte", "weekly", "0.8"],
+  ["/projects/birmingham", "weekly", "0.8"],
   ["/compare/constructconnect", "monthly", "0.6"],
   ["/compare/dodge-construction-network", "monthly", "0.6"],
   ["/compare/planhub", "monthly", "0.6"],

@@ -22,6 +22,8 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   Boston: ["boston_ma_permits", "cambridge_ma_permits"],
   // Owner 2026-12-20 ("test it"): Charlotte read 300 city development plans on its first run.
   Charlotte: ["charlotte_nc_plans"],
+  // Owner 2026-12-20: Birmingham, AL, read by hand each week (no permit feed there).
+  Birmingham: ["birmingham_al_plans"],
 };
 
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
@@ -85,7 +87,7 @@ export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT
  * the public facts. PURE.
  */
 /** The state each market sits in, so a subscriber gets the megaprojects in the states they bought. */
-export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC" };
+export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC", Birmingham: "AL" };
 
 type BigJob = { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string; generalContractor?: { name: string; url: string | null } | null; supplierUrl?: { label: string; url: string } | null };
 

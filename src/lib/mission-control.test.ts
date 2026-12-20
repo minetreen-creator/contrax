@@ -41,7 +41,8 @@ describe("Mission Control layout", () => {
     // Owner 2026-11-04: "Thats a stat I don't really need."
     expect(page).not.toContain('label: "Checkouts"');
     // Owner 2026-11-16: the picture has a short text panel, so the feed shows five.
-    expect(page).toContain("data.feed.slice(0, 5)");
+    // Owner 2026-12-20: Radar searches are left out of the feed panel.
+    expect(page).toContain('data.feed.filter((f) => f.kind !== "search").slice(0, 5)');
     expect(page).toContain("data.online.slice(0, 5)");
     expect(page).toContain('v.lead?.level === "hot" ? " is-hot" : ""');
   });

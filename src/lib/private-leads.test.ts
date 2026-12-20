@@ -367,3 +367,38 @@ test("DeKalb County: commercial applications by declared value, no applicant's n
   expect(mapDekalbPermit({ ...(row as object), OccupancyTypeDescription: "Single Family Detached" } as never)).toBeNull();
   expect(mapDekalbPermit({ ...(row as object), declaredValuation: "7800" } as never)).toBeNull();
 });
+
+import { parseCharlestonAgenda, charlestonAgendaLinks } from "./private-leads";
+
+test("Charleston: site plans come off an agenda with owner and design firm; plats, public owners and contacts do not", () => {
+  const text = [
+    "CITY OF CHARLESTON TECHNICAL REVIEW COMMITTEE (TRC) Site Plans and Subdivisions 1/15/2026",
+    "#1. WOODFIELD ASHLEY LANDING MIXED USE eReview 09:00 Project Classification: TRC - Site Plan Address: 1010 CONSERVATION PL City Project ID#: TRC-SP2025-000828 Location: WEST ASHLEY Submittal Review #: 3 Primary TMS: C3521100101 Acres: 3.68 # Lots: 1 # Units: 285 Zoning: GB Owner: ASHLEY LANDING EDENS LLC Applicant: SEAMON, WHITESIDE & ASSOCIATES, INC Contact: JANE ROE jroe@example.com Board Approval Required: DRB Council District: 9 Misc notes: Proposed multi-family development",
+    "#2. ST. ANDREW'S CAMPUS RENOVATION eReview 09:15 Project Classification: TRC - Site Plan Address: 721 WAPPOO RD City Project ID#: TRC-SP2025-000901 Location: WEST ASHLEY Submittal Review #: 1 Owner: CHARLESTON COUNTY Applicant: HUSSEY GAY BELL Contact: SOMEONE",
+    "#3. THOMAS ISLAND SUBDIVISION eReview 09:30 Project Classification: TRC - Preliminary Subdivision Plat Address: CLEMENTS FERRY RD City Project ID#: TRC-SUB2025-000111 Owner: SOME LAND LLC Applicant: AN ENGINEER",
+  ].join("\n");
+  const leads = parseCharlestonAgenda(text, "2026-01-15");
+  expect(leads.length).toBe(1);
+  const l = leads[0];
+  expect(l.ref).toBe("TRC-SP2025-000828");
+  expect(l.kind).toBe("plan");
+  expect(l.locality).toBe("Charleston, SC (West Ashley)");
+  expect(l.address).toBe("1010 Conservation Pl, Charleston, SC");
+  expect(l.title).toContain("Woodfield Ashley Landing Mixed Use");
+  expect(l.title).toContain("285 units");
+  expect(l.owner).toBeTruthy();
+  expect(l.designer).toBeTruthy();
+  expect(l.status).toBe("Site plan review 3");
+  expect(JSON.stringify(l)).not.toMatch(/JANE ROE|example\.com/i);
+});
+
+test("Charleston: only committee agendas are picked from the search page, not results or other boards", () => {
+  const html = `<table><tr><td>Dec 17</td><td><a href="/AgendaCenter/ViewFile/Agenda/_12172026-11428">T.R.C. Meeting Agenda</a></td></tr>
+<tr><td><a href="/AgendaCenter/ViewFile/Agenda/_12172026-11433">T.R.C. Meeting Results</a></td></tr>
+<tr><td><a href="/AgendaCenter/ViewFile/Agenda/_12032026-11380">T.R.C. Meeting Agenda</a></td></tr>
+<tr><td><a href="/AgendaCenter/ViewFile/Agenda/_12072026-11390">Design Review Board Agenda</a></td></tr></table>`;
+  expect(charlestonAgendaLinks(html)).toEqual([
+    { path: "/AgendaCenter/ViewFile/Agenda/_12172026-11428", day: "2026-12-17" },
+    { path: "/AgendaCenter/ViewFile/Agenda/_12032026-11380", day: "2026-12-03" },
+  ]);
+});

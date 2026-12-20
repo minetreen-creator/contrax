@@ -21,7 +21,7 @@ Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stop
 
 - Single Market: $49 a month. One market of your choice.
 - Multi-Market: $129 a month. Up to four markets of your choice.
-- East Coast All-Access: $249 a month. Every market, new markets as they are added, and a spreadsheet file each Monday.
+- East Coast All-Access: $249 a month. Every market, new markets as they are added, a spreadsheet file each Monday, and new projects by email every morning.
 - Every plan includes the owner, contractor and phone number wherever the record gives them.
 - Plans are month to month until the subscriber cancels. Monthly payments are not refunded. There is no trial and no free list.
 
@@ -29,6 +29,7 @@ Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stop
 
 - [Private Projects List](https://www.contrax.company/private-projects): What the list is, sample projects with the names left off, and how it is put together.
 - [Plans and prices](https://www.contrax.company/pricing): The three plans and the markets to pick from.
+- [For suppliers and rental yards](https://www.contrax.company/for-suppliers): The same list for companies that sell to contractors: material suppliers, equipment rental, staffing, bonding and insurance.
 - [Megaprojects](https://www.contrax.company/megaprojects): Large announced construction projects (plants, data centers, highways) with the general contractor and supplier sign-up link when they are public.
 - [About Contrax](https://www.contrax.company/about): The facts about the company, for customers and reporters.
 - [Our Story](https://www.contrax.company/our-story): Why Contrax moved from government bids to private projects.

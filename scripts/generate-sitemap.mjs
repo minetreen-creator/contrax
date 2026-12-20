@@ -102,6 +102,7 @@ const PRODUCT_PATHS = [
   ["/compare/demandstar", "monthly", "0.6"],
   ["/contracts-ending", "weekly", "0.6"],
   ["/mcp", "monthly", "0.6"],
+  ["/for-suppliers", "weekly", "0.8"],
   ["/resellers", "monthly", "0.6"],
   // Agency plan for material suppliers and equipment rental (owner 2026-11-12).
   ["/suppliers", "weekly", "0.7"],

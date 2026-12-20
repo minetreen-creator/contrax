@@ -1032,6 +1032,7 @@ const FOOTER_GROUPS = [
     links: [
       { href: "/private-projects", label: "Private Projects List" },
       { href: "/pricing", label: "Plans and prices" },
+      { href: "/for-suppliers", label: "For suppliers and rental yards" },
       { href: "/megaprojects", label: "Megaprojects" },
     ],
   },

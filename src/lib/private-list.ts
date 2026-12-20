@@ -96,7 +96,7 @@ export const PRIVATE_PLAN_FROM = "From $49 a month";
 export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando"] as const;
 export const PRIVATE_MARKETS_LINE = `Pick from: ${PRIVATE_MARKETS.join(" · ")}`;
 /** Places read but too small to sell alone yet (owner 2026-12-20: keep them as All-Access extras). Must match ALL_ACCESS_EXTRA in private-delivery. */
-export const PRIVATE_ALL_ACCESS_EXTRA_LINE = "Also includes Cambridge, MA, Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), Charleston, SC, approved development plans across Delaware, and planning board projects read weekly in Portland, ME, Manchester, NH and Providence, RI.";
+export const PRIVATE_ALL_ACCESS_EXTRA_LINE = "Also includes Cambridge, MA, Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), Charleston, SC, approved development plans across Delaware, and planning and review board projects read weekly in Portland, ME, Manchester, NH, Providence, RI, and Tampa, Jacksonville and Fort Lauderdale, FL.";
 
 export function privatePlan(id: unknown): PrivatePlan {
   return PRIVATE_PLANS.find((p) => p.id === id) ?? PRIVATE_PLANS.find((p) => p.id === PRIVATE_PLAN_DEFAULT)!;

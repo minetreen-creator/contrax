@@ -70,10 +70,11 @@ function rowText(r: ListRow): string {
 }
 
 /** The email for one subscriber: the newest projects in the body, the whole list in the attached file. */
-export function listEmail(o: { first: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[] }): { subject: string; text: string } {
+/** `daily` is the morning email the all-markets plan gets between Mondays (owner 2026-12-20: daily alerts as the higher tier). */
+export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
   const lines = [
-    o.first ? "Here is your first Private Projects List." : "Here is this week's Private Projects List.",
+    o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
     `Your plan: ${o.planName}${o.markets ? ` (${o.markets})` : ""}.`,
     "",
     o.rows.length === 0
@@ -86,13 +87,14 @@ export function listEmail(o: { first: boolean; planName: string; markets: string
       : []),
     "Owners, contractors, architects and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",
     "",
+    ...(o.insuranceUrl ? [`Most owners and general contractors ask for a certificate of insurance before you set foot on site. Free quote from NEXT Insurance: ${o.insuranceUrl}`, "(Partner link. Contrax may earn a referral fee if you request a quote, at no cost to you.)", ""] : []),
     "Reply to this email with your trade and I will put the closest matches at the top of yours.",
     "",
     "Nathaniel",
     "Contrax",
   ];
   return {
-    subject: o.first ? "Your first Private Projects List from Contrax" : `Private Projects List: ${o.rows.length.toLocaleString("en-US")} new this week`,
+    subject: o.first ? "Your first Private Projects List from Contrax" : `Private Projects List: ${o.rows.length.toLocaleString("en-US")} new ${o.daily ? "today" : "this week"}`,
     text: lines.join("\n"),
   };
 }

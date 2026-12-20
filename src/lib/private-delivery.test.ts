@@ -45,3 +45,27 @@ test("the All-Access line on the pricing page names exactly the extra places del
   expect(line).toContain("Also includes Cambridge, MA, Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta) and Charleston, SC.");
   expect([...ALL_ACCESS_EXTRA].sort()).toEqual(["buffalo_ny_permits", "cambridge_ma_permits", "charleston_sc_plans", "dekalb_ga_permits", "hartford_permits"]);
 });
+
+// Owner 2026-12-20 ("do all that is still open"): daily alerts for the all-markets plan, the
+// insurance partner line with its disclosure, and a page for suppliers.
+test("the daily email says so, and the insurance line always carries its disclosure", () => {
+  const daily = listEmail({ first: false, daily: true, planName: "East Coast All-Access", markets: "every market", rows: [row], shown: 40, builders: [], insuranceUrl: "https://example.com/quote" });
+  expect(daily.subject).toBe("Private Projects List: 1 new today");
+  expect(daily.text).toContain("since yesterday's email");
+  expect(daily.text).toContain("https://example.com/quote");
+  expect(daily.text).toContain("Partner link. Contrax may earn a referral fee");
+  expect(listEmail({ first: false, planName: "Single Market", markets: "Raleigh", rows: [row], shown: 40, builders: [] }).text).not.toContain("NEXT Insurance");
+  const send = readFileSync("src/lib/private-delivery.server.ts", "utf8");
+  expect(send).toContain('if (daily && plan.id !== "all") continue;');
+  expect(send).toContain("if (daily && rows.length === 0) continue;");
+});
+
+test("the supplier page sells the same plans, names no one and is linked from the footer and the sitemap", () => {
+  const page = readFileSync("src/routes/for-suppliers.tsx", "utf8");
+  expect(page).toContain("PRIVATE_PLANS.map");
+  expect(page).toContain('href="/pricing"');
+  expect(page).not.toMatch(/guarantee|\bfree trial\b/i);
+  expect(readFileSync("src/routes/index.tsx", "utf8")).toContain('{ href: "/for-suppliers", label: "For suppliers and rental yards" }');
+  expect(readFileSync("scripts/generate-sitemap.mjs", "utf8")).toContain('["/for-suppliers", "weekly", "0.8"]');
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeInsurance privateWork />");
+});

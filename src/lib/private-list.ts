@@ -85,7 +85,7 @@ export const PRIVATE_PLANS: readonly PrivatePlan[] = [
   {
     id: "all", name: "East Coast All-Access", cents: 24900, price: "$249 a month", markets: 0,
     covers: "Every market on the list",
-    gets: ["Every project on the list, in every market", "New markets as they are added, at the same price", NAMES_LINE, "A new list every Monday, with a spreadsheet file"],
+    gets: ["Every project on the list, in every market", "New markets as they are added, at the same price", NAMES_LINE, "A new list every Monday, with a spreadsheet file", "New projects by email every morning, not only on Mondays"],
   },
 ];
 /** The pricing page sells these plans and nothing else. Set to false to put the earlier pricing page back. */

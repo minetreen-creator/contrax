@@ -1,4 +1,5 @@
 /** Storage and sending for the Private Projects List delivery (see private-delivery.ts). Server only. */
+import { INSURANCE_REFERRAL_DEFAULT_URL } from "./insurance-referral";
 import { Resend } from "resend";
 import { sql } from "~/db";
 import { privatePlan, privatePlanMarkets } from "./private-list";
@@ -44,18 +45,20 @@ type Subscriber = { email: string; stripe_ref: string; plan: string; markets: st
  * Send every list that is due: a first list to anyone who has not had one, and on Mondays the week's
  * new projects to everyone. Returns counts only; no address or project is ever logged.
  */
-export async function sendDueLists(now: Date, monday: boolean): Promise<{ first: number; weekly: number; failed: number }> {
+export async function sendDueLists(now: Date, monday: boolean): Promise<{ first: number; weekly: number; daily: number; failed: number }> {
   await ensureSubscribersTable();
   // Makes sure every column the list reads exists, whichever job ran first.
   await ensurePrivateLeadsTable();
   if (!process.env.RESEND_API_KEY) throw new Error("Email service unavailable");
   const resend = new Resend(process.env.RESEND_API_KEY);
   const subs = (await sql()`SELECT email, stripe_ref, plan, markets, last_sent_at::text AS last_sent_at FROM private_subscribers WHERE status = 'active'`) as Subscriber[];
-  const out = { first: 0, weekly: 0, failed: 0 };
+  const out = { first: 0, weekly: 0, daily: 0, failed: 0 };
   for (const s of subs) {
     const first = s.last_sent_at == null;
-    if (!first && !monday) continue;
     const plan = privatePlan(s.plan);
+    // Between Mondays only the all-markets plan gets mail: the morning's new projects, and nothing on a morning with none.
+    const daily = !first && !monday;
+    if (daily && plan.id !== "all") continue;
     const markets = privatePlanMarkets(plan, s.markets) ?? [];
     const sources = sourcesFor(markets, plan.id === "all");
     if (sources.length === 0) {
@@ -82,7 +85,8 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
       ORDER BY COUNT(*) DESC, COALESCE(SUM(value), 0) DESC
       LIMIT 15
     `) as Builder[];
-    const mail = listEmail({ first, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    if (daily && rows.length === 0) continue;
+    const mail = listEmail({ first, daily, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",
@@ -100,6 +104,7 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
     }
     await sql()`UPDATE private_subscribers SET last_sent_at = ${now.toISOString()}::timestamptz WHERE stripe_ref = ${s.stripe_ref}`;
     if (first) out.first++;
+    else if (daily) out.daily++;
     else out.weekly++;
   }
   return out;

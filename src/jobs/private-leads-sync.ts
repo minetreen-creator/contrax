@@ -439,7 +439,7 @@ const DEKALB_FEED = "https://dcgis.dekalbcountyga.gov/mapping/rest/services/Buil
 /** DeKalb County, Georgia: building applications filed in the lookback window. The valuation column is text, so the dollar floor is applied after the read. */
 const DELAWARE_FEED = "https://enterprise.firstmap.delaware.gov/arcgis/rest/services/PlanningCadastre/DE_Planning_Development/FeatureServer/2";
 /** Delaware statewide: development plans the counties and towns approved, this year and last. The state posts a year at a time. */
-async function readDelaware(): Promise<{ rows: PrivateLead[]; fetched: number }> {
+async function readDelaware(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const from = String(new Date().getUTCFullYear() - 1);
   const where = `P_YEAR>='${from}' AND R_NR<>'R'`;
   const all: DelawareDevRow[] = [];

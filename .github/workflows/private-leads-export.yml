@@ -20,6 +20,10 @@ on:
         description: "Most rows to send (1-200)"
         type: string
         default: "60"
+      report:
+        description: "Leave blank for projects. 'builders' sends the contractors named on the most projects in 90 days, by place (limit = most per place)"
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -44,4 +48,5 @@ jobs:
           LOCALITY: ${{ inputs.locality }}
           KIND: ${{ inputs.kind }}
           LIMIT: ${{ inputs.limit }}
+          REPORT: ${{ inputs.report }}
         run: bun src/jobs/private-leads-export.ts

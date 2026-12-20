@@ -25,7 +25,6 @@ import {
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
   RALEIGH_SOURCE, RALEIGH_FIELDS, CARY_SOURCE, mapRaleighPermit, mapCaryPermit, type BldsPermitRow,
   ORLANDO_SOURCE, ORLANDO_FIELDS, mapOrlandoPermit, type OrlandoPermitRow,
-  TAMPA_SOURCE, TAMPA_FIELDS, mapTampaPermit, type TampaPermitRow,
   MIAMI_SOURCE, MIAMI_FIELDS, mapMiamiPermit, type MiamiPermitRow,
   NJ_SOURCE, NJ_FIELDS, mapNjPermit, type NjPermitRow,
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
@@ -393,26 +392,6 @@ async function readOrlando(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   return { rows, fetched: all.length, dropped };
 }
 
-const TAMPA_FEED = "https://arcgis.tampagov.net/arcgis/rest/services/Planning/PermitsAll/FeatureServer/0";
-/** Tampa: the city's active commercial building permits. The layer holds active permits only, so it is read whole. */
-async function readTampa(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
-  const where = "RECORDTYPE LIKE 'Commercial%'";
-  const all: TampaPermitRow[] = [];
-  for (let offset = 0; offset < 20000; offset += 1000) {
-    const url = `${TAMPA_FEED}/query?where=${encodeURIComponent(where)}&outFields=${TAMPA_FIELDS}&orderByFields=OBJECTID&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
-    const r = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!r.ok) throw new Error(`Tampa answered ${r.status}`);
-    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: TampaPermitRow }[] };
-    if (j.error) throw new Error(`Tampa answered ${j.error.code} ${j.error.message}`);
-    const page = (j.features ?? []).map((f) => f.attributes);
-    all.push(...page);
-    if (page.length < 1000) break;
-    await new Promise((res) => setTimeout(res, 2000));
-  }
-  const rows = all.map(mapTampaPermit).filter((x): x is PrivateLead => x != null);
-  return { rows, fetched: all.length };
-}
-
 const MIAMI_FEED = "https://services1.arcgis.com/CvuPhqcTQpZPT9qY/arcgis/rest/services/Building_Permits_Since_2014/FeatureServer/0";
 /** City of Miami: permits whose plans were created in the lookback window. The layer's id column is ObjectId, so it has its own loop. */
 async function readMiami(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
@@ -764,7 +743,6 @@ async function main() {
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NJ_SOURCE, label: "new jersey statewide", read: readNewJersey, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: MIAMI_SOURCE, label: "miami fl", read: readMiami, what: "permits with plans created" },
-    { source: TAMPA_SOURCE, label: "tampa fl", read: readTampa, what: "active commercial building permits" },
     { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: PHILLY_SOURCE, label: "philadelphia pa", read: readPhilly, what: "commercial building permits issued" },
   ]) {

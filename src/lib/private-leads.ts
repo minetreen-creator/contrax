@@ -750,66 +750,6 @@ export function mapOrlandoPermit(r: OrlandoPermitRow): PrivateLead | null {
 }
 
 /**
- * Tampa, Florida (owner 2026-12-20: "We need Tampa"): the city's own map service of active
- * building permits, updated daily from its permitting system. Rows give the project name, the
- * scope, the address, the new square footage, the occupancy class and the status. They name no
- * cost, owner or builder, so there is no value floor: house permits, demolitions and accessory
- * structures are left out by record type and occupancy class instead.
- */
-export type TampaPermitRow = {
-  RECORD_ID?: string | null;
-  PROJECTNAME1?: string | null;
-  PROJECTNAME2?: string | null;
-  PROJECTDESCRIPTION?: string | null;
-  ADDRESS?: string | null;
-  UNIT?: string | null;
-  ZIP?: string | null;
-  PROJECTSTATUS?: string | null;
-  NEWCONSTRUCTIONSF?: number | null;
-  OCCUPANCYCATEGORY?: string | null;
-  NBROFUNITS?: number | null;
-  CREATEDDATE?: number | string | null;
-  RECORDTYPE?: string | null;
-};
-export const TAMPA_SOURCE = "tampa_permits";
-export const TAMPA_FIELDS = "RECORD_ID,PROJECTNAME1,PROJECTNAME2,PROJECTDESCRIPTION,ADDRESS,UNIT,ZIP,PROJECTSTATUS,NEWCONSTRUCTIONSF,OCCUPANCYCATEGORY,NBROFUNITS,CREATEDDATE,RECORDTYPE";
-
-export function mapTampaPermit(r: TampaPermitRow): PrivateLead | null {
-  const ref = plain(r.RECORD_ID);
-  if (!ref) return null;
-  const type = plain(r.RECORDTYPE);
-  if (!/^commercial/i.test(type) || /demolition/i.test(type)) return null;
-  const occupancy = plain(r.OCCUPANCYCATEGORY);
-  if (/^U-/i.test(occupancy)) return null;
-  const status = plain(r.PROJECTSTATUS);
-  if (/withdrawn|cancel|void|denied|expired|revoked/i.test(status)) return null;
-  const project = plain(r.PROJECTNAME2) || plain(r.PROJECTNAME1);
-  const scope = plain(r.PROJECTDESCRIPTION);
-  const text = `${project} ${scope}`;
-  if (isPublicProject(project) || /\b(city of tampa|hillsborough county|school board|tampa international airport|aviation authority|port tampa|housing authority|university of south florida|\busf\b)/i.test(text)) return null;
-  if (/\b(solar|photovoltaic)\b/i.test(text) || isTradeOnlyPermit(project) || isTradeOnlyPermit(scope)) return null;
-  const sqft = typeof r.NEWCONSTRUCTIONSF === "number" && r.NEWCONSTRUCTIONSF > 0 ? Math.round(r.NEWCONSTRUCTIONSF) : null;
-  const units = typeof r.NBROFUNITS === "number" && r.NBROFUNITS > 1 ? Math.round(r.NBROFUNITS) : 0;
-  const work = /new construction/i.test(type) ? "New construction or addition" : "Alteration";
-  const use = occupancy.replace(/^[A-Z]-\d+[A-Z]?\s*/i, "").replace(/\.\s*/g, ", ").replace(/,\s*$/, "").slice(0, 80);
-  const street = [plain(r.ADDRESS), plain(r.UNIT) ? `Unit ${plain(r.UNIT)}` : ""].filter(Boolean).join(" ");
-  const zip = plain(r.ZIP);
-  return {
-    source: TAMPA_SOURCE,
-    ref,
-    kind: "permit",
-    locality: "Tampa, FL",
-    title: [...new Set([work, project.slice(0, 100), scope.slice(0, 160), use, units ? `${units} units` : ""].filter(Boolean))].join(" · "),
-    address: street ? `${street}, Tampa, FL${zip ? ` ${zip}` : ""}` : null,
-    value: null,
-    sqft,
-    status: status || null,
-    appliedAt: looseDay(r.CREATEDDATE),
-    issuedAt: null,
-  };
-}
-
-/**
  * City of Miami, Florida: "Building Permits Since 2014" (the city's ArcGIS open data, reloaded
  * daily). Read by plan-created date, so applications show before they are issued. Rows give the
  * scope of work, the total cost and the contractor's company; they name no owner.

@@ -13,7 +13,7 @@ type HeaderUser = { id: number; email: string; is_admin?: boolean } | null;
  * client-side after mount; until then it renders the signed-out links, so SSR
  * and hydration agree.
  */
-const WIN_WORK_LINKS = [
+export const WIN_WORK_LINKS = [
   { href: "/bid-desk", label: "Bid Desk", note: "Jobs near you found, checked and prepared, $249 a month" },
   { href: "/get-registered", label: "Get registered to bid", note: "Your state and federal registration prepared, $99" },
   { href: "/services", label: "Done-for-you services", note: "SAM renewal, capability statement, certification, GSA Schedule, from $49" },
@@ -28,7 +28,7 @@ const WIN_WORK_LINKS = [
 ];
 
 /** "Win work ▾": the Pathway tools. A <details> menu, so it works before hydration; closes on an outside click or Escape. */
-function WinWorkMenu({ linkClass }: { linkClass: string }) {
+export function WinWorkMenu({ linkClass }: { linkClass: string }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (e: Event) => {
@@ -92,13 +92,11 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
               phones reach the same tools from the homepage Pathway section and the footer. */}
           {/* Owner 2026-11-18: suppliers first. Hidden on phones, where the row is full and the homepage opens with it. */}
           {/* Owner 2026-12-08: contractors are the main audience, so Find work comes first. */}
-          <a href="/radar" className={link}>Find work</a>
-          <a href="/suppliers" className={`${link} hidden sm:inline`}>For suppliers</a>
-          <WinWorkMenu linkClass={link} />
-          {/* Admins get an extra link; drop Pricing on phones so the row still fits. */}
-          {/* Owner 2026-11-14: the done-for-you side has a door on every page. Hidden on phones, where the
-              row is full; phones reach it from the homepage's first section and its footer. */}
-          <a href="/teams" className={`${link} hidden sm:inline`}>For teams</a>
+          {/* Owner 2026-12-20: "we will no longer do government bids"; "get rid of any sitelinks or
+              information regarding government bids"; "but keep megaprojects". The bar is the private
+              jobs list, megaprojects and pricing. Members who already paid still sign in at the right. */}
+          <a href="/private-projects" className={link}>Private jobs</a>
+          <a href="/megaprojects" className={`${link} hidden sm:inline`}>Megaprojects</a>
           <a href="/pricing" className={user?.is_admin ? `${link} hidden sm:inline` : link}>Pricing</a>
           {user?.is_admin && (
             <a href="/admin/command" className="rounded-md bg-amber-50 px-2.5 py-1 font-semibold text-amber-600 no-underline hover:text-amber-500">
@@ -120,7 +118,7 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
           (and Google's ad review, which disapproved the "Contrax" business name for "name
           prominence") saw no business name at the top of the page. Phones get it on its own line. */}
       <p className="m-0 border-t border-[#eef1f6] py-1 text-center text-[13px] font-bold tracking-[0.04em] text-[#0f1f38] min-[420px]:hidden">
-        Contrax Government Bids
+        Contrax Private Projects
       </p>
     </header>
   );

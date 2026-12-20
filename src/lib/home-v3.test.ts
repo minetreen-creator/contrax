@@ -14,7 +14,7 @@ describe("homepage v3 preview (owner 2026-12-15)", () => {
     expect(homeV3Preview("?preview=v3")).toBe(true);
     expect(homeV3Preview("?preview=v2")).toBe(false);
     const index = read("../routes/index.tsx");
-    expect(index).toContain("{showHomeV3(HOME_V3_LIVE, previewV2, previewV3) ? (");
+    expect(index).toContain(") : showHomeV3(HOME_V3_LIVE, previewV2, previewV3) ? (");
     expect(index).toContain(") : HOME_V2_LIVE || previewV2 ? (");
   });
   test("the footage shows through: the tint is dark on the headline side and clear on the other", () => {

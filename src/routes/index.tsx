@@ -16,6 +16,8 @@ import { HomeBidPreview } from "~/components/HomeBidPreview";
 import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { HomeV2 } from "~/components/HomeV2";
 import { HomeV3 } from "~/components/HomeV3";
+import { HomePrivate } from "~/components/HomePrivate";
+import { HOME_PRIVATE_LIVE, showHomePrivate } from "~/lib/home-private";
 import { HOME_V3_LIVE, homeV3Preview, showHomeV3 } from "~/lib/home-v3";
 import { HOME_V2_LIVE, homeV2Preview } from "~/lib/home-v2";
 import { HomeStateMap } from "~/components/HomeStateMap";
@@ -254,7 +256,13 @@ function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Navbar />
-      {showHomeV3(HOME_V3_LIVE, previewV2, previewV3) ? (
+      {showHomePrivate(HOME_PRIVATE_LIVE, previewV2, previewV3) ? (
+        <>
+          {/* Owner 2026-12-20: no government bids from this day forward; the homepage is the private jobs list. */}
+          <HomePrivate />
+          <Footer />
+        </>
+      ) : showHomeV3(HOME_V3_LIVE, previewV2, previewV3) ? (
         <>
           <HomeV3 sample={sample} openTotal={contractMap?.totals?.totalOpen ?? 0} />
           <Footer />

@@ -1,0 +1,186 @@
+import { useEffect, useRef, useState } from "react";
+import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE } from "~/lib/home-v2";
+import { HOME_V3_PHOTOS, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3VideoSrc } from "~/lib/home-v3";
+import {
+  HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_HEAD_2, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB,
+} from "~/lib/home-private";
+import { PRIVATE_LIST_PATH, PRIVATE_LIST_PRICE, PRIVATE_LIST_TERMS } from "~/lib/private-list";
+import {
+  PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber,
+} from "~/lib/private-list-sample";
+import { trackEvent } from "~/lib/track";
+
+const listHref = (source: string) => `${PRIVATE_LIST_PATH}?source=${source}`;
+const BUTTON =
+  "inline-flex min-h-[56px] shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-amber-400 px-7 py-4 text-base font-extrabold uppercase tracking-wide text-slate-950 shadow-lg hover:bg-amber-300 sm:px-9";
+
+/**
+ * The homepage once Contrax stopped doing government bids (src/lib/home-private.ts). Same footage
+ * behind the headline, same clip beside "How it works", same street photograph; every word and
+ * number is about the Private Projects List. Projects are described, never named (no freebies).
+ */
+export function HomePrivate() {
+  // The clip is chosen after load, by screen width, so a phone never downloads the large one.
+  const [videoSrc, setVideoSrc] = useState("");
+  const [workSrc, setWorkSrc] = useState("");
+  const workRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    setVideoSrc(homeV3VideoSrc(window.innerWidth));
+    const el = workRef.current;
+    const load = () => setWorkSrc(homeV3VideoSrc(window.innerWidth, HOME_V3_WORK_VIDEO));
+    if (!el || typeof IntersectionObserver === "undefined") return load();
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        load();
+        seen.disconnect();
+      }
+    }, { rootMargin: "400px 0px" });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  const featured = PRIVATE_SAMPLE[0];
+  const more = PRIVATE_SAMPLE.slice(1, 7);
+  return (
+    <div className="bg-white text-[#0f172a]">
+      <section aria-labelledby="home-private-title" className="relative isolate overflow-hidden bg-[#0a1f44]">
+        <video
+          className="block aspect-video w-full object-cover sm:absolute sm:inset-0 sm:-z-20 sm:aspect-auto sm:h-full"
+          src={videoSrc || undefined}
+          poster={HOME_V3_VIDEO.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-hidden="true"
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-[#061230]/90 via-[#0a1f44]/55 to-[#0a1f44]/10 sm:block" />
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-12 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+          <div>
+            <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_PRIVATE_KICKER}</p>
+            <h1 id="home-private-title" className="mt-6 font-extrabold tracking-tight text-white">
+              <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl">{privateNumber(PRIVATE_TOTAL_COUNT)}</span>
+              <span className="mt-3 block text-3xl leading-tight sm:text-5xl">{HOME_PRIVATE_HEAD}</span>
+              <span className="mt-3 block text-xl font-bold leading-snug text-slate-200 sm:text-2xl">{HOME_PRIVATE_HEAD_2}</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base text-slate-100 sm:text-lg">{HOME_PRIVATE_SUB}</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a href={listHref("home_private_hero")} onClick={() => trackEvent("home_private_click", "button")} className={BUTTON}>
+                {HOME_PRIVATE_BUTTON} →
+              </a>
+              <p className="text-sm text-slate-200 sm:text-base">{PRIVATE_LIST_PRICE}. A new list every Monday.</p>
+            </div>
+          </div>
+          {featured ? (
+            <a
+              href={listHref("home_private_featured")}
+              onClick={() => trackEvent("home_private_click", "featured")}
+              className="block rounded-3xl border border-white/40 bg-[#061230]/85 p-6 text-white no-underline shadow-2xl ring-1 ring-black/30 backdrop-blur-md transition hover:border-amber-400 sm:p-8"
+            >
+              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-400 sm:text-sm">On this week&rsquo;s list · {featured.region}</p>
+              <p className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl">{featured.what}</p>
+              <p className="mt-2 text-base font-medium text-slate-200 sm:text-lg">{featured.where}</p>
+              <div className="mt-6 flex items-end justify-between gap-4 border-t border-white/20 pt-5">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-300">Where it stands</p>
+                  <p className="mt-1 text-base font-bold leading-snug sm:text-lg">{featured.stage}</p>
+                </div>
+                <span className="shrink-0 text-sm font-bold text-amber-400 sm:text-base">See the list →</span>
+              </div>
+            </a>
+          ) : null}
+        </div>
+        <dl className="relative mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/20 border-t border-white/20 px-5 text-white sm:px-8">
+          {[
+            { big: privateNumber(PRIVATE_EARLY_COUNT), small: "plans filed before a builder is picked" },
+            { big: privateNumber(PRIVATE_STARTING_COUNT), small: "sites starting or permits filed" },
+            { big: privateNumber(PRIVATE_NAMED_COUNT), small: "name who is running the job" },
+          ].map((s) => (
+            <div key={s.small} className="px-3 py-4 first:pl-0 sm:px-8 sm:py-5">
+              <dt className="text-2xl font-extrabold leading-none sm:text-5xl">{s.big}</dt>
+              <dd className="mt-2 text-xs text-slate-200 sm:text-base">{s.small}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="home-private-sample" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
+        <h2 id="home-private-sample" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">A look at this week&rsquo;s list</h2>
+        <p className="mt-3 text-lg text-slate-600">Six of the {privateNumber(PRIVATE_TOTAL_COUNT)}. Subscribers get every project, with where it is and who is behind it.</p>
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          {more.map((p) => (
+            <li key={`${p.what}-${p.where}`} className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-sm">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-amber-600">{p.region}</p>
+              <p className="mt-2 text-lg font-bold leading-snug text-[#0a1f44]">{p.what}</p>
+              <p className="mt-1 text-sm font-medium text-slate-600">{p.where}</p>
+              <p className="mt-3 border-t border-slate-200 pt-3 text-sm text-slate-700">{p.stage}</p>
+            </li>
+          ))}
+        </ul>
+        <a href={listHref("home_private_sample")} onClick={() => trackEvent("home_private_click", "sample")} className="mt-6 inline-block text-base font-bold text-blue-700 hover:text-blue-800">
+          See more of the list →
+        </a>
+      </section>
+
+      <section aria-labelledby="home-private-how" className="bg-[#f3f6fb]">
+        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-14">
+          <video
+            ref={workRef}
+            className="aspect-[4/3] w-full rounded-3xl bg-[#0a1f44] object-cover shadow-xl"
+            src={workSrc || undefined}
+            poster={HOME_V3_WORK_VIDEO.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-label={HOME_V3_WORK_VIDEO.label}
+          />
+          <div>
+            <h2 id="home-private-how" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">How it works</h2>
+            <ol className="mt-7 space-y-6">
+              {HOME_PRIVATE_STEPS.map((s) => (
+                <li key={s.n} className="flex gap-4">
+                  <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-400 text-lg font-extrabold text-[#0a1f44]">{s.n}</span>
+                  <span>
+                    <span className="block text-xl font-bold text-[#0a1f44]">{s.title}</span>
+                    <span className="mt-1 block text-base text-slate-600">{s.what}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="home-private-offer" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+        <div className="grid overflow-hidden rounded-3xl bg-[#0a1f44] text-white lg:grid-cols-2">
+          <div className="p-8 sm:p-12">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-400">The Private Projects List</p>
+            <h2 id="home-private-offer" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Hear about the job while it is still on paper</h2>
+            <p className="mt-4 text-lg text-slate-200">
+              Each project comes with what it is, where it is, where it stands and the next date that matters. Counts are as of {PRIVATE_COUNTS_AS_OF}.
+              These come from public records and published reports, and plans can change.
+            </p>
+            <a href={listHref("home_private_offer")} onClick={() => trackEvent("home_private_click", "offer")} className={`mt-7 ${BUTTON}`}>
+              {HOME_PRIVATE_BUTTON} →
+            </a>
+            <p className="mt-4 text-sm text-slate-300">{PRIVATE_LIST_TERMS}</p>
+          </div>
+          <img src={HOME_V3_PHOTOS.street.src} alt={HOME_V3_PHOTOS.street.alt} loading="lazy" className="h-64 w-full object-cover lg:h-full" />
+        </div>
+      </section>
+
+      <section aria-label="From the founder" className="mx-auto max-w-7xl px-5 pb-14 pt-12 sm:px-8">
+        <div className="flex items-center gap-5 rounded-3xl border-2 border-slate-200 bg-white p-7 sm:p-9">
+          <span aria-hidden="true" className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-amber-400 text-3xl font-extrabold text-[#0a1f44]">NM</span>
+          <span>
+            <span className="block text-xl font-bold text-[#0a1f44] sm:text-2xl">{HOME_V2_FOUNDER}</span>
+            <span className="block text-sm text-slate-600 sm:text-base">{HOME_V2_FOUNDER_PLACE}</span>
+          </span>
+        </div>
+        <p className="mt-8 text-xs text-slate-400">{HOME_PRIVATE_CREDITS}</p>
+      </section>
+    </div>
+  );
+}

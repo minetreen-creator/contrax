@@ -34,7 +34,7 @@ const day = (iso: string | null): string => {
  * list) show that category; every other source shows a generic kind, because its title is free text
  * that can name a business.
  */
-export function marketCard(r: LiveSampleRow): MarketCard | null {
+export function marketCard(r: LiveSampleRow & { kind?: string | null }): MarketCard | null {
   const when = r.applied ? `Filed ${day(r.applied)}` : r.issued ? `Permit issued ${day(r.issued)}` : "";
   if (!when) return null;
   if (SAMPLE_SOURCES.some((s) => s.source === r.source)) {
@@ -45,7 +45,9 @@ export function marketCard(r: LiveSampleRow): MarketCard | null {
   }
   const sqft = Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "";
   const what = ["Commercial project", aboutCost(r.value), sqft].filter(Boolean).join(", ");
-  return what === "Commercial project" ? null : { what, where: r.locality, when };
+  // A source that gives no cost or size (Charlotte's city plans) still shows what kind of record it is and when it was filed.
+  if (what === "Commercial project") return r.kind === "plan" ? { what: "Commercial development plan in city review", where: r.locality, when } : null;
+  return { what, where: r.locality, when };
 }
 
 /** The words every card shows where the paid details would be. */

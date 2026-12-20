@@ -22,12 +22,12 @@ async function handler({ request }: { request: Request }) {
   try {
     // A table that no job has created yet reads as empty, not as an error.
     const safe = async <T,>(q: Promise<unknown>): Promise<T[]> => { try { return (await q) as T[]; } catch { return []; } };
-    const subs = await safe<BoardSubscriber & { started_at: string; last_sent_at: string | null }>(db`SELECT plan, markets, status, started_at::text AS started_at, last_sent_at::text AS last_sent_at FROM private_subscribers`);
+    const subs = await safe<BoardSubscriber & { started_at: string; last_sent_at: string | null }>(db`SELECT plan, markets, status, to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS started_at, to_char(last_sent_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS last_sent_at FROM private_subscribers`);
     const counts = await safe<BoardSourceCount>(db`
       SELECT source, COUNT(*)::int AS n, COUNT(contractor)::int AS contractor, COUNT(*) FILTER (WHERE first_seen >= ${week})::int AS week
       FROM private_leads GROUP BY source`);
     const runs = await safe<BoardSourceRun>(db`
-      SELECT DISTINCT ON (source) source, COALESCE(fetched, 0)::int AS fetched, COALESCE(new, 0)::int AS added, errors, created_at::text AS at
+      SELECT DISTINCT ON (source) source, COALESCE(fetched, 0)::int AS fetched, COALESCE(new, 0)::int AS added, NULLIF(NULLIF(TRIM(COALESCE(errors, '')), ''), '0') AS errors, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS at
       FROM sync_logs WHERE created_at >= ${new Date(now - 30 * 86_400_000).toISOString()} AND source = ANY(${counts.map((c) => c.source)}::text[])
       ORDER BY source, created_at DESC`);
     const clean = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
@@ -41,7 +41,7 @@ async function handler({ request }: { request: Request }) {
     };
     const PAGE = "(path = '/' OR path LIKE '/private-projects%')";
     const PRICING = "path LIKE '/pricing%'";
-    const paidSince = (since: string) => subs.filter((s) => s.started_at >= since.slice(0, 10)).length;
+    const paidSince = (since: string) => subs.filter((s) => s.started_at >= since).length;
     const numbers: Record<"page" | "pricing" | "checkout" | "paid", [number, number]> = {
       page: [await people(today, PAGE), await people(week, PAGE)],
       pricing: [await people(today, PRICING), await people(week, PRICING)],
@@ -55,7 +55,7 @@ async function handler({ request }: { request: Request }) {
       projects: { total: counts.reduce((n, c) => n + c.n, 0), addedThisWeek: counts.reduce((n, c) => n + c.week, 0) },
       markets: boardMarkets(counts, subs),
       extras: { projects: counts.filter((c) => ALL_ACCESS_EXTRA.includes(c.source)).reduce((n, c) => n + c.n, 0) },
-      mondayList: { lastSentAt: sent.length ? sent[sent.length - 1] : null, sentLast7Days: sent.filter((x) => x >= week.slice(0, 10)).length, neverSent: live.length - sent.length },
+      mondayList: { lastSentAt: sent.length ? sent[sent.length - 1] : null, sentLast7Days: sent.filter((x) => x >= week).length, neverSent: live.length - sent.length },
       sources: boardSources(counts, runs, now),
       steps: BOARD_STEPS.map((s) => ({ ...s, today: numbers[s.key][0], week: numbers[s.key][1] })),
     };

@@ -1,0 +1,70 @@
+/**
+ * Mission Control for the Private Projects List (owner 2026-12-20: "I guess we need to change
+ * mission control too", then "yes" to this layout). PURE shapes and sums for the board at the top
+ * of /admin/live: subscribers by plan, projects on the list, each market, the Monday list, each
+ * reader's last run and the steps from the page to a payment.
+ */
+import { PRIVATE_MARKETS, PRIVATE_PLANS, type PrivatePlanId } from "./private-list";
+import { ALL_ACCESS_EXTRA, MARKET_SOURCES } from "./private-delivery";
+
+export type BoardSubscriber = { plan: string; markets: string; status: string };
+export type BoardSourceCount = { source: string; n: number; contractor: number; week: number };
+export type BoardSourceRun = { source: string; fetched: number; added: number; errors: string | null; at: string };
+export type BoardStep = { key: "page" | "pricing" | "checkout" | "paid"; label: string; note: string; today: number; week: number };
+
+export interface PrivateBoardData {
+  subscribers: { total: number; monthly: number; byPlan: { id: PrivatePlanId; name: string; price: string; n: number }[] };
+  projects: { total: number; addedThisWeek: number };
+  markets: { market: string; projects: number; nameContractor: number; subscribers: number }[];
+  extras: { projects: number };
+  mondayList: { lastSentAt: string | null; sentLast7Days: number; neverSent: number };
+  sources: { source: string; kept: number; fetched: number | null; added: number | null; errors: string | null; lastRunAt: string | null; stale: boolean }[];
+  steps: BoardStep[];
+}
+
+const active = (s: BoardSubscriber) => s.status === "active";
+
+/** Active subscribers by plan and what they pay each month, in dollars. */
+export function boardSubscribers(subs: BoardSubscriber[]): PrivateBoardData["subscribers"] {
+  const live = subs.filter(active);
+  const byPlan = PRIVATE_PLANS.map((p) => ({ id: p.id, name: p.name, price: p.price, n: live.filter((s) => s.plan === p.id).length }));
+  const monthly = PRIVATE_PLANS.reduce((sum, p) => sum + (p.cents / 100) * live.filter((s) => s.plan === p.id).length, 0);
+  return { total: live.length, monthly, byPlan };
+}
+
+/** One row per market on sale: its stored projects and the active subscribers whose plan covers it. */
+export function boardMarkets(counts: BoardSourceCount[], subs: BoardSubscriber[]): PrivateBoardData["markets"] {
+  const by = new Map(counts.map((c) => [c.source, c]));
+  const live = subs.filter(active);
+  return (PRIVATE_MARKETS as readonly string[]).map((market) => {
+    const rows = (MARKET_SOURCES[market] ?? []).map((s) => by.get(s)).filter((x): x is BoardSourceCount => x != null);
+    return {
+      market,
+      projects: rows.reduce((n, r) => n + r.n, 0),
+      nameContractor: rows.reduce((n, r) => n + r.contractor, 0),
+      subscribers: live.filter((s) => s.plan === "all" || s.markets.split(";").map((m) => m.trim()).includes(market)).length,
+    };
+  });
+}
+
+/** Every source the list reads: what is stored and how its newest run went. A run older than two days, or none, is stale. */
+export function boardSources(counts: BoardSourceCount[], runs: BoardSourceRun[], now: number): PrivateBoardData["sources"] {
+  const known = [...new Set([...Object.values(MARKET_SOURCES).flat(), ...ALL_ACCESS_EXTRA, ...counts.map((c) => c.source)])];
+  const kept = new Map(counts.map((c) => [c.source, c.n]));
+  const last = new Map<string, BoardSourceRun>();
+  for (const r of runs) if (!last.has(r.source) || r.at > last.get(r.source)!.at) last.set(r.source, r);
+  return known.map((source) => {
+    const run = last.get(source) ?? null;
+    const stale = !run || now - Date.parse(run.at) > 2 * 86_400_000 || Boolean(run.errors) || (kept.get(source) ?? 0) === 0;
+    return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: run?.errors ?? null, lastRunAt: run?.at ?? null, stale };
+  }).sort((a, b) => Number(b.stale) - Number(a.stale) || a.source.localeCompare(b.source));
+}
+
+export const BOARD_STEPS: { key: BoardStep["key"]; label: string; note: string }[] = [
+  { key: "page", label: "Saw the private projects page", note: "People who opened the list page or the homepage" },
+  { key: "pricing", label: "Opened pricing", note: "People who opened the plans" },
+  { key: "checkout", label: "Reached checkout", note: "Picked a plan and went to pay (counted from December 20)" },
+  { key: "paid", label: "Paid", note: "New subscribers" },
+];
+/** The event the checkout route records when someone picks a plan and is sent to pay. */
+export const PRIVATE_CHECKOUT_EVENT = "private_checkout_start";

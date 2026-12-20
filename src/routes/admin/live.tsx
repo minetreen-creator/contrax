@@ -10,11 +10,8 @@ import { dollars, weekGrowthLabel, type InvestorNumbers } from "~/lib/investor-n
 import { getCurrentUser } from "~/lib/auth";
 import { TRIAL_DAYS } from "~/lib/trial";
 import { AdminHeader, AdminTabs, MrrScoreboard, SectionError, SectionLoading } from "~/components/AdminShared";
-import { MoneyTrail } from "~/components/admin/MoneyTrail";
+import { PrivateBoard } from "~/components/admin/PrivateBoard";
 import { OverviewBoard } from "~/components/admin/OverviewBoard";
-import { DailyPosts } from "~/components/admin/DailyPosts";
-import { AgencyPosts } from "~/components/admin/AgencyPosts";
-import { EmailResults } from "~/components/admin/EmailResults";
 import {
   agoLabel,
   dotOffset,
@@ -35,9 +32,7 @@ import {
   type TrialHeat,
   type TrendDay,
   dayChange,
-  matchCount,
   trendPaths,
-  bidOpensNote,
   chatgptNote,
 } from "~/lib/live-console";
 import type { TrackedVisitor, VisitorTrail } from "~/lib/scraper-watch";
@@ -1651,26 +1646,12 @@ function LivePage() {
           {error ? <SectionError message={error} /> : !data ? <SectionLoading message="Tuning in…" /> : (
             <>
               <StatStrip today={data.today ?? null} online={data.onlineCount} />
-              {/* Owner 2026-12-02: the overview board (tiles, charts, sources, newest readers). */}
-              {/* Owner 2026-12-02: agency posts waiting for a Publish or Reject; hidden when there are none. */}
-              <AgencyPosts />
+              {/* Owner 2026-12-20 ("we need to change mission control too", then "yes"): Contrax is
+                  private projects only, so the private list board leads and the government panels
+                  (bid posts, the bid money trail, the bid emails, Radar searches and their map) are
+                  off this page. The overview board stays for where people came from. */}
+              <PrivateBoard />
               <OverviewBoard />
-              {/* Owner 2026-12-02: five ready-to-paste posts each weekday. */}
-              <DailyPosts />
-              {/* Owner 2026-12-01: the steps from reading a bid to paying, each one tappable. */}
-              <MoneyTrail />
-              <EmailResults />
-
-              <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-                <div className="mc-panel">
-                  <h2 className="mc-title">Contract Radar: latest searches</h2>
-                  <SearchTable feed={data.feed} now={now} />
-                </div>
-                <div className="mc-panel">
-                  <h2 className="mc-title">Searches by state, last 48 hours</h2>
-                  <SearchMap stats={data.map} visitors={data.online} now={now} onChat={openChat} />
-                </div>
-              </div>
 
               <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                 <div className="mc-panel">
@@ -1772,19 +1753,9 @@ function StatStrip({ today, online }: { today: TodayStats | null; online: number
       note: today.paid ? `${today.paid.salesToday} sale${today.paid.salesToday === 1 ? "" : "s"}` : "Stripe not reachable",
     },
     { label: "On the site now", value: online.toLocaleString("en-US"), change: null, color: "#fbbf24", icon: Eye, note: online ? "tap one below to see their trail" : "nobody right now" },
-    {
-      label: "Searches",
-      value: today.searches.today.toLocaleString("en-US"),
-      change: dayChange(today.searches.today, today.searches.yesterdaySoFar),
-      color: "#38bdf8",
-      icon: Search,
-      note: `${today.searches.yesterday.toLocaleString("en-US")} all day yesterday${today.searches.zeroToday ? ` · ${today.searches.zeroToday} found nothing today` : ""}`,
-      // Owner 2026-11-16: Facebook visitors read bids without searching, so bid opens sit beside searches.
-      note2: bidOpensNote(today.bidOpens),
-    },
   ];
   return (
-    <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3">
       {cards.map((c) => {
         const Icon = c.icon;
         return (
@@ -1801,43 +1772,6 @@ function StatStrip({ today, online }: { today: TodayStats | null; online: number
         );
       })}
     </div>
-  );
-}
-
-/** The latest Contract Radar searches: what, where, what it found (a bar against the largest) and when. */
-function SearchTable({ feed, now }: { feed: FeedItem[]; now: number }) {
-  const rows = feed.filter((f) => f.kind === "search").slice(0, 6);
-  if (!rows.length) return <p className="text-sm text-slate-400">No searches in the last 48 hours.</p>;
-  const max = Math.max(1, ...rows.map((r) => matchCount(r.detail) ?? 0));
-  return (
-    <table className="mc-table">
-      <thead>
-        <tr>
-          <th>Search</th>
-          <th className="hidden sm:table-cell">Where</th>
-          <th>Found</th>
-          <th className="text-right">When</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => {
-          const n = matchCount(r.detail);
-          return (
-            <tr key={r.id}>
-              <td className="font-semibold text-white">{r.title}</td>
-              <td className="hidden text-slate-300 sm:table-cell">{r.place ?? "Not known"}</td>
-              <td>
-                <span className="flex items-center gap-2">
-                  <span className="mc-bar" aria-hidden="true"><i style={{ width: `${n ? Math.max(4, (n / max) * 100) : 0}%`, background: n ? "#2dd4bf" : "transparent" }} /></span>
-                  <span className={`tabular-nums ${n === 0 ? "font-semibold text-rose-400" : "text-slate-200"}`}>{n === null ? r.detail ?? "" : n.toLocaleString("en-US")}</span>
-                </span>
-              </td>
-              <td className="whitespace-nowrap text-right text-slate-400" title={new Date(r.at).toLocaleString()}>{agoLabel(r.at, now)}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
   );
 }
 

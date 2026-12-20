@@ -3,6 +3,7 @@ import { checkIpLimit, rateLimitedResponse } from "~/lib/rate-limit";
 import { isBlockedIp } from "~/lib/request-ip";
 import { createPrivateListCheckout } from "~/lib/private-list.server";
 import { privatePlan, privatePlanMarkets } from "~/lib/private-list";
+import { PRIVATE_CHECKOUT_EVENT } from "~/lib/private-board";
 
 /** POST → { url } for the Private Projects List monthly subscription. No account needed. */
 async function handler({ request }: { request: Request }) {
@@ -13,7 +14,15 @@ async function handler({ request }: { request: Request }) {
   const chosen = privatePlan(body?.plan);
   if (privatePlanMarkets(chosen, body?.markets) == null) return Response.json({ error: chosen.markets === 1 ? "Pick your market first." : `Pick one to ${chosen.markets} markets first.` }, { status: 400 });
   try {
-    return Response.json({ url: await createPrivateListCheckout({ plan: body?.plan, markets: body?.markets }) }, { headers: { "Cache-Control": "no-store" } });
+    const url = await createPrivateListCheckout({ plan: body?.plan, markets: body?.markets });
+    // One row per trip to the payment page, for Mission Control's count. It carries the plan and nothing about the person.
+    try {
+      const { sql } = await import("~/db");
+      await sql()`INSERT INTO funnel_events (event_name, label, path) VALUES (${PRIVATE_CHECKOUT_EVENT}, ${chosen.id}, '/pricing')`;
+    } catch (e) {
+      console.error("[private-list/checkout] count not recorded", e);
+    }
+    return Response.json({ url }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[private-list/checkout] failed", error);
     return Response.json({ error: "Checkout is unavailable right now. Email contrax.companyllc@gmail.com and we will send a payment link." }, { status: 503 });

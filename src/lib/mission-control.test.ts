@@ -37,7 +37,7 @@ describe("Mission Control top strip", () => {
 describe("Mission Control layout", () => {
   const page = readFileSync("src/routes/admin/live.tsx", "utf8");
   test("one screen: three numbers, the map with who's on, one short feed", () => {
-    for (const label of ['label: "People today"', 'label: "Searches"', 'label: "Paid today"']) expect(page).toContain(label);
+    for (const label of ['label: "People today"', 'label: "Paid today"']) expect(page).toContain(label);
     // Owner 2026-11-04: "Thats a stat I don't really need."
     expect(page).not.toContain('label: "Checkouts"');
     // Owner 2026-11-16: the picture has a short text panel, so the feed shows five.
@@ -97,7 +97,7 @@ describe("Mission Control, the picture's layout", () => {
   test("the page keeps every way into a visitor's trail and the slide-out panels", () => {
     const { readFileSync } = require("node:fs") as typeof import("node:fs");
     const page = readFileSync("src/routes/admin/live.tsx", "utf8");
-    for (const piece of ["<SearchTable feed={data.feed} now={now} />", "<TrendChart trend={data.trend ?? []} />", "<OnlineNow count={data.onlineCount}", "onChat={openChat}", "setPanel(true)", "setAppPanel(true)", "<JarvisDock", "/logo-horizontal-white.png"]) expect(page).toContain(piece);
+    for (const piece of ["<PrivateBoard />", "<TrendChart trend={data.trend ?? []} />", "<OnlineNow count={data.onlineCount}", "onChat={openChat}", "setPanel(true)", "setAppPanel(true)", "<JarvisDock", "/logo-horizontal-white.png"]) expect(page).toContain(piece);
     expect(page).toContain('label: "On the site now"');
     expect(readFileSync("src/routes/api/admin/live-console.ts", "utf8")).toContain("trend: await loadTrend(db),");
   });
@@ -124,7 +124,8 @@ test("bid opens are counted beside searches, by the same people rules", async ()
   expect(api).toContain("bidOpens: { today: 0, yesterday: 0, yesterdaySoFar: 0 },");
   // Counted inside the people loop, after the scanner and data-center exclusions.
   expect(api.indexOf("dataCenterLocation(r.city, r.region))) continue;")).toBeLessThan(api.indexOf("if (r.opened_bid && out.bidOpens)"));
-  expect(readFileSync("src/routes/admin/live.tsx", "utf8")).toContain("note2: bidOpensNote(today.bidOpens),");
+  // Owner 2026-12-20: the Searches tile, and the bid-opens note under it, left the top row with the government product.
+  expect(readFileSync("src/routes/admin/live.tsx", "utf8")).not.toContain('label: "Searches"');
 });
 
 // Owner 2026-11-17: 39 of 40 searches on the feed were email link scanners (a new id each time, no page loaded).

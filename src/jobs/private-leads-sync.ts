@@ -25,6 +25,7 @@ import {
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
   RALEIGH_SOURCE, RALEIGH_FIELDS, CARY_SOURCE, mapRaleighPermit, mapCaryPermit, type BldsPermitRow,
   ORLANDO_SOURCE, ORLANDO_FIELDS, mapOrlandoPermit, type OrlandoPermitRow,
+  MIAMI_SOURCE, MIAMI_FIELDS, mapMiamiPermit, type MiamiPermitRow,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -318,6 +319,28 @@ async function readOrlando(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   return { rows, fetched: all.length, dropped };
 }
 
+const MIAMI_FEED = "https://services1.arcgis.com/CvuPhqcTQpZPT9qY/arcgis/rest/services/Building_Permits_Since_2014/FeatureServer/0";
+/** City of Miami: permits whose plans were created in the lookback window. The layer's id column is ObjectId, so it has its own loop. */
+async function readMiami(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `PlanCreatedDate >= TIMESTAMP '${since} 00:00:00'`;
+  const all: MiamiPermitRow[] = [];
+  for (let offset = 0; offset < 30000; offset += 1000) {
+    const url = `${MIAMI_FEED}/query?where=${encodeURIComponent(where)}&outFields=${MIAMI_FIELDS}&orderByFields=ObjectId&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`Miami answered ${r.status}`);
+    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: MiamiPermitRow }[] };
+    if (j.error) throw new Error(`Miami answered ${j.error.code} ${j.error.message}`);
+    const page = (j.features ?? []).map((f) => f.attributes);
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  const rows = all.map(mapMiamiPermit).filter((x): x is PrivateLead => x != null);
+  const byRef = new Map(rows.map((x) => [x.ref, x]));
+  return { rows: [...byRef.values()], fetched: all.length };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -436,6 +459,7 @@ async function main() {
     { source: RALEIGH_SOURCE, label: "raleigh nc", read: readRaleigh, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
+    { source: MIAMI_SOURCE, label: "miami fl", read: readMiami, what: "permits with plans created" },
     { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: PHILLY_SOURCE, label: "philadelphia pa", read: readPhilly, what: "commercial building permits issued" },
   ]) {

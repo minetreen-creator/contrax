@@ -238,3 +238,19 @@ describe("Orlando, Florida", () => {
     expect(mapOrlandoPermit({ ...orl, application_status: "Withdrawn" })).toBeNull();
   });
 });
+
+import { mapMiamiPermit } from "./private-leads";
+
+describe("City of Miami, Florida", () => {
+  const mia = { PermitNumber: "BD26-012345-001", PropertyType: "Commercial", ScopeofWork: "Interior build-out for a new restaurant", TotalCost: "385,000.00", TotalSQFT: 4100, CompanyName: "Acme Builders Inc", DeliveryAddress: "100 BISCAYNE BLVD", IssuedDate: null, PlanCreatedDate: 1796083200000, BuildingPermitStatusDescription: "In Review" };
+  test("a Miami commercial permit carries its cost, dates and the contractor's company", () => {
+    expect(mapMiamiPermit(mia)).toMatchObject({ source: "miami_permits", ref: "BD26-012345-001", locality: "Miami, FL", value: 385000, sqft: 4100, appliedAt: "2026-12-01", issuedAt: null, contractor: "Acme Builders Inc" });
+    expect(mapMiamiPermit({ ...mia, PermitNumber: null, ProcessNumber: "PR-99" })?.ref).toBe("PR-99");
+  });
+  test("homes, small jobs, cancelled permits and city work are left out", () => {
+    expect(mapMiamiPermit({ ...mia, PropertyType: "Residential" })).toBeNull();
+    expect(mapMiamiPermit({ ...mia, TotalCost: "9500" })).toBeNull();
+    expect(mapMiamiPermit({ ...mia, BuildingPermitStatusDescription: "Cancelled" })).toBeNull();
+    expect(mapMiamiPermit({ ...mia, ScopeofWork: "City of Miami fire station renovation" })).toBeNull();
+  });
+});

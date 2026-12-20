@@ -69,7 +69,9 @@ test("plans by size: Metro $49, State $99, All States $249, names for $100 more 
   expect(privatePlan("nonsense").id).toBe("state");
   expect(privateMetro("Richmond area")).toBe("Richmond area");
   expect(privateMetro("Atlantis")).toBeNull();
-  expect(privateState("North Carolina")).toBe("North Carolina");
+  expect(privateState("New Jersey")).toBe("New Jersey");
+  expect(privateState("Florida (Miami and Orlando)")).toBe("Florida (Miami and Orlando)");
+  expect(privateState("Florida")).toBeNull();
   expect(privateArea(privatePlan("state"), "Richmond area")).toBeNull();
   expect(privateArea(privatePlan("all_states"), "Virginia")).toBeNull();
   expect(privatePlanTerms(privatePlan("state"))).toBe("$99 a month until you cancel. Monthly payments are not refunded.");
@@ -105,5 +107,6 @@ import { PRIVATE_LIVE_STATES, PRIVATE_SEABOARD_LINE } from "./private-list";
 test("the Eastern Seaboard line says where the list is going and where it is live today (owner 2026-12-20)", () => {
   expect(PRIVATE_SEABOARD_LINE).toContain("entire Eastern Seaboard");
   expect(PRIVATE_SEABOARD_LINE).toContain(`Live today: ${PRIVATE_LIVE_STATES}.`);
+  for (const place of ["New Jersey", "New York City", "Philadelphia", "Miami", "Orlando"]) expect(PRIVATE_LIVE_STATES).toContain(place);
   for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("{PRIVATE_SEABOARD_LINE}");
 });

@@ -22,9 +22,9 @@ import { trackEvent } from "~/lib/track";
 export const Route = createFileRoute("/private-projects")({
   head: () =>
     seoHead({
-      title: "Private Building Projects in Virginia, Maryland and DC, From the Plan to the Permit | Contrax",
+      title: "Private Building Projects on the East Coast, From the Plan to the Permit | Contrax",
       description:
-        "Private building projects across Virginia, Maryland and Washington, DC from state, city and county records: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, $99 a month.",
+        "Private building projects from state, city and county records in Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami and Orlando: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, $99 a month.",
       canonical: `https://www.contrax.company${PRIVATE_LIST_PATH}`,
     }),
   component: PrivateProjectsPage,
@@ -77,7 +77,7 @@ function PrivateProjectsPage() {
         )}
         <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Private work · {PRIVATE_SEABOARD_LINE}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects across Virginia, Maryland and Washington, DC, from the plan to the permit.
+          {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects up and down the East Coast, from the plan to the permit.
         </h1>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">

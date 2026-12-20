@@ -36,7 +36,7 @@ export function privateListWelcome(planId?: unknown, metro?: unknown, names?: un
       "",
       plan
         ? "One thing that helps: reply and tell me your trade, and I will put the closest matches at the top of yours."
-        : "One thing that helps: reply and tell me your trade and which parts of Virginia, Maryland or DC you work in, and I will put the closest matches at the top of yours.",
+        : "One thing that helps: reply and tell me your trade and where you work, and I will put the closest matches at the top of yours.",
       "",
       "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
       "",
@@ -95,9 +95,12 @@ export const PRIVATE_PLANS: readonly PrivatePlan[] = [
 export const PRIVATE_PRICING_LIVE = true;
 export const PRIVATE_PLAN_DEFAULT: PrivatePlanId = "state";
 export const PRIVATE_PLAN_FROM = "From $49 a month";
-export const PRIVATE_METROS = ["Richmond area", "Hampton Roads", "Northern Virginia", "Western and Southern Virginia", "Baltimore area", "Maryland suburbs of DC", "Washington, DC", "Raleigh and Cary"] as const;
-/** Maryland and Washington, DC are sold as one. North Carolina joined 2026-12-20 with Raleigh and Cary. */
-export const PRIVATE_STATES = ["Virginia", "Maryland and Washington, DC", "North Carolina"] as const;
+export const PRIVATE_METROS = ["Richmond area", "Hampton Roads", "Northern Virginia", "Western and Southern Virginia", "Baltimore area", "Maryland suburbs of DC", "Washington, DC", "Raleigh and Cary", "Philadelphia", "New York City", "Miami", "Orlando"] as const;
+/**
+ * Maryland and Washington, DC are sold as one. A state that is read in only some places says which,
+ * so nobody buys a whole state and finds two cities (added 2026-12-20 as each first read came back).
+ */
+export const PRIVATE_STATES = ["Virginia", "Maryland and Washington, DC", "New Jersey", "New York (New York City)", "Pennsylvania (Philadelphia)", "North Carolina (Raleigh and Cary)", "Florida (Miami and Orlando)"] as const;
 /**
  * Names and phone numbers are in every plan (owner 2026-12-20: "Should we add names and phone number
  * to all plans, as thats what people want?"; "yes"). The $100 add-on that was live for a few minutes
@@ -143,5 +146,5 @@ export function privatePlanLine(planId: unknown, area: unknown, names: unknown =
  * live today, so nobody pays for a state that has no projects yet. Update PRIVATE_LIVE_STATES as
  * each new state's first read comes back with projects.
  */
-export const PRIVATE_LIVE_STATES = "Virginia, Maryland, Washington, DC and North Carolina";
+export const PRIVATE_LIVE_STATES = "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami and Orlando";
 export const PRIVATE_SEABOARD_LINE = `Expanding across the entire Eastern Seaboard, Maine to Florida. Live today: ${PRIVATE_LIVE_STATES}.`;

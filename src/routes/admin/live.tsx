@@ -1659,12 +1659,13 @@ function LivePage() {
                 </div>
                 <div className="mc-panel">
                   <h2 className="mc-title flex items-center gap-2"><Radio size={14} aria-hidden="true" /> What just happened</h2>
-                  {data.feed.length ? (
+                  {/* Owner 2026-12-20 (picture of this panel): Radar searches are left out; signups, checkouts and payments stay. */}
+                  {data.feed.filter((f) => f.kind !== "search").length ? (
                     <ul className="live-feed live-feed-short mc-feed">
-                      {data.feed.slice(0, 5).map((f) => <FeedRow key={f.id} item={f} now={now} fresh={fresh.has(f.id)} />)}
+                      {data.feed.filter((f) => f.kind !== "search").slice(0, 5).map((f) => <FeedRow key={f.id} item={f} now={now} fresh={fresh.has(f.id)} />)}
                     </ul>
                   ) : (
-                    <p className="text-sm text-slate-400">Quiet for the last 48 hours.</p>
+                    <p className="text-sm text-slate-400">No signups, checkouts or payments in the last 48 hours.</p>
                   )}
                 </div>
               </div>
@@ -1779,18 +1780,17 @@ function StatStrip({ today, online }: { today: TodayStats | null; online: number
 function TrendChart({ trend }: { trend: TrendDay[] }) {
   const W = 640;
   const H = 170;
-  const max = Math.max(1, ...trend.map((d) => Math.max(d.people, d.searches)));
+  // Owner 2026-12-20 (picture of the chart): searches belong to the government product, so the chart is people only.
+  const max = Math.max(1, ...trend.map((d) => d.people));
   const people = trendPaths(trend.map((d) => d.people), W, H, max);
-  const searches = trendPaths(trend.map((d) => d.searches), W, H, max);
   const label = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
   const ticks = trend.length ? [0, Math.floor((trend.length - 1) / 2), trend.length - 1] : [];
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="mc-title !mb-0">People and searches, last 14 days</h2>
+        <h2 className="mc-title !mb-0">People on the site, last 14 days</h2>
         <p className="flex items-center gap-4 text-xs text-slate-300">
           <span className="flex items-center gap-1.5"><i className="mc-key" style={{ background: "#2dd4bf" }} /> People</span>
-          <span className="flex items-center gap-1.5"><i className="mc-key" style={{ background: "#3b82f6" }} /> Searches</span>
         </p>
       </div>
       {trend.length ? (
@@ -1801,14 +1801,11 @@ function TrendChart({ trend }: { trend: TrendDay[] }) {
               <span>{Math.round(max / 2).toLocaleString("en-US")}</span>
               <span>0</span>
             </div>
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mc-chart" role="img" aria-label={`People and searches per day. Today: ${trend[trend.length - 1].people} people, ${trend[trend.length - 1].searches} searches.`}>
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="mc-chart" role="img" aria-label={`People per day. Today: ${trend[trend.length - 1].people} people.`}>
               <defs>
                 <linearGradient id="mc-people" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#2dd4bf" stopOpacity="0.55" /><stop offset="1" stopColor="#2dd4bf" stopOpacity="0.05" /></linearGradient>
-                <linearGradient id="mc-searches" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3b82f6" stopOpacity="0.45" /><stop offset="1" stopColor="#3b82f6" stopOpacity="0.04" /></linearGradient>
               </defs>
               {[0.25, 0.5, 0.75].map((f) => <line key={f} x1="0" x2={W} y1={H * f} y2={H * f} stroke="rgba(148,163,184,0.12)" strokeWidth="1" />)}
-              <path d={searches.area} fill="url(#mc-searches)" />
-              <path d={searches.line} fill="none" stroke="#3b82f6" strokeWidth="2" vectorEffect="non-scaling-stroke" />
               <path d={people.area} fill="url(#mc-people)" />
               <path d={people.line} fill="none" stroke="#2dd4bf" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </svg>

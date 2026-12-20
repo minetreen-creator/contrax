@@ -79,7 +79,20 @@ async function fetchMetrics(): Promise<MetricsShape> {
   };
 }
 
+interface ListSubscriber { email: string; plan: string; markets: string; status: string; started_at: string; last_sent_at: string | null }
+const LIST_PLAN_NAMES: Record<string, string> = { one: "Single Market", four: "Multi-Market", all: "East Coast All-Access" };
+const listDay = (iso: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
+
 function SignupsPage() {
+  const [subscribers, setSubscribers] = useState<ListSubscriber[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/admin/private-subscribers")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: ListSubscriber[]) => { if (!cancelled) setSubscribers(Array.isArray(rows) ? rows : []); })
+      .catch(() => { if (!cancelled) setSubscribers([]); });
+    return () => { cancelled = true; };
+  }, []);
   const [metrics, setMetrics] = useState<MetricsShape | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -127,7 +140,39 @@ function SignupsPage() {
         <AdminTabs active="signups" />
 
         <section>
-          <h2 className="text-lg font-semibold text-slate-800 mb-4">Signups</h2>
+          {/* Owner 2026-12-20: Contrax sells the Private Projects List only, so its buyers come first. */}
+          <h2 className="text-lg font-semibold text-slate-800 mb-4">Private Projects List subscribers</h2>
+          <div className="mb-8 rounded-xl border border-slate-200 bg-white overflow-x-auto">
+            {subscribers === null ? (
+              <p className="px-5 py-4 text-sm text-slate-500">Loading subscribers…</p>
+            ) : subscribers.length === 0 ? (
+              <p className="px-5 py-4 text-sm text-slate-500">No one has bought the list yet. A buyer shows here as soon as their checkout completes.</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs uppercase tracking-wide text-slate-500 border-b border-slate-100">
+                    <th className="px-5 py-3 font-medium">Email</th><th className="px-5 py-3 font-medium">Plan</th><th className="px-5 py-3 font-medium">Markets</th>
+                    <th className="px-5 py-3 font-medium">Status</th><th className="px-5 py-3 font-medium">Started</th><th className="px-5 py-3 font-medium">Last list sent</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {subscribers.map((s) => (
+                    <tr key={`${s.email}-${s.started_at}`} className="border-b border-slate-50">
+                      <td className="px-5 py-2.5 text-slate-900">{s.email}</td>
+                      <td className="px-5 py-2.5 text-slate-700">{LIST_PLAN_NAMES[s.plan] ?? s.plan}</td>
+                      <td className="px-5 py-2.5 text-slate-700">{s.plan === "all" ? "All markets" : s.markets || "—"}</td>
+                      <td className="px-5 py-2.5 text-slate-700">{s.status}</td>
+                      <td className="px-5 py-2.5 text-slate-500">{listDay(s.started_at)}</td>
+                      <td className="px-5 py-2.5 text-slate-500">{listDay(s.last_sent_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+
+          <h2 className="text-lg font-semibold text-slate-800 mb-1">Accounts from the government bid product</h2>
+          <p className="mb-4 text-sm text-slate-500">Closed to new buyers on December 20, 2026. Paying members keep access until what they paid for runs out.</p>
           {error ? (
             <SectionError message={error} />
           ) : loading || !metrics ? (

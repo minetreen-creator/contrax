@@ -119,21 +119,17 @@ export const ADMIN_TABS: { key: AdminTab; label: string; href: string; group: Ad
   { key: "live", label: "Live", href: "/admin/live", group: "Overview" },
   { key: "visitors", label: "Visitors", href: "/admin/journeys", group: "Visitors" },
   { key: "signups", label: "Signups", href: "/admin/signups", group: "Leads & Signups" },
-  { key: "radar-leads", label: "Radar Leads", href: "/admin/radar-leads", group: "Leads & Signups" },
-  { key: "autopsy", label: "Autopsy", href: "/admin/autopsy", group: "Leads & Signups" },
+  // Owner 2026-12-20 (pasted the Signups and Bid Fit Reviews pages after the move to private
+  // projects only): Radar Leads, Autopsy, Bid Fit Reviews and Nonprofit Reviews belong to the closed
+  // government product, so they are off the menu. The pages still open at their own addresses.
   { key: "outreach", label: "Outreach", href: "/admin/outreach", group: "Leads & Signups" },
   { key: "stories", label: "Success Stories", href: "/admin/stories", group: "Leads & Signups" },
   { key: "customers", label: "Customers", href: "/admin/customers", group: "Revenue" },
   { key: "payments", label: "Contrax Payments", href: "/admin/payments", group: "Revenue" },
   { key: "data-access", label: "Data API", href: "/admin/data-access", group: "Revenue" },
-  { key: "bid-fit-reviews", label: "Bid Fit Reviews", href: "/admin/bid-fit-reviews", group: "Operations" },
-  // Nonprofit Free phase 2 unit B — the human review queue. A review surface nobody can
-  // navigate to is not a review surface (owner lock: manual reviews with a 3-business-day
-  // SLA), so the queue is reachable from every admin page.
-  { key: "nonprofits", label: "Nonprofit Reviews", href: "/admin/nonprofits", group: "Operations" },
 ];
 
-export const ADMIN_SECTIONS: AdminSection[] = ["Overview", "Visitors", "Leads & Signups", "Revenue", "Operations"];
+export const ADMIN_SECTIONS: AdminSection[] = ["Overview", "Visitors", "Leads & Signups", "Revenue"];
 
 const SECTION_ICONS = { Overview: LayoutDashboard, Visitors: Users, "Leads & Signups": Target, Revenue: Wallet, Operations: Settings2 };
 

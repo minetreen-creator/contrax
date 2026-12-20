@@ -130,5 +130,53 @@
     "owner": "GBR Properties LLC",
     "designer": null,
     "sourceName": "Providence City Plan Commission staff report"
+  },
+  {
+    "ref": "fl-fortlauderdale-UDP-S26043",
+    "locality": "Fort Lauderdale, FL",
+    "title": "Site plan · Las Olas Riverfront: 49-story mixed-use tower, 461 residential units, 7,848 sq ft of commercial space, 506 parking spaces",
+    "address": "20 W. Las Olas Boulevard, Fort Lauderdale, FL",
+    "sqft": null,
+    "status": "Before the Development Review Committee December 22, 2026",
+    "seen": "2026-12-22",
+    "owner": "Las Olas Riverfront, LP",
+    "designer": null,
+    "sourceName": "Fort Lauderdale Development Review Committee agenda"
+  },
+  {
+    "ref": "fl-jacksonville-DDRB-2026-011",
+    "locality": "Jacksonville, FL",
+    "title": "Riverfront Plaza Hotel and Residences: 20-story hotel and residential tower with parking in the podium",
+    "address": "Riverfront Plaza Pad B, Independent Drive, Jacksonville, FL",
+    "sqft": null,
+    "status": "Conceptual approval from the Downtown Development Review Board September 10, 2026; final design review to come",
+    "seen": "2026-09-10",
+    "owner": "Gateway Jax",
+    "designer": null,
+    "sourceName": "Jacksonville Downtown Development Review Board"
+  },
+  {
+    "ref": "fl-jacksonville-DDRB-2026-004",
+    "locality": "Jacksonville, FL",
+    "title": "Cathedral Commons: about 120 apartments in two three-story buildings",
+    "address": "Cathedral District, Downtown Jacksonville, FL",
+    "sqft": null,
+    "status": "Final approval from the Downtown Development Review Board May 14, 2026",
+    "seen": "2026-05-14",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Jacksonville Downtown Development Review Board minutes"
+  },
+  {
+    "ref": "fl-tampa-1605-n-waters",
+    "locality": "Tampa, FL",
+    "title": "Rezoning approved · Five-story apartment building, 330 units, on 3.33 acres in Ybor City",
+    "address": "1605 North Waters Court, Tampa, FL",
+    "sqft": null,
+    "status": "Rezoning approved by Tampa City Council November 5, 2026",
+    "seen": "2026-11-05",
+    "owner": "Tampa Park Apartments, Inc.",
+    "designer": null,
+    "sourceName": "Tampa City Council rezoning"
   }
 ]

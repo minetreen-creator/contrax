@@ -8,7 +8,7 @@ import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
   PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT,
-  privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, type PrivateListMoment,
+  privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, privateYearlyCents, type PrivateListMoment,
 } from "./private-list";
 
 import { endSubscriber, recordSubscriber } from "./private-delivery.server";
@@ -16,12 +16,13 @@ import { endSubscriber, recordSubscriber } from "./private-delivery.server";
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
 
-export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+  const yearly = choice.yearly === true;
   const plan = privatePlan(choice.plan);
   const markets = privatePlanMarkets(plan, choice.markets);
   if (markets == null) throw new Error("Pick your markets");
   // Stripe metadata values are text, so the markets travel as "A; B".
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, ...(markets.length ? { markets: markets.join("; ") } : {}) };
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}) };
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     metadata,
@@ -30,15 +31,15 @@ export async function createPrivateListCheckout(choice: { plan?: unknown; market
       quantity: 1,
       price_data: {
         currency: "usd",
-        unit_amount: plan.cents,
-        recurring: { interval: "month" },
+        unit_amount: yearly ? privateYearlyCents(plan) : plan.cents,
+        recurring: { interval: yearly ? "year" : "month" },
         product_data: {
           name: `${PRIVATE_LIST_NAME}: ${plan.name}${markets.length ? ` (${markets.join(", ")})` : ""}`,
           description: `${plan.covers}. Private building projects found early, emailed every Monday. First list within ${PRIVATE_LIST_FIRST}.`,
         },
       },
     }],
-    custom_text: { submit: { message: privatePlanTerms(plan) } },
+    custom_text: { submit: { message: privatePlanTerms(plan, yearly) } },
     success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
     cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
   });

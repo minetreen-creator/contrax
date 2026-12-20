@@ -27,4 +27,19 @@ test("the homepage sample is spread across regions, not one area (2026-12-20)", 
   expect(six.length).toBe(6);
   expect(new Set(six.map((p) => p.region)).size).toBe(Math.min(6, PRIVATE_REGIONS.length));
   expect(read("../components/HomePrivate.tsx")).toContain("privateSampleSpread(6, 1)");
+  expect(read("../components/HomePrivate.tsx")).toContain("...live.slice(0, 4)");
+});
+
+import { aboutCost, sampleCard, sampleCards } from "./private-samples";
+
+test("cards from other markets carry the kind, size, cost and place, and never a name or address", () => {
+  const nyc = { source: "nyc_dob_filings", locality: "New York City, NY", title: "Alteration · Other", value: "2380000", sqft: "8400", status: "Approved", applied: "2026-11-20", issued: null };
+  expect(sampleCard(nyc)).toEqual({ region: "New York City", what: "Alteration, Other, about $2.4 million, 8,400 sq ft", where: "New York City, NY", stage: "Approved, filed November 20" });
+  const phl = { source: "philly_permits", locality: "Philadelphia, PA", title: "New Construction · Erection of a five-story building for ACME HOLDINGS LLC at 1200 Market", value: null, sqft: null, status: "Issued", applied: null, issued: "2026-12-01" };
+  expect(sampleCard(phl)).toEqual({ region: "Philadelphia", what: "New Construction", where: "Philadelphia, PA", stage: "Issued, permit issued December 1" });
+  expect(JSON.stringify(sampleCard(phl))).not.toMatch(/ACME|1200 Market/);
+  expect(sampleCard({ ...nyc, source: "henrico_permits" })).toBeNull();
+  expect(aboutCost("423000")).toBe("about $420,000");
+  expect(aboutCost("12000000")).toBe("about $12 million");
+  expect(sampleCards([phl, nyc], 4).map((c) => c.region)).toEqual(["New York City", "Philadelphia"]);
 });

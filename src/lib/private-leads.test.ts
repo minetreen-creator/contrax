@@ -302,3 +302,13 @@ test("New York City: the general contractor's permit names the builder; a job wi
   expect(firms.get("B003-I1")).toBe("Pipe Pros (Plumbing)");
   expect(firms.has("B004-I1")).toBe(false);
 });
+
+import { nycDesigner } from "./private-leads";
+
+test("New York City: the architect or engineer of record is kept, and only a licensed one", () => {
+  expect(nycDesigner({ applicant_first_name: "JANE", applicant_last_name: "DOE", applicant_professional_title: "RA" })).toBe("Jane Doe, RA");
+  expect(nycDesigner({ applicant_first_name: "Sam", applicant_last_name: "Lee", applicant_professional_title: "PE" })).toBe("Sam Lee, PE");
+  expect(nycDesigner({ applicant_first_name: "Pat", applicant_last_name: "Roe", applicant_professional_title: "Expeditor" })).toBeNull();
+  expect(nycDesigner({ applicant_professional_title: "RA" })).toBeNull();
+  expect(mapNycFiling({ job_filing_number: "B1-I1", initial_cost: "90000", job_type: "Alteration", building_type: "Other", applicant_first_name: "JANE", applicant_last_name: "DOE", applicant_professional_title: "RA" })?.designer).toBe("Jane Doe, RA");
+});

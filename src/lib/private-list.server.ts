@@ -11,6 +11,8 @@ import {
   privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, type PrivateListMoment,
 } from "./private-list";
 
+import { endSubscriber, recordSubscriber } from "./private-delivery.server";
+
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
 
@@ -70,6 +72,12 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     const meta = session.metadata ?? {};
     await tellOwner("started", session.id, email, meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);
     if (email) {
+      // Remember the plan and markets so the delivery job can send this subscriber's list (2026-12-20).
+      try {
+        await recordSubscriber({ email, ref: session.id, subscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null, plan: meta.plan, markets: meta.markets });
+      } catch (e) {
+        console.error("[private-list] subscriber not recorded:", (e as Error).message);
+      }
       try {
         await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.markets), key: `private-list-welcome-${session.id}` });
       } catch (e) {
@@ -81,7 +89,14 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
   if (event.type.startsWith("customer.subscription.")) {
     const sub = event.data.object as Stripe.Subscription;
     if (sub.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
-    if (event.type === "customer.subscription.deleted") await tellOwner("cancelled", sub.id, null);
+    if (event.type === "customer.subscription.deleted") {
+      await tellOwner("cancelled", sub.id, null);
+      try {
+        await endSubscriber(sub.id);
+      } catch (e) {
+        console.error("[private-list] subscriber not ended:", (e as Error).message);
+      }
+    }
     return true;
   }
   if (event.type === "invoice.paid" || event.type === "invoice.payment_failed" || event.type === "invoice.payment_succeeded") {

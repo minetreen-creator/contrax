@@ -1,0 +1,40 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { PRIVATE_MARKETS } from "./private-list";
+import { LIST_CSV_HEAD, MARKET_SOURCES, listCsv, listEmail, sourcesFor, type ListRow } from "./private-delivery";
+
+const row: ListRow = { locality: "Philadelphia, PA", title: "New Construction · Five-story mixed-use", address: "1200 MARKET ST, 19107", value: "2400000", sqft: "12000", status: "Issued", applied: null, issued: "2026-12-01", owner: "MARKET ST PARTNERS LP", contractor: "Acme Builders, Inc", phone: "215-555-0100" };
+
+test("every market on sale has stored sources behind it, and no source feeds two markets", () => {
+  for (const m of PRIVATE_MARKETS) expect([m, (MARKET_SOURCES[m] ?? []).length > 0]).toEqual([m, true]);
+  const all = Object.values(MARKET_SOURCES).flat();
+  expect(new Set(all).size).toBe(all.length);
+  const sync = readFileSync("src/lib/private-leads.ts", "utf8");
+  for (const s of all) expect([s, sync.includes(`"${s}"`)]).toEqual([s, true]);
+  expect(sourcesFor(["Raleigh", "Miami"], false)).toEqual(["raleigh_permits", "cary_permits", "miami_permits"]);
+  expect(sourcesFor([], true).length).toBe(all.length);
+  expect(sourcesFor(["Atlantis"], false)).toEqual([]);
+});
+
+test("the spreadsheet file quotes commas and cannot carry a formula", () => {
+  const csv = listCsv([row, { ...row, title: "=HYPERLINK(1)", owner: 'A "B" C' }]).split("\r\n");
+  expect(csv[0]).toBe(LIST_CSV_HEAD);
+  expect(csv[1]).toContain('"Acme Builders, Inc"');
+  expect(csv[1]).toContain("$2,400,000".replace(/,/g, ",")); // the value is written as money
+  expect(csv[2]).toContain("'=HYPERLINK(1)");
+  expect(csv[2]).toContain('"A ""B"" C"');
+});
+
+test("the list email names the plan, shows the newest projects and says honestly when there is nothing new", () => {
+  const first = listEmail({ first: true, planName: "Single Market", markets: "Philadelphia", rows: [row], shown: 40, builders: [{ locality: "Philadelphia, PA", contractor: "Acme Builders, Inc", jobs: 7, total: "9000000", phone: null }] });
+  expect(first.subject).toContain("first Private Projects List");
+  expect(first.text).toContain("Your plan: Single Market (Philadelphia).");
+  expect(first.text).toContain("Contractor: Acme Builders, Inc, 215-555-0100");
+  expect(listEmail({ first: true, planName: "Single Market", markets: "New York City", rows: [{ ...row, contractor: null, phone: null, designer: "Jane Doe, RA" }], shown: 40, builders: [] }).text).toContain("Architect or engineer: Jane Doe, RA");
+  expect(listCsv([{ ...row, designer: "Jane Doe, RA" }]).split("\r\n")[1].endsWith(',"Jane Doe, RA"')).toBe(true);
+  expect(first.text).toContain("WHO IS BUILDING RIGHT NOW");
+  expect(first.text).toContain("Acme Builders, Inc, 7 projects, $9,000,000");
+  const none = listEmail({ first: false, planName: "Multi-Market", markets: "Miami, Orlando", rows: [], shown: 40, builders: [] });
+  expect(none.text).toContain("Nothing new turned up in your markets");
+  expect(`${first.text} ${none.text}`).not.toMatch(/cancel anytime|guarantee|\bfree\b/i);
+});

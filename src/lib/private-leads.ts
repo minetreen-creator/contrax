@@ -28,6 +28,12 @@ export type PrivateLead = {
   owner?: string | null;
   contractor?: string | null;
   contractorPhone?: string | null;
+  /**
+   * The architect or engineer of record, where the source names one (owner 2026-12-20: "where there
+   * is no contractor, for all sources, we should add architect of record"). Today only New York
+   * City's filings carry it; a source whose records do not name a design professional leaves it empty.
+   */
+  designer?: string | null;
 };
 
 /** One row of Norfolk's "Permits" open dataset (data.norfolk.gov, fahm-yuh4), as its JSON feed gives it. */
@@ -586,9 +592,12 @@ export type NycFilingRow = {
   job_type?: string | null;
   filing_date?: string | null;
   first_permit_date?: string | null;
+  applicant_first_name?: string | null;
+  applicant_last_name?: string | null;
+  applicant_professional_title?: string | null;
 };
 export const NYC_SOURCE = "nyc_dob_filings";
-export const NYC_FIELDS = "job_filing_number,filing_status,house_no,street_name,borough,owner_s_business_name,initial_cost,total_construction_floor_area,building_type,job_type,filing_date,first_permit_date";
+export const NYC_FIELDS = "job_filing_number,filing_status,house_no,street_name,borough,owner_s_business_name,initial_cost,total_construction_floor_area,building_type,job_type,filing_date,first_permit_date,applicant_first_name,applicant_last_name,applicant_professional_title";
 const NYC_PUBLIC_OWNER = /\b(nyc|n\.y\.c\.|new york city|city of new york|housing authority|nycha|dcas|school construction|mta\b|metropolitan transportation|port authority|dormitory authority|health and hospitals|state of new york)\b/i;
 
 export function mapNycFiling(r: NycFilingRow): PrivateLead | null {
@@ -617,7 +626,17 @@ export function mapNycFiling(r: NycFilingRow): PrivateLead | null {
     appliedAt: looseDay(r.filing_date),
     issuedAt: looseDay(r.first_permit_date),
     owner: owner && owner.toUpperCase() !== "N/A" ? owner : null,
+    designer: nycDesigner(r),
   };
+}
+
+/** The filing's applicant when they are a registered architect or professional engineer: "Jane Doe, RA". */
+export function nycDesigner(r: NycFilingRow): string | null {
+  const title = plain(r.applicant_professional_title).toUpperCase();
+  const who = [plain(r.applicant_first_name), plain(r.applicant_last_name)].filter(Boolean).join(" ");
+  if (who.length < 4 || !/^(RA|PE|R\.A\.|P\.E\.|REGISTERED ARCHITECT|PROFESSIONAL ENGINEER)$/.test(title)) return null;
+  const kind = /^R|ARCHITECT/.test(title) ? "RA" : "PE";
+  return `${who.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase())}, ${kind}`;
 }
 
 /**

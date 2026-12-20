@@ -9,28 +9,25 @@ import { SEO_TRADES } from "~/lib/seo-trades";
 // Owner 2026-11-11 (revenue review): ChatGPT is the fastest-growing source (1 visitor a week in
 // September, 31 the week of Nov 2) and its visitors click $5 at the best rate. It reads llms.txt and
 // the bid pages, so both must say what is true today.
+import { PRIVATE_MARKETS } from "./private-list";
 const llms = readFileSync("public/llms.txt", "utf8");
 
-test("llms.txt gives today's offer, not the old plans and trial", () => {
-  expect(llms).toContain("Starter: $12 a month, or $90 a year");
-  expect(llms).toContain("renews each month (or each year on the yearly plan) until the member cancels");
-  expect(llms).toContain("There is no trial");
-  // $199 a month is the supplier report (owner 2026-11-12); the old $79 plan and the trial stay out.
-  // Starter is $12 a month for a new buyer since 2026-11-29.
-  expect(llms).not.toMatch(/\$79|7-day|free trial/i);
-  expect(llms).toContain("$199 a month");
-  expect(llms).toContain("$29 one time");
-  expect(llms.indexOf("## For material suppliers")).toBeLessThan(llms.indexOf("## Find open bids"));
+test("llms.txt gives today's offer: private projects, the three plans, no government bids for sale", () => {
+  // Owner 2026-12-20: "we should also change what ChatGPT and others see about Contrax".
+  for (const line of ["Single Market: $49 a month", "Multi-Market: $129 a month", "East Coast All-Access: $249 a month", "There is no trial", "stopped selling government bid search"]) {
+    expect({ line, there: llms.includes(line) }).toEqual({ line, there: true });
+  }
+  expect(llms).not.toMatch(/\$79|7-day|free trial|Starter: \$|\$199 a month|\$29 one time|Contract Radar/i);
+  for (const m of PRIVATE_MARKETS) expect({ m, there: llms.includes(m) }).toEqual({ m, there: true });
 });
 
 test("llms.txt points at the pages assistants send people to", () => {
-  for (const path of ["/radar", "/contracts-in/texas/janitorial", "/bid/{id}", "/sitemap-bids.xml", "/map", "/subcontracts", "/subs-wanted", "/co-op-contracts", "/megaprojects"]) {
+  for (const path of ["/private-projects", "/pricing", "/megaprojects", "/about", "/our-story"]) {
     expect({ path, listed: llms.includes(`https://www.contrax.company${path}`) }).toEqual({ path, listed: true });
   }
-  // Every trade slug it names is a real /contracts-in trade.
-  const named = /Trades: ([a-z, -]+)\./.exec(llms)![1].split(", ");
-  const real = new Set(SEO_TRADES.map((t) => t.slug));
-  for (const slug of named) expect({ slug, real: real.has(slug) }).toEqual({ slug, real: true });
+  for (const gone of ["/radar", "/contracts-in/", "/bid/{id}", "/suppliers", "/consultants", "/api/mcp", "/local-bids"]) {
+    expect({ gone, listed: llms.includes(gone) }).toEqual({ gone, listed: false });
+  }
 });
 
 test("a bid page's title and description do not name a BidNet group as the buyer", () => {

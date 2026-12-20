@@ -2095,5 +2095,26 @@
       "url": "https://www.qcnews.com/news/u-s/north-carolina/gaston-county/transformational-investment-could-bring-1000-jobs-to-gastonia/"
     },
     "checked": "2026-12-20"
+  },
+  {
+    "slug": "newark-airport-terminal-b-nj",
+    "company": "Port Authority of New York and New Jersey",
+    "project": "Newark Liberty Airport redevelopment and new Terminal B",
+    "city": "Newark",
+    "state": "NJ",
+    "sector": "infrastructure",
+    "amount": 230000000,
+    "amountNote": "Authorized December 17, 2026 for design and early work only: $93 million for Terminal B design, $55 million for site preparation, $82 million for project-wide work. The full rebuild will cost more",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Design and early site work funded December 2026; construction of the new Terminal B has not started",
+    "summary": "The Port Authority approved $230 million for the next phase of rebuilding Newark Liberty International Airport: design of a replacement Terminal B, new roadways, utilities, surveys and site preparation ahead of construction.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "ROI-NJ, December 2026",
+      "url": "https://www.roi-nj.com/2026/12/18/transportation/port-authority-board-authorizes-230m-to-boost-transformation-of-newark-airport-including-design-of-terminal-b/"
+    },
+    "checked": "2026-12-20"
   }
 ]

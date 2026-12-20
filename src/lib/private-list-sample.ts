@@ -141,8 +141,8 @@ export function privateKind(what: string): string | null {
  * the date. Raise them from the job's own counts; never round up.
  */
 export const PRIVATE_COUNTS_AS_OF = "December 20";
-/** Charleston, SC site plans under city review (54), Delaware approved development plans (78) and the hand-read planning board projects in Maine, New Hampshire, Rhode Island, Florida and Georgia (32), as stored after the 2026-12-20 syncs: early-stage, like the Virginia plans. */
-export const PRIVATE_NEW_STATES_EARLY = 54 + 78 + 32;
+/** Charleston, SC site plans under city review (54), Delaware approved development plans (78) and the hand-read planning board projects in Maine, New Hampshire, Rhode Island, Florida, Georgia and North Carolina (49), as stored after the 2026-12-20 syncs: early-stage, like the Virginia plans. */
+export const PRIVATE_NEW_STATES_EARLY = 54 + 78 + 49;
 export const PRIVATE_EARLY_COUNT = PRIVATE_SAMPLE.length + 32 + PRIVATE_NEW_STATES_EARLY;
 /** State filings, Norfolk, Virginia Beach, Henrico, and (owner 2026-12-17: "should we also do DC?" then "yes") Washington DC: 424. */
 export const PRIVATE_DC_COUNT = 424;

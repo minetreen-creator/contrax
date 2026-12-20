@@ -29,9 +29,9 @@ const PROD_URL = "https://www.contrax.company";
 // (title under 60 characters, description under 160).
 // Owner 2026-11-25: a search for the name returned other companies called Contrax and none of our pages.
 // The title carries the full address so the name and what we do read together.
-const SITE_TITLE = "Contrax Government Bids (contrax.company) for Contractors";
+const SITE_TITLE = "Contrax Private Projects (contrax.company) for Contractors";
 const SITE_DESCRIPTION =
-  "Find open government bids for your trade and state: federal, state, county, city and school district. Search by trade and state.";
+  "Private building projects found early in public records, from the first plan to the permit, up and down the East Coast. A new list for contractors every Monday.";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -50,7 +50,7 @@ export const Route = createRootRoute({
       { property: "og:url", content: PROD_URL },
       { property: "og:title", content: SITE_TITLE },
       { property: "og:description", content: SITE_DESCRIPTION },
-      { property: "og:site_name", content: "Contrax Government Bids" },
+      { property: "og:site_name", content: "Contrax Private Projects" },
       { property: "og:image", content: `${PROD_URL}/og/general.png` },
       { property: "og:image:type", content: "image/png" },
       { property: "og:image:alt", content: "Contrax: federal, state and local bids for small businesses" },

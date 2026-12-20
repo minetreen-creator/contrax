@@ -147,9 +147,10 @@ const getSupplierSamples = createServerFn({ method: "GET" }).handler(async (): P
 // Owner 2026-11-18 ("yes"): the site leads with the report for businesses that sell to contractors;
 // a month of contractor traffic searched and did not pay. Contractors keep their search, lower down.
 // Owner 2026-11-25 ("do that"): the name with the full address, so a search for Contrax finds this site and not a namesake.
-const PAGE_TITLE = "Contrax Government Bids (contrax.company) for Contractors";
+// Owner 2026-12-20: no government bids from this day forward; the name and description say private projects.
+const PAGE_TITLE = "Contrax Private Projects (contrax.company) for Contractors";
 const PAGE_DESCRIPTION =
-  "For suppliers, equipment rental, staffing and bonding firms: a weekly report of the public construction jobs opening in your state, federal awards and who won them. Contractors can search open government bids by trade and state.";
+  "Private building projects found early in public records, from the first plan to the permit, up and down the East Coast. A new list for contractors every Monday.";
 
 /** City and county contracts ending soon, for the hero (owner 2026-12-08). Empty when the open-data services cannot be read. */
 const getHomeEnding = createServerFn({ method: "GET" }).handler(async (): Promise<HomeEnding[]> => {
@@ -190,7 +191,7 @@ export const Route = createFileRoute("/")({
       { property: "og:image:alt", content: PAGE_TITLE },
       { property: "og:image:width", content: "1254" },
       { property: "og:image:height", content: "1254" },
-      { property: "og:site_name", content: "Contrax Government Bids" },
+      { property: "og:site_name", content: "Contrax Private Projects" },
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: PAGE_TITLE },
@@ -239,10 +240,10 @@ function Home() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Contrax",
-    alternateName: ["Contrax Government Bids", "contrax.company", "Contrax LLC"],
+    alternateName: ["Contrax Private Projects", "contrax.company", "Contrax LLC"],
     legalName: "Contrax LLC",
     description:
-      "Contrax sends businesses that sell to contractors a weekly report of the public construction jobs opening in their state. It also helps businesses win government work two ways. Contractors and small businesses search open bids from cities, counties, school districts, state and federal agencies, matched to their trade and state. Companies with a sales team get a prepared report of the federal contracts ending in their line of work, who holds them and the open bids that fit.",
+      "Contrax publishes a weekly list of private building projects for contractors and subcontractors, found early in public records up and down the East Coast.",
     url: "https://www.contrax.company",
     logo: "https://www.contrax.company/logo-square.png",
     email: "contrax.companyllc@gmail.com",

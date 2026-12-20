@@ -54,7 +54,7 @@ export function privateListOwnerNotice(moment: PrivateListMoment, ref: string, e
       ...(planLine ? [planLine] : []),
       "",
       moment === "started"
-        ? `They were told the first list arrives within ${PRIVATE_LIST_FIRST}, then every Monday. Ask Claude to send it.`
+        ? `They were told the first list arrives within ${PRIVATE_LIST_FIRST}, then every Monday. It is sent automatically on the next morning run; nothing for you to do.`
         : "Nothing else was sent to them.",
     ].join("\n"),
   };

@@ -563,3 +563,111 @@ function mapBldsPermit(r: BldsPermitRow, source: string, locality: string): Priv
 
 export const mapRaleighPermit = (r: BldsPermitRow): PrivateLead | null => mapBldsPermit(r, RALEIGH_SOURCE, "Raleigh, NC");
 export const mapCaryPermit = (r: BldsPermitRow): PrivateLead | null => mapBldsPermit(r, CARY_SOURCE, "Cary, NC");
+
+/**
+ * New York City and Philadelphia (owner 2026-12-20: "we can add GA, FL, PA and NY"; "we need as many
+ * sources as we can for all listed states"). Both are the cities' own open data, published for
+ * programs to read.
+ *
+ * New York City: "DOB NOW: Build - Job Application Filings" (data.cityofnewyork.us, w9ak-ipjd). A
+ * filing is the application, so these are early. It names the owner's business and the estimated
+ * cost; it names the design professional, not a builder, so no contractor is stored from it.
+ */
+export type NycFilingRow = {
+  job_filing_number?: string | null;
+  filing_status?: string | null;
+  house_no?: string | null;
+  street_name?: string | null;
+  borough?: string | null;
+  owner_s_business_name?: string | null;
+  initial_cost?: string | null;
+  total_construction_floor_area?: string | null;
+  building_type?: string | null;
+  job_type?: string | null;
+  filing_date?: string | null;
+  first_permit_date?: string | null;
+};
+export const NYC_SOURCE = "nyc_dob_filings";
+export const NYC_FIELDS = "job_filing_number,filing_status,house_no,street_name,borough,owner_s_business_name,initial_cost,total_construction_floor_area,building_type,job_type,filing_date,first_permit_date";
+const NYC_PUBLIC_OWNER = /\b(nyc|n\.y\.c\.|new york city|city of new york|housing authority|nycha|dcas|school construction|mta\b|metropolitan transportation|port authority|dormitory authority|health and hospitals|state of new york)\b/i;
+
+export function mapNycFiling(r: NycFilingRow): PrivateLead | null {
+  const ref = plain(r.job_filing_number);
+  if (!ref) return null;
+  const value = money(r.initial_cost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const job = plain(r.job_type);
+  if (!/new building|alteration|demolition/i.test(job)) return null;
+  const kind = plain(r.building_type);
+  if (/\b(1|one)\s*-?\s*(2|two)?\b.*famil/i.test(kind)) return null;
+  if (/withdrawn|disapproved|cancel/i.test(plain(r.filing_status))) return null;
+  const owner = name(r.owner_s_business_name);
+  if (isPublicOperator(owner) || NYC_PUBLIC_OWNER.test(owner ?? "")) return null;
+  const street = [plain(r.house_no), plain(r.street_name)].filter(Boolean).join(" ");
+  return {
+    source: NYC_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "New York City, NY",
+    title: [...new Set([job, kind].filter(Boolean))].join(" · ") || "Job filing",
+    address: [street, plain(r.borough)].filter(Boolean).join(", ") || null,
+    value,
+    sqft: money(r.total_construction_floor_area),
+    status: plain(r.filing_status) || null,
+    appliedAt: looseDay(r.filing_date),
+    issuedAt: looseDay(r.first_permit_date),
+    owner: owner && owner.toUpperCase() !== "N/A" ? owner : null,
+  };
+}
+
+/**
+ * Philadelphia: Licenses and Inspections "permits" table (phl.carto.com). Commercial building
+ * permits only. The city gives no cost, so the kind of work stands in for size: new construction,
+ * additions, alterations and full demolitions are kept, and one-trade paperwork is left out. Rows
+ * name the contractor.
+ */
+export type PhillyPermitRow = {
+  permitnumber?: string | null;
+  permittype?: string | null;
+  permitdescription?: string | null;
+  commercialorresidential?: string | null;
+  typeofwork?: string | null;
+  approvedscopeofwork?: string | null;
+  permitissuedate?: string | null;
+  status?: string | null;
+  contractorname?: string | null;
+  address?: string | null;
+  zip?: string | null;
+  opa_owner?: string | null;
+};
+export const PHILLY_SOURCE = "philly_permits";
+export const PHILLY_FIELDS = "permitnumber,permittype,permitdescription,commercialorresidential,typeofwork,approvedscopeofwork,permitissuedate,status,contractorname,address,zip,opa_owner";
+const PHILLY_PUBLIC_OWNER = /\b(city of phila|philadelphia (housing|redevelopment|authority)|school district|septa|commonwealth of p)/i;
+
+export function mapPhillyPermit(r: PhillyPermitRow): PrivateLead | null {
+  const ref = plain(r.permitnumber);
+  if (!ref) return null;
+  if (!/^commercial$/i.test(plain(r.commercialorresidential)) || !/^building$/i.test(plain(r.permittype))) return null;
+  const work = plain(r.typeofwork);
+  if (!/new construction|addition|alteration|demolition/i.test(work) || /minor|sign|fence|tent/i.test(work)) return null;
+  if (/denied|withdrawn|cancel|revoked/i.test(plain(r.status))) return null;
+  const scope = plain(r.approvedscopeofwork);
+  const owner = name(r.opa_owner);
+  if (isPublicOperator(owner) || PHILLY_PUBLIC_OWNER.test(owner ?? "") || isPublicProject(scope)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(scope) || isTradeOnlyPermit(scope)) return null;
+  return {
+    source: PHILLY_SOURCE,
+    ref,
+    kind: "permit",
+    locality: "Philadelphia, PA",
+    title: [...new Set([work, scope.slice(0, 140)].filter(Boolean))].join(" · ") || "Building permit",
+    address: [plain(r.address), plain(r.zip).slice(0, 5)].filter(Boolean).join(", ") || null,
+    value: null,
+    sqft: null,
+    status: plain(r.status) || null,
+    appliedAt: null,
+    issuedAt: looseDay(r.permitissuedate),
+    owner,
+    contractor: name(r.contractorname),
+  };
+}

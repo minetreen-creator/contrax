@@ -24,6 +24,7 @@ import {
   MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, BALT_COUNTY_SOURCE, BALT_COUNTY_TYPES, mapBaltCountyPermit, type BaltCountyPermitRow, BALT_CITY_SOURCE, mapBaltCityPermit, type BaltCityPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
   type CvillePermitRow, type NorfolkPermitRow, type PrivateLead, type VbPermitRow,
   RALEIGH_SOURCE, RALEIGH_FIELDS, CARY_SOURCE, mapRaleighPermit, mapCaryPermit, type BldsPermitRow,
+  NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
 import { sheetRecords, unzip } from "~/lib/xlsx-lite";
@@ -261,6 +262,41 @@ async function readCary(): Promise<{ rows: PrivateLead[]; fetched: number; dropp
   return { rows, fetched: all.length, dropped };
 }
 
+/** New York City is large: 60 days of filings, read 1,000 at a time, at most 40,000 rows a run. */
+const NYC_LOOKBACK_DAYS = 60;
+async function readNyc(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - NYC_LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `filing_date >= '${since}T00:00:00'`;
+  const all: NycFilingRow[] = [];
+  for (let offset = 0; offset < 40000; offset += 1000) {
+    const url = `https://data.cityofnewyork.us/resource/w9ak-ipjd.json?$select=${NYC_FIELDS}&$where=${encodeURIComponent(where)}&$order=job_filing_number&$limit=1000&$offset=${offset}`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`New York City answered ${r.status}`);
+    const page = (await r.json()) as NycFilingRow[];
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+  const rows = all.map(mapNycFiling).filter((x): x is PrivateLead => x != null);
+  // A job can be filed more than once (amendments); the last row for a filing number wins.
+  const byRef = new Map(rows.map((x) => [x.ref, x]));
+  return { rows: [...byRef.values()], fetched: all.length };
+}
+
+/** Philadelphia: commercial building permits issued in the lookback window, from the city's Carto table. */
+async function readPhilly(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const q = `SELECT ${PHILLY_FIELDS} FROM permits WHERE permitissuedate >= '${since}' AND commercialorresidential = 'Commercial' AND permittype = 'Building' ORDER BY permitnumber LIMIT 20000`;
+  const r = await fetch(`https://phl.carto.com/api/v2/sql?q=${encodeURIComponent(q)}`, { headers: { "User-Agent": UA } });
+  if (!r.ok) throw new Error(`Philadelphia answered ${r.status}`);
+  const j = (await r.json()) as { rows?: PhillyPermitRow[]; error?: unknown };
+  if (!Array.isArray(j.rows)) throw new Error("Philadelphia answered something that is not a list");
+  const rows = j.rows.map(mapPhillyPermit).filter((x): x is PrivateLead => x != null);
+  const kept = new Set(rows.map((x) => x.ref));
+  const dropped = j.rows.map((x) => (x.permitnumber ?? "").trim()).filter((ref) => ref && !kept.has(ref));
+  return { rows, fetched: j.rows.length, dropped };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -378,6 +414,8 @@ async function main() {
     { source: BALT_CITY_SOURCE, label: "baltimore city md", read: readBaltimoreCity, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: RALEIGH_SOURCE, label: "raleigh nc", read: readRaleigh, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
+    { source: PHILLY_SOURCE, label: "philadelphia pa", read: readPhilly, what: "commercial building permits issued" },
   ]) {
     let f = 0;
     let a = 0;

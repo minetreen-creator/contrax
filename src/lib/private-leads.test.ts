@@ -193,3 +193,32 @@ describe("Raleigh and Cary permits (North Carolina)", () => {
     expect(RALEIGH_FIELDS).not.toContain("contractoremail");
   });
 });
+
+import { mapNycFiling, mapPhillyPermit } from "./private-leads";
+
+describe("New York City and Philadelphia", () => {
+  const nyc = { job_filing_number: "B00912345-I1", filing_status: "Approved", house_no: "100", street_name: "BROADWAY", borough: "MANHATTAN", owner_s_business_name: "Hudson Realty LLC", initial_cost: "$1,250,000", total_construction_floor_area: "8400", building_type: "Other", job_type: "Alteration", filing_date: "2026-11-20T00:00:00.000", first_permit_date: null };
+  test("a New York City filing becomes a lead with its owner, cost and dates, and no contractor", () => {
+    expect(mapNycFiling(nyc)).toMatchObject({ source: "nyc_dob_filings", ref: "B00912345-I1", locality: "New York City, NY", address: "100 BROADWAY, MANHATTAN", value: 1250000, sqft: 8400, appliedAt: "2026-11-20", issuedAt: null, owner: "Hudson Realty LLC" });
+    expect(mapNycFiling(nyc)?.contractor).toBeUndefined();
+  });
+  test("houses, small jobs, city property and non-building filings are left out in New York City", () => {
+    expect(mapNycFiling({ ...nyc, building_type: "1-2-3 Family" })).toBeNull();
+    expect(mapNycFiling({ ...nyc, initial_cost: "20000" })).toBeNull();
+    expect(mapNycFiling({ ...nyc, owner_s_business_name: "NYC Housing Authority" })).toBeNull();
+    expect(mapNycFiling({ ...nyc, job_type: "Sign" })).toBeNull();
+    expect(mapNycFiling({ ...nyc, filing_status: "Withdrawn" })).toBeNull();
+  });
+  const phl = { permitnumber: "CP-2026-004321", permittype: "Building", permitdescription: "Commercial Building Permit", commercialorresidential: "Commercial", typeofwork: "New Construction", approvedscopeofwork: "Erection of a five-story mixed-use building", permitissuedate: "2026-12-01T15:00:00Z", status: "Issued", contractorname: "Acme Builders Inc", address: "1200 MARKET ST", zip: "19107-1234", opa_owner: "MARKET ST PARTNERS LP" };
+  test("a Philadelphia commercial building permit names the contractor; the city gives no cost", () => {
+    expect(mapPhillyPermit(phl)).toMatchObject({ source: "philly_permits", ref: "CP-2026-004321", locality: "Philadelphia, PA", address: "1200 MARKET ST, 19107", value: null, issuedAt: "2026-12-01", contractor: "Acme Builders Inc", owner: "MARKET ST PARTNERS LP" });
+  });
+  test("residential, zoning, denied, city-owned and one-trade permits are left out in Philadelphia", () => {
+    expect(mapPhillyPermit({ ...phl, commercialorresidential: "Residential" })).toBeNull();
+    expect(mapPhillyPermit({ ...phl, permittype: "Zoning" })).toBeNull();
+    expect(mapPhillyPermit({ ...phl, status: "Denied" })).toBeNull();
+    expect(mapPhillyPermit({ ...phl, opa_owner: "CITY OF PHILA" })).toBeNull();
+    expect(mapPhillyPermit({ ...phl, approvedscopeofwork: "Fire alarm system replacement" })).toBeNull();
+    expect(mapPhillyPermit({ ...phl, typeofwork: "Minor Alteration" })).toBeNull();
+  });
+});

@@ -20,6 +20,7 @@ test("search engines and AI assistants can find it; contractor footers stay one 
   expect(read("scripts/generate-sitemap.mjs")).toContain('["/suppliers", "weekly", "0.7"]');
   expect(read("public/llms.txt")).toContain("https://www.contrax.company/suppliers");
   // Owner 2026-11-18: suppliers now lead the site, so the homepage footer links to the page.
-  expect(read("src/routes/index.tsx")).toContain('{ href: "/suppliers", label: "For suppliers" }');
+  // Owner 2026-12-20: no government bids from this day forward; the footer no longer links the suppliers page.
+  expect(read("src/routes/index.tsx")).not.toContain('{ href: "/suppliers", label: "For suppliers" }');
   expect(read("src/lib/seo-landing.tsx")).not.toContain('href="/suppliers"');
 });

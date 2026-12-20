@@ -12,7 +12,8 @@ test("the question names the site's address and asks nothing of the assistant bu
 
 test("the link sits in the homepage footer and the state and trade page footer, opens a new tab and is tracked", () => {
   const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
-  expect(read("../routes/index.tsx")).toContain('<AskChatGpt where="home_footer" />');
+  // Owner 2026-12-20: the homepage footer carries private jobs links only; the ChatGPT link left it.
+  expect(read("../routes/index.tsx")).not.toContain('<AskChatGpt where="home_footer" />');
   expect(read("./seo-landing.tsx")).toContain('<AskChatGpt where="landing_footer" tone="dark" />');
   const c = read("../components/AskChatGpt.tsx");
   expect(c).toContain('target="_blank"');

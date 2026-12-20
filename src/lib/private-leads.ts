@@ -1400,7 +1400,7 @@ export function nycContractors(rows: NycPermitRow[]): Map<string, string> {
  * phone for that license. This gives the license number behind the firm nycContractors picks for
  * each job, in the same order of preference. Digits only, leading zeros dropped. PURE.
  */
-export const nycLicenseKey = (v: unknown): string => plain(v).replace(/\D/g, "").replace(/^0+/, "");
+export const nycLicenseKey = (v: string | null | undefined): string => plain(v).replace(/\D/g, "").replace(/^0+/, "");
 export function nycContractorLicenses(rows: NycPermitRow[]): Map<string, string> {
   const gc = new Map<string, string>();
   const general = new Map<string, string>();

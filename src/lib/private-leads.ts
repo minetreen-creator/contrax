@@ -487,3 +487,79 @@ export function mapBaltCityPermit(r: BaltCityPermitRow): PrivateLead | null {
     issuedAt: looseDay(r.IssuedDate),
   };
 }
+
+/**
+ * North Carolina (owner 2026-12-20: "I also want to go into NC and SC"; "do 3": Raleigh, Wake and
+ * Cary first). Raleigh and Cary both publish permits in the BLDS open standard, so one mapping
+ * serves both; only the cost and owner columns are named differently. Raleigh's rows name the
+ * contractor and a phone number. Wake County's own feed is left out: its site's robots file refuses
+ * automated reading. Mecklenburg County (Charlotte) is left out on the owner's word ("skip 2"): its
+ * terms do not support passing its permit data on.
+ */
+export type BldsPermitRow = {
+  permitnum?: string | null;
+  applieddate?: number | string | null;
+  issueddate?: number | string | null;
+  issuedate?: number | string | null;
+  estprojectcost?: number | string | null;
+  projectcost?: number | string | null;
+  permitclassmapped?: string | null;
+  workclassmapped?: string | null;
+  workclass?: string | null;
+  permittypemapped?: string | null;
+  permittypedesc?: string | null;
+  statuscurrent?: string | null;
+  statuscurrentmapped?: string | null;
+  proposedworkdescription?: string | null;
+  description?: string | null;
+  projectname?: string | null;
+  originaladdress1?: string | null;
+  originalzip?: string | null;
+  totalsqft?: number | string | null;
+  contractorcompanyname?: string | null;
+  contractorphone?: string | null;
+  parcelownername?: string | null;
+  ownername?: string | null;
+  govtownedprop?: number | string | null;
+};
+export const RALEIGH_SOURCE = "raleigh_permits";
+export const CARY_SOURCE = "cary_permits";
+/** The columns asked of Raleigh's layer: the ones the mapping reads and no others. */
+export const RALEIGH_FIELDS = "permitnum,applieddate,issueddate,estprojectcost,permitclassmapped,workclassmapped,workclass,permittypemapped,statuscurrent,statuscurrentmapped,proposedworkdescription,description,projectname,originaladdress1,originalzip,totalsqft,contractorcompanyname,contractorphone,parcelownername,govtownedprop";
+
+function mapBldsPermit(r: BldsPermitRow, source: string, locality: string): PrivateLead | null {
+  const ref = plain(r.permitnum);
+  if (!ref) return null;
+  const value = money(r.estprojectcost ?? r.projectcost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  // Houses are left out, as everywhere on the list; a row with no class is kept and judged by the rest.
+  if (/^residential/i.test(plain(r.permitclassmapped))) return null;
+  if (/cancel|void|withdrawn|denied/i.test(`${plain(r.statuscurrentmapped)} ${plain(r.statuscurrent)}`)) return null;
+  const owner = name(r.parcelownername ?? r.ownername);
+  const desc = plain(r.proposedworkdescription) || plain(r.description);
+  const project = plain(r.projectname);
+  if (Number(r.govtownedprop) === 1 || isPublicOperator(owner) || isPublicProject(desc) || isPublicProject(project)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const type = plain(r.permittypemapped) || plain(r.permittypedesc);
+  if (type && !/^building$/i.test(type) && /\b(electrical|mechanical|plumbing|fence|pool|sign|roof|demolition)\b/i.test(type)) return null;
+  const work = plain(r.workclassmapped) || plain(r.workclass);
+  return {
+    source,
+    ref,
+    kind: "permit",
+    locality,
+    title: [...new Set([work, project, desc.slice(0, 140)].filter(Boolean))].join(" · ") || "Permit",
+    address: [plain(r.originaladdress1), plain(r.originalzip)].filter(Boolean).join(", ") || null,
+    value,
+    sqft: money(r.totalsqft),
+    status: plain(r.statuscurrentmapped) || plain(r.statuscurrent) || null,
+    appliedAt: looseDay(r.applieddate),
+    issuedAt: looseDay(r.issueddate ?? r.issuedate),
+    owner,
+    contractor: name(r.contractorcompanyname),
+    contractorPhone: plain(r.contractorphone) || null,
+  };
+}
+
+export const mapRaleighPermit = (r: BldsPermitRow): PrivateLead | null => mapBldsPermit(r, RALEIGH_SOURCE, "Raleigh, NC");
+export const mapCaryPermit = (r: BldsPermitRow): PrivateLead | null => mapBldsPermit(r, CARY_SOURCE, "Cary, NC");

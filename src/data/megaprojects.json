@@ -2116,5 +2116,29 @@
       "url": "https://www.roi-nj.com/2026/12/18/transportation/port-authority-board-authorizes-230m-to-boost-transformation-of-newark-airport-including-design-of-terminal-b/"
     },
     "checked": "2026-12-20"
+  },
+  {
+    "slug": "i-81-ironto-south-widening-va",
+    "company": "Virginia Department of Transportation",
+    "project": "I-81 widening, Ironto South (Exit 128 to mile marker 131)",
+    "city": "Ironto",
+    "state": "VA",
+    "sector": "infrastructure",
+    "amount": 185000000,
+    "amountNote": "Contract awarded December 2026 for this three-mile segment",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Contract awarded December 2026; construction expected to begin in late 2027 or early 2028",
+    "summary": "A third lane in each direction on about three miles of Interstate 81 in Montgomery and Roanoke counties, with bridge replacements, ramp improvements, concrete barrier walls and noise barriers. It is one of three segments widening nine miles of I-81 around Ironto.",
+    "generalContractor": {
+      "name": "Archer Western Construction, LLC",
+      "url": null
+    },
+    "supplierUrl": null,
+    "source": {
+      "name": "WDBJ7, December 2026",
+      "url": "https://www.wdbj7.com/2026/12/09/montgomery-roanoke-county-i-81-widening-project-gets-greenlight/"
+    },
+    "checked": "2026-12-20"
   }
 ]

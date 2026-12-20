@@ -1368,8 +1368,9 @@ export type NycPermitRow = {
   applicant_business_name?: string | null;
   permittee_s_license_type?: string | null;
   work_type?: string | null;
+  applicant_license?: string | null;
 };
-export const NYC_PERMIT_FIELDS = "job_filing_number,applicant_business_name,permittee_s_license_type,work_type";
+export const NYC_PERMIT_FIELDS = "job_filing_number,applicant_business_name,permittee_s_license_type,work_type,applicant_license";
 
 /**
  * The contractor for each job filing number: the general contractor's permit first, then a general
@@ -1391,4 +1392,47 @@ export function nycContractors(rows: NycPermitRow[]): Map<string, string> {
     else if (work && !/sign|scaffold|shed|fence|antenna|curb/i.test(work) && !trade.has(job)) trade.set(job, `${firm} (${work})`);
   }
   return new Map([...trade, ...general, ...gc]);
+}
+
+/**
+ * Owner 2026-12-20 ("1,5": phone numbers for the builders already named). New York City's permits
+ * carry the contractor's license number, and the city's public license list carries the business
+ * phone for that license. This gives the license number behind the firm nycContractors picks for
+ * each job, in the same order of preference. Digits only, leading zeros dropped. PURE.
+ */
+export const nycLicenseKey = (v: unknown): string => plain(v).replace(/\D/g, "").replace(/^0+/, "");
+export function nycContractorLicenses(rows: NycPermitRow[]): Map<string, string> {
+  const gc = new Map<string, string>();
+  const general = new Map<string, string>();
+  const trade = new Map<string, string>();
+  for (const r of rows) {
+    const job = plain(r.job_filing_number);
+    const firm = name(r.applicant_business_name);
+    const license = nycLicenseKey(r.applicant_license);
+    if (!job || !firm || /^n\/?a$/i.test(firm)) continue;
+    const work = plain(r.work_type);
+    if (/^gc$|general contractor/i.test(plain(r.permittee_s_license_type))) gc.set(job, license);
+    else if (/general construction/i.test(work)) general.set(job, license);
+    else if (work && !/sign|scaffold|shed|fence|antenna|curb/i.test(work) && !trade.has(job)) trade.set(job, license);
+  }
+  return new Map([...trade, ...general, ...gc]);
+}
+
+export type NycLicenseRow = { license_number?: string | null; business_name?: string | null; business_phone_number?: string | null };
+/** Two spellings of one business: the first word of each matches (the license list cuts long names short). */
+export function sameBusiness(a: string, b: string): boolean {
+  const first = (s: string) => (s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().split(/\s+/)[0] ?? "");
+  return first(a).length >= 2 && first(a) === first(b);
+}
+/** License number to a ten-digit business phone, keeping the business name so the match can be checked. PURE. */
+export function nycLicensePhones(rows: NycLicenseRow[]): Map<string, { phone: string; business: string }> {
+  const out = new Map<string, { phone: string; business: string }>();
+  for (const r of rows) {
+    const key = nycLicenseKey(r.license_number);
+    const digits = plain(r.business_phone_number).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    const business = plain(r.business_name);
+    if (!key || digits.length !== 10 || !business) continue;
+    out.set(`${key}|${business.toLowerCase()}`, { phone: `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`, business });
+  }
+  return out;
 }

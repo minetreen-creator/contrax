@@ -10,7 +10,44 @@ import { sendBasicEmail } from "~/lib/email";
 const OWNER_INBOX = "contrax.companyllc@gmail.com";
 const clean = (v: string | undefined, max: number): string => (v ?? "").replace(/[^A-Za-z0-9_ ,.'-]/g, "").trim().slice(0, max);
 
+/**
+ * "Who's building right now" (owner 2026-12-20, "yes"): the contractors named on the most stored
+ * projects in the last 90 days, by place, with the phone number the record gives. Emailed to the
+ * owner's inbox like every other slice; the log prints counts only.
+ *   REPORT=builders LOCALITY=philadelphia LIMIT=40 bun src/jobs/private-leads-export.ts
+ */
+async function builders(locality: string, limit: number): Promise<void> {
+  const places = locality ? locality.split(",").map((x) => `%${x.trim().toLowerCase()}%`).filter((x) => x.length > 2) : [];
+  const rows = (await sql()`
+    SELECT locality, contractor, COUNT(*)::int AS jobs, COALESCE(SUM(value), 0)::text AS total,
+           MAX(contractor_phone) AS phone, MAX(COALESCE(applied_at, issued_at))::text AS latest
+    FROM private_leads
+    WHERE contractor IS NOT NULL AND contractor <> ''
+      AND COALESCE(applied_at, issued_at, first_seen::date) >= CURRENT_DATE - 90
+      AND (${places.length} = 0 OR LOWER(locality) LIKE ANY(${places}::text[]))
+    GROUP BY locality, contractor
+    ORDER BY locality, COUNT(*) DESC, COALESCE(SUM(value), 0) DESC
+  `) as { locality: string; contractor: string; jobs: number; total: string; phone: string | null; latest: string | null }[];
+  const seen = new Map<string, number>();
+  const kept = rows.filter((r) => {
+    const n = (seen.get(r.locality) ?? 0) + 1;
+    seen.set(r.locality, n);
+    return n <= limit;
+  });
+  const text = [
+    "place | contractor | projects in 90 days | total value | phone | latest project",
+    ...kept.map((r) => [r.locality, r.contractor, String(r.jobs), Number(r.total) > 0 ? `$${Math.round(Number(r.total))}` : "", r.phone ?? "", r.latest ?? ""].map((x) => x.replace(/\s*\|\s*/g, " / ")).join(" | ")),
+  ].join("\n");
+  const subject = `Who's building: ${kept.length} contractors in ${seen.size} places${locality ? `, ${locality}` : ""}`;
+  const ok = await sendBasicEmail({ to: OWNER_INBOX, subject, text, html: `<pre style="font:12px monospace;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` });
+  console.log(`builders: ${kept.length} contractors in ${seen.size} places ${ok ? "emailed to the owner's inbox" : "NOT sent"}`);
+  if (!ok) process.exit(1);
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "builders") {
+    return builders(clean(process.env.LOCALITY, 200), Math.min(Math.max(Number(process.env.LIMIT) || 25, 1), 100));
+  }
   const source = clean(process.env.SOURCE, 40);
   const locality = clean(process.env.LOCALITY, 200);
   const kind = clean(process.env.KIND, 10);

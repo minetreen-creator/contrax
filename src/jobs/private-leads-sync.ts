@@ -29,6 +29,7 @@ import {
   NJ_SOURCE, NJ_FIELDS, mapNjPermit, type NjPermitRow,
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
+  CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
@@ -401,6 +402,38 @@ async function readNewJersey(): Promise<{ rows: PrivateLead[]; fetched: number; 
   return { rows: [...byRef.values()], fetched: all.length };
 }
 
+const CHARLESTON_SITE = "https://charleston-sc.gov";
+/** Charleston, SC: the Technical Review Committee agendas posted in the lookback window, read as text. A later agenda's entry replaces an earlier one for the same project. */
+async function readCharleston(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const us = (d: Date) => `${String(d.getUTCMonth() + 1).padStart(2, "0")}/${String(d.getUTCDate()).padStart(2, "0")}/${d.getUTCFullYear()}`;
+  const start = us(new Date(Date.now() - LOOKBACK_DAYS * 86400000));
+  const end = us(new Date(Date.now() + 14 * 86400000));
+  const r = await fetch(`${CHARLESTON_SITE}/AgendaCenter/Search/?term=&CIDs=all&startDate=${start}&endDate=${end}&dateRange=&dateSelector=`, { headers: { "User-Agent": UA } });
+  if (!r.ok) throw new Error(`Charleston answered ${r.status}`);
+  const html = await r.text();
+  const links = charlestonAgendaLinks(html).slice(0, 20);
+  if (!links.length) console.log(`charleston sc: no committee agenda links found in a page of ${html.length} characters (${(html.match(/ViewFile\/Agenda/g) ?? []).length} agenda links of any kind, ${(html.match(/T\.R\.C\./g) ?? []).length} mentions of the committee)`);
+  const { extractText, getDocumentProxy } = await import("unpdf");
+  const byRef = new Map<string, PrivateLead>();
+  let entries = 0;
+  for (const link of [...links].reverse()) {
+    await new Promise((res) => setTimeout(res, 2000));
+    const f = await fetch(`${CHARLESTON_SITE}${link.path}`, { headers: { "User-Agent": UA } });
+    if (!f.ok) throw new Error(`Charleston agenda answered ${f.status}`);
+    const pdf = await getDocumentProxy(new Uint8Array(await f.arrayBuffer()));
+    const { text } = await extractText(pdf, { mergePages: true });
+    const body = Array.isArray(text) ? text.join("\n") : text;
+    const marks = (body.match(/#\s*\d{1,2}\.\s+/g) ?? []).length;
+    entries += marks;
+    const leads = parseCharlestonAgenda(body, link.day);
+    if (marks > 0 && leads.length === 0) console.log(`charleston sc: the ${link.day} agenda has ${marks} numbered entries but none read as a site plan (${(body.match(/Project Classification:/g) ?? []).length} classification labels, ${(body.match(/TRC-[A-Z]{1,4}\d{4}-\d+/g) ?? []).length} project numbers, ${body.length} characters)`);
+    for (const lead of leads) byRef.set(lead.ref, lead);
+  }
+  const rows = [...byRef.values()];
+  console.log(`charleston sc: ${links.length} agendas read, ${entries} numbered entries, ${rows.length} site plans kept`);
+  return { rows, fetched: entries };
+}
+
 const DEKALB_FEED = "https://dcgis.dekalbcountyga.gov/mapping/rest/services/Building_Permit_Applications/FeatureServer/0";
 /** DeKalb County, Georgia: building applications filed in the lookback window. The valuation column is text, so the dollar floor is applied after the read. */
 async function readDekalb(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
@@ -630,6 +663,7 @@ async function main() {
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
     { source: HARTFORD_SOURCE, label: "hartford ct", read: readHartford, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: CHARLESTON_SOURCE, label: "charleston sc", read: readCharleston, what: "plan review entries" },
     { source: DEKALB_SOURCE, label: "dekalb county ga", read: readDekalb, what: "building applications filed" },
     { source: MIAMI_DADE_SOURCE, label: "miami-dade county fl", read: readMiamiDade, what: "commercial building permits applied for" },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

@@ -1026,6 +1026,96 @@ export function mapDekalbPermit(r: DekalbPermitRow): PrivateLead | null {
 }
 
 /**
+ * Charleston, South Carolina (owner 2026-12-20: "do it"): the city's Technical Review Committee
+ * agendas, posted weekly as PDFs. Each lists the site plans under review with the project name,
+ * the address, the city's project number, the owner and the applicant, which is the engineering
+ * or design firm. These are early-stage plans: no cost is given. The contact person on each entry
+ * is not read. Subdivision plats (house lots) and public owners are left out.
+ */
+export const CHARLESTON_SOURCE = "charleston_sc_plans";
+const CHS_LABELS = ["Project Classification:", "Address:", "City Project ID#:", "City Project ID #:", "Location:", "Submittal Review #:", "Primary TMS:", "TMS#:", "TMS #:", "Acres:", "# Lots:", "# Units:", "Lots:", "Units:", "Zoning:", "Owner:", "Applicant:", "Contact:", "Board Approval Required:", "Board Approval:", "Council District:", "Misc notes:", "Summary:", "RESULTS:"];
+const chsTitle = (v: string) => v.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b(Llc|Lp|Llp|Ii|Iii|Sc)\b/g, (m) => m.toUpperCase());
+
+/** One entry's labelled values: the text after each label, up to the next label. */
+function chsFields(block: string): Record<string, string> {
+  const hits: { label: string; at: number; end: number }[] = [];
+  for (const label of CHS_LABELS) {
+    let from = 0;
+    for (;;) {
+      const at = block.indexOf(label, from);
+      if (at < 0) break;
+      hits.push({ label, at, end: at + label.length });
+      from = at + label.length;
+    }
+  }
+  hits.sort((a, b) => a.at - b.at || b.label.length - a.label.length);
+  const out: Record<string, string> = {};
+  let last = -1;
+  for (let i = 0; i < hits.length; i++) {
+    if (hits[i].at < last) continue; // a shorter label found inside a longer one
+    last = hits[i].end;
+    const next = hits.slice(i + 1).find((h) => h.at >= hits[i].end);
+    const key = hits[i].label.replace(/[:#]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!(key in out)) out[key] = block.slice(hits[i].end, next ? next.at : block.length).replace(/\s+/g, " ").trim();
+  }
+  return out;
+}
+
+/** The site plans on one agenda. `meetingDay` is the agenda's date, YYYY-MM-DD. */
+export function parseCharlestonAgenda(text: string, meetingDay: string): PrivateLead[] {
+  const flat = text.replace(/\u00a0/g, " ");
+  const starts = [...flat.matchAll(/#\s*(\d{1,2})\.\s+/g)].map((m) => m.index ?? 0);
+  const leads: PrivateLead[] = [];
+  for (let i = 0; i < starts.length; i++) {
+    const block = flat.slice(starts[i], i + 1 < starts.length ? starts[i + 1] : flat.length);
+    const f = chsFields(block);
+    const cls = f["project classification"] ?? "";
+    if (!/site plan/i.test(cls)) continue;
+    const ref = (/TRC-[A-Z]{1,4}\d{4}-\d{3,7}/.exec(f["city project id"] ?? block) ?? [""])[0];
+    if (!ref) continue;
+    const head = block.replace(/^#\s*\d{1,2}\.\s+/, "").split(/Project Classification:/)[0];
+    const projectName = plain(head.replace(/\beReview\b/gi, " ").replace(/\b\d{1,2}:\d{2}\b\s*(am|pm)?/gi, " "));
+    const owner = name(f["owner"]);
+    if (isPublicOperator(owner) || isPublicProject(projectName) || /charleston county|city of charleston|school district|state of south carolina|housing authority|\bscdot\b|\bcarta\b/i.test(`${owner ?? ""} ${projectName}`)) continue;
+    const notes = plain(f["misc notes"] ?? f["summary"] ?? "");
+    const acres = Number((f["acres"] ?? "").replace(/[^\d.]/g, ""));
+    const units = Number((f["# units"] ?? f["units"] ?? "").replace(/[^\d]/g, ""));
+    const review = (f["submittal review"] ?? "").replace(/[^\d]/g, "");
+    const street = plain(f["address"] ?? "");
+    const area = plain(f["location"] ?? "");
+    leads.push({
+      source: CHARLESTON_SOURCE,
+      ref,
+      kind: "plan",
+      locality: area ? `Charleston, SC (${chsTitle(area)})` : "Charleston, SC",
+      title: [...new Set(["Site plan", chsTitle(projectName).slice(0, 90), notes.slice(0, 140), units > 0 ? `${units} units` : "", acres > 0 ? `${acres} acres` : ""].filter(Boolean))].join(" · "),
+      address: street ? `${chsTitle(street)}, Charleston, SC` : null,
+      value: null,
+      sqft: null,
+      status: review ? `Site plan review ${review}` : "Site plan under review",
+      appliedAt: meetingDay,
+      issuedAt: null,
+      owner,
+      designer: name(f["applicant"]),
+    });
+  }
+  return leads;
+}
+
+/** The agenda links on the city's agenda search page that are Technical Review Committee agendas (not results), newest first, with each meeting's day. */
+export function charlestonAgendaLinks(html: string): { path: string; day: string }[] {
+  const out = new Map<string, string>();
+  const take = (chunk: string) => {
+    const m = /\/AgendaCenter\/ViewFile\/Agenda\/_(\d{2})(\d{2})(\d{4})-\d+/.exec(chunk);
+    if (m) out.set(m[0], `${m[3]}-${m[1]}-${m[2]}`);
+  };
+  for (const row of html.split(/<tr\b/i)) {
+    if (/T\.?R\.?C\.?\s+Meeting\s+Agenda|Technical Review Committee[^<]{0,40}Agenda/i.test(row) && !/Meeting\s+Results/i.test(row)) take(row);
+  }
+  return [...out].map(([path, day]) => ({ path, day })).sort((a, b) => b.day.localeCompare(a.day));
+}
+
+/**
  * Cambridge, Massachusetts: "Building Permits: New Construction" (9qm7-wbdc) and "Building Permits:
  * Addition/Alteration" (qu2z-8suj) on the city's open data. Rows give the address, the work, the
  * total cost, the contractor's firm and the architecture firm. The applicant is a person's name and

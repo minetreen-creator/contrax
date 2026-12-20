@@ -222,3 +222,52 @@ describe("New York City and Philadelphia", () => {
     expect(mapPhillyPermit({ ...phl, typeofwork: "Minor Alteration" })).toBeNull();
   });
 });
+
+import { mapOrlandoPermit } from "./private-leads";
+
+describe("Orlando, Florida", () => {
+  const orl = { permit_number: "BLD2026-12345", application_type: "Building Permit", worktype: "Alteration/Tenant Improvement", permit_address: "100 S ORANGE AVE", property_owner_name: "Orange Ave Holdings LLC", contractor_name: "Acme Builders Inc", contractor_phone_number: "407-555-0100", plan_review_type: "Commercial", estimated_cost: "420000", processed_date: "2026-11-18T00:00:00.000", issue_permit_date: null, project_name: "Restaurant build-out", application_status: "Under Review", square_footage: "3600" };
+  test("an Orlando commercial application names the owner, the contractor and a phone", () => {
+    expect(mapOrlandoPermit(orl)).toMatchObject({ source: "orlando_permits", ref: "BLD2026-12345", locality: "Orlando, FL", value: 420000, sqft: 3600, appliedAt: "2026-11-18", issuedAt: null, owner: "Orange Ave Holdings LLC", contractor: "Acme Builders Inc", contractorPhone: "407-555-0100" });
+  });
+  test("houses, small jobs, trade permits, city work and withdrawn applications are left out", () => {
+    expect(mapOrlandoPermit({ ...orl, plan_review_type: "Residential 1 & 2 Family" })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, estimated_cost: 12000 })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, application_type: "Electrical Permit" })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, property_owner_name: "City of Orlando" })).toBeNull();
+    expect(mapOrlandoPermit({ ...orl, application_status: "Withdrawn" })).toBeNull();
+  });
+});
+
+import { mapMiamiPermit } from "./private-leads";
+
+describe("City of Miami, Florida", () => {
+  const mia = { PermitNumber: "BD26-012345-001", PropertyType: "Commercial", ScopeofWork: "Interior build-out for a new restaurant", TotalCost: "385,000.00", TotalSQFT: 4100, CompanyName: "Acme Builders Inc", DeliveryAddress: "100 BISCAYNE BLVD", IssuedDate: null, PlanCreatedDate: 1796083200000, BuildingPermitStatusDescription: "In Review" };
+  test("a Miami commercial permit carries its cost, dates and the contractor's company", () => {
+    expect(mapMiamiPermit(mia)).toMatchObject({ source: "miami_permits", ref: "BD26-012345-001", locality: "Miami, FL", value: 385000, sqft: 4100, appliedAt: "2026-12-01", issuedAt: null, contractor: "Acme Builders Inc" });
+    expect(mapMiamiPermit({ ...mia, PermitNumber: null, ProcessNumber: "PR-99" })?.ref).toBe("PR-99");
+  });
+  test("homes, small jobs, cancelled permits and city work are left out", () => {
+    expect(mapMiamiPermit({ ...mia, PropertyType: "Residential" })).toBeNull();
+    expect(mapMiamiPermit({ ...mia, TotalCost: "9500" })).toBeNull();
+    expect(mapMiamiPermit({ ...mia, BuildingPermitStatusDescription: "Cancelled" })).toBeNull();
+    expect(mapMiamiPermit({ ...mia, ScopeofWork: "City of Miami fire station renovation" })).toBeNull();
+  });
+});
+
+import { mapNjPermit } from "./private-leads";
+
+describe("New Jersey, statewide", () => {
+  const nj = { pk: "090540013684", comu: "0905", recordid: "40013684", muniname: "HOBOKEN CITY", county: "HUDSON", block: "210", lot: "4.01", permitno: "26-01234", status: "P", permitdate: "2026-11-12T00:00:00.000", permittypedesc: "Alteration", squarefeet: "12000", constcost: "2400000", usegroup: "B", usegroupdesc: "Business", public: null, storage: null };
+  test("a New Jersey permit becomes a lead by town, block and lot, with cost and square feet", () => {
+    expect(mapNjPermit(nj)).toMatchObject({ source: "nj_dca_permits", ref: "090540013684", locality: "Hoboken City, NJ", address: "Block 210, Lot 4.01, Hudson County", value: 2400000, sqft: 12000, issuedAt: "2026-11-12", title: "Alteration · Business" });
+  });
+  test("houses, public buildings, certificates and small jobs are left out", () => {
+    expect(mapNjPermit({ ...nj, usegroup: "R-5" })).toBeNull();
+    expect(mapNjPermit({ ...nj, usegroup: "R-3" })).toBeNull();
+    expect(mapNjPermit({ ...nj, usegroup: "R-2" })).not.toBeNull();
+    expect(mapNjPermit({ ...nj, public: "X" })).toBeNull();
+    expect(mapNjPermit({ ...nj, status: "C" })).toBeNull();
+    expect(mapNjPermit({ ...nj, constcost: "4000" })).toBeNull();
+  });
+});

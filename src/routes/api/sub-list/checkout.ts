@@ -1,9 +1,11 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { isBlockedIp } from "~/lib/request-ip";
 import { cleanField } from "~/lib/sub-list";
 
 /** POST { trade, city } → { url } for the $49 local-subcontractor list (owner 2026-10-30). */
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   let body: Record<string, unknown>;
   try {

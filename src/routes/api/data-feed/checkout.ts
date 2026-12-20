@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { createDataFeedCheckout, isDataFeedTier, validatePlanStates } from "~/lib/data-feed-billing.server";
@@ -8,6 +9,7 @@ import { createDataFeedCheckout, isDataFeedTier, validatePlanStates } from "~/li
  * key is issued to that account). 401 tells the page to send the buyer to signup.
  */
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   try {
     const user = await getUserFromRequest(request);
     if (!user) return Response.json({ error: "Sign in to subscribe", needsAccount: true }, { status: 401 });

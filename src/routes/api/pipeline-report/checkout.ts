@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { checkIpLimit, checkEmailLimit, rateLimitedResponse } from "~/lib/rate-limit";
 import { isBlockedIp } from "~/lib/request-ip";
@@ -6,6 +7,7 @@ import { createReportCheckout } from "~/lib/pipeline-report.server";
 
 /** POST { email, company, state, trade } → { url } for the $149 one-time pipeline report. */
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   const body = await request.text();
   if (body.length > 3000) return Response.json({ error: "Request too large" }, { status: 413 });

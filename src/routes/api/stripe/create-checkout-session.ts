@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   createCheckoutSession,
@@ -46,6 +47,7 @@ const VALID_TIERS: PlanTier[] = [
 ];
 
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   try {
     const userId = await resolveUserIdFromCookie(request.headers.get("cookie"));
     const body = (await request.json().catch(() => ({}))) as {

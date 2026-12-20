@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { getUserFromRequest } from "~/lib/api-auth";
 import {
@@ -22,6 +23,7 @@ import {
  * in lockstep with the interceptors in serve.ts / vercel-entry.ts.
  */
 async function handler({ request }: { request: Request }): Promise<Response> {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   try {
     const user = await getUserFromRequest(request);
     if (!user) {

@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { validatePartnerForm } from "~/lib/association-partner";
 
@@ -6,6 +7,7 @@ import { validatePartnerForm } from "~/lib/association-partner";
  * (owner 2026-11-05). Body: the /associations form. Returns { url } (Stripe).
  */
 async function post({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   const body = await request.json().catch(() => ({}));
   const v = validatePartnerForm(body);
   if (!v.ok) return Response.json({ error: v.error }, { status: 400 });

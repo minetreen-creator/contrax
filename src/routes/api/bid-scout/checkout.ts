@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   bidScoutCheckoutSchema,
@@ -39,6 +40,7 @@ const EMAIL_LIMIT = 5; // checkout starts per email per hour
 const EMAIL_WINDOW = 60 * 60;
 
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   // Known hostile IPs never reach the handler body (exact-match, generic 403).
   if (isBlockedIp(request)) {
     return Response.json({ error: "Forbidden" }, { status: 403 });

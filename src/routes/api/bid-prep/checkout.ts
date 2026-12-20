@@ -1,3 +1,4 @@
+import { GOVERNMENT_SALES_CLOSED, governmentSaleClosed } from "~/lib/government-sales";
 import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "~/db";
 import { checkIpLimit, checkEmailLimit, rateLimitedResponse } from "~/lib/rate-limit";
@@ -7,6 +8,7 @@ import { createBidPrepCheckout } from "~/lib/bid-prep.server";
 
 /** POST { email, company, bidId } → { url } for the one-time bid package ($199 state and local, $495 federal). The bid's own details are read here, never taken from the browser. */
 async function handler({ request }: { request: Request }) {
+  if (GOVERNMENT_SALES_CLOSED) return governmentSaleClosed();
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
   const body = await request.text();
   if (body.length > 3000) return Response.json({ error: "Request too large" }, { status: 413 });

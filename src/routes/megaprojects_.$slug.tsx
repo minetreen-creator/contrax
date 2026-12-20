@@ -105,9 +105,9 @@ function MegaprojectPage() {
             <li>
               {p.accessLocked && p.contractorNamed ? (
                 <>
-                  <b>Contact the general contractor.</b> On a build this size the general contractor hires the subs. 🔒 Its name is for Contrax Starter members.{" "}
+                  <b>Contact the general contractor.</b> On a build this size the general contractor hires the subs. 🔒 Its name is kept for Contrax members.{" "}
                   <a href={MEGA_UNLOCK_HREF} className="font-semibold text-blue-700 underline">
-                    See who is building it →
+                    See the Private Projects List →
                   </a>
                 </>
               ) : p.generalContractor ? (
@@ -122,9 +122,9 @@ function MegaprojectPage() {
             </li>
             {p.accessLocked && p.signupLinked ? (
               <li>
-                <b>Register as a supplier or subcontractor.</b> 🔒 The sign-up link is for Contrax Starter members.{" "}
+                <b>Register as a supplier or subcontractor.</b> 🔒 The sign-up link is kept for Contrax members.{" "}
                 <a href={MEGA_UNLOCK_HREF} className="font-semibold text-blue-700 underline">
-                  Get the link →
+                  See the Private Projects List →
                 </a>
               </li>
             ) : null}

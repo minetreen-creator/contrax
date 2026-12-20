@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { sql } from "~/db";
 import { privatePlan, privatePlanMarkets } from "./private-list";
 import { ensurePrivateLeadsTable } from "./private-leads.server";
-import { listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
+import { bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
 
 const OWNER = "contrax.companyllc@gmail.com";
 
@@ -86,7 +86,17 @@ export async function sendDueLists(now: Date, monday: boolean): Promise<{ first:
       LIMIT 15
     `) as Builder[];
     if (daily && rows.length === 0) continue;
-    const mail = listEmail({ first, daily, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    // Owner 2026-12-20: the All-Access list carries the East Coast megaprojects on Mondays and on the first list.
+    let bigJobs: string[] = [];
+    if (plan.id === "all" && !daily) {
+      try {
+        const mod = await import("../data/megaprojects.json");
+        bigJobs = bigJobLines((mod.default ?? mod) as unknown as Parameters<typeof bigJobLines>[0]);
+      } catch {
+        bigJobs = [];
+      }
+    }
+    const mail = listEmail({ first, daily, bigJobs, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",

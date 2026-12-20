@@ -71,7 +71,26 @@ function rowText(r: ListRow): string {
 
 /** The email for one subscriber: the newest projects in the body, the whole list in the attached file. */
 /** `daily` is the morning email the all-markets plan gets between Mondays (owner 2026-12-20: daily alerts as the higher tier). */
-export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string }): { subject: string; text: string } {
+/** The states the list sells (owner 2026-12-20: "the entire eastern seaboard"). */
+export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "NC", "SC", "GA", "FL"];
+
+/**
+ * Owner 2026-12-20 ("2,3,4,5" on megaprojects): East Coast All-Access subscribers get a short "big
+ * jobs to watch" section in the Monday list: the East Coast megaprojects checked most recently,
+ * biggest first among the same day. The project, the money, the town and the status only; these are
+ * the public facts. PURE.
+ */
+export function bigJobLines(list: readonly { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string }[], n = 5): string[] {
+  const money = (a: number | null): string => (a == null ? "" : a >= 1e9 ? `$${Math.round(a / 1e8) / 10} billion` : `$${Math.round(a / 1e6)} million`);
+  return list
+    .filter((p) => EAST_COAST_STATES.includes(p.state))
+    .slice()
+    .sort((a, b) => b.checked.localeCompare(a.checked) || (b.amount ?? -1) - (a.amount ?? -1))
+    .slice(0, n)
+    .map((p) => `${p.city}, ${p.state}: ${p.company}, ${p.project}${money(p.amount) ? ` (${money(p.amount)})` : ""}. ${p.status}.`.replace(/\.\.$/, "."));
+}
+
+export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[] }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
   const lines = [
     o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
@@ -85,6 +104,7 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
     ...(o.builders.length
       ? ["WHO IS BUILDING RIGHT NOW (contractors named on the most projects in the last 90 days)", "", ...o.builders.map((b) => `${b.locality}: ${b.contractor}, ${b.jobs} project${b.jobs === 1 ? "" : "s"}${dollars(b.total) ? `, ${dollars(b.total)}` : ""}${b.phone ? `, ${b.phone}` : ""}`), ""]
       : []),
+    ...(o.bigJobs && o.bigJobs.length ? ["BIG JOBS TO WATCH (East Coast megaprojects in the news; details at contrax.company/megaprojects)", "", ...o.bigJobs, ""] : []),
     "Owners, contractors, architects and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",
     "",
     ...(o.insuranceUrl ? [`Most owners and general contractors ask for a certificate of insurance before you set foot on site. Free quote from NEXT Insurance: ${o.insuranceUrl}`, "(Partner link. Contrax may earn a referral fee if you request a quote, at no cost to you.)", ""] : []),

@@ -26,6 +26,7 @@ import {
   RALEIGH_SOURCE, RALEIGH_FIELDS, CARY_SOURCE, mapRaleighPermit, mapCaryPermit, type BldsPermitRow,
   ORLANDO_SOURCE, ORLANDO_FIELDS, mapOrlandoPermit, type OrlandoPermitRow,
   MIAMI_SOURCE, MIAMI_FIELDS, mapMiamiPermit, type MiamiPermitRow,
+  NJ_SOURCE, NJ_FIELDS, mapNjPermit, type NjPermitRow,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -341,6 +342,25 @@ async function readMiami(): Promise<{ rows: PrivateLead[]; fetched: number; drop
   return { rows: [...byRef.values()], fetched: all.length };
 }
 
+/** New Jersey, statewide: permits of the minimum value or more issued in the lookback window, houses left out at the source where the use group says so. */
+async function readNewJersey(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `status = 'P' AND permitdate >= '${since}T00:00:00' AND constcost >= ${PRIVATE_LEAD_MIN_VALUE} AND (usegroup IS NULL OR (usegroup NOT LIKE 'R-3%' AND usegroup NOT LIKE 'R-4%' AND usegroup NOT LIKE 'R-5%'))`;
+  const all: NjPermitRow[] = [];
+  for (let offset = 0; offset < 40000; offset += 1000) {
+    const url = `https://data.nj.gov/resource/w9se-dmra.json?$select=${NJ_FIELDS}&$where=${encodeURIComponent(where)}&$order=pk&$limit=1000&$offset=${offset}`;
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`New Jersey answered ${r.status}`);
+    const page = (await r.json()) as NjPermitRow[];
+    all.push(...page);
+    if (page.length < 1000) break;
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+  const rows = all.map(mapNjPermit).filter((x): x is PrivateLead => x != null);
+  const byRef = new Map(rows.map((x) => [x.ref, x]));
+  return { rows: [...byRef.values()], fetched: all.length };
+}
+
 async function main() {
   await ensurePrivateLeadsTable();
   let fetched = 0;
@@ -459,6 +479,7 @@ async function main() {
     { source: RALEIGH_SOURCE, label: "raleigh nc", read: readRaleigh, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
+    { source: NJ_SOURCE, label: "new jersey statewide", read: readNewJersey, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: MIAMI_SOURCE, label: "miami fl", read: readMiami, what: "permits with plans created" },
     { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: PHILLY_SOURCE, label: "philadelphia pa", read: readPhilly, what: "commercial building permits issued" },

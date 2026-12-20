@@ -254,3 +254,20 @@ describe("City of Miami, Florida", () => {
     expect(mapMiamiPermit({ ...mia, ScopeofWork: "City of Miami fire station renovation" })).toBeNull();
   });
 });
+
+import { mapNjPermit } from "./private-leads";
+
+describe("New Jersey, statewide", () => {
+  const nj = { pk: "090540013684", comu: "0905", recordid: "40013684", muniname: "HOBOKEN CITY", county: "HUDSON", block: "210", lot: "4.01", permitno: "26-01234", status: "P", permitdate: "2026-11-12T00:00:00.000", permittypedesc: "Alteration", squarefeet: "12000", constcost: "2400000", usegroup: "B", usegroupdesc: "Business", public: null, storage: null };
+  test("a New Jersey permit becomes a lead by town, block and lot, with cost and square feet", () => {
+    expect(mapNjPermit(nj)).toMatchObject({ source: "nj_dca_permits", ref: "090540013684", locality: "Hoboken City, NJ", address: "Block 210, Lot 4.01, Hudson County", value: 2400000, sqft: 12000, issuedAt: "2026-11-12", title: "Alteration · Business" });
+  });
+  test("houses, public buildings, certificates and small jobs are left out", () => {
+    expect(mapNjPermit({ ...nj, usegroup: "R-5" })).toBeNull();
+    expect(mapNjPermit({ ...nj, usegroup: "R-3" })).toBeNull();
+    expect(mapNjPermit({ ...nj, usegroup: "R-2" })).not.toBeNull();
+    expect(mapNjPermit({ ...nj, public: "X" })).toBeNull();
+    expect(mapNjPermit({ ...nj, status: "C" })).toBeNull();
+    expect(mapNjPermit({ ...nj, constcost: "4000" })).toBeNull();
+  });
+});

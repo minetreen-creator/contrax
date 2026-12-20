@@ -780,3 +780,61 @@ export function mapMiamiPermit(r: MiamiPermitRow): PrivateLead | null {
     contractor: name(r.CompanyName),
   };
 }
+
+/**
+ * New Jersey, statewide (owner 2026-12-20: "Might as well add the entire eastern seaboard"): the
+ * Department of Community Affairs' "NJ Construction Permit Data" (data.nj.gov, w9se-dmra), which
+ * every municipality reports into; reloaded about monthly, public domain. Rows give the town, the
+ * county, the tax block and lot, the kind of permit, the use group, the cost and the square feet.
+ * They give no street address and name no owner or contractor. One- and two-family houses and
+ * public buildings are left out.
+ */
+export type NjPermitRow = {
+  pk?: string | null;
+  comu?: string | null;
+  recordid?: string | null;
+  muniname?: string | null;
+  county?: string | null;
+  block?: string | null;
+  lot?: string | null;
+  permitno?: string | null;
+  status?: string | null;
+  permitdate?: string | null;
+  permittypedesc?: string | null;
+  squarefeet?: string | number | null;
+  constcost?: string | number | null;
+  usegroup?: string | null;
+  usegroupdesc?: string | null;
+  public?: string | null;
+  storage?: string | null;
+};
+export const NJ_SOURCE = "nj_dca_permits";
+export const NJ_FIELDS = "pk,comu,recordid,muniname,county,block,lot,permitno,status,permitdate,permittypedesc,squarefeet,constcost,usegroup,usegroupdesc,public,storage";
+const titleCase = (v: string): string => v.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
+
+export function mapNjPermit(r: NjPermitRow): PrivateLead | null {
+  const ref = plain(r.pk) || [plain(r.comu), plain(r.recordid)].filter(Boolean).join("-");
+  if (!ref || !plain(r.muniname)) return null;
+  if (plain(r.status).toUpperCase() !== "P") return null;
+  const value = money(r.constcost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (plain(r.public).toUpperCase() === "X" || plain(r.storage).toUpperCase() === "X") return null;
+  const use = plain(r.usegroup).toUpperCase();
+  if (/^R-?[345]\b/.test(use)) return null;
+  const town = titleCase(plain(r.muniname));
+  const county = titleCase(plain(r.county));
+  const lot = [plain(r.block) ? `Block ${plain(r.block)}` : "", plain(r.lot) ? `Lot ${plain(r.lot)}` : ""].filter(Boolean).join(", ");
+  return {
+    source: NJ_SOURCE,
+    ref,
+    kind: "permit",
+    locality: `${town}, NJ`,
+    title: [...new Set([plain(r.permittypedesc), plain(r.usegroupdesc) || use].filter(Boolean))].join(" · ") || "Construction permit",
+    address: [lot, county ? `${county} County` : ""].filter(Boolean).join(", ") || null,
+    value,
+    sqft: money(r.squarefeet),
+    status: "Permit issued",
+    appliedAt: null,
+    issuedAt: looseDay(r.permitdate),
+  };
+}

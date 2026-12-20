@@ -181,6 +181,14 @@ export async function redirectToCheckout(
       }
     }
 
+    // Owner 2026-12-20: the government plans are closed to new buyers (src/lib/government-sales.ts
+    // answers 410). Any old buy button that is still on a page takes the visitor to what is sold now.
+    if (response.status === 410) {
+      trackEvent("plan_checkout_closed", label);
+      window.location.href = "/private-projects";
+      return;
+    }
+
     // Not signed in — no checkout was created. Send them to signup and bring
     // them back to the plans page.
     if (response.status === 401) {

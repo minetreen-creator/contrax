@@ -88,7 +88,7 @@ function CompanyPage() {
         honesty={<>{SAM_SOURCE_NOTE}</>}
       >
         <a href="/company" className="font-semibold text-blue-700 hover:underline">Find a business by name →</a>{" "}
-        <a href="/radar" className="font-semibold text-blue-700 hover:underline">Search open bids by trade and state →</a>
+        <a href="/private-projects" className="font-semibold text-blue-700 hover:underline">See private construction projects →</a>
       </SeoLanding>
     );
   }
@@ -173,11 +173,11 @@ function CompanyPage() {
                 ))}
               </ul>
               <a
-                href={t.radarHref}
-                onClick={() => trackEvent("company_radar_click", t.slug)}
+                href="/private-projects"
+                onClick={() => trackEvent("company_private_click", t.slug)}
                 className="mt-4 inline-block rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400"
               >
-                {t.count > t.bids.length ? `See all ${t.count.toLocaleString("en-US")} matches` : "Search these in Contract Radar"} →
+                See private construction projects →
               </a>
             </>
           ) : (

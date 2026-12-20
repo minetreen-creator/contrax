@@ -10,8 +10,11 @@ describe("no leftover trial buttons", () => {
       expect(readFileSync(f, "utf8")).not.toContain("Start my 7-day trial");
     }
     const seo = readFileSync("src/lib/seo-landing.tsx", "utf8");
-    expect(seo).toContain("🔍 See open bids now →");
-    expect(seo).toContain("No card to search · $12 a month to open every notice");
+    // Owner 2026-12-20: the buttons on these pages now offer the Private Projects List.
+    expect(seo).not.toContain("🔍 See open bids now →");
+    expect(seo).not.toContain("to open every notice");
+    expect(seo).toContain('export const PRIVATE_LIST_HREF = "/private-projects";');
+    expect(seo).toContain("href={PRIVATE_LIST_HREF}");
     expect(seo).not.toContain("No credit card");
   });
 });

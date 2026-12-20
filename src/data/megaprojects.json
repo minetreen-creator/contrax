@@ -2074,5 +2074,26 @@
       "url": "https://www.businesswire.com/news/home/20240709376603/en/LS-GreenLink-USA-Inc.-Announces-Historic-681-Million-Subsea-Cable-Manufacturing-Facility-in-Chesapeake-Virginia"
     },
     "checked": "2026-12-15"
+  },
+  {
+    "slug": "project-ra-gastonia-nc",
+    "company": "Unnamed company (code name Project RA)",
+    "project": "Project RA advanced manufacturing plant",
+    "city": "Gastonia",
+    "state": "NC",
+    "sector": "manufacturing",
+    "amount": 898000000,
+    "amountNote": "Proposed; the company has not committed and is weighing another location",
+    "jobs": 1028,
+    "jobsNote": "Jobs listed in city documents, at an average pay above $79,958",
+    "status": "Proposed. Gastonia City Council approved tax incentives in December 2026; the company has not been named and has not announced a decision",
+    "summary": "An unnamed advanced manufacturer is weighing an $898 million plant in Gastonia with 1,028 jobs. City officials say it is not a data center and that Gastonia is competing with one other location.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "Queen City News, December 2026",
+      "url": "https://www.qcnews.com/news/u-s/north-carolina/gaston-county/transformational-investment-could-bring-1000-jobs-to-gastonia/"
+    },
+    "checked": "2026-12-20"
   }
 ]

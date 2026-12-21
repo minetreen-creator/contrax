@@ -1706,3 +1706,28 @@ export function mapSanDiegoApproval(r: SanDiegoRow): PrivateLead | null {
     contractor: WEST_COMPANY.test(holder) ? name(holder) : null,
   };
 }
+
+/** Portland, Oregon (owner 2026-12-21: "arent we missing oregon?"): the city's public permit map service, commercial building permits only. It names no contractor or owner. */
+export type PortlandPermitRow = { APPLICATION?: string | null; STATUS?: string | null; HOUSE?: string | null; DIRECTION?: string | null; PROPSTREET?: string | null; STREETTYPE?: string | null; PERMIT?: string | null; TYPE?: string | null; WORK_DESCRIPTION?: string | null; ISSUED?: number | string | null; DESCRIPTION?: string | null; SUBMITTEDVALUATION?: number | null; FINALVALUATION?: number | null; TOTALSQFT?: number | null; CREATEDATE?: number | string | null };
+export const PORTLAND_OR_SOURCE = "portland_or_permits";
+export const PORTLAND_OR_FIELDS = "APPLICATION,STATUS,HOUSE,DIRECTION,PROPSTREET,STREETTYPE,PERMIT,TYPE,WORK_DESCRIPTION,ISSUED,DESCRIPTION,SUBMITTEDVALUATION,FINALVALUATION,TOTALSQFT,CREATEDATE";
+export function mapPortlandOrPermit(r: PortlandPermitRow): PrivateLead | null {
+  const ref = plain(r.APPLICATION);
+  if (!ref || !/commercial building permit/i.test(plain(r.PERMIT))) return null;
+  const value = Math.max(Number(r.FINALVALUATION) || 0, Number(r.SUBMITTEDVALUATION) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.STATUS);
+  if (/cancel|withdrawn|void|expired|denied|abandon/i.test(status)) return null;
+  const desc = plain(r.DESCRIPTION);
+  if (isPublicProject(desc) || /\b(city of portland|portland public schools|\bpps\b|multnomah county|trimet|port of portland|portland state|\bpsu\b|\bohsu\b|home forward|metro regional)\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const street = [plain(r.HOUSE), plain(r.DIRECTION), plain(r.PROPSTREET), plain(r.STREETTYPE)].filter(Boolean).join(" ");
+  const sqft = Number(r.TOTALSQFT) || 0;
+  return {
+    source: PORTLAND_OR_SOURCE, ref, kind: "permit", locality: "Portland, OR",
+    title: [...new Set([plain(r.WORK_DESCRIPTION), plain(r.TYPE), desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${street}, Portland, OR` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: status || "Application",
+    appliedAt: looseDay(r.CREATEDATE == null ? null : String(r.CREATEDATE)), issuedAt: looseDay(r.ISSUED == null ? null : String(r.ISSUED)),
+  };
+}

@@ -546,3 +546,11 @@ test("West Coast readers keep commercial work and drop houses, small jobs and pu
   expect(m.mapSanDiegoApproval({ approval_id: "9", approval_type: "Combination Building Permit", approval_valuation: "900000" })).toBeNull();
   expect(m.mapSanDiegoApproval({ approval_id: "8", approval_type: "Building Permit", approval_valuation: "300000", approval_scope: "ADU and kitchen remodel at single family residence", approval_permit_holder: "Jane Doe" })).toBeNull();
 });
+
+test("Portland, OR keeps commercial building permits of the minimum value and drops trade permits (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const p = m.mapPortlandOrPermit({ APPLICATION: "2026-088260-000-00-CO", STATUS: "Application", HOUSE: "  1500", DIRECTION: "SE", PROPSTREET: "96TH", STREETTYPE: "AVE", PERMIT: "Commercial Building Permit", TYPE: "Storage", WORK_DESCRIPTION: "New Construction", DESCRIPTION: "New storage building with site work", SUBMITTEDVALUATION: 260000, FINALVALUATION: 0, TOTALSQFT: 0, CREATEDATE: 1796342963000 });
+  expect([p?.source, p?.locality, p?.value, p?.address, p?.sqft, p?.appliedAt]).toEqual(["portland_or_permits", "Portland, OR", 260000, "1500 SE 96TH AVE, Portland, OR", null, "2026-12-04"]);
+  expect(m.mapPortlandOrPermit({ APPLICATION: "2026-1-ET", PERMIT: "Electrical Permit", SUBMITTEDVALUATION: 900000 })).toBeNull();
+  expect(m.mapPortlandOrPermit({ APPLICATION: "2026-2-CO", PERMIT: "Commercial Building Permit", SUBMITTEDVALUATION: 10000 })).toBeNull();
+});

@@ -159,7 +159,7 @@ async function readDeqStormwater(): Promise<{ rows: PrivateLead[]; fetched: numb
   const where = `SWC_ACTIVITY='I' AND SWC_APP_RECD_DT >= DATE '${since}'`;
   const all: DeqStormwaterRow[] = [];
   for (let offset = 0; offset < 10000; offset += 1000) {
-    const url = `${DEQ_FEED}?where=${encodeURIComponent(where)}&outFields=${fields}&orderByFields=${order}&returnGeometry=false&resultRecordCount=1000&resultOffset=${offset}&f=json`;
+    const url = `${DEQ_FEED}?where=${encodeURIComponent(where)}&outFields=${fields}&orderByFields=OBJECTID&returnGeometry=false&resultRecordCount=1000&resultOffset=${offset}&f=json`;
     const r = await fetch(url, { headers: { "User-Agent": UA } });
     if (!r.ok) throw new Error(`DEQ answered ${r.status}`);
     const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: DeqStormwaterRow }[] };
@@ -230,7 +230,7 @@ async function readMontgomery(): Promise<{ rows: PrivateLead[]; fetched: number 
 async function readLayer<T>(label: string, base: string, where: string, fields: string, order = "OBJECTID"): Promise<T[]> {
   const all: T[] = [];
   for (let offset = 0; offset < 12000; offset += 1000) {
-    const url = `${base}/query?where=${encodeURIComponent(where)}&outFields=${fields}&orderByFields=OBJECTID&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
+    const url = `${base}/query?where=${encodeURIComponent(where)}&outFields=${fields}&orderByFields=${order}&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
     const r = await fetch(url, { headers: { "User-Agent": UA } });
     if (!r.ok) throw new Error(`${label} answered ${r.status}`);
     const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: T }[] };

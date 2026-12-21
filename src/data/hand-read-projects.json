@@ -29,7 +29,7 @@
     "title": "Site plan · Add automobile sales to an existing auto repair shop",
     "address": "792 Gold Street, Manchester, NH",
     "sqft": null,
-    "status": "Planning Board hearing December 3, 2026",
+    "status": "Engineered site plan waived December 3, 2026; decision at the Planning Board business meeting December 17, 2026",
     "seen": "2026-12-03",
     "owner": null,
     "designer": null,
@@ -129,6 +129,18 @@
     "seen": "2026-10-20",
     "owner": "GBR Properties LLC",
     "designer": null,
+    "sourceName": "Providence City Plan Commission staff report"
+  },
+  {
+    "ref": "ri-providence-26-080MA",
+    "locality": "Providence, RI",
+    "title": "Major land development · Five-story mixed-use building, 80 apartments and two commercial spaces (48,211 sq ft residential, 3,212 sq ft commercial)",
+    "address": "99 Brook Street, Providence, RI",
+    "sqft": 51423,
+    "status": "Master and preliminary plan before the City Plan Commission December 15, 2026; staff advised approval",
+    "seen": "2026-12-15",
+    "owner": "Fox Point Capital LLC",
+    "designer": "Providence Architecture & Building Co.",
     "sourceName": "Providence City Plan Commission staff report"
   },
   {

@@ -25,6 +25,7 @@ export const getMarketPage = createServerFn({ method: "GET" })
         SELECT source, kind, locality, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued
         FROM private_leads
         WHERE source = ANY(${sources}::text[]) AND (value BETWEEN 250000 AND 50000000 OR sqft > 2000 OR (value IS NULL AND sqft IS NULL))
+          AND COALESCE(applied_at, issued_at) <= NOW() + INTERVAL '1 day'
         ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
         LIMIT 40`) as LiveSampleRow[];
       const cards: MarketCard[] = [];

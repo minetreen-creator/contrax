@@ -612,6 +612,16 @@ test("Columbus and Cleveland keep commercial permits and never read a person's n
   expect(m.mapChicagoPermit({ permit_: "2", permit_type: "PERMIT - NEW CONSTRUCTION", reported_cost: "2000000", work_description: "SC 2019 CBC: NEW CONSTRUCTION OF A FULLY SPRINKLERED SFR (3) STORY. OCCUPANCY GROUP R-5" })).toBeNull();
   expect(m.mapChicagoPermit({ permit_: "3", permit_type: "PERMIT - RENOVATION/ALTERATION", reported_cost: "550000", work_description: "REPLACE CATWALK IN RECYCLING FACILITY", contact_1_type: "OWNER", contact_1_name: "CITY OF CHICAGO | DEPARTMENT OF FLEET" })).toBeNull();
   expect(m.mapChicagoPermit({ permit_: "4", permit_type: "PERMIT - RENOVATION/ALTERATION", reported_cost: "90000", work_description: "OFFICE BUILDOUT", contact_1_type: "OWNER", contact_1_name: "SMITH, JOHN" })?.owner).toBeNull();
+  const du = m.mapDurhamPermit({ PermitNum: "26105292", ISSUE_DATE: 1797379200000, DESCRIPTION: "Interior alteration for office tenant", BLDB_ACTIVITY: "I_ALT", BLD_Cost: 272560, SQFT_FLOOR: 23280, TYPE: "NON_RESI", Occupancy: "Business" }, new Map([["26105292", "100 MAIN ST"]]));
+  expect([du?.source, du?.locality, du?.value, du?.sqft, du?.address]).toEqual(["durham_nc_permits", "Durham, NC", 272560, 23280, "100 Main St, Durham, NC"]);
+  expect(m.mapDurhamPermit({ PermitNum: "1", TYPE: "RESI", BLD_Cost: 575696 })).toBeNull();
+  expect(m.DURHAM_FIELDS).not.toContain("COMMENTS");
+  const html = "<table><tr><th>ATS NUMBER</th></tr><tr><td>DA-1</td><td>L-1</td><td>Pittston</td><td>Example Storage, LLC</td><td>Self-Storage Facility</td><td>U-18</td><td>2</td><td>Pending</td><td>2026-12-01</td><td></td><td></td><td></td></tr><tr><td>HQ9-2</td><td></td><td>Camden</td><td>Pat Example</td><td>Shoreline Stabilization</td><td>1</td><td>2</td><td>Pending</td><td>2026-12-02</td><td></td><td></td><td>LAKE</td></tr></table>";
+  const me = m.maineDepRows(html).map((x) => m.mapMaineDepRow(x, "2026-08-23"));
+  expect(me.length).toBe(2);
+  expect([me[0]?.source, me[0]?.locality, me[0]?.kind, me[0]?.appliedAt, me[0]?.title]).toEqual(["maine_dep_permits", "Pittston, ME", "plan", "2026-12-01", "Self-Storage Facility"]);
+  expect(me[1]).toBeNull();
+  expect(m.mapMaineDepRow({ ats: "A", license: "", town: "Saco", applicant: "Example Dock Co LLC", description: "Pier and float", status: "Pending", received: "2026-12-01", accepted: "", concluded: "" }, "2026-08-23")).toBeNull();
   const k = m.mapKnoxvillePermit({ PERMITNUMBER: "BP-2026-633", PERMITVALUE: 3175000, DESCRIPTION: "Mercantile", PERMITSOURCE: "Town of Farragut", PERMITTYPE: "CO", CLASSWORK: "New", LANDUSE: "Commercial", ADDRESS: "171 West End Avenue", RESNONRES: "Non-Res", DATEISSUED: 1790208000000, OWNER: "N/A", CONTRACTOR: "Pat Example of RTC General Contractors" });
   expect([k?.source, k?.locality, k?.value, k?.owner, k?.address]).toEqual(["knoxville_tn_permits", "Farragut, TN", 3175000, null, "171 West End Avenue, Farragut, TN"]);
   expect(String(k?.contractor).toLowerCase()).toContain("rtc general contractors");

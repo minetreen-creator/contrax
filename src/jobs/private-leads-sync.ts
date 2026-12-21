@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, MAINE_DEP_SOURCE, maineDepRows, mapMaineDepRow,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, MAINE_DEP_SOURCE, maineDepRows, maineDepShape, mapMaineDepRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -763,8 +763,9 @@ async function readMaineDep(): Promise<{ rows: PrivateLead[]; fetched: number; d
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const r = await fetch("https://www.maine.gov/dep/gis/datamaps/LAWB_Permits/index.html", { headers: { "User-Agent": UA } });
   if (!r.ok) throw new Error(`Maine DEP answered ${r.status}`);
-  const all = maineDepRows(await r.text());
-  if (all.length === 0) throw new Error("Maine DEP: no table rows found on the page");
+  const html = await r.text();
+  const all = maineDepRows(html);
+  if (all.length === 0) throw new Error(`Maine DEP: no table rows found on the page (${maineDepShape(html)})`);
   const rows = all.map((x) => mapMaineDepRow(x, since)).filter((x): x is PrivateLead => x != null);
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }

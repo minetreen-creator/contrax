@@ -169,7 +169,9 @@ export const PRIVATE_NEW_STATES_COUNT = 245 + 34 + 644 + 7962 + 3144 + 273 + 342
   // First reads on 2026-12-21: Sacramento 161, Portland, OR 225, Nashville 603, Louisville 170.
   + 161 + 225 + 603 + 170
   // Columbus, OH 288 on its first read, 2026-12-21.
-  + 288;
+  + 288
+  // Cleveland 153 and Knoxville 50 on their first full reads, 2026-12-21.
+  + 153 + 50;
 export const PRIVATE_NEW_STATES_NAMED = 212 + 24 + 643 + 271 + 275 + 242 + 121 + 74 + 1604;
 export const PRIVATE_STARTING_COUNT = 351 + 251 + 241 + 79 + PRIVATE_DC_COUNT + PRIVATE_MD_COUNT + PRIVATE_NEW_STATES_COUNT;
 export const PRIVATE_NAMED_COUNT = 351 + 79 + PRIVATE_NEW_STATES_NAMED;
@@ -235,9 +237,9 @@ export const PRIVATE_STATE_FLOORS: Record<string, number> = {
   WA: 580,
   CA: 947 + 1082 + 337 + 161,
   OR: 225,
-  TN: 603,
+  TN: 653,
   KY: 170,
-  OH: 288,
+  OH: 441,
 };
 
 /** The line a megaproject in that state carries, or null where the list has nothing to point at. PURE. */

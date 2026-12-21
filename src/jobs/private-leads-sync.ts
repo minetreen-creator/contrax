@@ -678,10 +678,10 @@ async function readSeattle(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
-/** Cincinnati, Ohio: commercial-code (OBC) building permits applied for or issued in the lookback window. */
+/** Cincinnati, Ohio: commercial-code (OBC) building permits applied for or issued in the lookback window. The cost column is text (asking for a number answered 400), so cost is checked after reading. */
 async function readCincinnati(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
-  const where = encodeURIComponent(`(applieddate >= '${since}T00:00:00' OR issueddate >= '${since}T00:00:00') AND permitclass = 'OBC' AND permittypemapped = 'Building' AND estprojectcostdec >= ${PRIVATE_LEAD_MIN_VALUE}`);
+  const where = encodeURIComponent(`(applieddate >= '${since}T00:00:00' OR issueddate >= '${since}T00:00:00') AND permitclass = 'OBC' AND permittypemapped = 'Building'`);
   const all = await readSocrata<CincinnatiPermitRow>("Cincinnati", "https://data.cincinnati-oh.gov/resource/uhjb-xac9.json", `$select=${CINCINNATI_FIELDS}&$where=${where}`, "permitnum");
   const rows = all.map(mapCincinnatiPermit).filter((x): x is PrivateLead => x != null);
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
@@ -951,8 +951,8 @@ async function main() {
     { source: LOUISVILLE_SOURCE, label: "louisville ky", read: readLouisville, what: `active commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: COLUMBUS_SOURCE, label: "columbus oh", read: readColumbus, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CLEVELAND_SOURCE, label: "cleveland oh", read: readCleveland, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
-    { source: CINCINNATI_SOURCE, label: "cincinnati oh", read: readCincinnati, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
-    { source: KNOXVILLE_SOURCE, label: "knoxville tn", read: readKnoxville, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued in 240 days` },
+    { source: CINCINNATI_SOURCE, label: "cincinnati oh", read: readCincinnati, what: "commercial-code building permits" },
+    { source: KNOXVILLE_SOURCE, label: "knoxville tn", read: readKnoxville, what: "commercial permits (the county's layer runs about three months behind, so 240 days are read; shown as" },
     { source: SACRAMENTO_SOURCE, label: "sacramento ca", read: readSacramento, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued this year` },
     { source: PORTLAND_OR_SOURCE, label: "portland or", read: readPortlandOr, what: "commercial building permits created" },
     { source: SEATTLE_SOURCE, label: "seattle wa", read: readSeattle, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

@@ -149,3 +149,25 @@ test("the renewal note names the date and the price, says how to stop it, and ne
   expect(n.text).toContain("reply to this email before November 28, 2027");
   expect(n.text.toLowerCase()).not.toContain("cancel anytime");
 });
+
+test("the 7-day pass: $19 one time, one market, real names, no renewal (owner 2026-12-21)", async () => {
+  const m = await import("./private-list");
+  expect([m.PRIVATE_PASS_CENTS, m.PRIVATE_PASS_DAYS]).toEqual([1900, 7]);
+  expect(m.PRIVATE_PASS_TERMS).toContain("does not renew");
+  expect(m.PRIVATE_PASS_TERMS).not.toMatch(/cancel anytime|free/i);
+  expect(m.passActive("2026-12-21T12:00:00Z", new Date("2026-12-28T11:00:00Z"))).toBe(true);
+  expect(m.passActive("2026-12-21T12:00:00Z", new Date("2026-12-28T13:00:00Z"))).toBe(false);
+  const w = m.privateListWelcome("one", "Chicago", "pass");
+  expect(w.subject).toBe("Your Contrax 7-Day Pass");
+  expect(w.text).toContain("Your market: Chicago.");
+  expect(w.text).toContain("does not renew");
+  expect(m.privateListWelcome("one", "Chicago").text).toContain("Your plan: Single Market: Chicago.");
+  const server = readFileSync("src/lib/private-list.server.ts", "utf8");
+  expect(server).toContain('mode: "payment"');
+  expect(server).toContain("unit_amount: PRIVATE_PASS_CENTS");
+  expect(server).toContain("await sendDueLists(new Date(), false, session.id);");
+  const send = readFileSync("src/lib/private-delivery.server.ts", "utf8");
+  expect(send).toContain(`s.billing === "pass" && s.last_sent_at != null && !passActive(s.started_at, now)`);
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("body: JSON.stringify({ pass: true, markets: [passMarket], trade })");
+  expect(readFileSync("src/routes/api/admin/private-board.ts", "utf8")).toContain("CASE WHEN billing = 'pass' THEN 'pass' ELSE plan END AS plan");
+});

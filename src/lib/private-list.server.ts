@@ -7,14 +7,43 @@ import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
-  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT,
+  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_PASS_TERMS,
   privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, privateYearlyCents, type PrivateListMoment,
  privateTrade } from "./private-list";
 
-import { endSubscriber, recordSubscriber } from "./private-delivery.server";
+import { endSubscriber, recordSubscriber, sendDueLists } from "./private-delivery.server";
 
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
+
+/** The 7-day pass: one market, one payment of $19, nothing recurring (owner 2026-12-21). */
+export async function createPrivatePassCheckout(choice: { markets?: unknown; trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+  const plan = privatePlan("one");
+  const markets = privatePlanMarkets(plan, choice.markets);
+  if (markets == null || markets.length !== 1) throw new Error("Pick your market");
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: "pass", markets: markets[0], ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    metadata,
+    payment_intent_data: { metadata },
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: PRIVATE_PASS_CENTS,
+        product_data: {
+          name: `${PRIVATE_LIST_NAME}: ${PRIVATE_PASS_NAME} (${markets[0]})`,
+          description: `Every private project in ${markets[0]} with the names the records give, emailed with a spreadsheet. ${PRIVATE_PASS_DAYS} days, one payment, no renewal.`,
+        },
+      },
+    }],
+    custom_text: { submit: { message: PRIVATE_PASS_TERMS } },
+    success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
+    cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
+  });
+  if (!session.url) throw new Error("Checkout unavailable");
+  return session.url;
+}
 
 export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const yearly = choice.yearly === true;
@@ -71,7 +100,8 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
     const email = session.customer_details?.email ?? null;
     const meta = session.metadata ?? {};
-    await tellOwner("started", session.id, email, meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);
+    const pass = meta.billing === "pass";
+    await tellOwner("started", session.id, email, pass ? `${PRIVATE_PASS_NAME} ($19 one time): ${meta.markets ?? ""}` : meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);
     if (email) {
       // Remember the plan and markets so the delivery job can send this subscriber's list (2026-12-20).
       try {
@@ -80,9 +110,17 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
         console.error("[private-list] subscriber not recorded:", (e as Error).message);
       }
       try {
-        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.markets), key: `private-list-welcome-${session.id}` });
+        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.markets, session.metadata?.billing), key: `private-list-welcome-${session.id}` });
       } catch (e) {
         console.error("[private-list] welcome email failed:", (e as Error).message);
+      }
+      // A pass buyer paid to see the list now, so it is sent on the spot; the daily job is the fallback.
+      if (pass) {
+        try {
+          await sendDueLists(new Date(), false, session.id);
+        } catch (e) {
+          console.error("[private-list] pass list not sent at once:", (e as Error).message);
+        }
       }
     }
     return true;

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -42,8 +42,62 @@ export function PrivatePlans({ where }: { where: string }) {
       setPending(null);
     }
   };
+  // Owner 2026-12-21: the $19 7-day pass, for the buyer who wants to see the real list before a monthly plan.
+  const [passMarket, setPassMarket] = useState("");
+  const payPass = async () => {
+    if (!passMarket) {
+      setError("Pick the market for your pass first.");
+      return;
+    }
+    trackEvent("private_projects_pay_click", `${where}_pass`);
+    setPending("pass");
+    setError(null);
+    try {
+      const res = await fetch("/api/private-list/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pass: true, markets: [passMarket], trade }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
+      window.location.href = data.url;
+    } catch (e) {
+      setError((e as Error).message);
+      setPending(null);
+    }
+  };
   return (
     <div>
+      <div className="mx-auto mb-8 max-w-3xl rounded-3xl border-2 border-amber-400 bg-white p-6 text-[#0f1f38] shadow-md sm:p-7">
+        <p className="text-sm font-extrabold uppercase tracking-wide text-amber-600">Not ready for a monthly plan? See the real list first.</p>
+        <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">
+          {PRIVATE_PASS_DAYS}-Day Pass: $19
+          <span className="ml-2 text-base font-semibold text-slate-500">one time, no renewal</span>
+        </p>
+        <ul className="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2 sm:text-base">
+          {PRIVATE_PASS_GETS.map((g) => (
+            <li key={g} className="flex gap-2">
+              <span aria-hidden="true" className="font-bold text-amber-600">✓</span>
+              <span>{g}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+          <label className="block text-sm font-semibold text-slate-700">
+            Your market
+            <select value={passMarket} onChange={(e) => { setPassMarket(e.target.value); setError(null); }} className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]">
+              <option value="">Choose one</option>
+              {PRIVATE_MARKETS.map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" disabled={pending != null} onClick={() => void payPass()} className="rounded-xl bg-amber-400 px-6 py-4 text-center text-base font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60 sm:text-lg">
+            {pending === "pass" ? "Opening secure checkout…" : "Get my list for $19 →"}
+          </button>
+        </div>
+        <p className="mt-2 text-xs text-slate-500">{PRIVATE_PASS_TERMS}</p>
+      </div>
       <label className="mx-auto mb-5 block max-w-md text-sm font-semibold text-amber-500">
         Your trade (optional): projects that name it come first on your list
         <select value={trade} onChange={(e) => setTrade(e.target.value)} className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]">

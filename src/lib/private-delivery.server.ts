@@ -2,7 +2,7 @@
 import { INSURANCE_REFERRAL_DEFAULT_URL } from "./insurance-referral";
 import { Resend } from "resend";
 import { sql } from "~/db";
-import { PRIVATE_RENEWAL_NOTICE_DAYS, privatePlan, privatePlanMarkets, privateRenewalNotice, privateTrade, privateTradeName, tradeFirst } from "./private-list";
+import { PRIVATE_RENEWAL_NOTICE_DAYS, passActive, privatePlan, privatePlanMarkets, privateRenewalNotice, privateTrade, privateTradeName, tradeFirst } from "./private-list";
 import { ensurePrivateLeadsTable } from "./private-leads.server";
 import { MARKET_STATE, bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
 
@@ -34,7 +34,7 @@ export async function recordSubscriber(s: { email: string; ref: string; subscrip
   await ensureSubscribersTable();
   await sql()`
     INSERT INTO private_subscribers (email, stripe_ref, subscription_id, plan, markets, trade, billing)
-    VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")}, ${privateTrade(s.trade)}, ${s.billing === "year" ? "year" : "month"})
+    VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")}, ${privateTrade(s.trade)}, ${s.billing === "year" ? "year" : s.billing === "pass" ? "pass" : "month"})
     ON CONFLICT (stripe_ref) DO NOTHING`;
 }
 
@@ -43,21 +43,28 @@ export async function endSubscriber(subscriptionId: string): Promise<void> {
   await sql()`UPDATE private_subscribers SET status = 'cancelled' WHERE subscription_id = ${subscriptionId}`;
 }
 
-type Subscriber = { email: string; stripe_ref: string; plan: string; markets: string; trade: string; last_sent_at: string | null };
+type Subscriber = { email: string; stripe_ref: string; plan: string; markets: string; trade: string; last_sent_at: string | null; billing: string; started_at: string };
 
 /**
  * Send every list that is due: a first list to anyone who has not had one, and on Mondays the week's
  * new projects to everyone. Returns counts only; no address or project is ever logged.
  */
-export async function sendDueLists(now: Date, monday: boolean): Promise<{ first: number; weekly: number; daily: number; failed: number }> {
+export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string): Promise<{ first: number; weekly: number; daily: number; failed: number }> {
   await ensureSubscribersTable();
   // Makes sure every column the list reads exists, whichever job ran first.
   await ensurePrivateLeadsTable();
   if (!process.env.RESEND_API_KEY) throw new Error("Email service unavailable");
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const subs = (await sql()`SELECT email, stripe_ref, plan, markets, trade, last_sent_at::text AS last_sent_at FROM private_subscribers WHERE status = 'active'`) as Subscriber[];
+  const every = (await sql()`SELECT email, stripe_ref, plan, markets, trade, last_sent_at::text AS last_sent_at, billing, started_at::text AS started_at FROM private_subscribers WHERE status = 'active'`) as Subscriber[];
+  // onlyRef: one buyer's list, sent the moment a 7-day pass is paid for (2026-12-21).
+  const subs = onlyRef ? every.filter((s) => s.stripe_ref === onlyRef) : every;
   const out = { first: 0, weekly: 0, daily: 0, failed: 0 };
   for (const s of subs) {
+    // A 7-day pass ends on its own: once its days are up it gets no more lists.
+    if (s.billing === "pass" && s.last_sent_at != null && !passActive(s.started_at, now)) {
+      await sql()`UPDATE private_subscribers SET status = 'ended' WHERE stripe_ref = ${s.stripe_ref}`;
+      continue;
+    }
     const first = s.last_sent_at == null;
     const plan = privatePlan(s.plan);
     // Between Mondays only the all-markets plan gets mail: the morning's new projects, and nothing on a morning with none.

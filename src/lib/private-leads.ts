@@ -1731,3 +1731,40 @@ export function mapPortlandOrPermit(r: PortlandPermitRow): PrivateLead | null {
     appliedAt: looseDay(r.CREATEDATE == null ? null : String(r.CREATEDATE)), issuedAt: looseDay(r.ISSUED == null ? null : String(r.ISSUED)),
   };
 }
+
+/**
+ * Sacramento, California (owner 2026-12-21: "and sacramento"): the city's "Issued Building Permits
+ * Current Year" table on its open data site. The city refreshes it once a month and it holds issued
+ * permits only, so it runs a few weeks behind the other West Coast cities. It names the contractor.
+ */
+export type SacramentoPermitRow = { Type?: string | null; Sub_Type?: string | null; Category?: string | null; Application?: string | null; Status_Date?: string | null; Current_Status?: string | null; Address?: string | null; ZIP?: string | null; Project_Sq_Ft?: number | null; Valuation?: number | null; Contractor?: string | null; Work_Desc?: string | null; Project_Name?: string | null };
+export const SACRAMENTO_SOURCE = "sacramento_ca_permits";
+export const SACRAMENTO_FIELDS = "Type,Sub_Type,Category,Application,Status_Date,Current_Status,Address,ZIP,Project_Sq_Ft,Valuation,Contractor,Work_Desc,Project_Name";
+export function mapSacramentoPermit(r: SacramentoPermitRow): PrivateLead | null {
+  const ref = plain(r.Application);
+  if (!ref || !/^commercial$/i.test(plain(r.Type))) return null;
+  const value = Number(r.Valuation) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const category = plain(r.Category);
+  if (/single family|duplex|mobile ?home/i.test(category)) return null;
+  const sub = plain(r.Sub_Type);
+  if (/temp power|sign|solar|photovoltaic|re-?roof|demo of pool/i.test(sub)) return null;
+  const status = plain(r.Current_Status);
+  if (/cancel|withdrawn|void|expired|revoked/i.test(status)) return null;
+  const desc = plain(r.Work_Desc);
+  const project = plain(r.Project_Name);
+  const text = `${project} ${desc}`;
+  if (isPublicProject(text) || /\b(city of sacramento|sacramento county|county of sacramento|scusd|sacramento city unified|\bsmud\b|regional transit|state of california|\bdgs\b|sac(ramento)? state|\bcsus\b)\b/i.test(text)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const street = plain(r.Address);
+  const zip = plain(r.ZIP).slice(0, 5);
+  const sqft = Number(r.Project_Sq_Ft) || 0;
+  return {
+    source: SACRAMENTO_SOURCE, ref, kind: "permit", locality: "Sacramento, CA",
+    title: [...new Set([sub, category, project, desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${street}, Sacramento, CA${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: status || "Issued",
+    appliedAt: null, issuedAt: looseDay(r.Status_Date),
+    contractor: name(plain(r.Contractor)),
+  };
+}

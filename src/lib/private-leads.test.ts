@@ -554,3 +554,12 @@ test("Portland, OR keeps commercial building permits of the minimum value and dr
   expect(m.mapPortlandOrPermit({ APPLICATION: "2026-1-ET", PERMIT: "Electrical Permit", SUBMITTEDVALUATION: 900000 })).toBeNull();
   expect(m.mapPortlandOrPermit({ APPLICATION: "2026-2-CO", PERMIT: "Commercial Building Permit", SUBMITTEDVALUATION: 10000 })).toBeNull();
 });
+
+test("Sacramento keeps commercial permits of the minimum value with the contractor, and drops houses and temp power (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const s = m.mapSacramentoPermit({ Type: "Commercial", Sub_Type: "Tenant Improvement", Category: "Office", Application: "COM-2612345", Status_Date: "10/14/2026", Current_Status: "Issued", Address: "1215 K ST", ZIP: "95814", Project_Sq_Ft: 8200, Valuation: 640000, Contractor: "RIVER CITY BUILDERS INC", Work_Desc: "Tenant improvement of second floor office suite" });
+  expect([s?.source, s?.locality, s?.value, s?.sqft, s?.issuedAt, s?.address, s?.contractor != null]).toEqual(["sacramento_ca_permits", "Sacramento, CA", 640000, 8200, "2026-10-14", "1215 K ST, Sacramento, CA 95814", true]);
+  expect(m.mapSacramentoPermit({ Type: "Residential", Application: "RES-1", Valuation: 900000 })).toBeNull();
+  expect(m.mapSacramentoPermit({ Type: "Commercial", Sub_Type: "New Temp Power", Application: "COM-2", Valuation: 90000 })).toBeNull();
+  expect(m.mapSacramentoPermit({ Type: "Commercial", Sub_Type: "Minor", Application: "COM-3", Valuation: 6500 })).toBeNull();
+});

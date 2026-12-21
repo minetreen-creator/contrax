@@ -34,7 +34,7 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
 export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "dekalb_ga_permits", "charleston_sc_plans", "delaware_dev_plans", "hand_read_plans",
   // Owner 2026-12-21: Portland, OR. An extra until it has a real count.
-  "portland_or_permits"];
+  "portland_or_permits", "sacramento_ca_permits"];
 
 /** The stored sources for a subscriber's markets; every market's sources, and the extra places, when the plan covers all of them. */
 export function sourcesFor(markets: readonly string[], all: boolean): string[] {

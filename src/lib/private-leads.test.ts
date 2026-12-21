@@ -528,3 +528,21 @@ test("Charlotte keeps private commercial plans and leaves out schools, city work
   expect(mapCharlottePlan({ ...base, ProjectType: "LandDevelopment - Targeted Question Review" })).toBeNull();
   expect(mapCharlottePlan({ ...base, ProjectType: "Pre-Submittal Meeting - Urban" })!.title).toContain("Pre-submittal meeting");
 });
+
+test("West Coast readers keep commercial work and drop houses, small jobs and public work", async () => {
+  const m = await import("./private-leads");
+  const s = m.mapSeattlePermit({ permitnum: "7175886-CN", permitclass: "Commercial", permittypedesc: "Addition/Alteration", description: "Tenant improvement for a new restaurant", estprojectcost: "200000.0000", applieddate: "2026-12-18T00:00:00.000", statuscurrent: "Additional Info Requested", originaladdress1: "9743 HOLMAN RD NW", originalzip: "98117", contractorcompanyname: "ACME BUILDERS LLC" });
+  expect([s?.source, s?.locality, s?.value, s?.appliedAt, s?.address]).toEqual(["seattle_wa_permits", "Seattle, WA", 200000, "2026-12-18", "9743 HOLMAN RD NW, Seattle, WA 98117"]);
+  expect(m.mapSeattlePermit({ permitnum: "1", permitclass: "Single Family/Duplex", estprojectcost: 900000 })).toBeNull();
+  const f = m.mapSfPermit({ permit_number: "202612010001", permit_type_definition: "additions alterations or repairs", description: "Office tenant improvement, floors 4 and 5", status: "filed", filed_date: "2026-12-01T10:00:00.000", estimated_cost: "750000.0", proposed_use: "office", street_number: "100", street_name: "Pine", street_suffix: "St", zipcode: "94111" });
+  expect([f?.locality, f?.value, f?.address, f?.status]).toEqual(["San Francisco, CA", 750000, "100 Pine St, San Francisco, CA 94111", "Filed"]);
+  expect(m.mapSfPermit({ permit_number: "2", estimated_cost: "900000", proposed_use: "1 family dwelling" })).toBeNull();
+  expect(m.mapSfPermit({ permit_number: "3", estimated_cost: "20000", proposed_use: "office" })).toBeNull();
+  const l = m.mapLaPermit({ permit_nbr: "26010-10000-01234", primary_address: "600 S Spring St", zip_code: "90014", permit_type: "Bldg-New", permit_sub_type: "Apartment", use_desc: "Apartment", issue_date: "2026-12-10T00:00:00.000", square_footage: "84000", status_desc: "Issued", valuation: "21000000", work_desc: "New 7-story 96 unit apartment building" });
+  expect([l?.locality, l?.value, l?.sqft, l?.issuedAt]).toEqual(["Los Angeles, CA", 21000000, 84000, "2026-12-10"]);
+  expect(m.mapLaPermit({ permit_nbr: "x", permit_type: "Bldg-New", permit_sub_type: "1 or 2 Family Dwelling", valuation: "900000" })).toBeNull();
+  const d = m.mapSanDiegoApproval({ APPROVAL_ID: "3301234", APPROVAL_TYPE: "Building Permit", APPROVAL_STATUS: "Issued", APPROVAL_SCOPE: "New 4-story mixed use building with 60 units and retail", APPROVAL_VALUATION: "18500000", ADDRESS_JOB: "1234 Fifth Ave", APPROVAL_CREATE_DATE: "2026-11-30", APPROVAL_PERMIT_HOLDER: "Harbor Builders Inc" });
+  expect([d?.locality, d?.value, d?.address, d?.appliedAt, d?.contractor != null]).toEqual(["San Diego, CA", 18500000, "1234 Fifth Ave, San Diego, CA", "2026-11-30", true]);
+  expect(m.mapSanDiegoApproval({ approval_id: "9", approval_type: "Combination Building Permit", approval_valuation: "900000" })).toBeNull();
+  expect(m.mapSanDiegoApproval({ approval_id: "8", approval_type: "Building Permit", approval_valuation: "300000", approval_scope: "ADU and kitchen remodel at single family residence", approval_permit_holder: "Jane Doe" })).toBeNull();
+});

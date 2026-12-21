@@ -1575,3 +1575,134 @@ export function nycLicensePhones(rows: NycLicenseRow[]): Map<string, { phone: st
   }
   return out;
 }
+
+/**
+ * West Coast (owner 2026-12-21: "I say we add the West Coast now", "add San Diego too"). Four city
+ * open data sets, each published for reuse: Seattle and San Francisco and Los Angeles through their
+ * open data sites, San Diego as a daily file. Houses, trade-only permits and public work are left
+ * out, as everywhere else. Only Seattle names the contractor; San Diego's permit holder is kept
+ * only when it reads as a company.
+ */
+const WEST_DWELLING = /\b(single[- ]family|sfd|sfr|adu|accessory dwelling|duplex|1 family|2 family|townhouse|residence remodel|kitchen remodel|bath(room)? remodel|reroof|re-roof)\b/i;
+const WEST_COMPANY = /\b(llc|l\.l\.c|inc|corp|corporation|company|co\b|lp|llp|ltd|trust|realty|properties|partners|associates|holdings|group|development|ventures|builders|construction|contractors|architects|engineering|design)\b/i;
+
+export type SeattlePermitRow = { permitnum?: string | null; permitclass?: string | null; permittypedesc?: string | null; description?: string | null; estprojectcost?: string | number | null; applieddate?: string | null; issueddate?: string | null; statuscurrent?: string | null; originaladdress1?: string | null; originalzip?: string | null; contractorcompanyname?: string | null };
+export const SEATTLE_SOURCE = "seattle_wa_permits";
+export const SEATTLE_FIELDS = "permitnum,permitclass,permittypedesc,description,estprojectcost,applieddate,issueddate,statuscurrent,originaladdress1,originalzip,contractorcompanyname";
+export function mapSeattlePermit(r: SeattlePermitRow): PrivateLead | null {
+  const ref = plain(r.permitnum);
+  if (!ref) return null;
+  const value = money(r.estprojectcost);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (!/^(commercial|multifamily|industrial|institutional)$/i.test(plain(r.permitclass))) return null;
+  const status = plain(r.statuscurrent);
+  if (/withdrawn|cancel|expired|denied|closed/i.test(status)) return null;
+  const desc = plain(r.description);
+  if (isPublicProject(desc) || /\b(city of seattle|seattle public|sound transit|king county|port of seattle|university of washington|state of washington)\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const type = plain(r.permittypedesc);
+  const zip = plain(r.originalzip).slice(0, 5);
+  const street = plain(r.originaladdress1);
+  return {
+    source: SEATTLE_SOURCE, ref, kind: "permit", locality: "Seattle, WA",
+    title: [...new Set([type, desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Building permit",
+    address: street ? `${street}, Seattle, WA${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: null, status: status || "Filed",
+    appliedAt: looseDay(r.applieddate), issuedAt: looseDay(r.issueddate),
+    contractor: name(plain(r.contractorcompanyname)),
+  };
+}
+
+export type SfPermitRow = { permit_number?: string | null; permit_type_definition?: string | null; description?: string | null; status?: string | null; filed_date?: string | null; issued_date?: string | null; estimated_cost?: string | number | null; revised_cost?: string | number | null; proposed_use?: string | null; existing_use?: string | null; street_number?: string | null; street_name?: string | null; street_suffix?: string | null; zipcode?: string | null };
+export const SF_SOURCE = "sf_ca_permits";
+export const SF_FIELDS = "permit_number,permit_type_definition,description,status,filed_date,issued_date,estimated_cost,revised_cost,proposed_use,existing_use,street_number,street_name,street_suffix,zipcode";
+export function mapSfPermit(r: SfPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_number);
+  if (!ref) return null;
+  const value = Math.max(money(r.revised_cost) ?? 0, money(r.estimated_cost) ?? 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const type = plain(r.permit_type_definition);
+  if (/sign|grade or quarry/i.test(type)) return null;
+  const use = plain(r.proposed_use) || plain(r.existing_use);
+  if (!use || /^(1|2) family dwelling$/i.test(use) || /\b(public|school|prkng garage\/public|fire|police|museum|library)\b/i.test(use) && /\b(city|sfusd|public)\b/i.test(plain(r.description))) return null;
+  const status = plain(r.status);
+  if (/withdrawn|cancel|expired|disapproved|revoked/i.test(status)) return null;
+  const desc = plain(r.description);
+  if (isPublicProject(desc) || /\b(city and county of san francisco|sfmta|sfpuc|sfusd|port of san francisco|bart)\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const street = [plain(r.street_number), plain(r.street_name), plain(r.street_suffix)].filter(Boolean).join(" ");
+  const zip = plain(r.zipcode).slice(0, 5);
+  const label = type ? type.charAt(0).toUpperCase() + type.slice(1) : "Building permit";
+  return {
+    source: SF_SOURCE, ref, kind: "permit", locality: "San Francisco, CA",
+    title: [...new Set([label, use, desc.slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? `${street}, San Francisco, CA${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: null, status: status ? status.charAt(0).toUpperCase() + status.slice(1) : "Filed",
+    appliedAt: looseDay(r.filed_date), issuedAt: looseDay(r.issued_date),
+  };
+}
+
+export type LaPermitRow = { permit_nbr?: string | null; primary_address?: string | null; zip_code?: string | null; permit_type?: string | null; permit_sub_type?: string | null; use_desc?: string | null; submitted_date?: string | null; issue_date?: string | null; square_footage?: string | null; status_desc?: string | null; valuation?: string | null; work_desc?: string | null };
+export const LA_SOURCE = "la_ca_permits";
+export const LA_FIELDS = "permit_nbr,primary_address,zip_code,permit_type,permit_sub_type,use_desc,submitted_date,issue_date,square_footage,status_desc,valuation,work_desc";
+export const LA_TYPES = ["Bldg-New", "Bldg-Addition", "Bldg-Alter/Repair", "Bldg-Demolition", "Nonbldg-New"];
+export function mapLaPermit(r: LaPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_nbr);
+  if (!ref) return null;
+  const value = money(r.valuation);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (!/^(commercial|apartment)$/i.test(plain(r.permit_sub_type))) return null;
+  const type = plain(r.permit_type);
+  if (!LA_TYPES.includes(type)) return null;
+  const status = plain(r.status_desc);
+  if (/expired|closed|revoked|withdrawn/i.test(status)) return null;
+  const use = plain(r.use_desc);
+  const desc = plain(r.work_desc);
+  if (isPublicProject(desc) || /\b(city of los angeles|lausd|los angeles unified|ladwp|metro(politan)? transportation|county of los angeles|lawa|port of los angeles)\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const street = plain(r.primary_address);
+  const zip = plain(r.zip_code).slice(0, 5);
+  const sqft = money(r.square_footage);
+  return {
+    source: LA_SOURCE, ref, kind: "permit", locality: "Los Angeles, CA",
+    title: [...new Set([type.replace(/^Bldg-/, "").replace(/^Nonbldg-/, "Non-building "), use, desc.slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? `${street}, Los Angeles, CA${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft && sqft > 0 ? sqft : null, status: status || "Issued",
+    appliedAt: looseDay(r.submitted_date), issuedAt: looseDay(r.issue_date),
+  };
+}
+
+/** San Diego's file has changed its column names before, so each value is looked up under either spelling. */
+export type SanDiegoRow = Record<string, string | undefined>;
+export const SAN_DIEGO_SOURCE = "san_diego_ca_permits";
+const sd = (r: SanDiegoRow, ...keys: string[]): string => {
+  for (const k of keys) { const v = r[k] ?? r[k.toUpperCase()] ?? r[k.toLowerCase()]; if (v != null && v !== "") return plain(v); }
+  return "";
+};
+export const sanDiegoCreated = (r: SanDiegoRow): string | null => looseDay(sd(r, "date_approval_create", "approval_create_date"));
+export function mapSanDiegoApproval(r: SanDiegoRow): PrivateLead | null {
+  const ref = sd(r, "approval_id");
+  if (!ref) return null;
+  const value = money(sd(r, "approval_valuation"));
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const type = sd(r, "approval_type");
+  if (!/building permit|construction permit|demolition/i.test(type) || /combination|photovoltaic|solar|sign|pool|mobile ?home/i.test(type)) return null;
+  const status = sd(r, "approval_status");
+  if (/cancel|withdrawn|expired|void|denied/i.test(status)) return null;
+  const scope = sd(r, "approval_scope") || sd(r, "project_scope");
+  const title = sd(r, "project_title");
+  const text = `${title} ${scope}`;
+  if (WEST_DWELLING.test(text) && !/\b(apartment|multi-?family|mixed[- ]use|commercial|units)\b/i.test(text)) return null;
+  if (isPublicProject(text) || /\b(city of san diego|san diego unified|sdusd|county of san diego|port of san diego|mts\b|sdsu|ucsd|caltrans)\b/i.test(text)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(text) || isTradeOnlyPermit(scope)) return null;
+  const street = sd(r, "address_job", "job_address");
+  const holder = sd(r, "approval_permit_holder");
+  return {
+    source: SAN_DIEGO_SOURCE, ref, kind: "permit", locality: "San Diego, CA",
+    title: [...new Set([type, title, scope.slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? (/san diego/i.test(street) ? street : `${street}, San Diego, CA`) : null,
+    value, sqft: null, status: status || "Created",
+    appliedAt: sanDiegoCreated(r), issuedAt: looseDay(sd(r, "date_approval_issue", "approval_issue_date")),
+    contractor: WEST_COMPANY.test(holder) ? name(holder) : null,
+  };
+}

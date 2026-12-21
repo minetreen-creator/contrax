@@ -38,6 +38,8 @@ import {
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
+  SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
+  LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, NYC_PERMIT_FIELDS, nycContractors, nycContractorLicenses, nycLicensePhones, sameBusiness, type NycLicenseRow, type NycPermitRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
@@ -653,6 +655,66 @@ async function readBuffalo(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   return { rows, fetched: all.length, dropped };
 }
 
+/** Seattle: commercial, multifamily, industrial and institutional building permits applied for or issued in the lookback window. */
+async function readSeattle(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = encodeURIComponent(`(applieddate >= '${since}T00:00:00' OR issueddate >= '${since}T00:00:00') AND permittypemapped = 'Building' AND permitclass in ('Commercial','Multifamily','Industrial','Institutional') AND estprojectcost >= ${PRIVATE_LEAD_MIN_VALUE}`);
+  const all = await readSocrata<SeattlePermitRow>("Seattle", "https://data.seattle.gov/resource/76t5-zqzr.json", `$select=${SEATTLE_FIELDS}&$where=${where}`, "permitnum");
+  const rows = all.map(mapSeattlePermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
+/** San Francisco: building permits filed in the lookback window, one row per permit, houses left out. The cost columns are text, so cost is checked after reading. */
+async function readSanFrancisco(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = encodeURIComponent(`filed_date >= '${since}T00:00:00' AND primary_address_flag = 'Y' AND proposed_use not in ('1 family dwelling','2 family dwelling')`);
+  const all = await readSocrata<SfPermitRow>("San Francisco", "https://data.sfgov.org/resource/i98e-djp9.json", `$select=${SF_FIELDS}&$where=${where}`, "permit_number");
+  const rows = all.map(mapSfPermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
+/** Los Angeles: commercial and apartment building permits issued in the lookback window. The valuation column is text, so cost is checked after reading. */
+async function readLosAngeles(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const types = LA_TYPES.map((t) => `'${t}'`).join(",");
+  const where = encodeURIComponent(`issue_date >= '${since}T00:00:00' AND permit_sub_type in ('Commercial','Apartment') AND permit_type in (${types})`);
+  const all = await readSocrata<LaPermitRow>("Los Angeles", "https://data.lacity.org/resource/pi9x-tg5x.json", `$select=${LA_FIELDS}&$where=${where}`, "permit_nbr");
+  const rows = all.map(mapLaPermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
+/** San Diego: the city's daily "created approvals" file for each year the lookback window touches, read row by row. */
+async function readSanDiego(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const sinceDate = new Date(Date.now() - LOOKBACK_DAYS * 86400000);
+  const since = sinceDate.toISOString().slice(0, 10);
+  const years = [...new Set([sinceDate.getUTCFullYear(), new Date().getUTCFullYear()])];
+  const byRef = new Map<string, PrivateLead>();
+  let fetched = 0;
+  for (const year of years) {
+    const r = await fetch(`https://seshat.datasd.org/development_permits/approvals_created_${year}_datasd.csv`, { headers: { "User-Agent": UA }, redirect: "follow" });
+    // A new year's file may not exist for the first days of January.
+    if (r.status === 404 && year !== years[0]) continue;
+    if (!r.ok || !r.body) throw new Error(`San Diego answered ${r.status}`);
+    const reader = csvRowReader((rec) => {
+      fetched++;
+      if ((sanDiegoCreated(rec) ?? "") < since) return;
+      const lead = mapSanDiegoApproval(rec);
+      if (lead) byRef.set(lead.ref, lead);
+    });
+    const decoder = new TextDecoder();
+    const stream = r.body.getReader();
+    for (;;) {
+      const { done, value } = await stream.read();
+      if (done) break;
+      reader.push(decoder.decode(value, { stream: true }));
+    }
+    reader.push(decoder.decode());
+    reader.end();
+  }
+  if (fetched === 0) throw new Error("San Diego sent a file with no rows");
+  return { rows: [...byRef.values()], fetched };
+}
+
 const HARTFORD_FEED = "https://utility.arcgis.com/usrsvcs/servers/d595ae995fb049d3ac54919ebf24b1ac/rest/services/HartfordOpenDataTables/FeatureServer/0";
 /**
  * Hartford, Connecticut: permits of the minimum value or more, issued in the lookback window or not
@@ -796,6 +858,10 @@ async function main() {
     { source: BOSTON_SOURCE, label: "boston ma", read: readBoston, what: `approved permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: SEATTLE_SOURCE, label: "seattle wa", read: readSeattle, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: SF_SOURCE, label: "san francisco ca", read: readSanFrancisco, what: "permits filed, houses left out" },
+    { source: LA_SOURCE, label: "los angeles ca", read: readLosAngeles, what: "commercial and apartment permits issued" },
+    { source: SAN_DIEGO_SOURCE, label: "san diego ca", read: readSanDiego, what: "approvals created this year" },
     { source: NJ_SOURCE, label: "new jersey statewide", read: readNewJersey, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: MIAMI_SOURCE, label: "miami fl", read: readMiami, what: "permits with plans created" },
     { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },

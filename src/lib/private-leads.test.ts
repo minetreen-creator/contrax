@@ -563,3 +563,14 @@ test("Sacramento keeps commercial permits of the minimum value with the contract
   expect(m.mapSacramentoPermit({ Type: "Commercial", Sub_Type: "New Temp Power", Application: "COM-2", Valuation: 90000 })).toBeNull();
   expect(m.mapSacramentoPermit({ Type: "Commercial", Sub_Type: "Minor", Application: "COM-3", Valuation: 6500 })).toBeNull();
 });
+
+test("Nashville and Louisville keep commercial permits of the minimum value (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const n = m.mapNashvillePermit({ Permit__: "2026071234", Permit_Type_Description: "Building Commercial - Rehab", Permit_Subtype_Description: "Restaurant (Fast Food)", Date_Entered: 1796342963000, Date_Issued: 1797000000000, Const_Cost: 420000, Address: "500 CHURCH ST", City: "NASHVILLE", Contact: "MUSIC CITY BUILDERS LLC", Purpose: "Interior rehab for new restaurant tenant", ZIP: "37219" });
+  expect([n?.source, n?.locality, n?.value, n?.address, n?.contractor != null, n?.title]).toEqual(["nashville_tn_permits", "Nashville, TN", 420000, "500 CHURCH ST, Nashville, TN 37219", true, "Rehab · Restaurant (Fast Food) · Interior rehab for new restaurant tenant"]);
+  expect(m.mapNashvillePermit({ Permit__: "1", Permit_Type_Description: "Building Residential - New", Const_Cost: 900000 })).toBeNull();
+  expect(m.mapNashvillePermit({ Permit__: "2", Permit_Type_Description: "Building Commercial - Rehab", Const_Cost: 420000, Contact: "John Smith" })?.contractor).toBeNull();
+  const l = m.mapLouisvillePermit({ PERMIT_NUMBER: "26BL3607", PERMIT_TYPE: "Commercial New", PERMIT_STATUS: "Issued", CONTRACTOR: "PINNACLE PROPERTIES", SQFT: 6200, PROJECT_COSTS: 650000, ADDRESS: "421 BENJAMIN LN, 101", CITY: "LYNDON", ZIPCODE: "40222-0000", ISSUE_DATE: 1797000000000 });
+  expect([l?.source, l?.locality, l?.value, l?.sqft, l?.address]).toEqual(["louisville_ky_permits", "Louisville, KY", 650000, 6200, "421 BENJAMIN LN, 101, Lyndon, KY 40222"]);
+  expect(m.mapLouisvillePermit({ PERMIT_NUMBER: "x", PERMIT_TYPE: "Residential Alteration", PROJECT_COSTS: 900000 })).toBeNull();
+});

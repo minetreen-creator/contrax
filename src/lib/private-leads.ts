@@ -1768,3 +1768,65 @@ export function mapSacramentoPermit(r: SacramentoPermitRow): PrivateLead | null 
     contractor: name(plain(r.Contractor)),
   };
 }
+
+/**
+ * Tennessee and Kentucky (owner 2026-12-21: "lets add, WV, TN, Kentucky"). Nashville's "Building
+ * Permits Issued" and Louisville Metro's "Active Construction Permits", both on their cities' open
+ * data sites. Nashville's contact and Louisville's contractor are kept only when they read as a company.
+ */
+export type NashvillePermitRow = { Permit__?: string | null; Permit_Type_Description?: string | null; Permit_Subtype_Description?: string | null; Date_Entered?: number | string | null; Date_Issued?: number | string | null; Const_Cost?: number | null; Address?: string | null; City?: string | null; Contact?: string | null; Purpose?: string | null; ZIP?: string | number | null };
+export const NASHVILLE_SOURCE = "nashville_tn_permits";
+export const NASHVILLE_FIELDS = "Permit__,Permit_Type_Description,Permit_Subtype_Description,Date_Entered,Date_Issued,Const_Cost,Address,City,Contact,Purpose,ZIP";
+export function mapNashvillePermit(r: NashvillePermitRow): PrivateLead | null {
+  const ref = plain(r.Permit__);
+  if (!ref) return null;
+  const type = plain(r.Permit_Type_Description);
+  if (!/^building commercial/i.test(type) || /sign|tent|roofing|siding/i.test(type)) return null;
+  const value = Number(r.Const_Cost) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const sub = plain(r.Permit_Subtype_Description);
+  const purpose = plain(r.Purpose);
+  const text = `${sub} ${purpose}`;
+  if (isPublicProject(text) || /\b(metro (nashville|government|parks|schools|water)|mnps|\bmdha\b|state of tennessee|\bwego\b|\bmta\b|airport authority)\b/i.test(text)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(purpose) || isTradeOnlyPermit(purpose)) return null;
+  const street = plain(r.Address);
+  const city = titleCase(plain(r.City) || "Nashville");
+  const zip = plain(r.ZIP == null ? "" : String(r.ZIP)).replace(/\.0$/, "").slice(0, 5);
+  const contact = plain(r.Contact);
+  return {
+    source: NASHVILLE_SOURCE, ref, kind: "permit", locality: "Nashville, TN",
+    title: [...new Set([type.replace(/^Building Commercial - /i, ""), sub, purpose.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${street}, ${city}, TN${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: null, status: "Issued",
+    appliedAt: looseDay(r.Date_Entered == null ? null : String(r.Date_Entered)), issuedAt: looseDay(r.Date_Issued == null ? null : String(r.Date_Issued)),
+    contractor: WEST_COMPANY.test(contact) ? name(contact) : null,
+  };
+}
+
+export type LouisvillePermitRow = { PERMIT_NUMBER?: string | null; PERMIT_TYPE?: string | null; PERMIT_STATUS?: string | null; CONTRACTOR?: string | null; CATEGORY_NAME?: string | null; WORK_TYPE?: string | null; SQFT?: number | null; PROJECT_COSTS?: number | null; ADDRESS?: string | null; CITY?: string | null; ZIPCODE?: string | null; ISSUE_DATE?: number | string | null };
+export const LOUISVILLE_SOURCE = "louisville_ky_permits";
+export const LOUISVILLE_FIELDS = "PERMIT_NUMBER,PERMIT_TYPE,PERMIT_STATUS,CONTRACTOR,CATEGORY_NAME,WORK_TYPE,SQFT,PROJECT_COSTS,ADDRESS,CITY,ZIPCODE,ISSUE_DATE";
+export function mapLouisvillePermit(r: LouisvillePermitRow): PrivateLead | null {
+  const ref = plain(r.PERMIT_NUMBER);
+  if (!ref) return null;
+  const type = plain(r.PERMIT_TYPE);
+  if (!/^commercial/i.test(type) || /sign|tent|electrical|hvac|plumbing|fire/i.test(type)) return null;
+  const value = Number(r.PROJECT_COSTS) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.PERMIT_STATUS);
+  if (/cancel|withdrawn|void|expired|revoked/i.test(status)) return null;
+  const builder = plain(r.CONTRACTOR);
+  if (/\b(louisville metro|jefferson county public|\bjcps\b|\btarc\b|\bmsd\b|commonwealth of kentucky|university of louisville)\b/i.test(builder)) return null;
+  const street = plain(r.ADDRESS);
+  const city = titleCase(plain(r.CITY) || "Louisville");
+  const zip = plain(r.ZIPCODE).slice(0, 5);
+  const sqft = Number(r.SQFT) || 0;
+  return {
+    source: LOUISVILLE_SOURCE, ref, kind: "permit", locality: "Louisville, KY",
+    title: [...new Set([type, plain(r.CATEGORY_NAME), plain(r.WORK_TYPE)].filter(Boolean))].join(" · "),
+    address: street ? `${street}, ${city}, KY${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: status || "Issued",
+    appliedAt: null, issuedAt: looseDay(r.ISSUE_DATE == null ? null : String(r.ISSUE_DATE)),
+    contractor: builder.length > 2 ? name(builder) : null,
+  };
+}

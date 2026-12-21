@@ -39,6 +39,7 @@ import {
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
+  NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -745,6 +746,24 @@ async function readSacramento(): Promise<{ rows: PrivateLead[]; fetched: number;
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/** Nashville: commercial building permits issued in the lookback window. */
+async function readNashville(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `Permit_Type_Description LIKE 'Building Commercial%' AND Date_Issued >= DATE '${since}' AND Const_Cost >= ${PRIVATE_LEAD_MIN_VALUE}`;
+  const all = await readLayer<NashvillePermitRow>("Nashville", "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Building_Permits_Issued_2/FeatureServer/0", where, NASHVILLE_FIELDS);
+  const rows = all.map(mapNashvillePermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
+/** Louisville Metro: active commercial construction permits issued in the lookback window. */
+async function readLouisville(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `PERMIT_TYPE LIKE 'Commercial%' AND ISSUE_DATE >= DATE '${since}' AND PROJECT_COSTS >= ${PRIVATE_LEAD_MIN_VALUE}`;
+  const all = await readLayer<LouisvillePermitRow>("Louisville", "https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/active_construction_permits/FeatureServer/0", where, LOUISVILLE_FIELDS);
+  const rows = all.map(mapLouisvillePermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 const HARTFORD_FEED = "https://utility.arcgis.com/usrsvcs/servers/d595ae995fb049d3ac54919ebf24b1ac/rest/services/HartfordOpenDataTables/FeatureServer/0";
 /**
  * Hartford, Connecticut: permits of the minimum value or more, issued in the lookback window or not
@@ -888,6 +907,8 @@ async function main() {
     { source: BOSTON_SOURCE, label: "boston ma", read: readBoston, what: `approved permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: NASHVILLE_SOURCE, label: "nashville tn", read: readNashville, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: LOUISVILLE_SOURCE, label: "louisville ky", read: readLouisville, what: `active commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: SACRAMENTO_SOURCE, label: "sacramento ca", read: readSacramento, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued this year` },
     { source: PORTLAND_OR_SOURCE, label: "portland or", read: readPortlandOr, what: "commercial building permits created" },
     { source: SEATTLE_SOURCE, label: "seattle wa", read: readSeattle, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },

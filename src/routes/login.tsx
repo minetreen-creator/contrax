@@ -162,9 +162,10 @@ function LoginPage({ linkedInAuthUrl, googleAuthUrl }: { linkedInAuthUrl: string
           <h1 className="text-2xl font-bold text-slate-900">Sign in to your Contrax account</h1>
           <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
             <p className="font-semibold text-slate-900">New to Contrax?</p>
-            <p className="mt-1 text-sm text-slate-600">Starter opens every bid and emails you the new ones at 6 AM. $12 a month, or $90 a year. No account needed first.</p>
-            <a href="/upgrade?plan=starter" className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800">
-              See Starter
+            {/* Owner 2026-12-21: found while looking for where buyers drop off. This box still sold the government Starter plan, dropped 2026-12-20. */}
+            <p className="mt-1 text-sm text-slate-600">Contrax is the list of private construction projects in your market, with the builder's name where the record has one. From $49 a month. No account needed first.</p>
+            <a href="/private-projects" className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800">
+              See the list
             </a>
           </div>
 

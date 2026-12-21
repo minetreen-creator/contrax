@@ -28,7 +28,8 @@ import { getNearYou, type NearYou } from "~/lib/near-you";
 import { pricingDue, pricingListContext, type PricingListContext } from "~/lib/pricing-context";
 import { trackEvent } from "~/lib/track";
 import { SERVICES, SERVICES_PATH, servicePath } from "~/lib/services";
-import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS, PRIVATE_PRICING_LIVE, PRIVATE_SEABOARD_LINE } from "~/lib/private-list";
+import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS, PRIVATE_PRICING_LIVE } from "~/lib/private-list";
+import { SeaboardLine } from "~/components/SeaboardLine";
 import { PrivatePlans } from "~/components/PrivatePlans";
 import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber } from "~/lib/private-list-sample";
 
@@ -298,7 +299,7 @@ function PricingPage() {
             {privateNumber(PRIVATE_NAMED_COUNT)} of them name who is running the job.{" "}
             <a href={`${PRIVATE_LIST_PATH}?source=pricing`} className="font-bold text-blue-700 underline">See what is on the list</a>
           </p>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm font-bold text-amber-700 sm:text-base">{PRIVATE_SEABOARD_LINE}</p>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-amber-700 sm:text-base"><SeaboardLine /></p>
           <div className="mt-10">
             <PrivatePlans where="pricing" />
           </div>

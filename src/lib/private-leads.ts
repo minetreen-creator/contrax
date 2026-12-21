@@ -2130,3 +2130,76 @@ export function mapChicagoPermit(r: ChicagoPermitRow): PrivateLead | null {
     owner, contractor,
   };
 }
+
+/**
+ * Durham, North Carolina (the 2026-12-20 retry list, run 2026-12-21): the city-county "All Building
+ * Permits" layer. Non-residential permits of the minimum cost or more. The layer has no street address
+ * and no contractor column; its COMMENTS column holds people's names and emails and is never read.
+ * The address comes from the "Active Building Permits" layer when that permit is listed there.
+ */
+export type DurhamPermitRow = { PermitNum?: string | null; ISSUE_DATE?: number | string | null; DESCRIPTION?: string | null; PROJECT_NAME?: string | null; BLDB_ACTIVITY?: string | null; BLD_Cost?: number | string | null; SQFT_FLOOR?: number | string | null; BLD_Type?: string | null; Occupancy?: string | null; TYPE?: string | null; PmtStatus?: string | null };
+export const DURHAM_SOURCE = "durham_nc_permits";
+export const DURHAM_FIELDS = "PermitNum,ISSUE_DATE,DESCRIPTION,PROJECT_NAME,BLDB_ACTIVITY,BLD_Cost,SQFT_FLOOR,BLD_Type,Occupancy,TYPE,PmtStatus";
+const DURHAM_WORK: Record<string, string> = { NEW: "New building", I_ALT: "Interior alteration", ALT: "Alteration", ADD: "Addition", E_ALT: "Exterior alteration", UPFIT: "Upfit" };
+export function mapDurhamPermit(r: DurhamPermitRow, addresses?: Map<string, string>): PrivateLead | null {
+  const ref = plain(r.PermitNum);
+  if (!ref || !/^non/i.test(plain(r.TYPE))) return null;
+  const value = Number(r.BLD_Cost) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const desc = plain(r.DESCRIPTION);
+  const project = plain(r.PROJECT_NAME);
+  if (isPublicProject(`${desc} ${project}`) || /\b(city of durham|durham county|durham public schools|high school|middle school|elementary|duke energy|nccu|north carolina central|housing authority|\bgodurham\b)\b/i.test(`${desc} ${project}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const status = plain(r.PmtStatus);
+  if (/void|withdrawn|cancel|expired|denied/i.test(status)) return null;
+  const sqft = Number(r.SQFT_FLOOR) || 0;
+  const street = addresses?.get(ref) ?? "";
+  const work = DURHAM_WORK[plain(r.BLDB_ACTIVITY).toUpperCase()] ?? "";
+  return {
+    source: DURHAM_SOURCE, ref, kind: "permit", locality: "Durham, NC",
+    title: [...new Set([work, plain(r.Occupancy), project, desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${titleCase(street)}, Durham, NC` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: status || "Permit Issued",
+    appliedAt: null, issuedAt: looseDay(r.ISSUE_DATE == null ? null : String(r.ISSUE_DATE)),
+  };
+}
+
+/**
+ * Maine (the 2026-12-20 retry list, run 2026-12-21): the Department of Environmental Protection's land
+ * applications and permits table, which is written into the page itself. Most rows are a homeowner's
+ * dock or shoreline work under a person's name; those are left out. A row is kept only when the
+ * applicant is a business and the work is not shoreline, house or public work. People's names are
+ * never stored.
+ */
+export type MaineDepRow = { ats: string; license: string; town: string; applicant: string; description: string; status: string; received: string; accepted: string; concluded: string };
+export const MAINE_DEP_SOURCE = "maine_dep_permits";
+export function maineDepRows(html: string): MaineDepRow[] {
+  const out: MaineDepRow[] = [];
+  const text = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+  for (const row of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const c = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => text(m[1]));
+    if (c.length < 11 || !c[0]) continue;
+    out.push({ ats: c[0], license: c[1], town: c[2], applicant: c[3], description: c[4], status: c[7], received: c[8], accepted: c[9], concluded: c[10] });
+  }
+  return out;
+}
+const MAINE_SMALL = /shore|pier\b|dock|riprap|rip-rap|float|seawall|sea wall|retaining wall|driveway|garage|resid|single[- ]family|\bhouse\b|\bhome\b|\bcamp\b|cottage|culvert|boat|\bramp\b|stairs|vegetat|\btree|septic|\bwell\b|beach|dredg|mooring|\bpond\b|stream crossing|utility line|\bpole|timber|harvest|gravel pit|subdivision/i;
+export function mapMaineDepRow(r: MaineDepRow, since?: string): PrivateLead | null {
+  const ref = plain(r.ats);
+  const received = looseDay(r.received);
+  if (!ref || !received || (since && received < since)) return null;
+  if (/returned|withdrawn|cancel|denied|not eligible/i.test(r.status)) return null;
+  const who = plain(r.applicant);
+  if (!WEST_COMPANY.test(who)) return null;
+  const desc = plain(r.description);
+  if (!desc || MAINE_SMALL.test(desc)) return null;
+  if (isPublicProject(`${desc} ${who}`) || /\b(city of|town of|county of|state of|department|maine dot|mainedot|school|university|water district|sewer district|utility district|turnpike|housing authority)\b/i.test(`${desc} ${who}`)) return null;
+  const town = titleCase(plain(r.town));
+  return {
+    source: MAINE_DEP_SOURCE, ref, kind: "plan", locality: town ? `${town}, ME` : "Maine",
+    title: desc.slice(0, 180), address: null, value: null, sqft: null,
+    status: plain(r.status) || (plain(r.accepted) ? "Accepted for review" : "Application received"),
+    appliedAt: received, issuedAt: looseDay(r.concluded),
+    owner: name(who),
+  };
+}

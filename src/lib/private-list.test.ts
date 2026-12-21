@@ -115,7 +115,7 @@ test("the coast-to-coast line (owner 2026-12-21: West Coast added) says where th
   for (const market of PRIVATE_MARKETS) expect(PRIVATE_LIVE_STATES).toContain(market === "Birmingham" ? "Birmingham, AL" : market);
   expect(PRIVATE_SEABOARD_LINE).toContain(`Live today: ${PRIVATE_LIVE_STATES}.`);
   for (const place of ["New Jersey", "New York City", "Philadelphia", "Miami", "Orlando", "Boston", "Seattle", "San Francisco", "Los Angeles", "San Diego"]) expect(PRIVATE_LIVE_STATES).toContain(place);
-  for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("{PRIVATE_SEABOARD_LINE}");
+  for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("<SeaboardLine />");
 });
 
 import { PRIVATE_PLANS as YEAR_PLANS, privatePlanTerms as yearTerms, privateYearlyCents, privateYearlyPrice } from "./private-list";

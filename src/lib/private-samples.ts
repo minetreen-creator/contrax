@@ -11,6 +11,11 @@ export type SampleCard = { region: string; what: string; where: string; stage: s
 /** The sources a card may come from, in the order the homepage prefers them, with how many leading parts of the stored title are a category (not free text). */
 export const SAMPLE_SOURCES: readonly { source: string; market: string; parts: number }[] = [
   { source: "nyc_dob_filings", market: "New York City", parts: 2 },
+  // Owner 2026-12-21 (a review he passed along: every card was East Coast): one each from Texas, the
+  // West Coast and the Midwest comes right after New York, so the first four cards span the country.
+  { source: "austin_tx_permits", market: "Austin", parts: 1 },
+  { source: "seattle_wa_permits", market: "Seattle", parts: 1 },
+  { source: "columbus_oh_permits", market: "Columbus, OH", parts: 1 },
   { source: "philly_permits", market: "Philadelphia", parts: 1 },
   { source: "miami_permits", market: "Miami", parts: 1 },
   { source: "nj_dca_permits", market: "New Jersey", parts: 2 },

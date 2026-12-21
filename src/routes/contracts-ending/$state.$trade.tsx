@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendVisitorsToList } from "~/lib/gov-retired";
 import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { SiteHeader } from "~/components/SiteHeader";
@@ -46,6 +47,8 @@ const getEnding = createServerFn({ method: "GET" })
   });
 
 export const Route = createFileRoute("/contracts-ending/$state/$trade")({
+  // Government bids were dropped 2026-12-20: a visitor with no account goes to the private list (see gov-retired.ts).
+  beforeLoad: () => sendVisitorsToList(),
   validateSearch: (s: Record<string, unknown>): { full?: 1 } => (String(s.full) === "1" ? { full: 1 } : {}),
   loader: ({ params }) => getEnding({ data: { state: params.state, trade: params.trade } }),
   head: ({ loaderData }) => {

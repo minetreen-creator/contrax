@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { sendVisitorsToList } from "~/lib/gov-retired";
 import { getRequestContext } from "~/lib/request-context";
 import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
@@ -466,6 +467,8 @@ function ScoreGauge({ score }: { score: number }) {
 
 // ── Route ────────────────────────────────────────────────────────────────────
 export const Route = createFileRoute("/score")({
+  // Government bids were dropped 2026-12-20: a visitor with no account goes to the private list (see gov-retired.ts).
+  beforeLoad: () => sendVisitorsToList(),
   validateSearch: (search: Record<string, unknown>): ScoreSearch => ({
     text: typeof search.text === "string" && search.text.trim().length > 0 ? search.text : undefined,
   }),

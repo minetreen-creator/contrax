@@ -6,6 +6,7 @@ import { dueDayText } from "~/lib/deadline-label";
 import { OpenToAllBids } from "~/components/OpenToAllBids";
 import { passFacts, radarPassPitch, type PassFacts } from "~/lib/radar-pass-pitch";
 import { createFileRoute } from "@tanstack/react-router";
+import { sendVisitorsToList } from "~/lib/gov-retired";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createServerFn } from "@tanstack/react-start";
 import { setAsideCardLabel, setAsideEvidence } from "~/lib/cert-matching";
@@ -1281,6 +1282,8 @@ export function buildNextAction(bid: Pick<RadarBidRow, "due_date" | "source_url"
 
 // ── Route ────────────────────────────────────────────────────────────────────
 export const Route = createFileRoute("/radar")({
+  // Government bids were dropped 2026-12-20: a visitor with no account goes to the private list (see gov-retired.ts).
+  beforeLoad: () => sendVisitorsToList(),
   component: () => (
     <>
       <SiteHeader />

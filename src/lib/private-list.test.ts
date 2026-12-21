@@ -110,6 +110,9 @@ import { PRIVATE_LIVE_STATES, PRIVATE_SEABOARD_LINE } from "./private-list";
 
 test("the coast-to-coast line (owner 2026-12-21: West Coast added) says where the list is going and where it is live today (owner 2026-12-20)", () => {
   expect(PRIVATE_SEABOARD_LINE).toContain("Coast to coast");
+  expect(PRIVATE_SEABOARD_LINE).toContain(`${PRIVATE_MARKETS.length} markets`);
+  for (const region of ["East Coast: ", " | South and Midwest: ", " | West Coast: "]) expect(PRIVATE_LIVE_STATES).toContain(region);
+  for (const market of PRIVATE_MARKETS) expect(PRIVATE_LIVE_STATES).toContain(market === "Birmingham" ? "Birmingham, AL" : market);
   expect(PRIVATE_SEABOARD_LINE).toContain(`Live today: ${PRIVATE_LIVE_STATES}.`);
   for (const place of ["New Jersey", "New York City", "Philadelphia", "Miami", "Orlando", "Boston", "Seattle", "San Francisco", "Los Angeles", "San Diego"]) expect(PRIVATE_LIVE_STATES).toContain(place);
   for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("{PRIVATE_SEABOARD_LINE}");

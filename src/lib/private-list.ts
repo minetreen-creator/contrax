@@ -142,8 +142,15 @@ export function privatePlanLine(planId: unknown, markets: unknown): string {
  * live today, so nobody pays for a state that has no projects yet. Update PRIVATE_LIVE_STATES as
  * each new state's first read comes back with projects.
  */
-export const PRIVATE_LIVE_STATES = "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando, Boston, Charlotte, Birmingham, AL, Seattle, San Francisco, Los Angeles, San Diego, Sacramento, Portland, OR, Nashville, Louisville, Columbus, OH, Cleveland, Knoxville and Cincinnati";
-export const PRIVATE_SEABOARD_LINE = `Coast to coast: the Eastern Seaboard, and now the West Coast. Live today: ${PRIVATE_LIVE_STATES}.`;
+// Owner 2026-12-21 (a review he passed along: the market paragraph was "slightly dense to read on a
+// single glance"): the live places are grouped by region so the line can be scanned.
+export const PRIVATE_LIVE_REGIONS: readonly { region: string; places: string }[] = [
+  { region: "East Coast", places: "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Boston, Raleigh, Charlotte, Miami, Orlando" },
+  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati" },
+  { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, Sacramento, Los Angeles, San Diego" },
+];
+export const PRIVATE_LIVE_STATES = PRIVATE_LIVE_REGIONS.map((g) => `${g.region}: ${g.places}`).join(" | ");
+export const PRIVATE_SEABOARD_LINE = `Coast to coast, ${PRIVATE_MARKETS.length} markets. Live today: ${PRIVATE_LIVE_STATES}.`;
 
 /**
  * Trades a subscriber can pick at checkout (owner 2026-12-20, from the competitor review: match

@@ -47,7 +47,7 @@ function ForSuppliersPage() {
         <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-amber-600">For suppliers, rental yards and staffing firms</p>
         <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">A contractor with a new permit is a customer with a funded job</h1>
         <p className="mt-5 max-w-3xl text-lg text-slate-700 dark:text-slate-300">
-          Contrax reads public permit and plan records across the East Coast every day and sends you the private commercial projects in your
+          Contrax reads public permit and plan records coast to coast every day and sends you the private commercial projects in your
           market, with the contractor, owner, architect or engineer and phone number wherever the record gives them. You stop cold-calling
           a directory and start calling companies that have work right now.
         </p>

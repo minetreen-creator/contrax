@@ -31,7 +31,7 @@ const PROD_URL = "https://www.contrax.company";
 // The title carries the full address so the name and what we do read together.
 const SITE_TITLE = "Contrax Private Projects (contrax.company) for Contractors";
 const SITE_DESCRIPTION =
-  "Private building projects found early in public records, from the first plan to the permit, up and down the East Coast. A new list for contractors every Monday.";
+  "Private building projects found early in public records, from the first plan to the permit, coast to coast. A new list for contractors every Monday.";
 
 export const Route = createRootRoute({
   head: () => ({

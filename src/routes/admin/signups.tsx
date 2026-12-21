@@ -80,7 +80,7 @@ async function fetchMetrics(): Promise<MetricsShape> {
 }
 
 interface ListSubscriber { email: string; plan: string; markets: string; status: string; started_at: string; last_sent_at: string | null }
-const LIST_PLAN_NAMES: Record<string, string> = { one: "Single Market", four: "Multi-Market", all: "East Coast All-Access" };
+const LIST_PLAN_NAMES: Record<string, string> = { one: "Single Market", four: "Multi-Market", all: "All-Access" };
 const listDay = (iso: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—");
 
 function SignupsPage() {

@@ -63,8 +63,8 @@ test("private jobs lead the homepage, above the government headline (owner 2026-
 
 import { PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privateMarkets, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms } from "./private-list";
 
-test("plans by market: Single Market $49, Multi-Market $129 (up to four), East Coast All-Access $249 (owner 2026-12-20)", () => {
-  expect(PRIVATE_PLANS.map((p) => [p.name, p.cents, p.markets])).toEqual([["Single Market", 4900, 1], ["Multi-Market", 12900, 4], ["East Coast All-Access", 24900, 0]]);
+test("plans by market: Single Market $49, Multi-Market $129 (up to four), All-Access $249 (owner 2026-12-20)", () => {
+  expect(PRIVATE_PLANS.map((p) => [p.name, p.cents, p.markets])).toEqual([["Single Market", 4900, 1], ["Multi-Market", 12900, 4], ["All-Access", 24900, 0]]);
   expect(privatePlan("nonsense").id).toBe("one");
   expect(PRIVATE_MARKETS.length).toBe(16);
   expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando · Boston · Charlotte · Birmingham · Seattle · San Francisco · Los Angeles · San Diego");
@@ -87,10 +87,10 @@ test("the owner's notice and the welcome say which plan and markets", () => {
   expect(privatePlanLine("one", "Orlando")).toBe("Plan: Single Market ($49 a month), markets: Orlando");
   expect(privatePlanLine("four", "Virginia; Maryland; Washington, DC")).toBe("Plan: Multi-Market ($129 a month), markets: Virginia, Maryland, Washington, DC");
   expect(privatePlanLine("one", null)).toContain("not chosen");
-  expect(privatePlanLine("all", null)).toBe("Plan: East Coast All-Access ($249 a month), every market");
+  expect(privatePlanLine("all", null)).toBe("Plan: All-Access ($249 a month), every market");
   expect(privateListOwnerNotice("started", "cs_1", "a@b.co", privatePlanLine("four", "Virginia; Maryland")).subject).toBe("Paid: Private Projects List (Multi-Market ($129 a month))");
   expect(privateListWelcome("one", "Orlando").text).toContain("Your plan: Single Market: Orlando.");
-  expect(privateListWelcome("all").text).toContain("Your plan: East Coast All-Access, every market.");
+  expect(privateListWelcome("all").text).toContain("Your plan: All-Access, every market.");
   expect(privateListWelcome("four", "Virginia; Maryland").text).toContain("$129 a month until you cancel");
   expect(privateListWelcome("one", "Orlando").text).toContain("Where the record names the owner or the contractor, the list does too");
 });
@@ -108,10 +108,10 @@ test("the pricing page sells the three plans and the checkout takes the plan", (
 
 import { PRIVATE_LIVE_STATES, PRIVATE_SEABOARD_LINE } from "./private-list";
 
-test("the Eastern Seaboard line says where the list is going and where it is live today (owner 2026-12-20)", () => {
-  expect(PRIVATE_SEABOARD_LINE).toContain("entire Eastern Seaboard");
+test("the coast-to-coast line (owner 2026-12-21: West Coast added) says where the list is going and where it is live today (owner 2026-12-20)", () => {
+  expect(PRIVATE_SEABOARD_LINE).toContain("Coast to coast");
   expect(PRIVATE_SEABOARD_LINE).toContain(`Live today: ${PRIVATE_LIVE_STATES}.`);
-  for (const place of ["New Jersey", "New York City", "Philadelphia", "Miami", "Orlando", "Boston"]) expect(PRIVATE_LIVE_STATES).toContain(place);
+  for (const place of ["New Jersey", "New York City", "Philadelphia", "Miami", "Orlando", "Boston", "Seattle", "San Francisco", "Los Angeles", "San Diego"]) expect(PRIVATE_LIVE_STATES).toContain(place);
   for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("{PRIVATE_SEABOARD_LINE}");
 });
 

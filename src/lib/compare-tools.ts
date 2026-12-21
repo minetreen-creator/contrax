@@ -70,7 +70,7 @@ export const CONTRAX_SIDE: { label: string; value: string }[] = [
   { label: "What each project shows", value: "What is being built, where, where it stands, and the owner, contractor and phone number wherever the record gives them" },
   { label: "Price", value: "$49 a month for one market, $129 for up to four, $249 for every market. Published, no sales call" },
   { label: "Contract", value: "Month to month. No annual contract, no demo and no sales call. Yearly plans get an email two weeks before they renew" },
-  { label: "Where", value: "The East Coast, Maine to Florida" },
+  { label: "Where", value: "Coast to coast: the East Coast from Virginia to Boston and Florida, plus Seattle, San Francisco, Los Angeles and San Diego" },
 ];
 
 /**
@@ -78,7 +78,7 @@ export const CONTRAX_SIDE: { label: string; value: string }[] = [
  * own facts. PlanHub's yearly range is quoted on PlanHub's own page only, since it is PlanHub's figure.
  */
 export const CONTRAX_REASONS: { head: string; text: string }[] = [
-  { head: "Month to month, no annual contract", text: "$49 a month for one market, $129 for up to four, or $249 for East Coast All-Access. The price is on the page before you talk to anyone." },
+  { head: "Month to month, no annual contract", text: "$49 a month for one market, $129 for up to four, or $249 for All-Access. The price is on the page before you talk to anyone." },
   { head: "No sales calls or demos", text: "Pick your market and check out online. Your first list arrives by email within one business day, then every Monday." },
   { head: "Straight from public records", text: "Rezonings, site plans and commercial building permits read from city, county and state records, with the owner, contractor and architect wherever the record names them." },
 ];

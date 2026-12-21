@@ -83,7 +83,7 @@ export const PRIVATE_PLANS: readonly PrivatePlan[] = [
     gets: ["Every project on the list in up to four markets", "Made for work across city and state lines", NAMES_LINE, "A new list every Monday"],
   },
   {
-    id: "all", name: "East Coast All-Access", cents: 24900, price: "$249 a month", markets: 0,
+    id: "all", name: "All-Access", cents: 24900, price: "$249 a month", markets: 0,
     covers: "Every market on the list",
     gets: ["Every project on the list, in every market", "New markets as they are added, at the same price", NAMES_LINE, "A new list every Monday, with a spreadsheet file", "New projects by email every morning, not only on Mondays"],
   },
@@ -143,7 +143,7 @@ export function privatePlanLine(planId: unknown, markets: unknown): string {
  * each new state's first read comes back with projects.
  */
 export const PRIVATE_LIVE_STATES = "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando, Boston, Charlotte, Birmingham, AL, Seattle, San Francisco, Los Angeles and San Diego";
-export const PRIVATE_SEABOARD_LINE = `Expanding across the entire Eastern Seaboard, Maine to Florida. Live today: ${PRIVATE_LIVE_STATES}.`;
+export const PRIVATE_SEABOARD_LINE = `Coast to coast: the Eastern Seaboard, and now the West Coast. Live today: ${PRIVATE_LIVE_STATES}.`;
 
 /**
  * Trades a subscriber can pick at checkout (owner 2026-12-20, from the competitor review: match

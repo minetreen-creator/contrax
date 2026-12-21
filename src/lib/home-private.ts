@@ -18,7 +18,7 @@ export const HOME_PRIVATE_KICKER = "Contrax Private Projects";
 export const HOME_PRIVATE_HEAD = "private building projects, from early plans to newly filed permits.";
 export const HOME_PRIVATE_HEAD_2 = "Know about the job while there is still time to get on it.";
 export const HOME_PRIVATE_SUB =
-  "Shops, offices, warehouses, apartments and medical buildings, read every week from state, city and county records up and down the East Coast. Not government work.";
+  "Shops, offices, warehouses, apartments and medical buildings, read every week from state, city and county records coast to coast. Not government work.";
 export const HOME_PRIVATE_BUTTON = "See the private jobs";
 
 export const HOME_PRIVATE_STEPS: readonly { n: string; title: string; what: string }[] = [

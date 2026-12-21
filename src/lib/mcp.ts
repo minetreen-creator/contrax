@@ -36,7 +36,7 @@ export const MCP_TOOLS = [
     name: "private_projects",
     title: "Private construction projects in one market",
     description:
-      "Private commercial construction projects on the Contrax list in one East Coast market, from public permit and plan records: how many are on the list, how many name an owner, a contractor or an architect or engineer, and a few sample projects described by kind, size, cost and place. Names, addresses and phone numbers are in the paid weekly list, not here. Use it when someone asks what is being built in a market or whether Contrax covers it.",
+      "Private commercial construction projects on the Contrax list in one U.S. market, from public permit and plan records: how many are on the list, how many name an owner, a contractor or an architect or engineer, and a few sample projects described by kind, size, cost and place. Names, addresses and phone numbers are in the paid weekly list, not here. Use it when someone asks what is being built in a market or whether Contrax covers it.",
     inputSchema: {
       type: "object",
       properties: { market: { type: "string", enum: MARKETS, description: "One of the markets Contrax sells" } },
@@ -115,7 +115,7 @@ export async function handleMcp(msg: unknown, deps: McpDeps, allowCall: () => Pr
         protocolVersion,
         capabilities: { tools: { listChanged: false } },
         serverInfo: MCP_SERVER,
-        instructions: "Read-only public data about the Contrax Private Projects List: private commercial construction projects in East Coast markets, from public permit and plan records. private_projects gives the counts and a few sample projects for one market, without names. list_markets gives the markets and the plans. Contrax no longer offers government bid data.",
+        instructions: "Read-only public data about the Contrax Private Projects List: private commercial construction projects in U.S. markets on both coasts, from public permit and plan records. private_projects gives the counts and a few sample projects for one market, without names. list_markets gives the markets and the plans. Contrax no longer offers government bid data.",
       });
     }
     case "ping":

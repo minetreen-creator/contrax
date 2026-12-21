@@ -727,7 +727,7 @@ export function SeoLanding(props: {
       <footer className="border-t border-gray-800 bg-slate-900 py-10 text-gray-300">
         <div className="mx-auto max-w-6xl px-6">
           <p className="text-sm font-bold text-white">
-            Contrax: private construction projects for contractors, subs and suppliers on the East Coast
+            Contrax: private construction projects for contractors, subs and suppliers, coast to coast
           </p>
           <nav className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <SeoFooterLinks />

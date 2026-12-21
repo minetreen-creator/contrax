@@ -181,6 +181,30 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.contrax.company/projects/sacramento</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.contrax.company/projects/portland-or</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.contrax.company/projects/nashville</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.contrax.company/projects/louisville</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.contrax.company/compare</loc>
     <lastmod>2026-08-06</lastmod>
     <changefreq>monthly</changefreq>

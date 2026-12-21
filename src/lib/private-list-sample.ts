@@ -165,7 +165,9 @@ export const PRIVATE_MD_COUNT = 288 + 86 + 217;
 // York City filings matched to an approved permit. Hartford and DeKalb name none.
 // Boston, MA 762 as stored after its first read on the afternoon of 2026-12-20 (owner: "East Coast gaps"). It names no contractor.
 // West Coast as stored after its first read on 2026-12-21: Seattle 580, San Francisco 947, Los Angeles 1,082, San Diego 337.
-export const PRIVATE_NEW_STATES_COUNT = 245 + 34 + 644 + 7962 + 3144 + 273 + 342 + 242 + 136 + 84 + 87 + 295 + 762 + 580 + 947 + 1082 + 337;
+export const PRIVATE_NEW_STATES_COUNT = 245 + 34 + 644 + 7962 + 3144 + 273 + 342 + 242 + 136 + 84 + 87 + 295 + 762 + 580 + 947 + 1082 + 337
+  // First reads on 2026-12-21: Sacramento 161, Portland, OR 225, Nashville 603, Louisville 170.
+  + 161 + 225 + 603 + 170;
 export const PRIVATE_NEW_STATES_NAMED = 212 + 24 + 643 + 271 + 275 + 242 + 121 + 74 + 1604;
 export const PRIVATE_STARTING_COUNT = 351 + 251 + 241 + 79 + PRIVATE_DC_COUNT + PRIVATE_MD_COUNT + PRIVATE_NEW_STATES_COUNT;
 export const PRIVATE_NAMED_COUNT = 351 + 79 + PRIVATE_NEW_STATES_NAMED;
@@ -229,7 +231,10 @@ export const PRIVATE_STATE_FLOORS: Record<string, number> = {
   DE: 78,
   AL: 24,
   WA: 580,
-  CA: 947 + 1082 + 337,
+  CA: 947 + 1082 + 337 + 161,
+  OR: 225,
+  TN: 603,
+  KY: 170,
 };
 
 /** The line a megaproject in that state carries, or null where the list has nothing to point at. PURE. */

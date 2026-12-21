@@ -2220,3 +2220,34 @@ export function mapMaineDepRow(r: MaineDepRow, since?: string): PrivateLead | nu
     owner: name(who),
   };
 }
+
+/**
+ * Detroit (owner 2026-12-21, "Let's add Detroit"): the city's building permits layer. Records numbered
+ * BLD are commercial and multi-family work; RES are houses and are not read. The layer carries the
+ * contractor's estimated cost but no contractor, owner or applicant name.
+ */
+export type DetroitPermitRow = { record_id?: string | null; address?: string | null; submitted_date?: string | null; issued_date?: string | null; work_description?: string | null; permit_type?: string | null; current_use_type?: string | null; proposed_use_type?: string | null; use_group?: string | null; num_stories?: number | string | null; num_units?: number | string | null; amt_estimated_contractor_cost?: number | string | null; zip_code?: string | null };
+export const DETROIT_SOURCE = "detroit_mi_permits";
+export const DETROIT_FIELDS = "record_id,address,submitted_date,issued_date,work_description,permit_type,current_use_type,proposed_use_type,use_group,num_stories,num_units,amt_estimated_contractor_cost,zip_code";
+export function mapDetroitPermit(r: DetroitPermitRow): PrivateLead | null {
+  const ref = plain(r.record_id);
+  if (!/^BLD/i.test(ref)) return null;
+  const value = Number(r.amt_estimated_contractor_cost) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const desc = plain(r.work_description);
+  const use = plain(r.proposed_use_type) || plain(r.current_use_type);
+  if (/^R-3\b/i.test(plain(r.use_group)) || /\b(one|two|single)[- ]family\b|townhouse/i.test(use)) return null;
+  if (isPublicProject(`${desc} ${use}`) || /\b(public park|city of detroit|detroit public schools|\bdpscd\b|wayne county|wayne state|state of michigan|housing commission|land bank|\bdlba\b|\bddot\b)\b/i.test(`${desc} ${use}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const zip = plain(r.zip_code).slice(0, 5);
+  const street = plain(r.address);
+  const sq = /([\d,]{4,})\s*(?:sq\.?\s*ft\.?|sf\b|square f)/i.exec(desc);
+  const sqft = sq ? Number(sq[1].replace(/,/g, "")) || 0 : 0;
+  return {
+    source: DETROIT_SOURCE, ref, kind: "permit", locality: "Detroit, MI",
+    title: [...new Set([plain(r.permit_type), use, desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${titleCase(street)}, Detroit, MI${/^\d{5}$/.test(zip) ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: plain(r.issued_date) ? "Permit Issued" : "Permit applied for",
+    appliedAt: looseDay(r.submitted_date), issuedAt: looseDay(r.issued_date),
+  };
+}

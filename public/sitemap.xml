@@ -205,6 +205,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.contrax.company/projects/columbus-oh</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.contrax.company/compare</loc>
     <lastmod>2026-08-06</lastmod>
     <changefreq>monthly</changefreq>

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/private-projects")({
     seoHead({
       title: "Private Building Projects Coast to Coast, From the Plan to the Permit | Contrax",
       description:
-        "Private building projects from state, city and county records in Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando, Boston, Charlotte, Birmingham, AL, Seattle, San Francisco, Los Angeles, San Diego, Sacramento, Portland, OR, Nashville and Louisville: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, from $49 a month.",
+        "Private building projects from state, city and county records in Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando, Boston, Charlotte, Birmingham, AL, Seattle, San Francisco, Los Angeles, San Diego, Sacramento, Portland, OR, Nashville, Louisville and Columbus, OH: plans filed before a builder is picked, and sites starting with the builder named. Every Monday, from $49 a month.",
       canonical: `https://www.contrax.company${PRIVATE_LIST_PATH}`,
     }),
   component: PrivateProjectsPage,

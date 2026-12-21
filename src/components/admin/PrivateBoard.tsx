@@ -105,12 +105,12 @@ export function PrivateBoard() {
           <ul className="max-h-80 space-y-1 overflow-y-auto text-sm text-slate-200">
             {data.sources.map((s) => (
               <li key={s.source} className="flex items-baseline justify-between gap-3 border-t border-slate-700/50 py-1.5">
-                <span className="min-w-0 truncate"><span className={`mr-2 inline-block h-2 w-2 rounded-full ${s.stale ? "bg-rose-400" : "bg-emerald-400"}`} aria-hidden="true" />{SOURCE_NAMES[s.source] ?? s.source}</span>
-                <span className="shrink-0 text-xs text-slate-400">{num(s.kept)} kept · last run {day(s.lastRunAt)}{s.errors ? " · error" : ""}</span>
+                <span className="min-w-0 truncate"><span className={`mr-2 inline-block h-2 w-2 rounded-full ${s.stale ? "bg-rose-400" : s.retrying ? "bg-amber-400" : "bg-emerald-400"}`} aria-hidden="true" />{SOURCE_NAMES[s.source] ?? s.source}</span>
+                <span className="shrink-0 text-xs text-slate-400">{num(s.kept)} kept · last run {day(s.lastRunAt)}{s.retrying ? " · last read failed, retrying" : s.errors ? " · error" : ""}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-slate-500">Red: no run in two days, a run with an error, or nothing kept.</p>
+          <p className="mt-2 text-[11px] text-slate-500">Red: no clean read in two days, or nothing kept. Amber: the last read failed after a clean one in the past two days; stored projects are kept and the next run retries.</p>
         </div>
       </div>
 

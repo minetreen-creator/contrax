@@ -9,7 +9,7 @@ import { ALL_ACCESS_EXTRA, MARKET_SOURCES } from "./private-delivery";
 
 export type BoardSubscriber = { plan: string; markets: string; status: string };
 export type BoardSourceCount = { source: string; n: number; contractor: number; week: number };
-export type BoardSourceRun = { source: string; fetched: number; added: number; errors: string | null; at: string };
+export type BoardSourceRun = { source: string; fetched: number; added: number; errors: string | null; at: string; goodAt?: string | null };
 export type BoardStep = { key: "page" | "pricing" | "checkout" | "paid"; label: string; note: string; today: number; week: number };
 
 export interface PrivateBoardData {
@@ -18,7 +18,7 @@ export interface PrivateBoardData {
   markets: { market: string; projects: number; nameContractor: number; subscribers: number }[];
   extras: { projects: number };
   mondayList: { lastSentAt: string | null; sentLast7Days: number; neverSent: number };
-  sources: { source: string; kept: number; fetched: number | null; added: number | null; errors: string | null; lastRunAt: string | null; stale: boolean }[];
+  sources: { source: string; kept: number; fetched: number | null; added: number | null; errors: string | null; lastRunAt: string | null; stale: boolean; retrying?: boolean }[];
   steps: BoardStep[];
 }
 
@@ -59,8 +59,12 @@ export function boardSources(counts: BoardSourceCount[], runs: BoardSourceRun[],
     const ranAt = run ? Date.parse(run.at) : NaN;
     // The job stores an error count as text, so "0" and blank mean a clean run.
     const failed = Boolean(run?.errors && run.errors.trim() !== "0");
-    const stale = !run || Number.isNaN(ranAt) || now - ranAt > 2 * 86_400_000 || failed || (kept.get(source) ?? 0) === 0;
-    return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: failed ? run!.errors : null, lastRunAt: run?.at ?? null, stale };
+    // Owner 2026-12-21 ("norfolk is red again"): one dropped connection is not a broken source. A failed
+    // newest run turns a source red only when its last clean read is more than two days old.
+    const goodAt = run?.goodAt ? Date.parse(run.goodAt) : NaN;
+    const retrying = failed && !Number.isNaN(goodAt) && now - goodAt <= 2 * 86_400_000;
+    const stale = !run || Number.isNaN(ranAt) || now - ranAt > 2 * 86_400_000 || (failed && !retrying) || (kept.get(source) ?? 0) === 0;
+    return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: failed ? run!.errors : null, lastRunAt: run?.at ?? null, stale, retrying };
   }).sort((a, b) => Number(b.stale) - Number(a.stale) || a.source.localeCompare(b.source));
 }
 

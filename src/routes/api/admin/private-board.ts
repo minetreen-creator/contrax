@@ -30,6 +30,13 @@ async function handler({ request }: { request: Request }) {
       SELECT DISTINCT ON (source) source, COALESCE(fetched, 0)::int AS fetched, COALESCE(new, 0)::int AS added, NULLIF(NULLIF(TRIM(COALESCE(errors, '')), ''), '0') AS errors, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS at
       FROM sync_logs WHERE created_at >= ${new Date(now - 30 * 86_400_000).toISOString()} AND source = ANY(${counts.map((c) => c.source)}::text[])
       ORDER BY source, created_at DESC`);
+    const good = await safe<{ source: string; at: string }>(db`
+      SELECT source, to_char(MAX(created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS at
+      FROM sync_logs WHERE created_at >= ${new Date(now - 30 * 86_400_000).toISOString()} AND source = ANY(${counts.map((c) => c.source)}::text[])
+        AND NULLIF(NULLIF(TRIM(COALESCE(errors, '')), ''), '0') IS NULL
+      GROUP BY source`);
+    const goodAt = new Map(good.map((g) => [g.source, g.at]));
+    for (const r of runs) r.goodAt = goodAt.get(r.source) ?? null;
     const clean = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
     const people = async (since: string, where: string): Promise<number> => {
       const r = await safe<{ n: number }>(db`SELECT COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS n FROM page_views WHERE created_at >= ${since} AND ${db.unsafe(where)} AND ${clean}`);

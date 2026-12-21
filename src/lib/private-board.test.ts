@@ -47,6 +47,11 @@ test("a source is marked when it has no recent run, an error, or nothing kept", 
   expect(stale("hartford_permits")).toBe(true);
   expect(stale("cary_permits")).toBe(true);
   expect(s[0].stale).toBe(true);
+  // Owner 2026-12-21: a failed newest run with a clean read inside two days is amber, not red.
+  const flaky = boardSources(counts, [{ source: "raleigh_permits", fetched: 0, added: 0, errors: "socket closed", at: "2026-12-20T13:30:00Z", goodAt: "2026-12-20T05:00:00Z" }], now).find((x) => x.source === "raleigh_permits")!;
+  expect([flaky.stale, flaky.retrying]).toEqual([false, true]);
+  const broken = boardSources(counts, [{ source: "raleigh_permits", fetched: 0, added: 0, errors: "socket closed", at: "2026-12-20T13:30:00Z", goodAt: "2026-12-15T05:00:00Z" }], now).find((x) => x.source === "raleigh_permits")!;
+  expect([broken.stale, broken.retrying]).toEqual([true, false]);
   // Owner 2026-12-20, from the live board: every source read "Invalid Date · error". The job stores
   // "0" for a clean run, and the stored time was in a form the browser could not read.
   expect(s.find((x) => x.source === "raleigh_permits")!.errors).toBeNull();

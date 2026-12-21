@@ -157,6 +157,30 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.contrax.company/projects/seattle</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.contrax.company/projects/san-francisco</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.contrax.company/projects/los-angeles</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.contrax.company/projects/san-diego</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.contrax.company/compare</loc>
     <lastmod>2026-08-06</lastmod>
     <changefreq>monthly</changefreq>

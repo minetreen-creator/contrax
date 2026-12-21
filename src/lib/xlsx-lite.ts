@@ -53,3 +53,39 @@ export function excelDay(v: string | undefined): string | null {
   if (!v || !Number.isFinite(n) || n < 20000 || n > 80000) return null;
   return new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000).toISOString().slice(0, 10);
 }
+
+const cellText = (xml: string): string => unxml([...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((m) => m[1]).join(""));
+
+/**
+ * A sheet's rows as plain lists of text, blank cells as "" (owner 2026-12-21: Houston's weekly permit
+ * report has a title block above its heading row, so sheetRecords, which takes row one as the
+ * headings, does not fit it). PURE.
+ */
+export function sheetRows(sheetXml: string, sharedStringsXml: string): string[][] {
+  const shared = [...sharedStringsXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => cellText(m[1]));
+  const rows: string[][] = [];
+  for (const row of sheetXml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+    const cells: string[] = [];
+    for (const c of row[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+      const ref = /\br="([A-Z]+)\d+"/.exec(c[1])?.[1] ?? "";
+      let col = 0;
+      for (const ch of ref) col = col * 26 + (ch.charCodeAt(0) - 64);
+      const body = c[2] ?? "";
+      const raw = /<v>([\s\S]*?)<\/v>/.exec(body)?.[1];
+      const value = raw == null ? cellText(body) : /\bt="s"/.test(c[1]) ? (shared[Number(raw)] ?? "") : unxml(raw);
+      const at = col > 0 ? col - 1 : cells.length;
+      while (cells.length < at) cells.push("");
+      cells[at] = value;
+    }
+    rows.push(cells);
+  }
+  return rows;
+}
+
+/** The first worksheet of an .xlsx file as rows of text. */
+export function xlsxRows(buf: Buffer): string[][] {
+  const files = unzip(buf);
+  const sheet = Object.keys(files).filter((k) => /^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()[0];
+  if (!sheet) throw new Error("no worksheet in the file");
+  return sheetRows(files[sheet].toString("utf8"), files["xl/sharedStrings.xml"]?.toString("utf8") ?? "");
+}

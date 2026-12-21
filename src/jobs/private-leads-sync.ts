@@ -40,14 +40,14 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, NYC_PERMIT_FIELDS, nycContractors, nycContractorLicenses, nycLicensePhones, sameBusiness, type NycLicenseRow, type NycPermitRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
 import { ensurePrivateLeadsTable, upsertPrivateLeads } from "~/lib/private-leads.server";
-import { sheetRecords, unzip } from "~/lib/xlsx-lite";
+import { sheetRecords, unzip, xlsxRows } from "~/lib/xlsx-lite";
 
 const UA = "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.company)";
 const LOOKBACK_DAYS = 120;
@@ -697,6 +697,41 @@ async function readDallas(): Promise<{ rows: PrivateLead[]; fetched: number; dro
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/**
+ * Houston, Texas: the Houston Permitting Center's weekly Permit Activity Reports. The page lists one
+ * spreadsheet a week; the ones posted since the month the lookback window starts are read, a second
+ * apart, and a week that fails to open is skipped and named, not fatal.
+ */
+async function readHouston(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const page = await fetch("https://www.houstonpermittingcenter.org/sold-permits-search", { headers: { "User-Agent": UA } });
+  if (!page.ok) throw new Error(`Houston answered ${page.status}`);
+  const links = houstonReportLinks(await page.text(), since.slice(0, 7));
+  if (links.length === 0) throw new Error("Houston: no weekly report links found on the page");
+  const rows: PrivateLead[] = [];
+  const dropped: string[] = [];
+  let fetched = 0;
+  for (const link of links) {
+    try {
+      const r = await fetch(link, { headers: { "User-Agent": UA } });
+      if (!r.ok) throw new Error(`answered ${r.status}`);
+      const sheet = xlsxRows(Buffer.from(await r.arrayBuffer()));
+      const head = sheet.findIndex((c) => /zip/i.test(c[0] ?? "") && c.some((x) => /permit date/i.test(x)));
+      if (head < 0) throw new Error("no header row");
+      for (const c of sheet.slice(head + 1)) {
+        fetched++;
+        const lead = mapHoustonReportRow({ zip: c[0], date: c[1], type: c[2], project: c[3], address: c[4], comments: c[5] }, since);
+        if (lead) rows.push(lead);
+      }
+    } catch (e) {
+      dropped.push(`${decodeURIComponent(link.split("/").pop() ?? link)}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    await new Promise((res) => setTimeout(res, 1000));
+  }
+  if (dropped.length === links.length) throw new Error(`Houston: none of ${links.length} weekly reports opened (${dropped[0]})`);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched, dropped };
+}
+
 /** Cincinnati, Ohio: commercial-code (OBC) building permits applied for or issued in the lookback window. The cost column is text (asking for a number answered 400), so cost is checked after reading. */
 async function readCincinnati(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -972,6 +1007,7 @@ async function main() {
     { source: CLEVELAND_SOURCE, label: "cleveland oh", read: readCleveland, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: AUSTIN_SOURCE, label: "austin tx", read: readAustin, what: "commercial building permits issued" },
     { source: DALLAS_SOURCE, label: "dallas tx", read: readDallas, what: "commercial and apartment building permits read; kept ones issued" },
+    { source: HOUSTON_SOURCE, label: "houston tx", read: readHouston, what: "rows in the weekly permit reports; kept commercial ones issued" },
     { source: CINCINNATI_SOURCE, label: "cincinnati oh", read: readCincinnati, what: "commercial-code building permits" },
     { source: KNOXVILLE_SOURCE, label: "knoxville tn", read: readKnoxville, what: "commercial permits (the county's layer runs about three months behind, so 240 days are read; shown as" },
     { source: SACRAMENTO_SOURCE, label: "sacramento ca", read: readSacramento, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued this year` },

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NOT_A_JOB_BOARD } from "~/lib/home-big-number";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { PRIVATE_LIST_PATH } from "~/lib/private-list";
 import { FREE_DOOR_CLOSED_NOTE } from "~/lib/signup-door";
 import { createServerFn } from "@tanstack/react-start";
 import { getCurrentUser } from "~/lib/auth";
@@ -66,6 +67,11 @@ export const Route = createFileRoute("/upgrade")({
   loaderDeps: ({ search }) => ({ bid: search.bid }),
   loader: async ({ deps }) => {
     const [base, bidContext] = await Promise.all([getStatus(), deps.bid ? getBidContext({ data: { bid: deps.bid } }) : Promise.resolve(null)]);
+    // Owner 2026-12-21 ("we need revenue"; found while tracing where buyers drop off): this page was still
+    // selling "Contrax Government Bids" Starter at $12 to anyone who reached it from an old link, the
+    // sign-in page or a closed signup. Government bids were dropped on 2026-12-20, so a visitor with no
+    // account goes to the private list. A signed-in member on an earlier plan still sees their page.
+    if (!base.signedIn) throw redirect({ href: PRIVATE_LIST_PATH, statusCode: 302 });
     return { ...base, bidContext };
   },
   component: Upgrade,

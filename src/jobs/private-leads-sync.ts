@@ -39,6 +39,7 @@ import {
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
+  PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
   NYC_SOURCE, NYC_FIELDS, mapNycFiling, type NycFilingRow, NYC_PERMIT_FIELDS, nycContractors, nycContractorLicenses, nycLicensePhones, sameBusiness, type NycLicenseRow, type NycPermitRow, PHILLY_SOURCE, PHILLY_FIELDS, mapPhillyPermit, type PhillyPermitRow,
 } from "~/lib/private-leads";
@@ -725,6 +726,15 @@ async function readSanDiego(): Promise<{ rows: PrivateLead[]; fetched: number; d
   return { rows: [...byRef.values()], fetched };
 }
 
+/** Portland, Oregon: commercial building permits created in the lookback window. */
+async function readPortlandOr(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `PERMIT = 'Commercial Building Permit' AND CREATEDATE >= DATE '${since}'`;
+  const all = await readLayer<PortlandPermitRow>("Portland OR", "https://www.portlandmaps.com/arcgis/rest/services/Public/BDS_Permit/FeatureServer/22", where, PORTLAND_OR_FIELDS);
+  const rows = all.map(mapPortlandOrPermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 const HARTFORD_FEED = "https://utility.arcgis.com/usrsvcs/servers/d595ae995fb049d3ac54919ebf24b1ac/rest/services/HartfordOpenDataTables/FeatureServer/0";
 /**
  * Hartford, Connecticut: permits of the minimum value or more, issued in the lookback window or not
@@ -868,6 +878,7 @@ async function main() {
     { source: BOSTON_SOURCE, label: "boston ma", read: readBoston, what: `approved permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: CAMBRIDGE_SOURCE, label: "cambridge ma", read: readCambridge, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: BUFFALO_SOURCE, label: "buffalo ny", read: readBuffalo, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
+    { source: PORTLAND_OR_SOURCE, label: "portland or", read: readPortlandOr, what: "commercial building permits created" },
     { source: SEATTLE_SOURCE, label: "seattle wa", read: readSeattle, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: SF_SOURCE, label: "san francisco ca", read: readSanFrancisco, what: "permits filed, houses left out" },
     { source: LA_SOURCE, label: "los angeles ca", read: readLosAngeles, what: "commercial and apartment permits issued" },

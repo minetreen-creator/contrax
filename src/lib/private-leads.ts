@@ -2176,12 +2176,29 @@ export const MAINE_DEP_SOURCE = "maine_dep_permits";
 export function maineDepRows(html: string): MaineDepRow[] {
   const out: MaineDepRow[] = [];
   const text = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
-  for (const row of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
-    const c = [...row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => text(m[1]));
-    if (c.length < 11 || !c[0]) continue;
-    out.push({ ats: c[0], license: c[1], town: c[2], applicant: c[3], description: c[4], status: c[7], received: c[8], accepted: c[9], concluded: c[10] });
+  const push = (c: string[]) => {
+    if (c.length >= 11 && c[0] && !/^ats number$/i.test(c[0])) out.push({ ats: c[0], license: c[1], town: c[2], applicant: c[3], description: c[4], status: c[7], received: c[8], accepted: c[9], concluded: c[10] });
+  };
+  // The first read (2026-12-21) found no rows with closed tr/td pairs, so the table is read loosely:
+  // rows and cells are split on their opening tags, closed or not.
+  for (const row of html.split(/<tr\b[^>]*>/i).slice(1)) {
+    const cells = row.split(/<\/tr>/i)[0].split(/<td\b[^>]*>/i).slice(1).map((c) => text(c.split(/<\/td>/i)[0]));
+    push(cells);
+  }
+  if (out.length > 0) return out;
+  // Or the rows are a list of lists inside a script, as the table library also accepts.
+  for (const m of html.matchAll(/\[((?:\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|null)\s*,){10,}\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|null)\s*)\]/g)) {
+    const cells = [...m[1].matchAll(/"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|null/g)].map((c) => text((c[1] ?? c[2] ?? "").replace(/\\(["'\\/])/g, "$1")));
+    push(cells);
   }
   return out;
+}
+/** What the Maine page looks like when no rows are found, for the read log: tag counts and the text around the first table. */
+export function maineDepShape(html: string): string {
+  const n = (re: RegExp) => (html.match(re) ?? []).length;
+  const at = html.search(/<table\b/i);
+  const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/gi)].map((m) => m[1]).filter((u) => !/jquery|datatables|superfish|smartmenus|analytics|gtag/i.test(u)).slice(0, 6).join(" ");
+  return `${html.length} chars, ${n(/<tr\b/gi)} tr, ${n(/<td\b/gi)} td, ${n(/<table\b/gi)} table; scripts: ${scripts || "none"}; near the table: ${html.slice(Math.max(0, at), Math.max(0, at) + 260).replace(/\s+/g, " ")}`;
 }
 const MAINE_SMALL = /shore|pier\b|dock|riprap|rip-rap|float|seawall|sea wall|retaining wall|driveway|garage|resid|single[- ]family|\bhouse\b|\bhome\b|\bcamp\b|cottage|culvert|boat|\bramp\b|stairs|vegetat|\btree|septic|\bwell\b|beach|dredg|mooring|\bpond\b|stream crossing|utility line|\bpole|timber|harvest|gravel pit|subdivision/i;
 export function mapMaineDepRow(r: MaineDepRow, since?: string): PrivateLead | null {

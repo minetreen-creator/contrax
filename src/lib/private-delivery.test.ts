@@ -11,7 +11,7 @@ test("every market on sale has stored sources behind it, and no source feeds two
   expect(new Set(all).size).toBe(all.length);
   const sync = readFileSync("src/lib/private-leads.ts", "utf8");
   for (const s of all) expect([s, sync.includes(`"${s}"`)]).toEqual([s, true]);
-  expect(sourcesFor(["Raleigh", "Miami"], false)).toEqual(["raleigh_permits", "cary_permits", "miami_permits", "miami_dade_permits"]);
+  expect(sourcesFor(["Raleigh", "Miami"], false)).toEqual(["raleigh_permits", "cary_permits", "durham_nc_permits", "miami_permits", "miami_dade_permits"]);
   expect(sourcesFor([], true).length).toBe(all.length + ALL_ACCESS_EXTRA.length);
   for (const s of ALL_ACCESS_EXTRA) expect([s, sync.includes(`"${s}"`), all.includes(s)]).toEqual([s, true, false]);
   expect(sourcesFor(["Atlantis"], false)).toEqual([]);
@@ -43,7 +43,7 @@ test("the list email names the plan, shows the newest projects and says honestly
 test("the All-Access line on the pricing page names exactly the extra places delivered", () => {
   const line = readFileSync("src/lib/private-list.ts", "utf8");
   expect(line).toContain("Also includes Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), Charleston, SC, approved development plans across Delaware, and planning and review board projects read weekly in Portland, ME, Manchester, NH, Providence, RI, Long Island, NY, Atlanta, GA, Charlotte, NC, and Tampa, Jacksonville and Fort Lauderdale, FL.");
-  expect([...ALL_ACCESS_EXTRA].sort()).toEqual(["buffalo_ny_permits", "charleston_sc_plans", "dekalb_ga_permits", "delaware_dev_plans", "durham_nc_permits", "hand_read_plans", "hartford_permits", "maine_dep_permits"]);
+  expect([...ALL_ACCESS_EXTRA].sort()).toEqual(["buffalo_ny_permits", "charleston_sc_plans", "dekalb_ga_permits", "delaware_dev_plans", "hand_read_plans", "hartford_permits", "maine_dep_permits"]);
 });
 
 // Owner 2026-12-20 ("do all that is still open"): daily alerts for the all-markets plan, the

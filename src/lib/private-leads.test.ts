@@ -619,6 +619,9 @@ test("Columbus and Cleveland keep commercial permits and never read a person's n
   const html = "<table><tr><th>ATS NUMBER</th></tr><tr><td>DA-1</td><td>L-1</td><td>Pittston</td><td>Example Storage, LLC</td><td>Self-Storage Facility</td><td>U-18</td><td>2</td><td>Pending</td><td>2026-12-01</td><td></td><td></td><td></td></tr><tr><td>HQ9-2</td><td></td><td>Camden</td><td>Pat Example</td><td>Shoreline Stabilization</td><td>1</td><td>2</td><td>Pending</td><td>2026-12-02</td><td></td><td></td><td>LAKE</td></tr></table>";
   const me = m.maineDepRows(html).map((x) => m.mapMaineDepRow(x, "2026-08-23"));
   expect(me.length).toBe(2);
+  expect(m.maineDepRows("<table><tr><td>DA-9<td>L<td>Saco<td>Example Co LLC<td>Warehouse<td>1<td>2<td>Pending<td>2026-12-01<td><td><td></table>")[0]?.description).toBe("Warehouse");
+  expect(m.maineDepRows(`<script>var d = [["DA-8","L","Bath","Example Co LLC","Hotel","1","2","Pending","2026-12-01","","",""]];</script>`)[0]?.town).toBe("Bath");
+  expect(m.maineDepShape("<table><tr><th>x</th></tr></table>")).toContain("1 tr, 0 td");
   expect([me[0]?.source, me[0]?.locality, me[0]?.kind, me[0]?.appliedAt, me[0]?.title]).toEqual(["maine_dep_permits", "Pittston, ME", "plan", "2026-12-01", "Self-Storage Facility"]);
   expect(me[1]).toBeNull();
   expect(m.mapMaineDepRow({ ats: "A", license: "", town: "Saco", applicant: "Example Dock Co LLC", description: "Pier and float", status: "Pending", received: "2026-12-01", accepted: "", concluded: "" }, "2026-08-23")).toBeNull();

@@ -15,7 +15,8 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   "New Jersey": ["nj_dca_permits"],
   "New York City": ["nyc_dob_filings"],
   Philadelphia: ["philly_permits"],
-  Raleigh: ["raleigh_permits", "cary_permits"],
+  // 2026-12-21: Durham read 177 non-residential permits and joins the Raleigh (Triangle) market.
+  Raleigh: ["raleigh_permits", "cary_permits", "durham_nc_permits"],
   Miami: ["miami_permits", "miami_dade_permits"],
   Orlando: ["orlando_permits"],
   // Owner 2026-12-20 ("East Coast gaps"): Boston read 762 on its first run; Cambridge moves in with it.
@@ -52,8 +53,8 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
 
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
 export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "dekalb_ga_permits", "charleston_sc_plans", "delaware_dev_plans", "hand_read_plans",
-  // 2026-12-21, the retry list: Durham and the Maine DEP table, extras until a real count.
-  "durham_nc_permits", "maine_dep_permits"];
+  // 2026-12-21, the retry list: the Maine DEP table, an extra until a real count.
+  "maine_dep_permits"];
 
 /** The stored sources for a subscriber's markets; every market's sources, and the extra places, when the plan covers all of them. */
 export function sourcesFor(markets: readonly string[], all: boolean): string[] {

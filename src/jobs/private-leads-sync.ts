@@ -54,9 +54,19 @@ async function readNorfolk(): Promise<{ rows: PrivateLead[]; fetched: number; cl
   const all: NorfolkPermitRow[] = [];
   for (let offset = 0; offset < 20000; offset += 1000) {
     const url = `https://data.norfolk.gov/resource/fahm-yuh4.json?$where=${encodeURIComponent(where)}&$order=permit_number&$limit=1000&$offset=${offset}`;
-    const r = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!r.ok) throw new Error(`Norfolk answered ${r.status}`);
-    const page = (await r.json()) as NorfolkPermitRow[];
+    // Norfolk's server sometimes drops the connection; one more try after ten seconds before giving up.
+    let page: NorfolkPermitRow[] | null = null;
+    for (let attempt = 1; attempt <= 2 && !page; attempt++) {
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": UA } });
+        if (!r.ok) throw new Error(`Norfolk answered ${r.status}`);
+        page = (await r.json()) as NorfolkPermitRow[];
+      } catch (e) {
+        if (attempt === 2 || /answered (401|403|429)/.test(String(e))) throw e;
+        await new Promise((res) => setTimeout(res, 10000));
+      }
+    }
+    if (!page) throw new Error("Norfolk sent nothing");
     all.push(...page);
     if (page.length < 1000) break;
     await new Promise((res) => setTimeout(res, 2000));

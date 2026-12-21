@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -732,6 +732,15 @@ async function readHouston(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched, dropped };
 }
 
+/** Chicago: new construction and renovation permits of the minimum cost or more, issued in the lookback window. */
+async function readChicago(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = encodeURIComponent(`issue_date >= '${since}T00:00:00' AND reported_cost >= ${PRIVATE_LEAD_MIN_VALUE} AND (permit_type = 'PERMIT - NEW CONSTRUCTION' OR permit_type = 'PERMIT - RENOVATION/ALTERATION')`);
+  const all = await readSocrata<ChicagoPermitRow>("Chicago", "https://data.cityofchicago.org/resource/ydr8-5enu.json", `$where=${where}`, "permit_");
+  const rows = all.map(mapChicagoPermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 /** Cincinnati, Ohio: commercial-code (OBC) building permits applied for or issued in the lookback window. The cost column is text (asking for a number answered 400), so cost is checked after reading. */
 async function readCincinnati(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1008,6 +1017,7 @@ async function main() {
     { source: AUSTIN_SOURCE, label: "austin tx", read: readAustin, what: "commercial building permits issued" },
     { source: DALLAS_SOURCE, label: "dallas tx", read: readDallas, what: "commercial and apartment building permits read; kept ones issued" },
     { source: HOUSTON_SOURCE, label: "houston tx", read: readHouston, what: "rows in the weekly permit reports; kept commercial ones issued" },
+    { source: CHICAGO_SOURCE, label: "chicago il", read: readChicago, what: `new construction and renovation permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CINCINNATI_SOURCE, label: "cincinnati oh", read: readCincinnati, what: "commercial-code building permits" },
     { source: KNOXVILLE_SOURCE, label: "knoxville tn", read: readKnoxville, what: "commercial permits (the county's layer runs about three months behind, so 240 days are read; shown as" },
     { source: SACRAMENTO_SOURCE, label: "sacramento ca", read: readSacramento, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued this year` },

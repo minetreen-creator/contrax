@@ -2081,3 +2081,52 @@ export function mapHoustonReportRow(r: HoustonReportRow, since?: string): Privat
     appliedAt: null, issuedAt: issued,
   };
 }
+
+/**
+ * Chicago (owner 2026-12-21, "add chicago"): the city's building permits file, updated daily. New
+ * construction and renovation permits of the minimum cost or more. Houses are left out by the work
+ * description (Chicago writes the occupancy group there; R-5 is a house or two-flat). Each permit lists
+ * its contacts by role: the general contractor's and the owner's business names are kept; a contact
+ * written as a person ("LAST, FIRST", as architects are) is never stored.
+ */
+export type ChicagoPermitRow = Record<string, string | number | null | undefined>;
+export const CHICAGO_SOURCE = "chicago_il_permits";
+const CHI_PUBLIC = /\b(city of chicago|chicago public schools|board of education|chicago housing authority|chicago transit|\bcta\b|park district|cook county|state of illinois|university of illinois|city colleges|metropolitan water|public building commission|\bmetra\b)\b/i;
+const CHI_HOUSE = /\bSFR\b|SINGLE[- ]FAMILY|\bR-5\b|TOWNHO|TWO[- ]FLAT|\b2[- ]FLAT|COACH HOUSE|DETACHED (FRAME |MASONRY |BRICK )?GARAGE|\b(ONE|TWO|1|2)[- ]DWELLING UNIT/i;
+const chiCompany = (v: string, strict: boolean): string | null => {
+  const s = v.trim();
+  if (s.length < 3 || (/^[A-Z'. -]+,\s*[A-Z][A-Z'. -]*$/i.test(s) && !WEST_COMPANY.test(s))) return null;
+  if (strict && !WEST_COMPANY.test(s) && !/\b(bank|union|church|hospital|university|college|school|center|foundation|association|hotel|casino|stores?|restaurants?|foods?|health|medical)\b/i.test(s)) return null;
+  return name(s);
+};
+export function mapChicagoPermit(r: ChicagoPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_ == null ? null : String(r.permit_));
+  const type = plain(r.permit_type == null ? null : String(r.permit_type));
+  if (!ref || !/new construction|renovation\/alteration/i.test(type)) return null;
+  const value = Number(r.reported_cost) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const desc = plain(r.work_description == null ? null : String(r.work_description));
+  if (CHI_HOUSE.test(desc) || isPublicProject(desc) || /\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  let contractor: string | null = null;
+  let owner: string | null = null;
+  for (let i = 1; i <= 15; i++) {
+    const role = plain(r[`contact_${i}_type`] == null ? null : String(r[`contact_${i}_type`]));
+    const who = plain(r[`contact_${i}_name`] == null ? null : String(r[`contact_${i}_name`]));
+    if (!role || !who) continue;
+    if (CHI_PUBLIC.test(who)) return null;
+    if (!contractor && /general contractor/i.test(role)) contractor = chiCompany(who, false);
+    if (!owner && /^owner/i.test(role)) owner = chiCompany(who, true);
+  }
+  const status = plain(r.permit_status == null ? null : String(r.permit_status));
+  if (/cancel|revoked|void|expired/i.test(status)) return null;
+  const street = [r.street_number, r.street_direction, r.street_name].map((x) => plain(x == null ? null : String(x))).filter(Boolean).join(" ");
+  const work = desc.replace(/^(SELF CERT|SC|SPR|DDS|TDS|EPP)\b[^:]{0,24}:\s*/i, "");
+  return {
+    source: CHICAGO_SOURCE, ref, kind: "permit", locality: "Chicago, IL",
+    title: [/new construction/i.test(type) ? "New construction" : "Renovation", titleCase(work).slice(0, 160)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Chicago, IL` : null,
+    value, sqft: null, status: "Permit Issued",
+    appliedAt: looseDay(r.application_start_date == null ? null : String(r.application_start_date)), issuedAt: looseDay(r.issue_date == null ? null : String(r.issue_date)),
+    owner, contractor,
+  };
+}

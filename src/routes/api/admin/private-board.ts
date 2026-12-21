@@ -22,7 +22,7 @@ async function handler({ request }: { request: Request }) {
   try {
     // A table that no job has created yet reads as empty, not as an error.
     const safe = async <T,>(q: Promise<unknown>): Promise<T[]> => { try { return (await q) as T[]; } catch { return []; } };
-    const subs = await safe<BoardSubscriber & { started_at: string; last_sent_at: string | null }>(db`SELECT plan, markets, status, to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS started_at, to_char(last_sent_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS last_sent_at FROM private_subscribers`);
+    const subs = await safe<BoardSubscriber & { started_at: string; last_sent_at: string | null }>(db`SELECT CASE WHEN billing = 'pass' THEN 'pass' ELSE plan END AS plan, markets, status, to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS started_at, to_char(last_sent_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS last_sent_at FROM private_subscribers`);
     const counts = await safe<BoardSourceCount>(db`
       SELECT source, COUNT(*)::int AS n, COUNT(contractor)::int AS contractor, COUNT(*) FILTER (WHERE first_seen >= ${week})::int AS week
       FROM private_leads GROUP BY source`);

@@ -17,7 +17,53 @@ export const PRIVATE_LIST_TERMS = "$99 a month until you cancel. Monthly payment
 
 export type PrivateListMoment = "started" | "cancelled" | "payment_failed";
 
-export function privateListWelcome(planId?: unknown, markets?: unknown): { subject: string; text: string } {
+/**
+ * The 7-day pass (owner 2026-12-21: asked about a 7-day trial with the real information gated, was
+ * advised a paid pass with the real information instead, and set the price: "how does $19 sound?",
+ * "yes"). One market, the full list with names and addresses, $19 one time, no renewal. It keeps
+ * "no free ones" and it cannot turn into a refund request, because nothing recurs. PURE.
+ */
+export const PRIVATE_PASS_CENTS = 1900;
+export const PRIVATE_PASS_DAYS = 7;
+export const PRIVATE_PASS_NAME = "7-Day Pass";
+export const PRIVATE_PASS_PRICE = "$19 one time";
+export const PRIVATE_PASS_TERMS = `$19 one time for one market. It does not renew, and it is not refunded. Your list is emailed within minutes of paying, and anything new in the next ${PRIVATE_PASS_DAYS} days follows on Monday.`;
+export const PRIVATE_PASS_GETS: readonly string[] = [
+  "Every project in one market, the same list subscribers get",
+  "The contractor's name, and a phone number where the record has one",
+  "The address, the cost and the stage of each job",
+  "A spreadsheet you can sort and call from",
+];
+/** True while a pass bought at `startedAt` is still inside its days. */
+export function passActive(startedAt: string | Date, now: Date): boolean {
+  return now.getTime() - new Date(startedAt).getTime() < PRIVATE_PASS_DAYS * 86400000;
+}
+
+export function privateListWelcome(planId?: unknown, markets?: unknown, billing?: unknown): { subject: string; text: string } {
+  if (billing === "pass") {
+    const picked = privatePlanMarkets(privatePlan("one"), markets);
+    return {
+      subject: "Your Contrax 7-Day Pass",
+      text: [
+        "Thank you. Your pass is active.",
+        "",
+        `Your market: ${picked && picked.length ? picked.join(", ") : "the one you picked"}.`,
+        "",
+        "Your full list is on its way in a separate email, with a spreadsheet attached. If it has not arrived within an hour, reply to this email and I will send it by hand.",
+        "",
+        "Each project comes with what it is, where it is, where it stands and the next date that matters. Where the record names the owner or the contractor, the list does too, with a phone number where the record gives one.",
+        "",
+        `The pass runs for ${PRIVATE_PASS_DAYS} days and does not renew. To keep the list coming every Monday, the Single Market plan is $49 a month: contrax.company/pricing`,
+        "",
+        "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
+        "",
+        PRIVATE_PASS_TERMS,
+        "",
+        "Nathaniel",
+        "Contrax",
+      ].join("\n"),
+    };
+  }
   const plan = PRIVATE_PLANS.find((p) => p.id === planId) ?? null;
   const picked = plan ? privatePlanMarkets(plan, markets) : null;
   return {

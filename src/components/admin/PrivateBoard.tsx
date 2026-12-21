@@ -18,7 +18,7 @@ const SOURCE_NAMES: Record<string, string> = {
   nj_dca_permits: "New Jersey", nyc_dob_filings: "New York City", philly_permits: "Philadelphia", raleigh_permits: "Raleigh", cary_permits: "Cary",
   miami_permits: "Miami", miami_dade_permits: "Miami-Dade County", orlando_permits: "Orlando", hartford_permits: "Hartford", cambridge_ma_permits: "Cambridge, MA", boston_ma_permits: "Boston", charlotte_nc_plans: "Charlotte",
   buffalo_ny_permits: "Buffalo", dekalb_ga_permits: "DeKalb County, GA", charleston_sc_plans: "Charleston, SC",
-  columbus_oh_permits: "Columbus, OH", cleveland_oh_permits: "Cleveland", nashville_tn_permits: "Nashville", knoxville_tn_permits: "Knoxville", cincinnati_oh_permits: "Cincinnati", louisville_ky_permits: "Louisville", portland_or_permits: "Portland, OR", sacramento_ca_permits: "Sacramento", seattle_wa_permits: "Seattle", sf_ca_permits: "San Francisco", la_ca_permits: "Los Angeles", san_diego_ca_permits: "San Diego",
+  columbus_oh_permits: "Columbus, OH", cleveland_oh_permits: "Cleveland", nashville_tn_permits: "Nashville", knoxville_tn_permits: "Knoxville", cincinnati_oh_permits: "Cincinnati", austin_tx_permits: "Austin", dallas_tx_permits: "Dallas", louisville_ky_permits: "Louisville", portland_or_permits: "Portland, OR", sacramento_ca_permits: "Sacramento", seattle_wa_permits: "Seattle", sf_ca_permits: "San Francisco", la_ca_permits: "Los Angeles", san_diego_ca_permits: "San Diego",
   birmingham_al_plans: "Birmingham, AL (hand read)", hand_read_plans: "Hand-read projects", delaware_dev_plans: "Delaware plans",
 };
 

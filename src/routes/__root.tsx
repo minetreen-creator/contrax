@@ -1,3 +1,4 @@
+import { isRetiredGovPath, sendVisitorsToList } from "~/lib/gov-retired";
 import {
   HeadContent,
   Outlet,
@@ -34,6 +35,8 @@ const SITE_DESCRIPTION =
   "Private building projects found early in public records, from the first plan to the permit, coast to coast. A new list for contractors every Monday.";
 
 export const Route = createRootRoute({
+  // Owner 2026-12-21: the old government pages send a visitor with no account to the private list.
+  beforeLoad: ({ location }) => (isRetiredGovPath(location.pathname) ? sendVisitorsToList() : undefined),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

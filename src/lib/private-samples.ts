@@ -15,6 +15,7 @@ export const SAMPLE_SOURCES: readonly { source: string; market: string; parts: n
   // West Coast and the Midwest comes right after New York, so the first four cards span the country.
   { source: "austin_tx_permits", market: "Austin", parts: 1 },
   { source: "seattle_wa_permits", market: "Seattle", parts: 1 },
+  { source: "chicago_il_permits", market: "Chicago", parts: 1 },
   { source: "columbus_oh_permits", market: "Columbus, OH", parts: 1 },
   { source: "philly_permits", market: "Philadelphia", parts: 1 },
   { source: "miami_permits", market: "Miami", parts: 1 },

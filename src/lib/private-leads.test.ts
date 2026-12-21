@@ -625,6 +625,11 @@ test("Columbus and Cleveland keep commercial permits and never read a person's n
   expect([me[0]?.source, me[0]?.locality, me[0]?.kind, me[0]?.appliedAt, me[0]?.title]).toEqual(["maine_dep_permits", "Pittston, ME", "plan", "2026-12-01", "Self-Storage Facility"]);
   expect(me[1]).toBeNull();
   expect(m.mapMaineDepRow({ ats: "A", license: "", town: "Saco", applicant: "Example Dock Co LLC", description: "Pier and float", status: "Pending", received: "2026-12-01", accepted: "", concluded: "" }, "2026-08-23")).toBeNull();
+  const de = m.mapDetroitPermit({ record_id: "BLD2026-00801", address: "6701 W FORT ST", submitted_date: "2026-05-12", issued_date: "2026-12-14", work_description: "Revision for 275,000 sq ft manufacturing building", permit_type: "Alter Revision", proposed_use_type: "High-impact Manufacturing Facility", use_group: "F-1 306.2", amt_estimated_contractor_cost: 14336087, zip_code: "48209" });
+  expect([de?.source, de?.locality, de?.value, de?.sqft, de?.address, de?.issuedAt]).toEqual(["detroit_mi_permits", "Detroit, MI", 14336087, 275000, "6701 W Fort St, Detroit, MI 48209", "2026-12-14"]);
+  expect(m.mapDetroitPermit({ record_id: "RES2026-04049", amt_estimated_contractor_cost: 325000 })).toBeNull();
+  expect(m.mapDetroitPermit({ record_id: "BLD2026-01750", amt_estimated_contractor_cost: 675000, use_group: "R-3 310.5", proposed_use_type: "Townhouses (4 Units)" })).toBeNull();
+  expect(m.mapDetroitPermit({ record_id: "BLD2026-01604", amt_estimated_contractor_cost: 1600000, proposed_use_type: "Public Park", work_description: "Phase I site work" })).toBeNull();
   const k = m.mapKnoxvillePermit({ PERMITNUMBER: "BP-2026-633", PERMITVALUE: 3175000, DESCRIPTION: "Mercantile", PERMITSOURCE: "Town of Farragut", PERMITTYPE: "CO", CLASSWORK: "New", LANDUSE: "Commercial", ADDRESS: "171 West End Avenue", RESNONRES: "Non-Res", DATEISSUED: 1790208000000, OWNER: "N/A", CONTRACTOR: "Pat Example of RTC General Contractors" });
   expect([k?.source, k?.locality, k?.value, k?.owner, k?.address]).toEqual(["knoxville_tn_permits", "Farragut, TN", 3175000, null, "171 West End Avenue, Farragut, TN"]);
   expect(String(k?.contractor).toLowerCase()).toContain("rtc general contractors");

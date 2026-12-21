@@ -110,6 +110,8 @@ import { PRIVATE_LIVE_STATES, PRIVATE_SEABOARD_LINE } from "./private-list";
 
 test("the coast-to-coast line (owner 2026-12-21: West Coast added) says where the list is going and where it is live today (owner 2026-12-20)", () => {
   expect(PRIVATE_SEABOARD_LINE).toContain("Coast to coast");
+  // Owner 2026-12-21: the old government pages send a visitor with no account to the private list.
+  for (const f of ["copilot.tsx", "score.tsx", "radar.tsx", "demo/index.tsx", "contracts-ending/$state.$trade.tsx", "contracts-ending/index.tsx"]) expect([f, readFileSync(`src/routes/${f}`, "utf8").includes("beforeLoad: () => sendVisitorsToList(),")]).toEqual([f, true]);
   // Owner 2026-12-21: a visitor with no account never sees the dropped government plans on /upgrade.
   expect(readFileSync("src/routes/upgrade.tsx", "utf8")).toContain("if (!base.signedIn) throw redirect({ href: PRIVATE_LIST_PATH, statusCode: 302 });");
   expect(PRIVATE_SEABOARD_LINE).toContain(`${PRIVATE_MARKETS.length} markets`);

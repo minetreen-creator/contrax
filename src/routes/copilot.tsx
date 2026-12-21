@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendVisitorsToList } from "~/lib/gov-retired";
 import { useEffect, useRef, useState } from "react";
 import { getCurrentUser } from "~/lib/auth";
 import { TrialGate } from "~/components/TrialGate";
@@ -29,6 +30,8 @@ const SUGGESTED_PROMPTS = [
 // ── Route ───────────────────────────────────────────────────────────────────
 
 export const Route = createFileRoute("/copilot")({
+  // Government bids were dropped 2026-12-20: a visitor with no account goes to the private list (see gov-retired.ts).
+  beforeLoad: () => sendVisitorsToList(),
   loader: () => getCurrentUser(),
   component: CopilotPage,
   head: () => ({

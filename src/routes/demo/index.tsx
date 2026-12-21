@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendVisitorsToList } from "~/lib/gov-retired";
 import {
   ArrowRight,
   Bot,
@@ -16,6 +17,8 @@ const DESC =
   "Watch how Contrax helps certified small businesses find, understand, and win government contracts. Request a live demo or start with Starter for $12 a month.";
 
 export const Route = createFileRoute("/demo/")({
+  // Government bids were dropped 2026-12-20: a visitor with no account goes to the private list (see gov-retired.ts).
+  beforeLoad: () => sendVisitorsToList(),
   component: DemoPage,
   head: () => ({
     meta: [

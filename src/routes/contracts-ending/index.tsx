@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendVisitorsToList } from "~/lib/gov-retired";
 import { SiteHeader } from "~/components/SiteHeader";
 import { ENDING_STATES, ENDING_TRADES, endingPath } from "~/lib/ending-pages";
 import { seoHead } from "~/lib/seo-landing";
@@ -6,6 +7,8 @@ import { SEO_TRADE_BY_SLUG } from "~/lib/seo-trades";
 
 /** /contracts-ending — every state and trade page in one place, so people and search engines can reach each one (owner 2026-11-14). */
 export const Route = createFileRoute("/contracts-ending/")({
+  // Government bids were dropped 2026-12-20: a visitor with no account goes to the private list (see gov-retired.ts).
+  beforeLoad: () => sendVisitorsToList(),
   head: () =>
     seoHead({
       title: "Expiring Federal Contracts by State and Trade | Contrax",

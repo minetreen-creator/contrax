@@ -141,8 +141,8 @@ export function privateKind(what: string): string | null {
  * the date. Raise them from the job's own counts; never round up.
  */
 export const PRIVATE_COUNTS_AS_OF = "December 20";
-/** Charleston, SC site plans under city review (54), Delaware approved development plans (78) and the hand-read planning board projects in Maine, New Hampshire, Rhode Island, Florida, Georgia, North Carolina and Long Island, NY (70), and Birmingham, AL (15), plus the City of Charlotte's commercial development plans (300), as stored after the 2026-12-20 syncs: early-stage, like the Virginia plans. */
-export const PRIVATE_NEW_STATES_EARLY = 54 + 78 + 70 + 300 + 15;
+/** Charleston, SC site plans under city review (54), Delaware approved development plans (78) and the hand-read planning board projects in Maine, New Hampshire, Rhode Island, Florida, Georgia, North Carolina and Long Island, NY (70), and Birmingham, AL (24), plus the City of Charlotte's commercial development plans (300), as stored after the 2026-12-20 syncs: early-stage, like the Virginia plans. */
+export const PRIVATE_NEW_STATES_EARLY = 54 + 78 + 70 + 300 + 24;
 export const PRIVATE_EARLY_COUNT = PRIVATE_SAMPLE.length + 32 + PRIVATE_NEW_STATES_EARLY;
 /** State filings, Norfolk, Virginia Beach, Henrico, and (owner 2026-12-17: "should we also do DC?" then "yes") Washington DC: 424. */
 export const PRIVATE_DC_COUNT = 424;
@@ -226,7 +226,7 @@ export const PRIVATE_STATE_FLOORS: Record<string, number> = {
   GA: 295,
   SC: 54,
   DE: 78,
-  AL: 15,
+  AL: 24,
 };
 
 /** The line a megaproject in that state carries, or null where the list has nothing to point at. PURE. */

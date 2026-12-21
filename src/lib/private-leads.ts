@@ -2030,3 +2030,54 @@ export function mapDallasPermit(r: DallasPermitRow, since?: string): PrivateLead
     appliedAt: null, issuedAt: issued,
   };
 }
+
+/**
+ * Houston (owner 2026-12-21, "yes" to building it): the Houston Permitting Center's weekly Permit
+ * Activity Report, a spreadsheet with six columns (zip code, permit date, permit type, project number,
+ * address, comments). It carries no cost and no contractor. Commercial-code work is told from the
+ * comments, which end with the code ("2021 IBC" is commercial, "IRC" is houses). New buildings are
+ * kept always; other work only at 2,500 square feet or more.
+ */
+export type HoustonReportRow = { zip?: string | null; date?: string | null; type?: string | null; project?: string | null; address?: string | null; comments?: string | null };
+export const HOUSTON_SOURCE = "houston_tx_permits";
+/** A spreadsheet date: Excel's day number, or a date written as text. */
+export const sheetDay = (v: string | null | undefined): string | null => {
+  const s = plain(v);
+  if (/^\d{5}(\.\d+)?$/.test(s)) return new Date(Math.round((Number(s) - 25569) * 86400000)).toISOString().slice(0, 10);
+  return looseDay(s);
+};
+/** The report file links on the Houston Permitting Center page: direct links, and links that open the file in the online spreadsheet viewer. */
+export function houstonReportLinks(html: string, sinceMonth: string): string[] {
+  const out = new Set<string>();
+  for (const m of html.matchAll(/href="([^"]+)"/g)) {
+    let href = m[1].replace(/&amp;/g, "&");
+    const src = /[?&]src=([^&]+)/.exec(href);
+    if (src) { try { href = decodeURIComponent(src[1]); } catch { continue; } }
+    const file = /^https:\/\/www\.houstonpermittingcenter\.org\/sites\/g\/files\/[^/]+\/files\/(\d{4}-\d{2})\/[^?#]+\.xlsx$/i.exec(href);
+    if (file && file[1] >= sinceMonth) out.add(href);
+  }
+  return [...out];
+}
+export function mapHoustonReportRow(r: HoustonReportRow, since?: string): PrivateLead | null {
+  const ref = plain(r.project).replace(/\.0+$/, "");
+  if (!/^\d{6,}$/.test(ref) || !/building/i.test(plain(r.type))) return null;
+  const issued = sheetDay(r.date);
+  if (!issued || (since && issued < since)) return null;
+  const comments = plain(r.comments);
+  if (!/\bIBC\b/i.test(comments) || /\bIRC\b|\bS\.?F\.? RES|SINGLE FAMILY|\bDUPLEX\b|TOWNHO/i.test(comments)) return null;
+  const sq = /([\d,]{3,})\s*(?:SQ\.?\s*FT\.?|SF\b|S\.F\.)/i.exec(comments);
+  const sqft = sq ? Number(sq[1].replace(/,/g, "")) || 0 : 0;
+  if (!/\bNEW\b/i.test(comments) && sqft < 2500) return null;
+  if (isPublicProject(comments) || /\b(city of houston|\bhisd\b|houston independent school|harris county|\bmetro\b|university of houston|state of texas|port of houston|housing authority)\b/i.test(comments)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(comments) || isTradeOnlyPermit(comments)) return null;
+  const work = comments.replace(/\s+\d+-\d+-\d+-[A-Z0-9]+-[A-Z]\b.*$/i, "").replace(/\s+\d{4}\s+IBC\b.*$/i, "").trim();
+  const zip = plain(r.zip).slice(0, 5);
+  const street = plain(r.address);
+  return {
+    source: HOUSTON_SOURCE, ref, kind: "permit", locality: "Houston, TX",
+    title: titleCase(work || comments).slice(0, 180) || "Commercial building permit",
+    address: street ? `${titleCase(street)}, Houston, TX${/^\d{5}$/.test(zip) ? ` ${zip}` : ""}` : null,
+    value: null, sqft: sqft > 0 ? sqft : null, status: "Permit Issued",
+    appliedAt: null, issuedAt: issued,
+  };
+}

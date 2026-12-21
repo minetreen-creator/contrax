@@ -1962,3 +1962,71 @@ export function mapCincinnatiPermit(r: CincinnatiPermitRow): PrivateLead | null 
     contractor: builder.length > 2 ? name(builder) : null,
   };
 }
+
+/**
+ * Texas (owner 2026-12-21, "Texas would be a big addition"). Austin: the city's issued construction
+ * permits, building permits of the commercial class. Only company columns are read; the full-name
+ * columns never are.
+ */
+export type AustinPermitRow = { permit_number?: string | null; permit_type_desc?: string | null; permit_class?: string | null; work_class?: string | null; description?: string | null; applieddate?: string | null; issue_date?: string | null; status_current?: string | null; total_job_valuation?: string | number | null; total_new_add_sqft?: string | number | null; remodel_repair_sqft?: string | number | null; original_address1?: string | null; original_zip?: string | null; contractor_company_name?: string | null; applicant_org?: string | null };
+export const AUSTIN_SOURCE = "austin_tx_permits";
+export const AUSTIN_FIELDS = "permit_number,permit_type_desc,permit_class,work_class,description,applieddate,issue_date,status_current,total_job_valuation,total_new_add_sqft,remodel_repair_sqft,original_address1,original_zip,contractor_company_name,applicant_org";
+const TX_PUBLIC = /\b(city of (austin|dallas)|austin independent school|\baisd\b|dallas independent school|\bdisd\b|travis county|dallas county|university of texas|state of texas|capital metro|\bdart\b|housing authority|austin energy|austin water)\b/i;
+export function mapAustinPermit(r: AustinPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_number);
+  if (!ref) return null;
+  const value = money(r.total_job_valuation == null ? null : String(r.total_job_valuation));
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.status_current);
+  if (/withdrawn|cancel|expired|denied|void/i.test(status)) return null;
+  const desc = plain(r.description);
+  const builder = plain(r.contractor_company_name);
+  const applicant = plain(r.applicant_org);
+  if (isPublicProject(desc) || TX_PUBLIC.test(`${desc} ${applicant}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const zip = plain(r.original_zip).slice(0, 5);
+  const street = plain(r.original_address1);
+  const sqft = (Number(r.total_new_add_sqft) || 0) + (Number(r.remodel_repair_sqft) || 0);
+  return {
+    source: AUSTIN_SOURCE, ref, kind: "permit", locality: "Austin, TX",
+    title: [...new Set([plain(r.work_class), plain(r.permit_class), desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${titleCase(street)}, Austin, TX${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: status || "Permit Issued",
+    appliedAt: looseDay(r.applieddate), issuedAt: looseDay(r.issue_date),
+    contractor: builder.length > 2 ? name(builder) : null,
+  };
+}
+
+/**
+ * Dallas: the city's building permits file. It carries no cost and no contractor, and the issued date
+ * is text ("12/20/26"). Commercial and apartment building permits are kept: new construction and
+ * additions always, other work only at 2,500 square feet or more, since there is no cost to judge by.
+ */
+export type DallasPermitRow = { permit_number?: string | null; permit_type?: string | null; issued_date?: string | null; work_description?: string | null; street_address?: string | null; zip_code?: string | null; area?: string | number | null };
+export const DALLAS_SOURCE = "dallas_tx_permits";
+export const DALLAS_FIELDS = "permit_number,permit_type,issued_date,work_description,street_address,zip_code,area";
+export const dallasDay = (v: string | null | undefined): string | null => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/.exec(plain(v));
+  return m ? `20${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : looseDay(v);
+};
+export function mapDallasPermit(r: DallasPermitRow, since?: string): PrivateLead | null {
+  const ref = plain(r.permit_number);
+  const type = plain(r.permit_type).replace(/\s+/g, " ");
+  if (!ref || !/^(commercial (new construction|alteration addition)|building \(bu\) (commercial|multi family))/i.test(type)) return null;
+  const issued = dallasDay(r.issued_date);
+  if (!issued || (since && issued < since)) return null;
+  const sqft = Number(r.area) || 0;
+  if (!(/new construction/i.test(type) || /(commercial|multi family) addition$/i.test(type)) && sqft < 2500) return null;
+  const desc = plain(r.work_description);
+  if (isPublicProject(desc) || TX_PUBLIC.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const zip = plain(r.zip_code).slice(0, 5);
+  const street = plain(r.street_address);
+  return {
+    source: DALLAS_SOURCE, ref, kind: "permit", locality: "Dallas, TX",
+    title: [...new Set([type, desc.slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? `${titleCase(street)}, Dallas, TX${zip ? ` ${zip}` : ""}` : null,
+    value: null, sqft: sqft > 0 ? sqft : null, status: "Permit Issued",
+    appliedAt: null, issuedAt: issued,
+  };
+}

@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -678,6 +678,25 @@ async function readSeattle(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/** Austin, Texas: commercial-class building permits issued in the lookback window. Cost is checked after reading. */
+async function readAustin(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = encodeURIComponent(`issue_date >= '${since}T00:00:00' AND permittype = 'BP' AND permit_class_mapped = 'Commercial'`);
+  const all = await readSocrata<AustinPermitRow>("Austin", "https://data.austintexas.gov/resource/3syk-w9eu.json", `$select=${AUSTIN_FIELDS}&$where=${where}`, "permit_number");
+  const rows = all.map(mapAustinPermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
+/** Dallas, Texas: commercial and apartment building permits. The issued date is text, so this year's and last year's rows are read and narrowed to the lookback window afterwards. */
+async function readDallas(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const yy = new Date().getUTCFullYear() % 100;
+  const where = encodeURIComponent(`(issued_date like '%/${yy}' OR issued_date like '%/${yy - 1}') AND (permit_type like 'Commercial New Construction%' OR permit_type like 'Commercial Alteration Addition%' OR permit_type like 'Building (BU) Commercial%' OR permit_type like 'Building (BU) Multi Family%')`);
+  const all = await readSocrata<DallasPermitRow>("Dallas", "https://www.dallasopendata.com/resource/e7gq-4sah.json", `$select=${DALLAS_FIELDS}&$where=${where}`, "permit_number");
+  const rows = all.map((r) => mapDallasPermit(r, since)).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 /** Cincinnati, Ohio: commercial-code (OBC) building permits applied for or issued in the lookback window. The cost column is text (asking for a number answered 400), so cost is checked after reading. */
 async function readCincinnati(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -951,6 +970,8 @@ async function main() {
     { source: LOUISVILLE_SOURCE, label: "louisville ky", read: readLouisville, what: `active commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: COLUMBUS_SOURCE, label: "columbus oh", read: readColumbus, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CLEVELAND_SOURCE, label: "cleveland oh", read: readCleveland, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: AUSTIN_SOURCE, label: "austin tx", read: readAustin, what: "commercial building permits issued" },
+    { source: DALLAS_SOURCE, label: "dallas tx", read: readDallas, what: "commercial and apartment building permits read; kept ones issued" },
     { source: CINCINNATI_SOURCE, label: "cincinnati oh", read: readCincinnati, what: "commercial-code building permits" },
     { source: KNOXVILLE_SOURCE, label: "knoxville tn", read: readKnoxville, what: "commercial permits (the county's layer runs about three months behind, so 240 days are read; shown as" },
     { source: SACRAMENTO_SOURCE, label: "sacramento ca", read: readSacramento, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued this year` },

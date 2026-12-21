@@ -591,6 +591,15 @@ test("Columbus and Cleveland keep commercial permits and never read a person's n
   const ci = m.mapCincinnatiPermit({ permitnum: "2026P09001", description: "Interior alteration for restaurant tenant", issueddate: "2026-12-01T00:00:00.000", originaladdress1: "700 WALNUT ST", originalzip: "45202", permitclass: "OBC", statuscurrent: "Permit Issued", workclass: "Alteration", companyname: "Example Builders Inc", estprojectcostdec: "450000" });
   expect([ci?.source, ci?.locality, ci?.value, ci?.address, ci?.contractor != null]).toEqual(["cincinnati_oh_permits", "Cincinnati, OH", 450000, "700 Walnut St, Cincinnati, OH 45202", true]);
   expect(m.mapCincinnatiPermit({ permitnum: "2026P1", permitclass: "RCO", estprojectcostdec: "900000" })).toBeNull();
+  const au = m.mapAustinPermit({ permit_number: "2026-162856 BP", work_class: "Addition and Remodel", permit_class: "C-1000 Commercial Remodel", description: "Interior remodel of restaurant", issue_date: "2026-12-18T00:00:00.000", status_current: "Active", total_job_valuation: "750000", original_address1: "901 BARTON SPRINGS RD", original_zip: "78704", contractor_company_name: "Example Builders LLC" });
+  expect([au?.source, au?.locality, au?.value, au?.address, au?.contractor != null]).toEqual(["austin_tx_permits", "Austin, TX", 750000, "901 Barton Springs Rd, Austin, TX 78704", true]);
+  expect(m.mapAustinPermit({ permit_number: "1", total_job_valuation: "20000" })).toBeNull();
+  expect(m.AUSTIN_FIELDS).not.toContain("full_name");
+  const da = m.mapDallasPermit({ permit_number: "COM-NEW-26-000123", permit_type: "Commercial New Construction Permit", issued_date: "12/18/26", work_description: "New retail shell building", street_address: "1500 MAIN ST", zip_code: "75201", area: "12000" }, "2026-08-23");
+  expect([da?.source, da?.locality, da?.issuedAt, da?.sqft, da?.address]).toEqual(["dallas_tx_permits", "Dallas, TX", "2026-12-18", 12000, "1500 Main St, Dallas, TX 75201"]);
+  expect(m.mapDallasPermit({ permit_number: "2", permit_type: "Commercial Alteration Addition Permit", issued_date: "12/18/26", area: "400" }, "2026-08-23")).toBeNull();
+  expect(m.mapDallasPermit({ permit_number: "3", permit_type: "Commercial New Construction Permit", issued_date: "1/5/26" }, "2026-08-23")).toBeNull();
+  expect(m.mapDallasPermit({ permit_number: "4", permit_type: "Residential Plumbing Permit", issued_date: "12/18/26" }, "2026-08-23")).toBeNull();
   const k = m.mapKnoxvillePermit({ PERMITNUMBER: "BP-2026-633", PERMITVALUE: 3175000, DESCRIPTION: "Mercantile", PERMITSOURCE: "Town of Farragut", PERMITTYPE: "CO", CLASSWORK: "New", LANDUSE: "Commercial", ADDRESS: "171 West End Avenue", RESNONRES: "Non-Res", DATEISSUED: 1790208000000, OWNER: "N/A", CONTRACTOR: "Pat Example of RTC General Contractors" });
   expect([k?.source, k?.locality, k?.value, k?.owner, k?.address]).toEqual(["knoxville_tn_permits", "Farragut, TN", 3175000, null, "171 West End Avenue, Farragut, TN"]);
   expect(String(k?.contractor).toLowerCase()).toContain("rtc general contractors");

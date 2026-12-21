@@ -66,8 +66,8 @@ import { PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PLANS, privateMarkets, p
 test("plans by market: Single Market $49, Multi-Market $129 (up to four), All-Access $249 (owner 2026-12-20)", () => {
   expect(PRIVATE_PLANS.map((p) => [p.name, p.cents, p.markets])).toEqual([["Single Market", 4900, 1], ["Multi-Market", 12900, 4], ["All-Access", 24900, 0]]);
   expect(privatePlan("nonsense").id).toBe("one");
-  expect(PRIVATE_MARKETS.length).toBe(21);
-  expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando · Boston · Charlotte · Birmingham · Seattle · San Francisco · Los Angeles · San Diego · Sacramento · Portland, OR · Nashville · Louisville · Columbus, OH");
+  expect(PRIVATE_MARKETS.length).toBe(23);
+  expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando · Boston · Charlotte · Birmingham · Seattle · San Francisco · Los Angeles · San Diego · Sacramento · Portland, OR · Nashville · Louisville · Columbus, OH · Cleveland · Knoxville");
   expect(privateMarkets(["Miami", "Atlantis", "Virginia", "Miami"])).toEqual(["Virginia", "Miami"]);
   expect(privateMarkets("New York City; New Jersey; Philadelphia")).toEqual(["New Jersey", "New York City", "Philadelphia"]);
   expect(privatePlanMarkets(privatePlan("one"), ["Orlando"])).toEqual(["Orlando"]);

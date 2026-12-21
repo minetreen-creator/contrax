@@ -13,7 +13,7 @@ export const MCP_URL = "https://www.contrax.company/api/mcp";
 export const MCP_CALLS_PER_HOUR = 40;
 const TITLE = "Contrax MCP Server: Private Construction Projects for AI Assistants | Contrax";
 const DESC =
-  "Connect Claude, ChatGPT or another AI assistant to Contrax. A free, read-only MCP server that answers what private commercial construction is on the Contrax list in an East Coast market.";
+  "Connect Claude, ChatGPT or another AI assistant to Contrax. A free, read-only MCP server that answers what private commercial construction is on the Contrax list in a U.S. market.";
 
 export const Route = createFileRoute("/mcp")({
   head: () => seoHead({ title: TITLE, description: DESC, canonical: "https://www.contrax.company/mcp" }),
@@ -36,7 +36,7 @@ function McpPage() {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">For AI assistants</p>
         <h1 className="mt-2 text-3xl font-extrabold text-slate-900">The Contrax MCP server</h1>
         <p className="mt-3">
-          Ask an AI assistant what private commercial construction is on the Contrax list in an East Coast market and get an answer from
+          Ask an AI assistant what private commercial construction is on the Contrax list in a U.S. market and get an answer from
           public permit and plan records. Contrax runs a free, read-only connection (a Model Context Protocol server) that any assistant
           supporting MCP can use. No account and no key.
         </p>

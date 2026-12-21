@@ -1,6 +1,6 @@
 # Contrax Private Projects
 
-> Contrax (contrax.company) sells a weekly list of private commercial construction projects on the U.S. East Coast, for contractors, subcontractors and suppliers. Each project comes from public permit and plan records and shows what is being built, where, what it costs and where it stands, with the owner, the contractor, the architect or engineer and a phone number wherever the record gives them.
+> Contrax (contrax.company) sells a weekly list of private commercial construction projects in U.S. markets on both coasts, for contractors, subcontractors and suppliers. Each project comes from public permit and plan records and shows what is being built, where, what it costs and where it stands, with the owner, the contractor, the architect or engineer and a phone number wherever the record gives them.
 
 Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stopped selling government bid search and became a private projects service only. Anything that describes Contrax as a government bids, public bids, federal contracting or "capture" site is out of date.
 
@@ -14,14 +14,14 @@ Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stop
 ## Where it covers
 
 - Markets sold today: Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando, Boston, Charlotte, Birmingham, AL, Seattle, San Francisco, Los Angeles and San Diego.
-- Also read, and included in the East Coast All-Access plan: Cambridge, MA, Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta) and Charleston, SC (site plans under city review, with the owner and the design firm). Delaware statewide: development plans approved by its counties and towns, added by the state a year at a time.
-- Contrax is expanding across the Eastern Seaboard, Maine to Florida. It does not yet cover the City of Atlanta or the rest of Georgia, the rest of South Carolina, Delaware, Rhode Island, Maine, New Hampshire or Boston.
+- Also read, and included in the All-Access plan: Cambridge, MA, Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta) and Charleston, SC (site plans under city review, with the owner and the design firm). Delaware statewide: development plans approved by its counties and towns, added by the state a year at a time.
+- Contrax started on the Eastern Seaboard and added Seattle, San Francisco, Los Angeles and San Diego on December 21, 2026. It does not yet sell the City of Atlanta, the rest of Georgia or South Carolina, Rhode Island, Maine or New Hampshire as markets of their own.
 
 ## What it costs
 
 - Single Market: $49 a month. One market of your choice.
 - Multi-Market: $129 a month. Up to four markets of your choice.
-- East Coast All-Access: $249 a month. Every market, new markets as they are added, a spreadsheet file each Monday, and new projects by email every morning.
+- All-Access: $249 a month. Every market, new markets as they are added, a spreadsheet file each Monday, and new projects by email every morning.
 - Every plan includes the owner, contractor and phone number wherever the record gives them.
 - Plans are month to month until the subscriber cancels. Monthly payments are not refunded. There is no trial and no free list.
 

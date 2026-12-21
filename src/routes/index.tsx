@@ -151,7 +151,7 @@ const getSupplierSamples = createServerFn({ method: "GET" }).handler(async (): P
 // Owner 2026-12-20: no government bids from this day forward; the name and description say private projects.
 const PAGE_TITLE = "Contrax Private Projects (contrax.company) for Contractors";
 const PAGE_DESCRIPTION =
-  "Private building projects found early in public records, from the first plan to the permit, up and down the East Coast. A new list for contractors every Monday.";
+  "Private building projects found early in public records, from the first plan to the permit, coast to coast. A new list for contractors every Monday.";
 
 /** City and county contracts ending soon, for the hero (owner 2026-12-08). Empty when the open-data services cannot be read. */
 const getHomeEnding = createServerFn({ method: "GET" }).handler(async (): Promise<HomeEnding[]> => {
@@ -255,7 +255,7 @@ function Home() {
     alternateName: ["Contrax Private Projects", "contrax.company", "Contrax LLC"],
     legalName: "Contrax LLC",
     description:
-      "Contrax publishes a weekly list of private building projects for contractors and subcontractors, found early in public records up and down the East Coast.",
+      "Contrax publishes a weekly list of private building projects for contractors and subcontractors, found early in public records coast to coast.",
     url: "https://www.contrax.company",
     logo: "https://www.contrax.company/logo-square.png",
     email: "contrax.companyllc@gmail.com",

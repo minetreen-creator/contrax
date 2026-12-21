@@ -14,7 +14,7 @@ const llms = readFileSync("public/llms.txt", "utf8");
 
 test("llms.txt gives today's offer: private projects, the three plans, no government bids for sale", () => {
   // Owner 2026-12-20: "we should also change what ChatGPT and others see about Contrax".
-  for (const line of ["Single Market: $49 a month", "Multi-Market: $129 a month", "East Coast All-Access: $249 a month", "There is no trial", "stopped selling government bid search"]) {
+  for (const line of ["Single Market: $49 a month", "Multi-Market: $129 a month", "All-Access: $249 a month", "There is no trial", "stopped selling government bid search"]) {
     expect({ line, there: llms.includes(line) }).toEqual({ line, there: true });
   }
   expect(llms).not.toMatch(/\$79|7-day|free trial|Starter: \$|\$199 a month|\$29 one time|Contract Radar/i);

@@ -294,7 +294,7 @@ function PricingPage() {
           <p className="text-center text-xs font-extrabold uppercase tracking-widest text-amber-600">Contrax Private Projects List</p>
           <h1 className="mt-3 text-center text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">Pick how much of the list you want</h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-base text-slate-600 sm:text-lg">
-            {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects up and down the East Coast, read from state, city and county records.{" "}
+            {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects coast to coast, read from state, city and county records.{" "}
             {privateNumber(PRIVATE_NAMED_COUNT)} of them name who is running the job.{" "}
             <a href={`${PRIVATE_LIST_PATH}?source=pricing`} className="font-bold text-blue-700 underline">See what is on the list</a>
           </p>

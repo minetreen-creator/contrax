@@ -86,7 +86,7 @@ function rowText(r: ListRow): string {
 export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT", "NY", "NJ", "PA", "DE", "MD", "DC", "VA", "NC", "SC", "GA", "FL"];
 
 /**
- * Owner 2026-12-20 ("2,3,4,5" on megaprojects): East Coast All-Access subscribers get a short "big
+ * Owner 2026-12-20 ("2,3,4,5" on megaprojects): All-Access subscribers get a short "big
  * jobs to watch" section in the Monday list: the East Coast megaprojects checked most recently,
  * biggest first among the same day. The project, the money, the town and the status only; these are
  * the public facts. PURE.

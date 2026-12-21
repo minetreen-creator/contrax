@@ -4,7 +4,7 @@ import { trackEvent } from "~/lib/track";
 
 /**
  * The Private Projects List plans with their buy buttons (owner 2026-12-20: Single Market,
- * Multi-Market and East Coast All-Access). Each button opens Stripe directly; no account is needed.
+ * Multi-Market and All-Access). Each button opens Stripe directly; no account is needed.
  * The first two ask which markets, since that decides which list is sent, and both show the live
  * markets under the price so a buyer sees at once whether theirs is covered.
  */

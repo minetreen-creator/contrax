@@ -49,7 +49,7 @@ test("the All-Access line on the pricing page names exactly the extra places del
 // Owner 2026-12-20 ("do all that is still open"): daily alerts for the all-markets plan, the
 // insurance partner line with its disclosure, and a page for suppliers.
 test("the daily email says so, and the insurance line always carries its disclosure", () => {
-  const daily = listEmail({ first: false, daily: true, planName: "East Coast All-Access", markets: "every market", rows: [row], shown: 40, builders: [], insuranceUrl: "https://example.com/quote" });
+  const daily = listEmail({ first: false, daily: true, planName: "All-Access", markets: "every market", rows: [row], shown: 40, builders: [], insuranceUrl: "https://example.com/quote" });
   expect(daily.subject).toBe("Private Projects List: 1 new today");
   expect(daily.text).toContain("since yesterday's email");
   expect(daily.text).toContain("https://example.com/quote");
@@ -89,7 +89,7 @@ describe("megaprojects tied to the list (owner 2026-12-20)", () => {
     ]);
     expect(bigJobLines(withGc, ["VA"])).toEqual(["Chesapeake, VA: LS Cable, Cable plant ($689 million). Site bought. Built by Acme Builders. Sign up as a sub or supplier: https://example.com/subs"]);
     expect(bigJobLines(withGc, ["GA"])).toEqual([]);
-    const mail = listEmail({ first: false, planName: "East Coast All-Access", markets: "every market", rows: [], shown: 40, builders: [], bigJobs: bigJobLines(list) });
+    const mail = listEmail({ first: false, planName: "All-Access", markets: "every market", rows: [], shown: 40, builders: [], bigJobs: bigJobLines(list) });
     expect(mail.text).toContain("BIG JOBS TO WATCH");
     expect(listEmail({ first: false, planName: "Single Market", markets: "Richmond", rows: [], shown: 40, builders: [] }).text).not.toContain("BIG JOBS TO WATCH");
   });

@@ -1870,7 +1870,11 @@ export const CLEVELAND_SOURCE = "cleveland_oh_permits";
 export const CLEVELAND_FIELDS = "PERMIT_ID,PRIMARY_ADDRESS,PERMIT_TYPE,PERMIT_SUBTYPE,PERMIT_CATEGORY,JOB_DESCRIPTION,USE_GROUP_1,WORK_DESCRIPTION,CONTRATOR_BUSINESS_NAME,JOB_VALUE,FILE_DATE,ISSUE_DATE,CURRENT_TASK_STATUS";
 export function mapClevelandPermit(r: ClevelandPermitRow): PrivateLead | null {
   const ref = plain(r.PERMIT_ID);
-  if (!ref || !/commercial/i.test(plain(r.PERMIT_SUBTYPE))) return null;
+  // Owner 2026-12-21 ("cleveland oh too"): the first read kept only 7. The city's current permits say
+  // "Building Permits" as the subtype and "Commercial Building" as the category; the old subtype
+  // "Commercial" is only on a few older ones. Townhouse and house work (use group R-3) is left out.
+  if (!ref || !(/^commercial$/i.test(plain(r.PERMIT_SUBTYPE)) || /commercial building/i.test(plain(r.PERMIT_CATEGORY)))) return null;
+  if (/^R-3\b/i.test(plain(r.USE_GROUP_1))) return null;
   const value = Number(r.JOB_VALUE) || 0;
   if (value < PRIVATE_LEAD_MIN_VALUE) return null;
   const category = plain(r.PERMIT_CATEGORY);
@@ -1886,6 +1890,75 @@ export function mapClevelandPermit(r: ClevelandPermitRow): PrivateLead | null {
     address: street || null,
     value, sqft: null, status: plain(r.CURRENT_TASK_STATUS) || "Issued",
     appliedAt: looseDay(r.FILE_DATE == null ? null : String(r.FILE_DATE)), issuedAt: looseDay(r.ISSUE_DATE == null ? null : String(r.ISSUE_DATE)),
+    contractor: builder.length > 2 ? name(builder) : null,
+  };
+}
+
+/**
+ * Knoxville, Tennessee (owner 2026-12-21, "knoxville too"): Knoxville-Knox County Planning's public
+ * permit layer, which carries the City of Knoxville, Knox County and the Town of Farragut. The layer
+ * runs about three months behind, so the job reads a longer window for it. Only company names are
+ * kept: a contractor written "Person of Company" keeps the company, and a person alone is dropped.
+ */
+export type KnoxvillePermitRow = { PERMITNUMBER?: string | null; PERMITVALUE?: number | string | null; DESCRIPTION?: string | null; USEOCCUPANCY?: string | null; SQFEET?: number | string | null; PERMITSOURCE?: string | null; PERMITTYPE?: string | null; CLASSWORK?: string | null; LANDUSE?: string | null; ADDRESS?: string | null; RESNONRES?: string | null; DATEISSUED?: number | string | null; OWNER?: string | null; CONTRACTOR?: string | null };
+export const KNOXVILLE_SOURCE = "knoxville_tn_permits";
+export const KNOXVILLE_FIELDS = "PERMITNUMBER,PERMITVALUE,DESCRIPTION,USEOCCUPANCY,SQFEET,PERMITSOURCE,PERMITTYPE,CLASSWORK,LANDUSE,ADDRESS,RESNONRES,DATEISSUED,OWNER,CONTRACTOR";
+const KNOX_PUBLIC = /\b(city of knoxville|knox county|knoxville'?s community dev|\bkcdc\b|university of tennessee|board of education|knoxville utilities|\bkub\b|tennessee valley authority|\btva\b|state of tennessee|town of farragut)\b/i;
+export function mapKnoxvillePermit(r: KnoxvillePermitRow): PrivateLead | null {
+  const ref = plain(r.PERMITNUMBER);
+  if (!ref || !/non-?res/i.test(plain(r.RESNONRES))) return null;
+  const value = Number(r.PERMITVALUE) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const landUse = plain(r.LANDUSE);
+  if (/^(AG|PU)$/i.test(plain(r.PERMITTYPE)) || /agricultur|public|single family/i.test(landUse)) return null;
+  const desc = plain(r.DESCRIPTION);
+  const ownerRaw = plain(r.OWNER);
+  if (isPublicProject(desc) || KNOX_PUBLIC.test(`${desc} ${ownerRaw}`)) return null;
+  const place = /farragut/i.test(plain(r.PERMITSOURCE)) ? "Farragut, TN" : /city of knoxville/i.test(plain(r.PERMITSOURCE)) ? "Knoxville, TN" : "Knox County, TN";
+  const company = (v: string): string | null => {
+    const c = v.replace(/^.{2,40}?\s+of\s+(?=\S)/i, (m) => (WEST_COMPANY.test(m) ? m : "")).trim();
+    return c.length > 2 && WEST_COMPANY.test(c) ? name(c) : null;
+  };
+  const street = plain(r.ADDRESS);
+  const sqft = Number(r.SQFEET) || 0;
+  const work = plain(r.CLASSWORK);
+  return {
+    source: KNOXVILLE_SOURCE, ref, kind: "permit", locality: place,
+    title: [...new Set([work && `${work} commercial`, desc, landUse, plain(r.USEOCCUPANCY)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${titleCase(street)}, ${place}` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: "Permit Issued",
+    appliedAt: null, issuedAt: looseDay(r.DATEISSUED == null ? null : String(r.DATEISSUED)),
+    owner: company(ownerRaw), contractor: company(plain(r.CONTRACTOR)),
+  };
+}
+
+/**
+ * Cincinnati, Ohio (owner 2026-12-21, "and cincinnati"): the city's permit file, updated daily. Permit
+ * class OBC is the Ohio Building Code (commercial, apartments, industrial); RCO is houses and is not
+ * read. Only the company name column is read.
+ */
+export type CincinnatiPermitRow = { permitnum?: string | null; description?: string | null; applieddate?: string | null; issueddate?: string | null; originaladdress1?: string | null; originalzip?: string | null; permitclass?: string | null; statuscurrent?: string | null; workclass?: string | null; permittype?: string | null; companyname?: string | null; estprojectcostdec?: string | number | null; proposeduse?: string | null };
+export const CINCINNATI_SOURCE = "cincinnati_oh_permits";
+export const CINCINNATI_FIELDS = "permitnum,description,applieddate,issueddate,originaladdress1,originalzip,permitclass,statuscurrent,workclass,permittype,companyname,estprojectcostdec,proposeduse";
+export function mapCincinnatiPermit(r: CincinnatiPermitRow): PrivateLead | null {
+  const ref = plain(r.permitnum);
+  if (!ref || !/^obc$/i.test(plain(r.permitclass))) return null;
+  const value = money(r.estprojectcostdec == null ? null : String(r.estprojectcostdec));
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.statuscurrent);
+  if (/withdrawn|cancel|expired|denied|void|revoked/i.test(status)) return null;
+  const desc = plain(r.description);
+  const builder = plain(r.companyname);
+  if (isPublicProject(desc) || /\b(city of cincinnati|cincinnati public schools|hamilton county|metropolitan housing|\bcmha\b|university of cincinnati|state of ohio|port authority|metropolitan sewer)\b/i.test(`${desc} ${builder}`)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const zip = plain(r.originalzip).slice(0, 5);
+  const street = plain(r.originaladdress1);
+  return {
+    source: CINCINNATI_SOURCE, ref, kind: "permit", locality: "Cincinnati, OH",
+    title: [...new Set([plain(r.workclass), plain(r.proposeduse), desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${titleCase(street)}, Cincinnati, OH${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: null, status: status || "Permit Issued",
+    appliedAt: looseDay(r.applieddate), issuedAt: looseDay(r.issueddate),
     contractor: builder.length > 2 ? name(builder) : null,
   };
 }

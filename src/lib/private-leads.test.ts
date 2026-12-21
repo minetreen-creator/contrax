@@ -585,4 +585,17 @@ test("Columbus and Cleveland keep commercial permits and never read a person's n
   expect([v?.source, v?.locality, v?.value, v?.address, v?.contractor != null]).toEqual(["cleveland_oh_permits", "Cleveland, OH", 800000, "1300 E 9 ST, CLEVELAND, OH 44114", true]);
   expect(m.mapClevelandPermit({ PERMIT_ID: "E1", PERMIT_SUBTYPE: "Commercial", PERMIT_CATEGORY: "Electrical", JOB_VALUE: 900000 })).toBeNull();
   expect(m.CLEVELAND_FIELDS).not.toContain("CONTRACTOR_NAME");
+  expect(m.mapClevelandPermit({ PERMIT_ID: "BCB26-1", PERMIT_SUBTYPE: "Building Permits", PERMIT_CATEGORY: "Commercial Building", USE_GROUP_1: "B Business", JOB_VALUE: 332313 })?.value).toBe(332313);
+  expect(m.mapClevelandPermit({ PERMIT_ID: "BCB26-2", PERMIT_SUBTYPE: "Building Permits", PERMIT_CATEGORY: "Commercial Building", USE_GROUP_1: "R-3 Residential", JOB_VALUE: 130000 })).toBeNull();
+  expect(m.mapClevelandPermit({ PERMIT_ID: "BCE26-3", PERMIT_SUBTYPE: "Building Permits", PERMIT_CATEGORY: "Commercial Electrical", JOB_VALUE: 525000 })).toBeNull();
+  const ci = m.mapCincinnatiPermit({ permitnum: "2026P09001", description: "Interior alteration for restaurant tenant", issueddate: "2026-12-01T00:00:00.000", originaladdress1: "700 WALNUT ST", originalzip: "45202", permitclass: "OBC", statuscurrent: "Permit Issued", workclass: "Alteration", companyname: "Example Builders Inc", estprojectcostdec: "450000" });
+  expect([ci?.source, ci?.locality, ci?.value, ci?.address, ci?.contractor != null]).toEqual(["cincinnati_oh_permits", "Cincinnati, OH", 450000, "700 Walnut St, Cincinnati, OH 45202", true]);
+  expect(m.mapCincinnatiPermit({ permitnum: "2026P1", permitclass: "RCO", estprojectcostdec: "900000" })).toBeNull();
+  const k = m.mapKnoxvillePermit({ PERMITNUMBER: "BP-2026-633", PERMITVALUE: 3175000, DESCRIPTION: "Mercantile", PERMITSOURCE: "Town of Farragut", PERMITTYPE: "CO", CLASSWORK: "New", LANDUSE: "Commercial", ADDRESS: "171 West End Avenue", RESNONRES: "Non-Res", DATEISSUED: 1790208000000, OWNER: "N/A", CONTRACTOR: "Pat Example of RTC General Contractors" });
+  expect([k?.source, k?.locality, k?.value, k?.owner, k?.address]).toEqual(["knoxville_tn_permits", "Farragut, TN", 3175000, null, "171 West End Avenue, Farragut, TN"]);
+  expect(String(k?.contractor).toLowerCase()).toContain("rtc general contractors");
+  expect(String(k?.contractor).toLowerCase()).not.toContain("pat");
+  expect(m.mapKnoxvillePermit({ PERMITNUMBER: "26-B1", PERMITVALUE: 90000, RESNONRES: "Non-Res", PERMITTYPE: "CO", LANDUSE: "Commercial", CONTRACTOR: "Leann Berry" })?.contractor).toBeNull();
+  expect(m.mapKnoxvillePermit({ PERMITNUMBER: "26-B2", PERMITVALUE: 900000, RESNONRES: "Res", PERMITTYPE: "SFR" })).toBeNull();
+  expect(m.mapKnoxvillePermit({ PERMITNUMBER: "IBC-1", PERMITVALUE: 15900000, RESNONRES: "Non-Res", PERMITTYPE: "CO", OWNER: "KNOXVILLES COMMUNITY DEV CORP" })).toBeNull();
 });

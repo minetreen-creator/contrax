@@ -1830,3 +1830,62 @@ export function mapLouisvillePermit(r: LouisvillePermitRow): PrivateLead | null 
     contractor: builder.length > 2 ? name(builder) : null,
   };
 }
+
+/**
+ * Ohio (owner 2026-12-21: "then Ohio"). Columbus's building permits layer and Cleveland's "Issued
+ * Building Permits", both on their cities' open data sites. Columbus gives an applicant business
+ * name on some permits; the applicant's personal name is never read. Cleveland gives the
+ * contractor's business name; the contractor's personal name is never read.
+ */
+export type ColumbusPermitRow = { B1_ALT_ID?: string | null; B1_PER_TYPE?: string | null; B1_PER_SUB_TYPE?: string | null; B1_PER_CATEGORY?: string | null; GENERAL_TYPE?: string | null; SITE_ADDRESS?: string | null; B1_SITUS_ZIP?: string | null; PERMIT_STATUS?: string | null; APPLICANT_BUS_NAME?: string | null; SQFT?: number | null; G3_VALUE_TTL?: number | null; ISSUED_DT?: number | string | null; VALUE_DESC?: string | null };
+export const COLUMBUS_SOURCE = "columbus_oh_permits";
+export const COLUMBUS_FIELDS = "B1_ALT_ID,B1_PER_TYPE,B1_PER_SUB_TYPE,B1_PER_CATEGORY,GENERAL_TYPE,SITE_ADDRESS,B1_SITUS_ZIP,PERMIT_STATUS,APPLICANT_BUS_NAME,SQFT,G3_VALUE_TTL,ISSUED_DT,VALUE_DESC";
+export function mapColumbusPermit(r: ColumbusPermitRow): PrivateLead | null {
+  const ref = plain(r.B1_ALT_ID);
+  if (!ref || !/^commercial$/i.test(plain(r.B1_PER_TYPE))) return null;
+  const value = Number(r.G3_VALUE_TTL) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const category = plain(r.B1_PER_CATEGORY);
+  const sub = plain(r.B1_PER_SUB_TYPE);
+  if (/certificate of occupancy|sign|tent|electrical|mechanical|plumbing|hvac|fire|sprinkler|alarm|solar|roof/i.test(`${category} ${sub}`)) return null;
+  const status = plain(r.PERMIT_STATUS);
+  if (/cancel|withdrawn|void|expired|revoked|denied/i.test(status)) return null;
+  const applicant = plain(r.APPLICANT_BUS_NAME);
+  if (/\b(city of columbus|columbus city schools|franklin county|\bcota\b|ohio state university|state of ohio|metropolitan housing)\b/i.test(applicant)) return null;
+  const street = plain(r.SITE_ADDRESS);
+  const zip = plain(r.B1_SITUS_ZIP).slice(0, 5);
+  const sqft = Number(r.SQFT) || 0;
+  return {
+    source: COLUMBUS_SOURCE, ref, kind: "permit", locality: "Columbus, OH",
+    title: [...new Set([category, sub, plain(r.VALUE_DESC)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${street}, Columbus, OH${zip ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft > 0 ? sqft : null, status: status || "Permit Issued",
+    appliedAt: null, issuedAt: looseDay(r.ISSUED_DT == null ? null : String(r.ISSUED_DT)),
+    contractor: applicant.length > 2 ? name(applicant) : null,
+  };
+}
+
+export type ClevelandPermitRow = { PERMIT_ID?: string | null; PRIMARY_ADDRESS?: string | null; PERMIT_TYPE?: string | null; PERMIT_SUBTYPE?: string | null; PERMIT_CATEGORY?: string | null; JOB_DESCRIPTION?: string | null; USE_GROUP_1?: string | null; WORK_DESCRIPTION?: string | null; CONTRATOR_BUSINESS_NAME?: string | null; JOB_VALUE?: number | string | null; FILE_DATE?: number | string | null; ISSUE_DATE?: number | string | null; CURRENT_TASK_STATUS?: string | null };
+export const CLEVELAND_SOURCE = "cleveland_oh_permits";
+export const CLEVELAND_FIELDS = "PERMIT_ID,PRIMARY_ADDRESS,PERMIT_TYPE,PERMIT_SUBTYPE,PERMIT_CATEGORY,JOB_DESCRIPTION,USE_GROUP_1,WORK_DESCRIPTION,CONTRATOR_BUSINESS_NAME,JOB_VALUE,FILE_DATE,ISSUE_DATE,CURRENT_TASK_STATUS";
+export function mapClevelandPermit(r: ClevelandPermitRow): PrivateLead | null {
+  const ref = plain(r.PERMIT_ID);
+  if (!ref || !/commercial/i.test(plain(r.PERMIT_SUBTYPE))) return null;
+  const value = Number(r.JOB_VALUE) || 0;
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const category = plain(r.PERMIT_CATEGORY);
+  if (/electrical|plumbing|hvac|mechanical|sign|fire|sprinkler|elevator|boiler|refrigeration/i.test(category)) return null;
+  const desc = plain(r.WORK_DESCRIPTION);
+  if (isPublicProject(desc) || /\b(city of cleveland|cleveland metropolitan school|\bcmsd\b|cuyahoga county|\bcmha\b|\brta\b|cleveland state|state of ohio|port authority)\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const street = plain(r.PRIMARY_ADDRESS).replace(/,\s*OH,\s*/i, ", OH ");
+  const builder = plain(r.CONTRATOR_BUSINESS_NAME);
+  return {
+    source: CLEVELAND_SOURCE, ref, kind: "permit", locality: "Cleveland, OH",
+    title: [...new Set([category, plain(r.JOB_DESCRIPTION), plain(r.USE_GROUP_1), desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street || null,
+    value, sqft: null, status: plain(r.CURRENT_TASK_STATUS) || "Issued",
+    appliedAt: looseDay(r.FILE_DATE == null ? null : String(r.FILE_DATE)), issuedAt: looseDay(r.ISSUE_DATE == null ? null : String(r.ISSUE_DATE)),
+    contractor: builder.length > 2 ? name(builder) : null,
+  };
+}

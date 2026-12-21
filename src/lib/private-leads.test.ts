@@ -574,3 +574,15 @@ test("Nashville and Louisville keep commercial permits of the minimum value (own
   expect([l?.source, l?.locality, l?.value, l?.sqft, l?.address]).toEqual(["louisville_ky_permits", "Louisville, KY", 650000, 6200, "421 BENJAMIN LN, 101, Lyndon, KY 40222"]);
   expect(m.mapLouisvillePermit({ PERMIT_NUMBER: "x", PERMIT_TYPE: "Residential Alteration", PROJECT_COSTS: 900000 })).toBeNull();
 });
+
+test("Columbus and Cleveland keep commercial permits and never read a person's name (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const c = m.mapColumbusPermit({ B1_ALT_ID: "ALTC2647031", B1_PER_TYPE: "Commercial", B1_PER_SUB_TYPE: "Structural", B1_PER_CATEGORY: "Alteration", SITE_ADDRESS: "960 HILLIARD & ROME RD", B1_SITUS_ZIP: "43228", PERMIT_STATUS: "Permit Issued", APPLICANT_BUS_NAME: null, SQFT: 3615, G3_VALUE_TTL: 1500000, ISSUED_DT: 1797570000000, VALUE_DESC: "Additions, Alterations and Conversions" });
+  expect([c?.source, c?.locality, c?.value, c?.sqft, c?.address, c?.contractor]).toEqual(["columbus_oh_permits", "Columbus, OH", 1500000, 3615, "960 HILLIARD & ROME RD, Columbus, OH 43228", null]);
+  expect(m.mapColumbusPermit({ B1_ALT_ID: "FCO1", B1_PER_TYPE: "Commercial", B1_PER_CATEGORY: "Final Certificate of Occupancy", G3_VALUE_TTL: 900000 })).toBeNull();
+  expect(m.COLUMBUS_FIELDS).not.toContain("APPLICANT_FULL_NAME");
+  const v = m.mapClevelandPermit({ PERMIT_ID: "B26012345", PRIMARY_ADDRESS: "1300 E 9 ST, CLEVELAND, OH, 44114", PERMIT_SUBTYPE: "Commercial", PERMIT_CATEGORY: "Alteration", WORK_DESCRIPTION: "Interior alteration for office tenant on floors 5 and 6", CONTRATOR_BUSINESS_NAME: "LAKEFRONT BUILDERS INC", JOB_VALUE: 800000, ISSUE_DATE: 1797000000000 });
+  expect([v?.source, v?.locality, v?.value, v?.address, v?.contractor != null]).toEqual(["cleveland_oh_permits", "Cleveland, OH", 800000, "1300 E 9 ST, CLEVELAND, OH 44114", true]);
+  expect(m.mapClevelandPermit({ PERMIT_ID: "E1", PERMIT_SUBTYPE: "Commercial", PERMIT_CATEGORY: "Electrical", JOB_VALUE: 900000 })).toBeNull();
+  expect(m.CLEVELAND_FIELDS).not.toContain("CONTRACTOR_NAME");
+});

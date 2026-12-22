@@ -778,7 +778,13 @@ async function readChattanooga(): Promise<{ rows: PrivateLead[]; fetched: number
     if (lead) rows.push(lead);
   }
   const kept = [...new Map(rows.map((x) => [x.ref, x])).values()];
-  return { rows: kept, fetched: Math.max(0, table.length - 1), ...(kept.length === 0 ? { dropped: [`columns: ${head.slice(0, 60).join(",")}`] } : {}) };
+  if (kept.length === 0) {
+    // The shape of the file, so the rule can be fitted to it: the column names, and the kind, class, cost and date columns of the last rows.
+    console.log(`[private-leads] chattanooga columns: ${head.slice(0, 80).join(",")}`);
+    const show = head.map((h, c) => (/type|class|cost|valu|date|status|work/.test(h) ? c : -1)).filter((c) => c >= 0).slice(0, 16);
+    for (const row of table.slice(-4)) console.log(`[private-leads] chattanooga sample: ${show.map((c) => `${head[c]}=${(row[c] ?? "").slice(0, 40)}`).join(" | ")}`);
+  }
+  return { rows: kept, fetched: Math.max(0, table.length - 1) };
 }
 
 /** Atlanta: commercial and multi-family permits of the minimum value or more, opened in the lookback window. */

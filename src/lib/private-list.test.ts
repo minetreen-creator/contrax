@@ -171,3 +171,19 @@ test("the 7-day pass: $19 one time, one market, real names, no renewal (owner 20
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("body: JSON.stringify({ pass: true, markets: [passMarket], trade })");
   expect(readFileSync("src/routes/api/admin/private-board.ts", "utf8")).toContain("CASE WHEN billing = 'pass' THEN 'pass' ELSE plan END AS plan");
 });
+
+test("the pass credit: $19 off the first month of a monthly plan, once, inside the 7 days (owner 2026-12-21, \"Build it\")", async () => {
+  const m = await import("./private-list");
+  expect(m.PRIVATE_PASS_CREDIT_LINE).toBe("Move to a monthly plan within the 7 days and the $19 comes off your first month.");
+  expect(m.passRefOk("cs_live_a1B2c3D4e5F6")).toBe(true);
+  for (const bad of ["", "cs_", "x", "cs_live_a b", "cs_live_<script>", null, 7]) expect(m.passRefOk(bad)).toBe(false);
+  expect(m.privateListWelcome("one", "Chicago", "pass", "cs_live_a1B2c3D4e5F6").text).toContain("https://www.contrax.company/pricing?pass=cs_live_a1B2c3D4e5F6");
+  expect(m.privateListWelcome("one", "Chicago", "pass").text).toContain("contrax.company/pricing");
+  const server = readFileSync("src/lib/private-list.server.ts", "utf8");
+  expect(server).toContain("if (!yearly && passRefOk(choice.passRef)) {");
+  expect(server).toContain('amount_off: PRIVATE_PASS_CENTS, currency: "usd", duration: "once", max_redemptions: 1');
+  expect(server).toContain("await markPassCreditUsed(meta.pass_credit);");
+  const store = readFileSync("src/lib/private-delivery.server.ts", "utf8");
+  expect(store).toContain("billing = 'pass' AND credit_used_at IS NULL");
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("...(passRef ? { passRef } : {})");
+});

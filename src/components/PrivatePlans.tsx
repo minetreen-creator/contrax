@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
+import { useEffect, useState } from "react";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /**
@@ -32,7 +32,7 @@ export function PrivatePlans({ where }: { where: string }) {
       const res = await fetch("/api/private-list/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: plan.id, markets, yearly, trade }),
+        body: JSON.stringify({ plan: plan.id, markets, yearly, trade, ...(passRef ? { passRef } : {}) }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
@@ -44,6 +44,12 @@ export function PrivatePlans({ where }: { where: string }) {
   };
   // Owner 2026-12-21: the $19 7-day pass, for the buyer who wants to see the real list before a monthly plan.
   const [passMarket, setPassMarket] = useState("");
+  // A pass buyer arriving from the link in their welcome email: the reference rides along so the $19 comes off month one.
+  const [passRef, setPassRef] = useState<string | null>(null);
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("pass");
+    if (passRefOk(v)) setPassRef(v);
+  }, []);
   const payPass = async () => {
     if (!passMarket) {
       setError("Pick the market for your pass first.");
@@ -96,8 +102,13 @@ export function PrivatePlans({ where }: { where: string }) {
             {pending === "pass" ? "Opening secure checkout…" : "Get my list for $19 →"}
           </button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">{PRIVATE_PASS_TERMS}</p>
+        <p className="mt-2 text-xs text-slate-500">{PRIVATE_PASS_TERMS} {PRIVATE_PASS_CREDIT_LINE}</p>
       </div>
+      {passRef ? (
+        <p role="status" className="mx-auto mb-6 max-w-3xl rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-5 py-4 text-center text-base font-bold text-emerald-900">
+          Your 7-Day Pass credit is ready: pick a monthly plan below and $19 comes off your first month.
+        </p>
+      ) : null}
       <label className="mx-auto mb-5 block max-w-md text-sm font-semibold text-amber-500">
         Your trade (optional): projects that name it come first on your list
         <select value={trade} onChange={(e) => setTrade(e.target.value)} className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]">

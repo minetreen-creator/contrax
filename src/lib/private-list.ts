@@ -28,6 +28,12 @@ export const PRIVATE_PASS_DAYS = 7;
 export const PRIVATE_PASS_NAME = "7-Day Pass";
 export const PRIVATE_PASS_PRICE = "$19 one time";
 export const PRIVATE_PASS_TERMS = `$19 one time for one market. It does not renew, and it is not refunded. Your list is emailed within minutes of paying, and anything new in the next ${PRIVATE_PASS_DAYS} days follows on Monday.`;
+/** Owner 2026-12-21 ("Build it"): a pass buyer who moves to a monthly plan inside the 7 days gets the $19 off the first month. */
+export const PRIVATE_PASS_CREDIT_LINE = `Move to a monthly plan within the ${PRIVATE_PASS_DAYS} days and the $19 comes off your first month.`;
+/** The link in the pass welcome email; the pass's own payment reference is what earns the credit, once. */
+export const passCreditLink = (ref: string): string => `https://www.contrax.company/pricing?pass=${encodeURIComponent(ref)}`;
+/** A payment reference as Stripe writes one; anything else is ignored. */
+export const passRefOk = (v: unknown): v is string => typeof v === "string" && /^cs_[A-Za-z0-9_]{10,120}$/.test(v);
 export const PRIVATE_PASS_GETS: readonly string[] = [
   "Every project in one market, the same list subscribers get",
   "The contractor's name, and a phone number where the record has one",
@@ -39,7 +45,7 @@ export function passActive(startedAt: string | Date, now: Date): boolean {
   return now.getTime() - new Date(startedAt).getTime() < PRIVATE_PASS_DAYS * 86400000;
 }
 
-export function privateListWelcome(planId?: unknown, markets?: unknown, billing?: unknown): { subject: string; text: string } {
+export function privateListWelcome(planId?: unknown, markets?: unknown, billing?: unknown, ref?: string): { subject: string; text: string } {
   if (billing === "pass") {
     const picked = privatePlanMarkets(privatePlan("one"), markets);
     return {
@@ -53,7 +59,9 @@ export function privateListWelcome(planId?: unknown, markets?: unknown, billing?
         "",
         "Each project comes with what it is, where it is, where it stands and the next date that matters. Where the record names the owner or the contractor, the list does too, with a phone number where the record gives one.",
         "",
-        `The pass runs for ${PRIVATE_PASS_DAYS} days and does not renew. To keep the list coming every Monday, the Single Market plan is $49 a month: contrax.company/pricing`,
+        `The pass runs for ${PRIVATE_PASS_DAYS} days and does not renew. To keep the list coming every Monday, the Single Market plan is $49 a month.`,
+        "",
+        `${PRIVATE_PASS_CREDIT_LINE} Use this link so the credit is applied: ${passRefOk(ref) ? passCreditLink(ref) : "contrax.company/pricing"}`,
         "",
         "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
         "",

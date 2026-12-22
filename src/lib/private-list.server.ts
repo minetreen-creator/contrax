@@ -7,11 +7,11 @@ import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
-  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_PASS_TERMS,
+  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_PASS_TERMS, passRefOk,
   privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, privateYearlyCents, type PrivateListMoment,
  privateTrade } from "./private-list";
 
-import { endSubscriber, recordSubscriber, sendDueLists } from "./private-delivery.server";
+import { endSubscriber, markPassCreditUsed, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
 
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
@@ -45,17 +45,31 @@ export async function createPrivatePassCheckout(choice: { markets?: unknown; tra
   return session.url;
 }
 
-export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown; passRef?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const yearly = choice.yearly === true;
+  // The 7-day pass credit (owner 2026-12-21): $19 off the first month, once, for a pass still inside its days.
+  // Monthly plans only. A reference that is unknown, used or past its days simply earns nothing.
+  let credit: string | null = null;
+  if (!yearly && passRefOk(choice.passRef)) {
+    try {
+      if (await passCreditOpen(choice.passRef, new Date())) {
+        const coupon = await stripe.coupons.create({ amount_off: PRIVATE_PASS_CENTS, currency: "usd", duration: "once", max_redemptions: 1, name: "7-Day Pass credit" });
+        credit = coupon.id;
+      }
+    } catch (e) {
+      console.error("[private-list] pass credit not applied:", (e as Error).message);
+    }
+  }
   const plan = privatePlan(choice.plan);
   const markets = privatePlanMarkets(plan, choice.markets);
   if (markets == null) throw new Error("Pick your markets");
   // Stripe metadata values are text, so the markets travel as "A; B".
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}), ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, ...(credit && passRefOk(choice.passRef) ? { pass_credit: choice.passRef } : {}), plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}), ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     metadata,
     subscription_data: { metadata },
+    ...(credit ? { discounts: [{ coupon: credit }] } : {}),
     line_items: [{
       quantity: 1,
       price_data: {
@@ -101,6 +115,14 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     const email = session.customer_details?.email ?? null;
     const meta = session.metadata ?? {};
     const pass = meta.billing === "pass";
+    // A monthly plan bought with a pass's credit: the credit is spent and the pass ends, so one buyer is not sent two lists.
+    if (!pass && passRefOk(meta.pass_credit)) {
+      try {
+        await markPassCreditUsed(meta.pass_credit);
+      } catch (e) {
+        console.error("[private-list] pass credit not marked used:", (e as Error).message);
+      }
+    }
     await tellOwner("started", session.id, email, pass ? `${PRIVATE_PASS_NAME} ($19 one time): ${meta.markets ?? ""}` : meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);
     if (email) {
       // Remember the plan and markets so the delivery job can send this subscriber's list (2026-12-20).
@@ -110,7 +132,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
         console.error("[private-list] subscriber not recorded:", (e as Error).message);
       }
       try {
-        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.markets, session.metadata?.billing), key: `private-list-welcome-${session.id}` });
+        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.markets, session.metadata?.billing, session.id), key: `private-list-welcome-${session.id}` });
       } catch (e) {
         console.error("[private-list] welcome email failed:", (e as Error).message);
       }

@@ -25,6 +25,8 @@ export async function ensureSubscribersTable(): Promise<void> {
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS trade TEXT NOT NULL DEFAULT ''`;
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS billing TEXT NOT NULL DEFAULT 'month'`;
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS renewal_notice_for DATE`;
+  // Added 2026-12-21: when a 7-day pass's $19 credit was used on a monthly plan.
+  await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS credit_used_at TIMESTAMPTZ`;
 }
 
 /** Called when a checkout completes: remember who bought which plan and markets, so their list can be sent. */
@@ -36,6 +38,18 @@ export async function recordSubscriber(s: { email: string; ref: string; subscrip
     INSERT INTO private_subscribers (email, stripe_ref, subscription_id, plan, markets, trade, billing)
     VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")}, ${privateTrade(s.trade)}, ${s.billing === "year" ? "year" : s.billing === "pass" ? "pass" : "month"})
     ON CONFLICT (stripe_ref) DO NOTHING`;
+}
+
+/** True when this payment reference is a 7-day pass still inside its days whose credit has not been used. */
+export async function passCreditOpen(ref: string, now: Date): Promise<boolean> {
+  await ensureSubscribersTable();
+  const rows = (await sql()`SELECT started_at::text AS started_at FROM private_subscribers WHERE stripe_ref = ${ref} AND billing = 'pass' AND credit_used_at IS NULL LIMIT 1`) as { started_at: string }[];
+  return rows.length === 1 && passActive(rows[0].started_at, now);
+}
+
+export async function markPassCreditUsed(ref: string): Promise<void> {
+  await ensureSubscribersTable();
+  await sql()`UPDATE private_subscribers SET credit_used_at = NOW(), status = 'ended' WHERE stripe_ref = ${ref} AND billing = 'pass'`;
 }
 
 export async function endSubscriber(subscriptionId: string): Promise<void> {

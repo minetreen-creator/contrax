@@ -19,6 +19,10 @@ export const Route = createFileRoute("/projects/$market")({
     const [page, list] = await Promise.all([getMarketPage({ data: { slug: params.market } }), getMarketProjectList({ data: { slug: params.market, page: deps.page } })]);
     return page ? { ...page, list } : null;
   },
+  // Owner 2026-12-22 (a Neon spending alert the morning after 23,000 project pages went live): the page is the same for
+  // every visitor and its data changes once a day, so the edge keeps a copy for six hours and a crawler reading thousands
+  // of pages does not wake the database for each one. A page that found nothing is not kept.
+  headers: ({ loaderData }) => ({ "cache-control": loaderData ? "public, max-age=0, s-maxage=21600, stale-while-revalidate=86400" : "no-store" }),
   head: ({ loaderData }) => {
     const market = loaderData?.market ?? null;
     const head = seoHead({

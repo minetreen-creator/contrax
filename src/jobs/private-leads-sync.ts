@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow, GWINNETT_SOURCE, GWINNETT_SITE, GWINNETT_INDEX, gwinnettReportLinks, gwinnettPages, mapGwinnettPage,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow, GWINNETT_SOURCE, GWINNETT_SITE, GWINNETT_INDEX, gwinnettReportLinks, gwinnettPages, gwinnettCase, mapGwinnettPage,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -813,10 +813,10 @@ async function readGwinnett(): Promise<{ rows: PrivateLead[]; fetched: number; d
     const pages = gwinnettPages(body);
     pagesRead += pages.length;
     for (const page of pages) {
-      if (!/\bCOMBLD\d{4}-/.test(page)) continue;
+      if (!/^COMBLD/.test(gwinnettCase(page))) continue;
       commercial++;
       // Two commercial pages as the PDF stores them, long numbers masked, while the rule is fitted to the layout.
-      if (shown < 2 && /\$\s?[\d,]{6,}/.test(page)) { shown++; console.log(`[private-leads] gwinnett sample: ${page.slice(0, 900).replace(/\d{7,}/g, "#").replace(/\(\d{3}\)\s?\d{3}-\d{4}/g, "#").replace(/\s*\n\s*/g, " / ")}`); }
+      if (shown < 2 && /\$\s?[\d,]{7,}/.test(page)) { shown++; console.log(`[private-leads] gwinnett sample: ${page.slice(0, 900).replace(/\d{7,}/g, "#").replace(/\(\d{3}\)\s?\d{3}-\d{4}/g, "#").replace(/\s*\n\s*/g, " / ")}`); }
       const lead = mapGwinnettPage(page, printed ? `${printed.split("/")[2]}-${printed.split("/")[0].padStart(2, "0")}-${printed.split("/")[1].padStart(2, "0")}` : null);
       if (lead) byRef.set(lead.ref, lead);
     }

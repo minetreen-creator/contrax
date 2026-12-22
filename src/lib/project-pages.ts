@@ -6,7 +6,7 @@
  * an architect, a phone number or the record's free text, and the page's address is built from a short
  * fingerprint, never from the permit number. Pure and client-safe.
  */
-import { marketCard, marketPath } from "./market-pages";
+import { marketCard, marketPath, marketHasNames, marketNoNamesNote } from "./market-pages";
 import { aboutCost, type LiveSampleRow } from "./private-samples";
 
 export type ProjectRow = LiveSampleRow & { kind?: string | null; key: string };
@@ -58,8 +58,14 @@ export function projectPage(market: string, marketSlug: string, total: number, r
 
 export const PROJECT_LOCKED: readonly string[] = ["General contractor or builder", "Owner or developer", "Architect or engineer", "Street address", "Phone number, where the record lists one"];
 export const projectTitle = (what: string, where: string): string => `${what.split(",")[0]} in ${where} | Contrax Private Projects`;
+/** The same box for a market whose filings name no companies (MARKETS_WITHOUT_NAMES). */
+export const PROJECT_LOCKED_NO_NAMES: readonly string[] = ["Street address", "Project name", "Work description", "Filing status"];
+export const projectLocked = (market: string): readonly string[] => (marketHasNames(market) ? PROJECT_LOCKED : PROJECT_LOCKED_NO_NAMES);
+export const projectLockedHeading = (market: string): string => (marketHasNames(market) ? "Who is running this job?" : "Where is this job?");
+export const projectLockedNote = (market: string): string =>
+  marketHasNames(market) ? `Where the public record names them, subscribers see it, along with every other project on the ${market} list.` : `${marketNoNamesNote(market)} Subscribers see it for every project on the ${market} list.`;
 export const projectDescription = (what: string, where: string, when: string, market: string): string =>
-  `${what} in ${where}. ${when}. From public permit and planning records. The address and the companies behind it are on the ${market} list, from $49 a month.`;
+  `${what} in ${where}. ${when}. From public permit and planning records. ${marketHasNames(market) ? "The address and the companies behind it are" : "The street address and project name are"} on the ${market} list, from $49 a month.`;
 export const projectCta = (market: string): string => `Unlock the ${market} list: $49 a month`;
 
 /** How many project links one page of a market's full list shows. */

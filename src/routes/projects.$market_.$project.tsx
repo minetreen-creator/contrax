@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { getProjectPage } from "~/lib/project-pages-data";
-import { PROJECT_LOCKED, projectCta, projectDescription, projectTitle } from "~/lib/project-pages";
+import { projectLocked, projectLockedHeading, projectLockedNote, projectCta, projectDescription, projectTitle } from "~/lib/project-pages";
 import { MARKET_LOCKED, marketPath } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 
@@ -82,10 +82,10 @@ function ProjectPage() {
         </section>
 
         <section aria-labelledby="project-locked" className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 md:col-span-2">
-          <h2 id="project-locked" className="text-xl font-extrabold text-[#0a1f44]">Who is running this job?</h2>
-          <p className="mt-2 text-sm text-slate-700">Where the public record names them, subscribers see it, along with every other project on the {data.market} list.</p>
+          <h2 id="project-locked" className="text-xl font-extrabold text-[#0a1f44]">{projectLockedHeading(data.market)}</h2>
+          <p className="mt-2 text-sm text-slate-700">{projectLockedNote(data.market)}</p>
           <ul className="mt-4 space-y-2 text-sm">
-            {PROJECT_LOCKED.map((f) => (
+            {projectLocked(data.market).map((f) => (
               <li key={f} className="flex items-center justify-between gap-3">
                 <span className="font-semibold text-slate-800">{f}</span>
                 <span className="shrink-0 rounded bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-900">{MARKET_LOCKED}</span>

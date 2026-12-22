@@ -44,3 +44,17 @@ test("pool, accessory and fence permits are not used as sample cards", () => {
   expect(marketCard({ ...orl, title: "Accessory · x" })).toBeNull();
   expect(marketCard({ ...orl, title: "Alteration · x" })!.what).toContain("Alteration");
 });
+
+test("a market whose filings name no companies does not promise names (owner 2026-12-22, Kansas City)", async () => {
+  const m = await import("./market-pages");
+  const p = await import("./project-pages");
+  expect(m.marketHasNames("Kansas City")).toBe(false);
+  expect(m.marketHasNames("Minneapolis")).toBe(true);
+  const d = m.marketDescription("Kansas City", 302);
+  expect(d).not.toContain("names and phone numbers");
+  expect(d).toContain("do not publish contractor or owner names");
+  expect(m.marketDescription("Denver", 310)).toContain("names and phone numbers");
+  expect(p.projectLocked("Kansas City")).toEqual(["Street address", "Project name", "Work description", "Filing status"]);
+  expect(p.projectLocked("Denver")).toContain("General contractor or builder");
+  expect(p.projectDescription("Office", "Kansas City, MO", "Filed", "Kansas City")).not.toContain("companies");
+});

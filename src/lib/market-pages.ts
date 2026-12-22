@@ -26,9 +26,19 @@ export const marketHasNames = (market: string): boolean => !MARKETS_WITHOUT_NAME
 export const marketNoNamesNote = (market: string): string =>
   `${market} city filings do not publish contractor or owner names. The paid list gives each project's street address, project name, work description and filing status.`;
 export const MARKET_LOCKED_FIELDS = "Address, owner, contractor, architect and phone";
+/**
+ * Markets whose record names the owner but never a contractor, architect or phone (owner 2026-12-22,
+ * "fix henderson wording"). Their pages promise the address and the owner, nothing more.
+ */
+export const MARKETS_OWNER_ONLY: readonly string[] = ["Henderson, NV"];
+export const marketOwnerOnly = (market: string): boolean => MARKETS_OWNER_ONLY.includes(market);
+export const MARKET_LOCKED_FIELDS_OWNER_ONLY = "Address and owner";
+export const marketLockedFields = (market: string): string => (!marketHasNames(market) ? MARKET_LOCKED_FIELDS_NO_NAMES : marketOwnerOnly(market) ? MARKET_LOCKED_FIELDS_OWNER_ONLY : MARKET_LOCKED_FIELDS);
+export const marketOwnerOnlyNote = (market: string): string =>
+  `${market.replace(/, [A-Z]{2}$/, "")} city filings name the owner on most projects, but not the contractor, and give no dollar value. The paid list gives each project's street address, owner where the record names one, work description and filing status.`;
 export const MARKET_LOCKED_FIELDS_NO_NAMES = "Street address, project name and filing status";
 export const marketDescription = (market: string, total: number): string =>
-  `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${market} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. ${marketHasNames(market) ? "The full list with names and phone numbers comes by email every Monday, from $49 a month." : `The full list with street addresses, project names, work descriptions and filing status comes by email every Monday, from $49 a month. ${market} city filings do not publish contractor or owner names.`}`;
+  `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${market} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. ${marketOwnerOnly(market) ? "The full list with street addresses, owners where the record names them, work descriptions and filing status comes by email every Monday, from $49 a month. The city's filings do not name the contractor." : marketHasNames(market) ? "The full list with names and phone numbers comes by email every Monday, from $49 a month." : `The full list with street addresses, project names, work descriptions and filing status comes by email every Monday, from $49 a month. ${market} city filings do not publish contractor or owner names.`}`;
 
 export type MarketCounts = { total: number; early: number; filed: number; contractor: number; designer: number; owner: number; month: number };
 export type MarketCard = { what: string; where: string; when: string; path?: string };

@@ -79,3 +79,16 @@ test("Tucson says its records name no companies; Henderson cards come from the w
   expect(JSON.stringify(c)).not.toContain("Cabinets");
   expect(m.marketCard({ ...row, title: "Commercial Tenant Improvement · X" } as never)?.what).toBe("Commercial building permit, tenant improvement");
 });
+
+test("Henderson promises the address and the owner, not a contractor, architect or phone (owner 2026-12-22)", async () => {
+  const m = await import("./market-pages");
+  const p = await import("./project-pages");
+  expect(m.marketLockedFields("Henderson, NV")).toBe("Address and owner");
+  expect(m.marketLockedFields("Tucson")).toBe("Street address, project name and filing status");
+  expect(m.marketLockedFields("Denver")).toBe("Address, owner, contractor, architect and phone");
+  const d = m.marketDescription("Henderson, NV", 109);
+  expect(d).not.toContain("phone");
+  expect(d).toContain("do not name the contractor");
+  expect(p.projectLocked("Henderson, NV").join(" ")).not.toMatch(/contractor|architect|phone/i);
+  expect(m.marketOwnerOnlyNote("Henderson, NV")).toContain("Henderson city filings");
+});

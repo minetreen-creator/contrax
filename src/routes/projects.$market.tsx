@@ -3,7 +3,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
-import { MARKET_LOCKED, MARKET_LOCKED_FIELDS, MARKET_LOCKED_FIELDS_NO_NAMES, MARKET_PAGES, marketHasNames, marketNoNamesNote, marketCta, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
+import { MARKET_LOCKED, MARKET_PAGES, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketOwnerOnlyNote, marketCta, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 
 /**
@@ -91,8 +91,9 @@ function MarketPage() {
               </div>
             ))}
           </dl>
-          {named.length ? <p className="mt-4 text-sm text-slate-700">Of these, {named.join(", ")}. Those names and phone numbers are on the paid list, wherever the public record gives them.</p> : null}
+          {named.length ? <p className="mt-4 text-sm text-slate-700">Of these, {named.join(", ")}. {marketOwnerOnly(market) ? "Those names are on the paid list." : "Those names and phone numbers are on the paid list, wherever the public record gives them."}</p> : null}
           {!marketHasNames(market) ? <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-slate-800">{marketNoNamesNote(market)}</p> : null}
+          {marketOwnerOnly(market) ? <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-slate-800">{marketOwnerOnlyNote(market)}</p> : null}
         </section>
       ) : null}
 
@@ -105,7 +106,7 @@ function MarketPage() {
                 <li key={`${c.what}-${c.when}`} className="rounded-2xl border border-slate-200 bg-white p-5">
                   <p className="font-bold text-slate-900">{c.path ? <a href={c.path} className="hover:text-blue-700 hover:underline">{c.what}</a> : c.what}</p>
                   <p className="mt-1 text-sm text-slate-600">{c.where} · {c.when}</p>
-                  <p className="mt-2 text-sm text-slate-500">{marketHasNames(market) ? MARKET_LOCKED_FIELDS : MARKET_LOCKED_FIELDS_NO_NAMES}: <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">{MARKET_LOCKED}</span></p>
+                  <p className="mt-2 text-sm text-slate-500">{marketLockedFields(market)}: <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">{MARKET_LOCKED}</span></p>
                 </li>
               ))}
             </ul>

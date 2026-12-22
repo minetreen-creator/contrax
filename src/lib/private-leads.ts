@@ -2361,3 +2361,50 @@ export function mapDenverPermit(r: DenverPermitRow): PrivateLead | null {
     ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }
+
+/**
+ * Gwinnett County, Georgia (owner 2026-12-21, "then Gwinnett County", for the Atlanta market): the
+ * county posts a PDF of the building permits it issued each week, one permit to a page. Commercial
+ * permits carry a COMBLD number; houses (RESBLD) and trade permits are not read. The page prints its
+ * labels and values in the order the PDF stores them, so each field is found by its own label or shape,
+ * and the job logs two sample pages while the rule is being fitted.
+ */
+export const GWINNETT_SOURCE = "gwinnett_ga_permits";
+export const GWINNETT_SITE = "https://www.gwinnettcounty.gov";
+export const GWINNETT_INDEX = `${GWINNETT_SITE}/government/departments/planning-development/building-services/building-permits-issued`;
+/** The weekly report links on the county's page, newest first, each once, without the download marker. PURE. */
+export function gwinnettReportLinks(html: string): string[] {
+  const out: string[] = [];
+  for (const m of String(html ?? "").matchAll(/href="([^"]*\/documents\/d\/gwinnett-county\/[a-z0-9.+_-]*building-permits[a-z0-9.+_-]*)(?:\?[^"]*)?"/gi)) {
+    const path = m[1].replace(/^https?:\/\/[^/]+/i, "");
+    if (!out.includes(path)) out.push(path);
+  }
+  return out;
+}
+/** One permit to a page; a page ends at the report's running footer. PURE. */
+export function gwinnettPages(text: string): string[] {
+  return String(text ?? "").split(/TOTAL PERMITS ISSUED:\s*\d+/i).map((p) => p.trim()).filter((p) => /[A-Z]{3,8}\d{4}-\d{3,6}/.test(p));
+}
+export function mapGwinnettPage(page: string, printed: string | null): PrivateLead | null {
+  const ref = /\bCOMBLD\d{4}-\d{3,6}\b/.exec(page)?.[0];
+  if (!ref) return null;
+  const value = Math.max(0, ...[...page.matchAll(/\$\s?([\d,]+(?:\.\d{2})?)/g)].map((m) => Number(m[1].replace(/,/g, "")) || 0));
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const line = (label: RegExp): string => plain(label.exec(page)?.[1] ?? "");
+  const where = line(/ST ADDRESS, CITY:\s*([^\n]{4,90})/i);
+  const use = line(/USE OF CONST\.?:\s*([^\n]{3,160})/i).replace(/^(Sewer\/Septic|City Limit).*$/i, "");
+  const kind = plain(/\bCommercial\s+[A-Za-z][A-Za-z/&, -]{2,40}/.exec(page)?.[0] ?? "Commercial");
+  const work = plain(/\b\d{3}\s+([A-Z][A-Za-z()/&, -]{4,60})/.exec(page)?.[1] ?? "");
+  if (isPublicProject(`${use} ${kind}`) || /\b(gwinnett county|board of education|public schools|city of [a-z]+|state of georgia|\bgdot\b)\b/i.test(page.slice(0, 1500).replace(/DEPARTMENT OF PLANNING[\s\S]{0,200}/i, ""))) return null;
+  if (isTradeOnlyPermit(use) || /\b(sign|fence|solar|antenna|tent|temporary)\b/i.test(`${use} ${work}`)) return null;
+  const parts = where.split(",").map((x) => x.trim());
+  const city = parts.length > 1 ? titleCase(parts[parts.length - 1]) : "";
+  const day = /\b(\d{1,2}\/\d{1,2}\/\d{4})\b/.exec(page.replace(/PRINTED ON:\s*\S+/gi, ""))?.[1] ?? null;
+  return {
+    source: GWINNETT_SOURCE, ref, kind: "permit", locality: "Gwinnett County, GA",
+    title: [...new Set([kind, work, use.slice(0, 140)].filter(Boolean))].join(" · "),
+    address: where ? `${titleCase(parts[0])}${city ? `, ${city}` : ""}, GA` : null,
+    value, sqft: null, status: "Permit Issued",
+    appliedAt: null, issuedAt: looseDay(day) ?? printed,
+  };
+}

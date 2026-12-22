@@ -675,3 +675,16 @@ test("Denver: commercial construction permits with the contractor company; exemp
   expect(m.mapDenverPermit({ PERMIT_NUM: "X-3", VALUATION: 20000 })).toBeNull();
   expect(m.mapDenverPermit({ PERMIT_NUM: "X-4", VALUATION: 900000, CONTRACTOR_NAME: "JOHN Q SMITH" })?.contractor).toBeUndefined();
 });
+
+test("Gwinnett County: weekly report links, one permit to a page, commercial (COMBLD) permits of the floor or more (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const html = '<a href="/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-23-26-11-27-26">a</a><a href="https://www.gwinnettcounty.gov/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-16-26-11-20-26?download=true">b</a><a href="/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-16-26-11-20-26">c</a><a href="/documents/d/gwinnett-county/zoning-map">z</a>';
+  expect(m.gwinnettReportLinks(html)).toEqual(["/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-23-26-11-27-26", "/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-16-26-11-20-26"]);
+  const text = "ST ADDRESS, CITY: 7130 BUFORD HWY, DORAVILLE\nSUBDIVISION:\nCOMBLD2026-02056\n11/18/2026\nCommercial Restaurant\n437 Alterations (Non-Res)\n2400\n$100,000.00\nUSE OF CONST.: Interior finish\nPRINTED ON: 11/23/2026REPORT: BUILDING PERMITS ISSUED\nTOTAL PERMITS ISSUED: 194\nST ADDRESS, CITY: 614 OAK SPRINGS DR, LAWRENCEVILLE\nRESBLD2026-09999\n$400,000.00\nTOTAL PERMITS ISSUED: 194\nST ADDRESS, CITY: 1200 NORTHBROOK PKWY, SUWANEE\nCOMBLD2026-02616\n$23,250.00\nTOTAL PERMITS ISSUED: 194";
+  const pages = m.gwinnettPages(text);
+  expect(pages.length).toBe(3);
+  const leads = pages.map((p) => m.mapGwinnettPage(p, "2026-11-23")).filter(Boolean);
+  expect(leads.length).toBe(1);
+  expect([leads[0]?.ref, leads[0]?.value, leads[0]?.address, leads[0]?.issuedAt, leads[0]?.locality]).toEqual(["COMBLD2026-02056", 100000, "7130 Buford Hwy, Doraville, GA", "2026-11-18", "Gwinnett County, GA"]);
+  expect(leads[0]?.title).toContain("Commercial Restaurant");
+});

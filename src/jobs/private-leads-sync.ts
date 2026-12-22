@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow, GWINNETT_SOURCE, GWINNETT_SITE, GWINNETT_INDEX, gwinnettReportLinks, gwinnettPages, mapGwinnettPage,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -791,6 +791,40 @@ async function readChattanooga(): Promise<{ rows: PrivateLead[]; fetched: number
   return { rows: kept, fetched: Math.max(0, table.length - 1) };
 }
 
+/** Gwinnett County, Georgia: the weekly "building permits issued" PDFs inside the lookback window, five seconds apart (the county's robots file asks for that). */
+async function readGwinnett(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const idx = await fetch(GWINNETT_INDEX, { headers: { "User-Agent": UA } });
+  if (!idx.ok) throw new Error(`Gwinnett answered ${idx.status}`);
+  const html = await idx.text();
+  const links = gwinnettReportLinks(html).slice(0, Math.ceil(LOOKBACK_DAYS / 7) + 1);
+  if (!links.length) console.log(`[private-leads] gwinnett: no report links in a page of ${html.length} characters (${(html.match(/building-permits/gi) ?? []).length} mentions of building-permits)`);
+  const { extractText, getDocumentProxy } = await import("unpdf");
+  const byRef = new Map<string, PrivateLead>();
+  let pagesRead = 0, commercial = 0, shown = 0;
+  for (const path of links) {
+    await new Promise((res) => setTimeout(res, 5000));
+    const f = await fetch(`${GWINNETT_SITE}${path}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(120_000) });
+    if (!f.ok) { console.log(`[private-leads] gwinnett: ${path} answered ${f.status}; skipped`); continue; }
+    if (!/pdf/i.test(f.headers.get("content-type") ?? "")) { console.log(`[private-leads] gwinnett: ${path} is ${f.headers.get("content-type")}; skipped`); continue; }
+    const pdf = await getDocumentProxy(new Uint8Array(await f.arrayBuffer()));
+    const { text } = await extractText(pdf, { mergePages: true });
+    const body = Array.isArray(text) ? text.join("\n") : text;
+    const printed = /PRINTED ON:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i.exec(body)?.[1] ?? null;
+    const pages = gwinnettPages(body);
+    pagesRead += pages.length;
+    for (const page of pages) {
+      if (!/\bCOMBLD\d{4}-/.test(page)) continue;
+      commercial++;
+      // Two commercial pages as the PDF stores them, long numbers masked, while the rule is fitted to the layout.
+      if (shown < 2 && /\$\s?[\d,]{6,}/.test(page)) { shown++; console.log(`[private-leads] gwinnett sample: ${page.slice(0, 900).replace(/\d{7,}/g, "#").replace(/\(\d{3}\)\s?\d{3}-\d{4}/g, "#").replace(/\s*\n\s*/g, " / ")}`); }
+      const lead = mapGwinnettPage(page, printed ? `${printed.split("/")[2]}-${printed.split("/")[0].padStart(2, "0")}-${printed.split("/")[1].padStart(2, "0")}` : null);
+      if (lead) byRef.set(lead.ref, lead);
+    }
+  }
+  console.log(`[private-leads] gwinnett: ${links.length} weekly reports, ${pagesRead} permit pages, ${commercial} commercial (COMBLD), ${byRef.size} kept`);
+  return { rows: [...byRef.values()], fetched: commercial };
+}
+
 /** Denver: commercial construction permits of the minimum valuation or more, issued in the lookback window. */
 async function readDenver(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1097,6 +1131,7 @@ async function main() {
     { source: CHICAGO_SOURCE, label: "chicago il", read: readChicago, what: `new construction and renovation permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: DURHAM_SOURCE, label: "durham nc", read: readDurham, what: `non-residential permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CHATTANOOGA_SOURCE, label: "chattanooga tn", read: readChattanooga, what: "permits in the city's whole file; commercial building permits applied for or issued" },
+    { source: GWINNETT_SOURCE, label: "gwinnett county ga", read: readGwinnett, what: `commercial permits in the county's weekly reports; $${PRIVATE_LEAD_MIN_VALUE}+ kept` },
     { source: DENVER_SOURCE, label: "denver co", read: readDenver, what: `commercial construction permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: ATLANTA_SOURCE, label: "atlanta ga", read: readAtlanta, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ opened` },
     { source: DETROIT_SOURCE, label: "detroit mi", read: readDetroit, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

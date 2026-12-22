@@ -90,7 +90,7 @@ function MarketPage() {
             <ul className="mt-4 space-y-3">
               {cards.map((c) => (
                 <li key={`${c.what}-${c.when}`} className="rounded-2xl border border-slate-200 bg-white p-5">
-                  <p className="font-bold text-slate-900">{c.what}</p>
+                  <p className="font-bold text-slate-900">{c.path ? <a href={c.path} className="hover:text-blue-700 hover:underline">{c.what}</a> : c.what}</p>
                   <p className="mt-1 text-sm text-slate-600">{c.where} · {c.when}</p>
                   <p className="mt-2 text-sm text-slate-500">Address, owner, contractor, architect and phone: <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">{MARKET_LOCKED}</span></p>
                 </li>

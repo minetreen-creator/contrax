@@ -12,6 +12,7 @@ import {
 } from "~/lib/private-list-sample";
 import type { SampleCard } from "~/lib/private-samples";
 import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
+import { CONTRACTOR_COMMENT } from "~/lib/market-pages";
 import { freshnessLine } from "~/lib/market-preview";
 import { trackEvent } from "~/lib/track";
 
@@ -120,6 +121,14 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
           <p className="mx-auto max-w-7xl px-5 pb-5 text-base font-extrabold text-amber-300 sm:px-8 sm:text-xl">🟢 {fresh}</p>
         ) : null}
       </section>
+
+      {/* Owner 2026-12-22 ("You could put it on the homepage for more visibility"): the contractor's comment, once, right under the hero. */}
+      <figure className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-10">
+        <div className="border-l-4 border-amber-400 pl-5">
+          <blockquote className="text-2xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">“{CONTRACTOR_COMMENT.text}”</blockquote>
+          <figcaption className="mt-2 text-sm text-slate-600">{CONTRACTOR_COMMENT.by}</figcaption>
+        </div>
+      </figure>
 
       {preview ? (
         <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">

@@ -68,3 +68,14 @@ test("Kansas City cards come from the type of work, never the project name (owne
   expect(m.marketCard({ ...row, title: "Building (Commercial) · Grading Only · X" } as never)?.what).toBe("Commercial building permit, grading");
   expect(m.marketCard({ ...row, title: "Something Else" } as never)).toBeNull();
 });
+
+test("Tucson says its records name no companies; Henderson cards come from the work class (owner 2026-12-22)", async () => {
+  const m = await import("./market-pages");
+  expect(m.marketHasNames("Tucson")).toBe(false);
+  expect(m.marketHasNames("Henderson, NV")).toBe(true);
+  const row = { source: "henderson_nv_permits", kind: "permit", locality: "Henderson, NV", title: "Commercial Remodel · Cabinets To Go | Interior Remodel", value: null, sqft: null, status: "Done", applied: "2026-10-14", issued: null };
+  const c = m.marketCard(row as never);
+  expect(c?.what).toBe("Commercial building permit, remodel");
+  expect(JSON.stringify(c)).not.toContain("Cabinets");
+  expect(m.marketCard({ ...row, title: "Commercial Tenant Improvement · X" } as never)?.what).toBe("Commercial building permit, tenant improvement");
+});

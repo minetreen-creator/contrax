@@ -21,7 +21,7 @@ export const marketHeading = (market: string): string => `Private Construction P
  * "Update the Kansas City page copy immediately so it doesn't promise contractor or owner names it
  * doesn't have"). Their pages say what the buyer gets and say plainly that names are not in the record.
  */
-export const MARKETS_WITHOUT_NAMES: readonly string[] = ["Kansas City"];
+export const MARKETS_WITHOUT_NAMES: readonly string[] = ["Kansas City", "Tucson"];
 export const marketHasNames = (market: string): boolean => !MARKETS_WITHOUT_NAMES.includes(market);
 export const marketNoNamesNote = (market: string): string =>
   `${market} city filings do not publish contractor or owner names. The paid list gives each project's street address, project name, work description and filing status.`;
@@ -67,6 +67,11 @@ export function marketCard(r: LiveSampleRow & { kind?: string | null }): MarketC
   if (what === "Commercial project" && r.source === "kansas_city_mo_permits") {
     const kind = KANSAS_CITY_WORK[String(r.title ?? "").split(" · ")[1]?.trim().toLowerCase() ?? ""];
     return kind ? { what: `Commercial building permit, ${kind}`, where: r.locality, when } : null;
+  }
+  // Henderson's layer gives no cost or size either; its stored title starts with the city's work class.
+  if (what === "Commercial project" && r.source === "henderson_nv_permits") {
+    const kind = /^Commercial (remodel|tenant improvement|addition|shell|new[a-z ]*)\b/i.exec(String(r.title ?? ""))?.[1]?.toLowerCase();
+    return kind ? { what: `Commercial building permit, ${kind.startsWith("new") ? "new building" : kind}`, where: r.locality, when } : null;
   }
   if (what === "Commercial project") return r.kind === "plan" ? { what: r.source === "birmingham_al_plans" ? "Commercial project, planned or under construction" : "Commercial development plan in city review", where: r.locality, when: r.source === "birmingham_al_plans" ? when.replace(/^Filed/, "Added") : when } : null;
   return { what, where: r.locality, when };

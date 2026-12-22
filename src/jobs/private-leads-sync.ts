@@ -799,10 +799,10 @@ async function readMinneapolis(): Promise<{ rows: PrivateLead[]; fetched: number
   const rows = [...new Map(all.map(mapMinneapolisPermit).filter((x): x is PrivateLead => x != null).map((x) => [x.ref, x])).values()];
   return { rows, fetched: all.length };
 }
-/** Kansas City, Missouri: permits of the minimum valuation or more issued in the lookback window; commercial building work is kept. Logs the kinds it saw when it keeps few. */
+/** Kansas City, Missouri: commercial building permits issued in the lookback window (the file carries no valuation). Logs the kinds it saw when it keeps few. */
 async function readKansasCity(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
-  const all = await readSocrata<KansasCityPermitRow>("Kansas City", "https://data.kcmo.org/resource/w8jz-wjgn.json", `$where=${encodeURIComponent(`issue_date >= '${since}T00:00:00' AND valuation >= ${PRIVATE_LEAD_MIN_VALUE}`)}`, "permit_number");
+  const all = await readSocrata<KansasCityPermitRow>("Kansas City", "https://data.kcmo.org/resource/w8jz-wjgn.json", `$where=${encodeURIComponent(`issue_date >= '${since}T00:00:00' AND permit_type = 'CPPU - Building (Commercial)'`)}`, "permit_number");
   const rows = [...new Map(all.map(mapKansasCityPermit).filter((x): x is PrivateLead => x != null).map((x) => [x.ref, x])).values()];
   const kinds = new Map<string, number>();
   for (const r of all) { const k = `${r.permit_type ?? ""} / ${r.work_class ?? ""}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
@@ -1152,7 +1152,7 @@ async function main() {
 
   for (const src of [
     { source: BALT_COUNTY_SOURCE, label: "baltimore county md", read: readBaltimoreCounty, what: "commercial permits applied for" },
-    { source: BALT_CITY_SOURCE, label: "baltimore city md", read: readBaltimoreCity, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: BALT_CITY_SOURCE, label: "baltimore city md", read: readBaltimoreCity, what: "commercial building permits issued" },
     { source: RALEIGH_SOURCE, label: "raleigh nc", read: readRaleigh, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: CARY_SOURCE, label: "cary nc", read: readCary, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: NYC_SOURCE, label: "new york city", read: readNyc, what: "job filings" },
@@ -1178,7 +1178,7 @@ async function main() {
     { source: DURHAM_SOURCE, label: "durham nc", read: readDurham, what: `non-residential permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CHATTANOOGA_SOURCE, label: "chattanooga tn", read: readChattanooga, what: "permits in the city's whole file; commercial building permits applied for or issued" },
     { source: MINNEAPOLIS_SOURCE, label: "minneapolis mn", read: readMinneapolis, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
-    { source: KANSAS_CITY_SOURCE, label: "kansas city mo", read: readKansasCity, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: KANSAS_CITY_SOURCE, label: "kansas city mo", read: readKansasCity, what: "commercial building permits issued" },
     { source: PHOENIX_PLANS_SOURCE, label: "phoenix az plans", read: readPhoenixPlans, what: "planning applications created" },
     { source: MESA_SOURCE, label: "mesa az", read: readMesa, what: "commercial permits issued" },
     { source: TEMPE_SOURCE, label: "tempe az", read: readTempe, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

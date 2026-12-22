@@ -96,3 +96,11 @@ export const marketCta = (market: string, total: number): string =>
 export const marketPassCta = (market: string): string => `Or see the full ${market} list for 7 days: $19`;
 export const marketPassHref = (market: string): string => `/pricing?market=${encodeURIComponent(market)}&source=market_page_pass#pass`;
 export const MARKET_PASS_NOTE = "One time, one market. The $19 comes off your first month if you move to a monthly plan within the 7 days.";
+
+/**
+ * A contractor's public comment on the Kansas City Facebook post, quoted with his yes (owner
+ * 2026-12-22: "we can quote that" / "He said yes"). He is not a customer, so it is labelled as a
+ * comment, not a review, and carries no name. Only his first sentence is used: the rest spoke of
+ * knowing who runs each job, which the Kansas City list does not give.
+ */
+export const CONTRACTOR_COMMENT = { text: "That's powerful data.", by: "A contractor, commenting on our Kansas City list on Facebook" } as const;

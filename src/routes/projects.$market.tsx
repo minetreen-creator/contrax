@@ -3,7 +3,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
-import { MARKET_LOCKED, MARKET_PAGES, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
+import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 
 /**
@@ -99,6 +99,12 @@ function MarketPage() {
           </dl>
           {named.length ? <p className="mt-4 text-sm text-slate-700">Of these, {named.join(", ")}. {marketOwnerOnly(market) ? "Those names are on the paid list." : "Those names and phone numbers are on the paid list, wherever the public record gives them."}</p> : null}
           {!marketHasNames(market) ? <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-slate-800">{marketNoNamesNote(market)}</p> : null}
+          {market === "Kansas City" ? (
+            <figure className="mt-5 border-l-4 border-amber-400 pl-4">
+              <blockquote className="text-lg font-extrabold text-[#0a1f44]">“{CONTRACTOR_COMMENT.text}”</blockquote>
+              <figcaption className="mt-1 text-xs text-slate-600">{CONTRACTOR_COMMENT.by}</figcaption>
+            </figure>
+          ) : null}
           {marketOwnerOnly(market) ? <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-slate-800">{marketOwnerOnlyNote(market)}</p> : null}
         </section>
       ) : null}

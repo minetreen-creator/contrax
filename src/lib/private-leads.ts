@@ -2381,30 +2381,47 @@ export function gwinnettReportLinks(html: string): string[] {
   }
   return out;
 }
-/** One permit to a page; a page ends at the report's running footer. PURE. */
+/**
+ * One block per permit: each begins at its "ST ADDRESS, CITY:" line. The real PDF text (first read,
+ * 2026-12-21) runs the page footers between permits, and writes the case number glued to its label
+ * and sometimes broken across two lines ("PARCEL #COMBLD2025- / 02616 / CASE NUMBER"). PURE.
+ */
 export function gwinnettPages(text: string): string[] {
-  return String(text ?? "").split(/TOTAL PERMITS ISSUED:\s*\d+/i).map((p) => p.trim()).filter((p) => /[A-Z]{3,8}\d{4}-\d{3,6}/.test(p));
+  return String(text ?? "").split(/(?=ST ADDRESS, CITY:)/i).map((p) => p.replace(/PRINTED ON:[^\n]*\n?/gi, "").replace(/TOTAL PERMITS ISSUED:\s*\d+/gi, "").trim()).filter((p) => /^ST ADDRESS, CITY:/i.test(p) && /PARCEL #/i.test(p));
 }
+export const gwinnettCase = (page: string): string => (/PARCEL #\s*([A-Z]{3,8}\d{4}-\s*\d{3,6})/.exec(page)?.[1] ?? "").replace(/\s+/g, "");
 export function mapGwinnettPage(page: string, printed: string | null): PrivateLead | null {
-  const ref = /\bCOMBLD\d{4}-\d{3,6}\b/.exec(page)?.[0];
-  if (!ref) return null;
-  const value = Math.max(0, ...[...page.matchAll(/\$\s?([\d,]+(?:\.\d{2})?)/g)].map((m) => Number(m[1].replace(/,/g, "")) || 0));
+  const ref = gwinnettCase(page);
+  if (!/^COMBLD/.test(ref)) return null;
+  const lines = page.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  const costAt = lines.findIndex((l) => /^\$\s?[\d,]+(\.\d{2})?$/.test(l));
+  const value = costAt >= 0 ? Number(lines[costAt].replace(/[^0-9.]/g, "")) || 0 : 0;
   if (value < PRIVATE_LEAD_MIN_VALUE) return null;
-  const line = (label: RegExp): string => plain(label.exec(page)?.[1] ?? "");
-  const where = line(/ST ADDRESS, CITY:\s*([^\n]{4,90})/i);
-  const use = line(/USE OF CONST\.?:\s*([^\n]{3,160})/i).replace(/^(Sewer\/Septic|City Limit).*$/i, "");
-  const kind = plain(/\bCommercial\s+[A-Za-z][A-Za-z/&, -]{2,40}/.exec(page)?.[0] ?? "Commercial");
-  const work = plain(/\b\d{3}\s+([A-Z][A-Za-z()/&, -]{4,60})/.exec(page)?.[1] ?? "");
-  if (isPublicProject(`${use} ${kind}`) || /\b(gwinnett county|board of education|public schools|city of [a-z]+|state of georgia|\bgdot\b)\b/i.test(page.slice(0, 1500).replace(/DEPARTMENT OF PLANNING[\s\S]{0,200}/i, ""))) return null;
-  if (isTradeOnlyPermit(use) || /\b(sign|fence|solar|antenna|tent|temporary)\b/i.test(`${use} ${work}`)) return null;
+  const where = plain(/ST ADDRESS, CITY:\s*([^\n]{4,90})/i.exec(page)?.[1] ?? "");
+  const use = plain(/USE OF CONST\.?:\s*([^\n]{3,200})/i.exec(page)?.[1] ?? "").replace(/^(Sewer\/Septic|City Limit).*$/i, "");
+  const head = /([^\n]*)PROJECT:\s*(\d{1,2}\/\d{1,2}\/\d{4})?\s*ISSUED ON/i.exec(page);
+  const project = plain(head?.[1] ?? "");
+  // Between the "HEATED AREA:" label and the cost: the kind of work, then the use with Commercial or Residential glued to its end.
+  const from = lines.findIndex((l) => /^HEATED AREA:/i.test(l));
+  const mid = lines.slice(from + 1, costAt >= 0 ? costAt : from + 8).filter((l) => /[A-Za-z]{4}/.test(l));
+  const classLine = mid.find((l) => /(Commercial|Residential|Online Permitting)$/i.test(l)) ?? "";
+  if (/Residential$/i.test(classLine)) return null;
+  const kind = plain(classLine.replace(/(Commercial|Online Permitting)$/i, ""));
+  const work = plain(mid.find((l) => l !== classLine && !/^\d/.test(l)) ?? "");
+  if (/\b(mechanical|electrical|plumbing|gas|low voltage) only\b/i.test(work) || isTradeOnlyPermit(use) || /\b(sign|fence|solar|antenna|tent|temporary)\b/i.test(`${work} ${kind}`)) return null;
+  if (isPublicProject(`${use} ${project} ${kind}`) || /\b(gwinnett county|board of education|public schools?|city of [a-z]+|state of georgia|\bgdot\b)\b/i.test(`${project} ${use}`)) return null;
+  // After the cost: the contractor's name (it can wrap to a second line), then its street address, which starts with a number.
+  const after = costAt >= 0 ? lines.slice(costAt + 1, costAt + 5) : [];
+  const stop = after.findIndex((l) => /^(\d|P\.?\s?O\.?\s?Box|#|Sewer)/i.test(l));
+  const co = plain(after.slice(0, stop < 0 ? 1 : stop).join(" "));
   const parts = where.split(",").map((x) => x.trim());
   const city = parts.length > 1 ? titleCase(parts[parts.length - 1]) : "";
-  const day = /\b(\d{1,2}\/\d{1,2}\/\d{4})\b/.exec(page.replace(/PRINTED ON:\s*\S+/gi, ""))?.[1] ?? null;
   return {
     source: GWINNETT_SOURCE, ref, kind: "permit", locality: "Gwinnett County, GA",
-    title: [...new Set([kind, work, use.slice(0, 140)].filter(Boolean))].join(" · "),
+    title: [...new Set([`Commercial${kind ? ` ${kind}` : ""}`, work, project.slice(0, 80), use.slice(0, 140)].filter(Boolean))].join(" · "),
     address: where ? `${titleCase(parts[0])}${city ? `, ${city}` : ""}, GA` : null,
     value, sqft: null, status: "Permit Issued",
-    appliedAt: null, issuedAt: looseDay(day) ?? printed,
+    appliedAt: null, issuedAt: looseDay(head?.[2] ?? null) ?? printed,
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }

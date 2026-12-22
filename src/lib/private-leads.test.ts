@@ -676,15 +676,19 @@ test("Denver: commercial construction permits with the contractor company; exemp
   expect(m.mapDenverPermit({ PERMIT_NUM: "X-4", VALUATION: 900000, CONTRACTOR_NAME: "JOHN Q SMITH" })?.contractor).toBeUndefined();
 });
 
-test("Gwinnett County: weekly report links, one permit to a page, commercial (COMBLD) permits of the floor or more (owner 2026-12-21)", async () => {
+test("Gwinnett County: weekly report links, one block per permit as the PDF really stores it, commercial permits of the floor or more (owner 2026-12-21)", async () => {
   const m = await import("./private-leads");
   const html = '<a href="/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-23-26-11-27-26">a</a><a href="https://www.gwinnettcounty.gov/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-16-26-11-20-26?download=true">b</a><a href="/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-16-26-11-20-26">c</a><a href="/documents/d/gwinnett-county/zoning-map">z</a>';
   expect(m.gwinnettReportLinks(html)).toEqual(["/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-23-26-11-27-26", "/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-16-26-11-20-26"]);
-  const text = "ST ADDRESS, CITY: 7130 BUFORD HWY, DORAVILLE\nSUBDIVISION:\nCOMBLD2026-02056\n11/18/2026\nCommercial Restaurant\n437 Alterations (Non-Res)\n2400\n$100,000.00\nUSE OF CONST.: Interior finish\nPRINTED ON: 11/23/2026REPORT: BUILDING PERMITS ISSUED\nTOTAL PERMITS ISSUED: 194\nST ADDRESS, CITY: 614 OAK SPRINGS DR, LAWRENCEVILLE\nRESBLD2026-09999\n$400,000.00\nTOTAL PERMITS ISSUED: 194\nST ADDRESS, CITY: 1200 NORTHBROOK PKWY, SUWANEE\nCOMBLD2026-02616\n$23,250.00\nTOTAL PERMITS ISSUED: 194";
-  const pages = m.gwinnettPages(text);
+  const labels = "R75ZONING DISTRICT:CONTRACTOR:\nCENSUS TRACT:\nCOMM/RES: USE:\nTYPE OF WORK:\nBLOCK:\nLOT:\nNO. OF UNITS:\n";
+  const house = "ST ADDRESS, CITY: 4487 OLD COUNTRY WAY, SNELLVILLE\nSUBDIVISION: COUNTRY MANOR\n" + labels + "4487 Old Country WayPROJECT:11/20/2026ISSUED ON6028 151PARCEL #BLD2026-03649CASE NUMBER\nTENANT:\nESTIMATED COST:\nUNHEATED AREA:\nHEATED AREA:\nElectrical Only\nSingle Family HouseResidential\n$5,000.00\nELITE ELECTRIC SOLUTIONS\n2315 Benji Blvd SE\nConyers, GA 30013\n7705551212\nSewer/Septic:\nUSE OF CONST.: Service Upgrade to 200amp\nSewer/Septic:\nCity Limit (TNC\nONLY):\nCENSUS CODE:\nPRINTED ON: 11/23/2026REPORT: BUILDING PERMITS ISSUED\nTOTAL PERMITS ISSUED: 194\n";
+  const shop = "ST ADDRESS, CITY: 1200 NORTHBROOK PKWY, SUWANEE\nSUBDIVISION:\n" + labels.replace("R75", "M1") + "BANNERBUZZPROJECT:11/19/2026ISSUED ON7125 015PARCEL #COMBLD2025-\n02616\nCASE NUMBER\nTENANT:\nESTIMATED COST:\nUNHEATED AREA:\nHEATED AREA:\nInterior Finish\nIndustrial FactoryCommercial\n437 Alterations (Non-Res)\n12000\n$230,250.00\nACME BUILDERS\nGROUP LLC\n100 Main St\nDuluth, GA 30096\n6785551212\nSewer/Septic: Sewer\nUSE OF CONST.: Interior finish for new tenant\n";
+  const small = shop.replace("COMBLD2025-\n02616", "COMBLD2026-02056").replace("$230,250.00", "$23,250.00");
+  const pages = m.gwinnettPages(house + shop + small);
   expect(pages.length).toBe(3);
+  expect(pages.map(m.gwinnettCase)).toEqual(["BLD2026-03649", "COMBLD2025-02616", "COMBLD2026-02056"]);
   const leads = pages.map((p) => m.mapGwinnettPage(p, "2026-11-23")).filter(Boolean);
   expect(leads.length).toBe(1);
-  expect([leads[0]?.ref, leads[0]?.value, leads[0]?.address, leads[0]?.issuedAt, leads[0]?.locality]).toEqual(["COMBLD2026-02056", 100000, "7130 Buford Hwy, Doraville, GA", "2026-11-18", "Gwinnett County, GA"]);
-  expect(leads[0]?.title).toContain("Commercial Restaurant");
+  expect([leads[0]?.ref, leads[0]?.value, leads[0]?.address, leads[0]?.issuedAt, leads[0]?.contractor]).toEqual(["COMBLD2025-02616", 230250, "1200 Northbrook Pkwy, Suwanee, GA", "2026-11-19", "ACME BUILDERS GROUP LLC"]);
+  expect(leads[0]?.title).toBe("Commercial Industrial Factory · Interior Finish · BANNERBUZZ · Interior finish for new tenant");
 });

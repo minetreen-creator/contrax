@@ -2182,5 +2182,26 @@
       "url": "https://spectrumnews1.com/oh/cincinnati/news/2026/12/17/ge-aerospace-to-build-new--350m-facility-in-sw-ohio"
     },
     "checked": "2026-12-22"
+  },
+  {
+    "slug": "union-pacific-mainline-texas-industrial-park-rosenberg-tx",
+    "company": "Union Pacific Railroad",
+    "project": "Mainline Texas Industrial Park",
+    "city": "Rosenberg",
+    "state": "TX",
+    "sector": "infrastructure",
+    "amount": null,
+    "amountNote": "no dollar figure published; up to 20 million sq ft of buildings",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Development agreements signed with Rosenberg and Fort Bend County, December 2026; sites open for build-to-suit; no construction schedule or tenants announced",
+    "summary": "A privately developed, master-planned 2,040-acre industrial park about 38 miles southwest of downtown Houston: 1,300 rail-served acres on Union Pacific's main line, 700 acres for other industrial and commercial use, storage for 1,700 railcars and its own water and wastewater plants.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "Covering Katy News",
+      "url": "https://coveringkaty.com/news/fort-bend/union-pacific-developing-2-040-acre-industrial-park-near-ros/"
+    },
+    "checked": "2026-12-22"
   }
 ]

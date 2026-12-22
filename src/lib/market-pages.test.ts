@@ -92,3 +92,13 @@ test("Henderson promises the address and the owner, not a contractor, architect 
   expect(p.projectLocked("Henderson, NV").join(" ")).not.toMatch(/contractor|architect|phone/i);
   expect(m.marketOwnerOnlyNote("Henderson, NV")).toContain("Henderson city filings");
 });
+
+test("every city page offers the $19 7-Day Pass with its market picked (owner 2026-12-22)", async () => {
+  const m = await import("./market-pages");
+  expect(m.marketPassCta("Dallas")).toBe("Or see the full Dallas list for 7 days: $19");
+  expect(m.marketPassHref("Washington, DC")).toBe("/private-projects?market=Washington%2C%20DC&source=market_page_pass#pass");
+  const page = readFileSync("src/routes/projects.$market.tsx", "utf8");
+  expect(page.split("marketPassHref(market)").length - 1).toBe(2);
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain('id="pass"');
+  expect(m.MARKET_PASS_NOTE).not.toMatch(/free|cancel/i);
+});

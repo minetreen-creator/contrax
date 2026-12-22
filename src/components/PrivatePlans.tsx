@@ -49,6 +49,9 @@ export function PrivatePlans({ where }: { where: string }) {
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get("pass");
     if (passRefOk(v)) setPassRef(v);
+    // Owner 2026-12-22 ("yes for the button"): a city page's $19 button arrives with its market picked.
+    const m = new URLSearchParams(window.location.search).get("market");
+    if (m && (PRIVATE_MARKETS as readonly string[]).includes(m)) setPassMarket(m);
   }, []);
   const payPass = async () => {
     if (!passMarket) {
@@ -74,7 +77,7 @@ export function PrivatePlans({ where }: { where: string }) {
   };
   return (
     <div>
-      <div className="mx-auto mb-8 max-w-3xl rounded-3xl border-2 border-amber-400 bg-white p-6 text-[#0f1f38] shadow-md sm:p-7">
+      <div id="pass" className="mx-auto mb-8 max-w-3xl scroll-mt-24 rounded-3xl border-2 border-amber-400 bg-white p-6 text-[#0f1f38] shadow-md sm:p-7">
         <p className="text-sm font-extrabold uppercase tracking-wide text-amber-600">Not ready for a monthly plan? See the real list first.</p>
         <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">
           {PRIVATE_PASS_DAYS}-Day Pass: $19

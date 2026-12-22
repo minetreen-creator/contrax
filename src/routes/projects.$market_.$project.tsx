@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { getProjectPage } from "~/lib/project-pages-data";
 import { projectLocked, projectLockedHeading, projectLockedNote, projectCta, projectDescription, projectTitle } from "~/lib/project-pages";
-import { MARKET_LOCKED, marketPath } from "~/lib/market-pages";
+import { marketPassHref, MARKET_LOCKED, marketPath } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 
 /**
@@ -93,7 +93,7 @@ function ProjectPage() {
             ))}
           </ul>
           <a href={listHref} className="mt-5 block rounded-xl bg-[#0a1f44] px-5 py-3 text-center text-sm font-extrabold text-white hover:bg-[#12306a]">{projectCta(data.market)} →</a>
-          <p className="mt-3 text-xs text-slate-600">All {data.total.toLocaleString("en-US")} {data.market} projects, by email every Monday. Or see the full list for 7 days for $19.</p>
+          <p className="mt-3 text-xs text-slate-600">All {data.total.toLocaleString("en-US")} {data.market} projects, by email every Monday. <a href={marketPassHref(data.market)} className="font-bold text-[#0a1f44] underline hover:text-blue-700">Or see the full list for 7 days for $19 →</a></p>
         </section>
       </div>
 

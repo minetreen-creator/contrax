@@ -2411,9 +2411,11 @@ export function mapGwinnettPage(page: string, printed: string | null): PrivateLe
   if (/\b(mechanical|electrical|plumbing|gas|low voltage) only\b/i.test(work) || isTradeOnlyPermit(use) || /\b(sign|fence|solar|antenna|tent|temporary)\b/i.test(`${work} ${kind}`)) return null;
   if (isPublicProject(`${use} ${project} ${kind}`) || /\b(gwinnett county|board of education|public schools?|city of [a-z]+|state of georgia|\bgdot\b)\b/i.test(`${project} ${use}`)) return null;
   // After the cost: the contractor's name (it can wrap to a second line), then its street address, which starts with a number.
-  const after = costAt >= 0 ? lines.slice(costAt + 1, costAt + 5) : [];
+  const after = costAt >= 0 ? lines.slice(costAt + 1, costAt + 7) : [];
   const stop = after.findIndex((l) => /^(\d|P\.?\s?O\.?\s?Box|#|Sewer)/i.test(l));
-  const co = plain(after.slice(0, stop < 0 ? 1 : stop).join(" "));
+  // The real pages repeat the project's name between the cost and the contractor (second read, 2026-12-21); it is taken back off.
+  const joined = plain(after.slice(0, stop < 0 ? 1 : stop).join(" "));
+  const co = project && joined.toLowerCase().startsWith(project.toLowerCase()) ? plain(joined.slice(project.length)) : joined;
   const parts = where.split(",").map((x) => x.trim());
   const city = parts.length > 1 ? titleCase(parts[parts.length - 1]) : "";
   return {
@@ -2422,6 +2424,89 @@ export function mapGwinnettPage(page: string, printed: string | null): PrivateLe
     address: where ? `${titleCase(parts[0])}${city ? `, ${city}` : ""}, GA` : null,
     value, sqft: null, status: "Permit Issued",
     appliedAt: null, issuedAt: looseDay(head?.[2] ?? null) ?? printed,
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
+ * Phoenix (owner 2026-12-21, "Let's do Phoenix next"). The City of Phoenix's own permit layer holds
+ * houses and almost no commercial work, so the Phoenix market is read from three public sources:
+ * the city's planning applications (rezonings and the like: the early plans), and the commercial
+ * permits of Mesa and Tempe. Applicants' personal names are never stored.
+ */
+export type PhoenixAppRow = { ID?: string | null; NAME?: string | null; ADDRESS?: string | null; STATUS?: string | null; APPLICATION_TYPE?: string | null; SUBTYPE?: string | null; EXISTING_ZONING?: string | null; PROPOSED_ZONING?: string | null; HEARING_DATE?: number | string | null; CREATED_DATE?: number | string | null };
+export const PHOENIX_PLANS_SOURCE = "phoenix_az_plans";
+export const PHOENIX_PLANS_FIELDS = "ID,NAME,ADDRESS,STATUS,APPLICATION_TYPE,SUBTYPE,EXISTING_ZONING,PROPOSED_ZONING,HEARING_DATE,CREATED_DATE";
+const msDay = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+export function mapPhoenixApp(r: PhoenixAppRow): PrivateLead | null {
+  const ref = plain(r.ID);
+  if (!ref) return null;
+  const type = plain(r.APPLICATION_TYPE);
+  const sub = plain(r.SUBTYPE);
+  const label = plain(r.NAME);
+  const to = plain(r.PROPOSED_ZONING);
+  // A change to single-family zoning, a house variance or a sign is not commercial work.
+  if (/\b(single[- ]family|variance|sign|short[- ]term|home occupation|fence|abandonment|street name)\b/i.test(`${type} ${sub}`)) return null;
+  if (/^(R1|RE|R-?\d{1,2}\b|S-1)/i.test(to) && !/R-?[345]/i.test(to)) return null;
+  if (isPublicProject(label) || /\b(city of phoenix|school district|maricopa county|state of arizona|\badot\b)\b/i.test(label)) return null;
+  const street = plain(r.ADDRESS);
+  const hearing = msDay(r.HEARING_DATE);
+  const from = plain(r.EXISTING_ZONING);
+  return {
+    source: PHOENIX_PLANS_SOURCE, ref, kind: "plan", locality: "Phoenix, AZ",
+    title: [...new Set([type || "Planning application", sub, label.slice(0, 100), to ? `Zoning ${from ? `${from} to ` : "to "}${to}` : ""].filter(Boolean))].join(" · "),
+    address: street ? `${titleCase(street)}, Phoenix, AZ` : null,
+    value: null, sqft: null, status: (hearing ? `Hearing ${hearing}` : plain(r.STATUS)).slice(0, 30) || null,
+    appliedAt: msDay(r.CREATED_DATE), issuedAt: null,
+  };
+}
+export type MesaPermitRow = { permit_number?: string | null; property_address?: string | null; status?: string | null; description_of_work?: string | null; permit_type?: string | null; type_of_work?: string | null; total_square_feet?: string | number | null; contractor_name?: string | null; issued_date?: string | null; applied_date?: string | null; finaled_date?: string | null; valuation?: string | number | null; value?: string | number | null };
+export const MESA_SOURCE = "mesa_az_permits";
+export function mapMesaPermit(r: MesaPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_number);
+  if (!ref || !/^COM/i.test(plain(r.permit_type))) return null;
+  const work = plain(r.type_of_work);
+  const desc = plain(r.description_of_work);
+  if (/\b(sign|plumbing|electrical|mechanical|fence|solar|demolition|pool|fire)\b/i.test(work) || isTradeOnlyPermit(desc) || /\bno construction\b/i.test(desc)) return null;
+  if (isPublicProject(desc) || /\b(city of mesa|mesa public schools|maricopa county|state of arizona)\b/i.test(desc)) return null;
+  const sqft = Number(r.total_square_feet) || 0;
+  const value = money(r.valuation ?? r.value ?? null);
+  // Mesa's file carries no cost on most rows: new buildings and additions are always kept, other work at 2,500 square feet or more.
+  if (value != null ? value < PRIVATE_LEAD_MIN_VALUE : !(/\b(new|addition)\b/i.test(work) || sqft >= 2500)) return null;
+  const street = plain(r.property_address);
+  const co = plain(r.contractor_name);
+  return {
+    source: MESA_SOURCE, ref, kind: "permit", locality: "Mesa, AZ",
+    title: [...new Set([work || "Commercial permit", desc.slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? `${titleCase(street)}, Mesa, AZ` : null,
+    value, sqft: sqft > 0 ? Math.round(sqft) : null, status: plain(r.status).slice(0, 30) || null,
+    appliedAt: looseDay(r.applied_date), issuedAt: looseDay(r.issued_date),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+export type TempePermitRow = { PermitNum?: string | null; Description?: string | null; AppliedDateDtm?: number | string | null; IssuedDateDtm?: number | string | null; Type?: string | null; StatusCurrent?: string | null; OriginalAddress1?: string | null; OriginalZip?: string | null; PermitClass?: string | null; PermitType?: string | null; PermitTypeDesc?: string | null; TotalSqFt?: number | string | null; EstProjectCost?: number | string | null; ContractorCompanyName?: string | null; ProjectName?: string | null };
+export const TEMPE_SOURCE = "tempe_az_permits";
+export const TEMPE_FIELDS = "PermitNum,Description,AppliedDateDtm,IssuedDateDtm,Type,StatusCurrent,OriginalAddress1,OriginalZip,PermitClass,PermitType,PermitTypeDesc,TotalSqFt,EstProjectCost,ContractorCompanyName,ProjectName";
+export function mapTempePermit(r: TempePermitRow): PrivateLead | null {
+  const ref = plain(r.PermitNum);
+  if (!ref) return null;
+  const value = Math.round(Number(r.EstProjectCost) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const kinds = `${plain(r.PermitClass)} ${plain(r.PermitType)} ${plain(r.PermitTypeDesc)} ${plain(r.Type)}`;
+  if (/\b(residential|single[- ]family|sfr|duplex|townho)/i.test(kinds) && !/\b(commercial|multi[- ]?family|non[- ]?residential)\b/i.test(kinds)) return null;
+  const desc = plain(r.Description);
+  if (/\b(sign|solar|photovoltaic|pool|fence|roof)\b/i.test(kinds) || isTradeOnlyPermit(desc) || /\b(solar|photovoltaic)\b/i.test(desc)) return null;
+  if (isPublicProject(`${desc} ${plain(r.ProjectName)}`) || /\b(city of tempe|arizona state university|\basu\b|tempe (union|elementary)|maricopa county|state of arizona)\b/i.test(`${desc} ${plain(r.ProjectName)}`)) return null;
+  const street = plain(r.OriginalAddress1);
+  const zip = plain(r.OriginalZip).slice(0, 5);
+  const sqft = Number(r.TotalSqFt) || 0;
+  const co = plain(r.ContractorCompanyName);
+  return {
+    source: TEMPE_SOURCE, ref, kind: "permit", locality: "Tempe, AZ",
+    title: [...new Set([plain(r.PermitTypeDesc) || plain(r.PermitType) || "Building permit", plain(r.ProjectName).slice(0, 80), desc.slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? `${titleCase(street)}, Tempe, AZ${/^\d{5}$/.test(zip) ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft > 0 ? Math.round(sqft) : null, status: plain(r.StatusCurrent).slice(0, 30) || null,
+    appliedAt: msDay(r.AppliedDateDtm), issuedAt: msDay(r.IssuedDateDtm),
     ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }

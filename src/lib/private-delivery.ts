@@ -49,12 +49,12 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   // Owner 2026-12-21: Houston read 513 from the weekly reports; Chicago ("add chicago") read 962, 946 naming the contractor.
   Houston: ["houston_tx_permits"],
   Chicago: ["chicago_il_permits"],
+  // Owner 2026-12-21 ("Let's add Detroit"): 209 on its first read; the city names no contractor.
+  Detroit: ["detroit_mi_permits"],
 };
 
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
-export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "dekalb_ga_permits", "charleston_sc_plans", "delaware_dev_plans", "hand_read_plans",
-  // Owner 2026-12-21 (the evening, "add Detroit"): an extra until a real count.
-  "detroit_mi_permits"];
+export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "dekalb_ga_permits", "charleston_sc_plans", "delaware_dev_plans", "hand_read_plans"];
 
 /** The stored sources for a subscriber's markets; every market's sources, and the extra places, when the plan covers all of them. */
 export function sourcesFor(markets: readonly string[], all: boolean): string[] {
@@ -114,7 +114,7 @@ export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT
  * the public facts. PURE.
  */
 /** The state each market sits in, so a subscriber gets the megaprojects in the states they bought. */
-export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC", Birmingham: "AL", Seattle: "WA", "San Francisco": "CA", "Los Angeles": "CA", "San Diego": "CA", Sacramento: "CA", "Portland, OR": "OR", Nashville: "TN", Louisville: "KY", "Columbus, OH": "OH", Cleveland: "OH", Knoxville: "TN", Cincinnati: "OH", Austin: "TX", Dallas: "TX", Houston: "TX", Chicago: "IL" };
+export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC", Birmingham: "AL", Seattle: "WA", "San Francisco": "CA", "Los Angeles": "CA", "San Diego": "CA", Sacramento: "CA", "Portland, OR": "OR", Nashville: "TN", Louisville: "KY", "Columbus, OH": "OH", Cleveland: "OH", Knoxville: "TN", Cincinnati: "OH", Austin: "TX", Dallas: "TX", Houston: "TX", Chicago: "IL", Detroit: "MI" };
 
 type BigJob = { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string; generalContractor?: { name: string; url: string | null } | null; supplierUrl?: { label: string; url: string } | null };
 

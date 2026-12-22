@@ -179,7 +179,9 @@ export const PRIVATE_NEW_STATES_COUNT = 245 + 34 + 644 + 7962 + 3144 + 273 + 342
   // Houston 513 and Chicago 962, 2026-12-21.
   + 513 + 962
   // Durham 177, 2026-12-21.
-  + 177;
+  + 177
+  // Detroit 209, 2026-12-21.
+  + 209;
 export const PRIVATE_NEW_STATES_NAMED = 212 + 24 + 643 + 271 + 275 + 242 + 121 + 74 + 1604;
 export const PRIVATE_STARTING_COUNT = 351 + 251 + 241 + 79 + PRIVATE_DC_COUNT + PRIVATE_MD_COUNT + PRIVATE_NEW_STATES_COUNT;
 export const PRIVATE_NAMED_COUNT = 351 + 79 + PRIVATE_NEW_STATES_NAMED;
@@ -248,6 +250,7 @@ export const PRIVATE_STATE_FLOORS: Record<string, number> = {
   TN: 653,
   TX: 1218,
   IL: 962,
+  MI: 209,
   KY: 170,
   OH: 646,
 };

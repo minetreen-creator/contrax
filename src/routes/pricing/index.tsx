@@ -36,9 +36,10 @@ import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVA
 // Owner 2026-10-19 (item 6): descriptive title (prices in the title itself);
 // og:title / twitter:title read the same string. The meta descriptions are
 // unchanged — they already carry the prices.
-const PAGE_TITLE = "Pricing: Government Bid Alerts from $12/Month";
+// Owner 2026-12-21: the browser tab and search result still said government bid alerts at $12.
+const PAGE_TITLE = "Pricing: Private Construction Project Lists from $49 a Month";
 const META_DESCRIPTION =
-  "Contrax plans for every stage of growth. Start with Starter for $12 a month. Or $90 a year.";
+  "The Contrax Private Projects List: one market for $49 a month, four for $129, every market for $249. Or see one market's full list for 7 days for $19.";
 
 export const Route = createFileRoute("/pricing/")({
   component: PricingPage,

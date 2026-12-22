@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_REPORT_GETS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 import { CONTRACTOR_COMMENT, MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
 import { getMarketPage } from "~/lib/market-pages-data";
@@ -79,6 +79,25 @@ export function PrivatePlans({ where }: { where: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pass: true, markets: [passMarket], trade }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
+      window.location.href = data.url;
+    } catch (e) {
+      setError((e as Error).message);
+      setPending(null);
+    }
+  };
+  // Owner 2026-12-22 ("2", "agreed"): the all-markets report, every market once for $149.
+  const payReport = async () => {
+    trackEvent("private_projects_pay_click", `${where}_report`);
+    setPending("report");
+    setError(null);
+    try {
+      const res = await fetch("/api/private-list/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ report: true, trade }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
@@ -226,6 +245,25 @@ export function PrivatePlans({ where }: { where: string }) {
           );
         })}
       </ul>
+      <div id="report" className="mx-auto mt-8 max-w-3xl scroll-mt-24 rounded-3xl border-2 border-[#0a1f44] bg-white p-6 text-[#0f1f38] shadow-md sm:p-7">
+        <p className="text-sm font-extrabold uppercase tracking-wide text-[#0a1f44]">Work in more than one city? Take the whole list once.</p>
+        <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">
+          {PRIVATE_REPORT_NAME}: $149
+          <span className="ml-2 text-base font-semibold text-slate-500">one time, no renewal</span>
+        </p>
+        <ul className="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2 sm:text-base">
+          {PRIVATE_REPORT_GETS.map((g) => (
+            <li key={g} className="flex gap-2">
+              <span aria-hidden="true" className="font-bold text-[#0a1f44]">✓</span>
+              <span>{g}</span>
+            </li>
+          ))}
+        </ul>
+        <button type="button" disabled={pending != null} onClick={() => void payReport()} className="mt-5 block w-full rounded-xl bg-[#0a1f44] px-6 py-4 text-center text-base font-extrabold text-white hover:bg-[#12306a] disabled:opacity-60 sm:text-lg">
+          {pending === "report" ? "Opening secure checkout…" : "Get every market for $149 →"}
+        </button>
+        <p className="mt-2 text-xs text-slate-500">{PRIVATE_REPORT_TERMS}</p>
+      </div>
       {error && <p role="alert" className="mt-4 text-center text-sm font-semibold text-red-600">{error}</p>}
       <p className="mt-4 text-center text-xs text-slate-500">Secure checkout by Stripe. No account needed. Month to month, with no annual contract, no demo and no sales call. Yearly plans get an email two weeks before they renew. Your first list arrives by email within one business day.</p>
     </div>

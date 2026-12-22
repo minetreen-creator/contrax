@@ -52,6 +52,21 @@ export function passCreditLaterNote(): { subject: string; text: string } {
 }
 /** A payment reference as Stripe writes one; anything else is ignored. */
 export const passRefOk = (v: unknown): v is string => typeof v === "string" && /^cs_[A-Za-z0-9_]{10,120}$/.test(v);
+/**
+ * The all-markets report (owner 2026-12-22, "2" then "agreed"): every project in every market, once,
+ * for one payment of $149. For the buyer who works across cities and will not subscribe. It is a
+ * different thing from the $19 pass (one market, seven days): one spreadsheet, sent once, nothing after.
+ */
+export const PRIVATE_REPORT_CENTS = 14900;
+export const PRIVATE_REPORT_NAME = "All-Markets Report";
+export const PRIVATE_REPORT_PRICE = "$149 one time";
+export const PRIVATE_REPORT_TERMS = "$149 one time for every market. It does not renew, and it is not refunded. Your list is emailed within minutes of paying. It is sent once; nothing follows.";
+export const PRIVATE_REPORT_GETS: readonly string[] = [
+  "Every project in every market, in one spreadsheet",
+  "The contractor's and owner's names wherever the record gives them",
+  "The address, the cost where the record gives one, and the stage of each job",
+  "Sort it by city, value or contractor and work it your way",
+];
 export const PRIVATE_PASS_GETS: readonly string[] = [
   "Every project in one market, the same list subscribers get",
   "The contractor's name, and a phone number where the record has one",
@@ -64,6 +79,27 @@ export function passActive(startedAt: string | Date, now: Date): boolean {
 }
 
 export function privateListWelcome(planId?: unknown, markets?: unknown, billing?: unknown, ref?: string): { subject: string; text: string } {
+  if (billing === "report") {
+    return {
+      subject: "Your Contrax All-Markets Report",
+      text: [
+        "Thank you. Your report is on its way.",
+        "",
+        "It covers every market on the list, in one spreadsheet, and arrives in a separate email. If it has not arrived within an hour, reply to this email and I will send it by hand.",
+        "",
+        "Each project comes with what it is, where it is, where it stands and the date that matters. Where the record names the owner or the contractor, the list does too. Some cities do not publish those names or a dollar value, and for those the columns are blank.",
+        "",
+        "The report is sent once and does not renew. To get new projects as they are filed, All-Access is $249 a month: contrax.company/pricing",
+        "",
+        "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
+        "",
+        PRIVATE_REPORT_TERMS,
+        "",
+        "Nathaniel",
+        "Contrax",
+      ].join("\n"),
+    };
+  }
   if (billing === "pass") {
     const picked = privatePlanMarkets(privatePlan("one"), markets);
     return {

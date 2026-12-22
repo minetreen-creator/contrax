@@ -7,7 +7,7 @@ import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
-  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_PASS_TERMS, passRefOk,
+  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_PASS_TERMS, PRIVATE_REPORT_CENTS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk,
   passCreditLaterNote, privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, privateYearlyCents, type PrivateListMoment,
  privateTrade } from "./private-list";
 
@@ -15,6 +15,32 @@ import { endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, re
 
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
+
+/** The all-markets report: every market, one payment of $149, sent once (owner 2026-12-22). */
+export async function createPrivateReportCheckout(choice: { trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: "all", billing: "report", ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    metadata,
+    payment_intent_data: { metadata },
+    line_items: [{
+      quantity: 1,
+      price_data: {
+        currency: "usd",
+        unit_amount: PRIVATE_REPORT_CENTS,
+        product_data: {
+          name: `${PRIVATE_LIST_NAME}: ${PRIVATE_REPORT_NAME}`,
+          description: "Every private project in every market on the list, with the names the records give, emailed once as a spreadsheet. One payment, no renewal.",
+        },
+      },
+    }],
+    custom_text: { submit: { message: PRIVATE_REPORT_TERMS } },
+    success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
+    cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
+  });
+  if (!session.url) throw new Error("Checkout unavailable");
+  return session.url;
+}
 
 /** The 7-day pass: one market, one payment of $19, nothing recurring (owner 2026-12-21). */
 export async function createPrivatePassCheckout(choice: { markets?: unknown; trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
@@ -115,8 +141,10 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     const email = session.customer_details?.email ?? null;
     const meta = session.metadata ?? {};
     const pass = meta.billing === "pass";
+    // The all-markets report is a single payment like the pass: no credit applies to it and its list is sent at once.
+    const report = meta.billing === "report";
     // A monthly plan bought with a pass's credit: the credit is spent and the pass ends, so one buyer is not sent two lists.
-    if (!pass && passRefOk(meta.pass_credit)) {
+    if (!pass && !report && passRefOk(meta.pass_credit)) {
       try {
         await markPassCreditUsed(meta.pass_credit);
       } catch (e) {
@@ -125,7 +153,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     }
     // No link used: the same email bought a pass this week, so the $19 goes on the account as a credit and
     // Stripe takes it off the next month's charge. The credit is marked used first, so it can never be given twice.
-    if (!pass && !passRefOk(meta.pass_credit) && email && meta.billing !== "year") {
+    if (!pass && !report && !passRefOk(meta.pass_credit) && email && meta.billing !== "year") {
       try {
         const customer = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
         const ref = customer ? await openPassForEmail(email, new Date()) : null;
@@ -138,7 +166,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
         console.error("[private-list] pass credit by email not applied:", (e as Error).message);
       }
     }
-    await tellOwner("started", session.id, email, pass ? `${PRIVATE_PASS_NAME} ($19 one time): ${meta.markets ?? ""}` : meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);
+    await tellOwner("started", session.id, email, report ? `${PRIVATE_REPORT_NAME} ($149 one time)` : pass ? `${PRIVATE_PASS_NAME} ($19 one time): ${meta.markets ?? ""}` : meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);
     if (email) {
       // Remember the plan and markets so the delivery job can send this subscriber's list (2026-12-20).
       try {
@@ -152,7 +180,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
         console.error("[private-list] welcome email failed:", (e as Error).message);
       }
       // A pass buyer paid to see the list now, so it is sent on the spot; the daily job is the fallback.
-      if (pass) {
+      if (pass || report) {
         try {
           await sendDueLists(new Date(), false, session.id);
         } catch (e) {

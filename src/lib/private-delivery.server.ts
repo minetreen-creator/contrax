@@ -36,7 +36,7 @@ export async function recordSubscriber(s: { email: string; ref: string; subscrip
   await ensureSubscribersTable();
   await sql()`
     INSERT INTO private_subscribers (email, stripe_ref, subscription_id, plan, markets, trade, billing)
-    VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")}, ${privateTrade(s.trade)}, ${s.billing === "year" ? "year" : s.billing === "pass" ? "pass" : "month"})
+    VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")}, ${privateTrade(s.trade)}, ${s.billing === "year" ? "year" : s.billing === "pass" ? "pass" : s.billing === "report" ? "report" : "month"})
     ON CONFLICT (stripe_ref) DO NOTHING`;
 }
 
@@ -86,6 +86,11 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
       await sql()`UPDATE private_subscribers SET status = 'ended' WHERE stripe_ref = ${s.stripe_ref}`;
       continue;
     }
+    // The all-markets report is sent once: after its one list it is finished (owner 2026-12-22).
+    if (s.billing === "report" && s.last_sent_at != null) {
+      await sql()`UPDATE private_subscribers SET status = 'ended' WHERE stripe_ref = ${s.stripe_ref}`;
+      continue;
+    }
     const first = s.last_sent_at == null;
     const plan = privatePlan(s.plan);
     // Between Mondays only the all-markets plan gets mail: the morning's new projects, and nothing on a morning with none.
@@ -106,7 +111,7 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
         AND (${first} OR first_seen > ${since}::timestamptz)
         AND (NOT ${first} OR COALESCE(applied_at, issued_at, first_seen::date) >= ${since}::timestamptz::date)
       ORDER BY COALESCE(applied_at, issued_at, first_seen::date) DESC, value DESC NULLS LAST
-      LIMIT 10000
+      LIMIT ${plan.id === "all" && first ? 60000 : 10000}
     `) as ListRow[];
     // The subscriber's trade, where they picked one: the projects that name it come first.
     const ordered = tradeFirst(found, s.trade);

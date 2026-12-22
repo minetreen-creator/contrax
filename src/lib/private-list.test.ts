@@ -200,3 +200,21 @@ test("the pass credit also finds the buyer by email and goes on the account; no 
   expect(server).not.toMatch(/refunds\.create/);
   expect(readFileSync("src/lib/private-delivery.server.ts", "utf8")).toContain("export async function openPassForEmail(email: string, now: Date)");
 });
+
+test("the all-markets report: $149 once, every market, sent once, no credit and no renewal (owner 2026-12-22)", async () => {
+  const m = await import("./private-list");
+  expect([m.PRIVATE_REPORT_CENTS, m.PRIVATE_REPORT_NAME]).toEqual([14900, "All-Markets Report"]);
+  expect(m.PRIVATE_REPORT_TERMS).toMatch(/not refunded/);
+  expect(m.PRIVATE_REPORT_TERMS).not.toMatch(/free|cancel anytime/i);
+  const w = m.privateListWelcome("all", "", "report", "cs_test_1");
+  expect(w.subject).toBe("Your Contrax All-Markets Report");
+  expect(w.text).toContain("sent once and does not renew");
+  expect(w.text).not.toContain("7-Day Pass");
+  const fs = await import("node:fs");
+  const server = fs.readFileSync("src/lib/private-list.server.ts", "utf8");
+  expect(server).toContain("unit_amount: PRIVATE_REPORT_CENTS");
+  expect(server).toContain("if (pass || report)");
+  const delivery = fs.readFileSync("src/lib/private-delivery.server.ts", "utf8");
+  expect(delivery).toContain(`s.billing === "report" && s.last_sent_at != null`);
+  expect(fs.readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("Get every market for $149");
+});

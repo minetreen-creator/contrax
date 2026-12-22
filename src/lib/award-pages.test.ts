@@ -83,7 +83,7 @@ describe("award pages (owner 2026-11-24)", () => {
     expect(xml).toContain("<loc>https://www.contrax.company/federal-award/semper-tek-cms-jv-llc-nc-4812</loc>");
     expect(readFileSync("public/robots.txt", "utf8")).toContain("Sitemap: https://www.contrax.company/sitemap-awards.xml");
     // Announced to Bing (which ChatGPT's search leans on) with the weekly resubmit.
-    expect(readFileSync("src/lib/indexnow.ts", "utf8")).toContain('pages: ["/sitemap.xml", "/sitemap-local.xml", "/sitemap-awards.xml"]');
+    expect(readFileSync("src/lib/indexnow.ts", "utf8")).toContain('pages: ["/sitemap.xml", "/sitemap-local.xml", "/sitemap-awards.xml"');
   });
 
   test("the site title carries the full address (owner 2026-11-25)", () => {

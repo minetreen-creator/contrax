@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { keyFromSlug, projectPage, projectSlug, projectStage, type ProjectRow } from "./project-pages";
+import { keyFromSlug, marketListPath, projectPage, projectSitemapXml, projectSlug, projectStage, type ProjectRow } from "./project-pages";
 
 const row = (over: Partial<ProjectRow>): ProjectRow => ({ source: "atlanta_ga_permits", kind: "permit", locality: "Atlanta, GA", title: "Commercial Alteration · ACME DENTAL SUITE 500, 999 PEACHTREE ST", value: "510000", sqft: "4200", status: "Routed for Review", applied: "2026-11-18", issued: null, key: "0a1b2c3d4e", ...over });
 
@@ -20,4 +20,16 @@ test("a project page describes the job and never carries the record's free text,
   const q = readFileSync("src/lib/project-pages-data.ts", "utf8");
   expect(q).not.toMatch(/\baddress\b|owner|contractor|designer|phone/);
   expect(readFileSync("src/routes/projects.$market_.$project.tsx", "utf8")).not.toMatch(/cancel anytime/i);
+});
+
+test("every project page is in its own sitemap, pinged to IndexNow, and linked from its market's paged list (owner 2026-12-21)", async () => {
+  const xml = projectSitemapXml(["/projects/atlanta/a-0a1b2c3d4e", "/projects/atlanta/a-0a1b2c3d4e", "/projects/chicago/b-ffffffffff"]);
+  expect(xml.match(/<loc>/g)?.length).toBe(2);
+  expect(xml).toContain("<loc>https://www.contrax.company/projects/chicago/b-ffffffffff</loc>");
+  expect([marketListPath("Atlanta", 1), marketListPath("Atlanta", 3)]).toEqual(["/projects/atlanta", "/projects/atlanta?page=3"]);
+  const { INDEXNOW_SITEMAPS } = await import("./indexnow");
+  expect(INDEXNOW_SITEMAPS.pages).toContain("/sitemap-projects.xml");
+  expect(INDEXNOW_SITEMAPS.projects).toEqual(["/sitemap-projects.xml"]);
+  expect(readFileSync("public/robots.txt", "utf8")).toContain("Sitemap: https://www.contrax.company/sitemap-projects.xml");
+  expect(readFileSync("src/routes/projects.$market.tsx", "utf8")).toContain("getMarketProjectList");
 });

@@ -121,3 +121,9 @@ test("the quoted Facebook comment is labelled as a comment, carries no name and 
   expect(`${m.CONTRACTOR_COMMENT.text} ${m.CONTRACTOR_COMMENT.by}`).not.toMatch(/customer|member|subscriber|review|running each job|Earl/i);
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("CONTRACTOR_COMMENT.text");
 });
+
+test("the homepage shows the contractor's comment once, under the hero (owner 2026-12-22)", () => {
+  const home = readFileSync("src/components/HomePrivate.tsx", "utf8");
+  expect(home.split("CONTRACTOR_COMMENT.text").length - 1).toBe(1);
+  expect(home.indexOf("CONTRACTOR_COMMENT.text")).toBeLessThan(home.indexOf("home-private-sample"));
+});

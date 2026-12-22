@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
-import { MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
+import { CONTRACTOR_COMMENT, MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
 import { getMarketPage } from "~/lib/market-pages-data";
 
 /**
@@ -96,6 +96,10 @@ export function PrivatePlans({ where }: { where: string }) {
           {PRIVATE_PASS_DAYS}-Day Pass: $19
           <span className="ml-2 text-base font-semibold text-slate-500">one time, no renewal</span>
         </p>
+        <figure className="mt-4 border-l-4 border-amber-400 pl-4">
+          <blockquote className="text-lg font-extrabold text-[#0a1f44]">“{CONTRACTOR_COMMENT.text}”</blockquote>
+          <figcaption className="mt-1 text-xs text-slate-600">{CONTRACTOR_COMMENT.by}</figcaption>
+        </figure>
         <ul className="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-2 sm:text-base">
           {PRIVATE_PASS_GETS.map((g) => (
             <li key={g} className="flex gap-2">

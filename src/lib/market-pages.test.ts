@@ -113,3 +113,11 @@ test("the pass box shows a picked market's masked sample cards above the $19 but
   // A card is what, where and when only: the card type carries no address or name to show.
   expect(box).not.toMatch(/c\.(address|owner|contractor)/);
 });
+
+test("the quoted Facebook comment is labelled as a comment, carries no name and promises no contractor names (owner 2026-12-22)", async () => {
+  const m = await import("./market-pages");
+  expect(m.CONTRACTOR_COMMENT.text).toBe("That's powerful data.");
+  expect(m.CONTRACTOR_COMMENT.by).toMatch(/commenting on/);
+  expect(`${m.CONTRACTOR_COMMENT.text} ${m.CONTRACTOR_COMMENT.by}`).not.toMatch(/customer|member|subscriber|review|running each job|Earl/i);
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("CONTRACTOR_COMMENT.text");
+});

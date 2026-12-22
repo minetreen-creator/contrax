@@ -12,7 +12,7 @@ import {
 } from "~/lib/private-list-sample";
 import type { SampleCard } from "~/lib/private-samples";
 import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
-import { CONTRACTOR_COMMENT } from "~/lib/market-pages";
+import { CITY_HALL_LINE, CONTRACTOR_COMMENT } from "~/lib/market-pages";
 import { freshnessLine } from "~/lib/market-preview";
 import { trackEvent } from "~/lib/track";
 
@@ -77,6 +77,7 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
             </h1>
             {/* Owner 2026-12-21 (a review he passed along): the early-stage hook sits in the hero, beside the count of plans filed before a builder is picked. */}
             <p className="mt-4 text-xl font-extrabold text-white sm:text-2xl">Hear about the job while it is still on paper.</p>
+            <p className="mt-3 max-w-2xl text-lg font-bold text-amber-300 sm:text-xl">{CITY_HALL_LINE}</p>
             <p className="mt-3 max-w-2xl text-base text-slate-100 sm:text-lg">{HOME_PRIVATE_SUB}</p>
             <p className="mt-3 max-w-2xl text-sm text-amber-300 sm:text-base"><SeaboardLine /></p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">

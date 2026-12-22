@@ -103,4 +103,6 @@ export const MARKET_PASS_NOTE = "One time, one market. The $19 comes off your fi
  * comment, not a review, and carries no name. Only his first sentence is used: the rest spoke of
  * knowing who runs each job, which the Kansas City list does not give.
  */
+/** Owner 2026-12-22 (his own words, cleaned up; "yes"): why the list is worth paying for. Homepage hero and above the $19 button. */
+export const CITY_HALL_LINE = "You could go to city hall and dig through thousands of permits yourself. Or pay $19 and see the ones that matter in your city today.";
 export const CONTRACTOR_COMMENT = { text: "That's powerful data.", by: "A contractor, commenting on our Kansas City list on Facebook" } as const;

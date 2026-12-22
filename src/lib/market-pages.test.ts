@@ -127,3 +127,13 @@ test("the homepage shows the contractor's comment once, under the hero (owner 20
   expect(home.split("CONTRACTOR_COMMENT.text").length - 1).toBe(1);
   expect(home.indexOf("CONTRACTOR_COMMENT.text")).toBeLessThan(home.indexOf("home-private-sample"));
 });
+
+test("the city hall line sits in the homepage hero and above the $19 button (owner 2026-12-22)", async () => {
+  const m = await import("./market-pages");
+  const { readFileSync } = await import("node:fs");
+  expect(m.CITY_HALL_LINE).toMatch(/city hall/);
+  expect(m.CITY_HALL_LINE).toMatch(/\$19/);
+  expect(m.CITY_HALL_LINE).not.toMatch(/free|cancel/i);
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("{CITY_HALL_LINE}");
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("{CITY_HALL_LINE}");
+});

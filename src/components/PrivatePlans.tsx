@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_REPORT_GETS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
-import { CONTRACTOR_COMMENT, MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
+import { CITY_HALL_LINE, CONTRACTOR_COMMENT, MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
 import { getMarketPage } from "~/lib/market-pages-data";
 
 /**
@@ -144,7 +144,8 @@ export function PrivatePlans({ where }: { where: string }) {
             <p className="mt-3 text-xs text-slate-600">Your $19 list has every one of the {passSample.counts.total.toLocaleString("en-US")}, with those details filled in.</p>
           </div>
         ) : null}
-        <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <p className="mt-5 text-base font-extrabold text-[#0a1f44] sm:text-lg">{CITY_HALL_LINE}</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <label className="block text-sm font-semibold text-slate-700">
             Your market
             <select value={passMarket} onChange={(e) => { setPassMarket(e.target.value); setError(null); }} className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]">

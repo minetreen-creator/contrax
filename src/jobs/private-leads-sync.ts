@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -762,6 +762,25 @@ async function readDurham(): Promise<{ rows: PrivateLead[]; fetched: number; dro
 // it in the browser, and no separate data address could be found, so it is not read here. The row
 // reader stays in private-leads.ts for the day a data address turns up; Maine stays a hand read.
 
+/** Chattanooga: the city's daily "All Permits" file (about 80 MB), read whole; commercial building permits applied for or issued in the lookback window. */
+async function readChattanooga(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const r = await fetch("https://www.arcgis.com/sharing/rest/content/items/9937e99e93de467eae5f592061c2672c/data", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(180_000) });
+  if (!r.ok) throw new Error(`Chattanooga answered ${r.status}`);
+  const { splitCsvRows } = await import("~/lib/subcontracts/gsa-directory");
+  const table = splitCsvRows(await r.text());
+  const head = (table[0] ?? []).map(chattKey);
+  const rows: PrivateLead[] = [];
+  for (let i = 1; i < table.length; i++) {
+    const rec: Record<string, string> = {};
+    for (let c = 0; c < head.length; c++) rec[head[c]] = table[i][c] ?? "";
+    const lead = mapChattanoogaPermit(rec, since);
+    if (lead) rows.push(lead);
+  }
+  const kept = [...new Map(rows.map((x) => [x.ref, x])).values()];
+  return { rows: kept, fetched: Math.max(0, table.length - 1), ...(kept.length === 0 ? { dropped: [`columns: ${head.slice(0, 60).join(",")}`] } : {}) };
+}
+
 /** Atlanta: commercial and multi-family permits of the minimum value or more, opened in the lookback window. */
 async function readAtlanta(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1058,6 +1077,7 @@ async function main() {
     { source: HOUSTON_SOURCE, label: "houston tx", read: readHouston, what: "rows in the weekly permit reports; kept commercial ones issued" },
     { source: CHICAGO_SOURCE, label: "chicago il", read: readChicago, what: `new construction and renovation permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: DURHAM_SOURCE, label: "durham nc", read: readDurham, what: `non-residential permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: CHATTANOOGA_SOURCE, label: "chattanooga tn", read: readChattanooga, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for or issued` },
     { source: ATLANTA_SOURCE, label: "atlanta ga", read: readAtlanta, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ opened` },
     { source: DETROIT_SOURCE, label: "detroit mi", read: readDetroit, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CINCINNATI_SOURCE, label: "cincinnati oh", read: readCincinnati, what: "commercial-code building permits" },

@@ -652,3 +652,15 @@ test("Atlanta: commercial and multi-family permits only, public work out, no nam
   expect(m.mapAtlantaPermit({ RecordID: "BB-2", Use_: "Commercial", JobValue: 20000 })).toBeNull();
   expect(m.mapAtlantaPermit({ RecordID: "BB-3", Use_: "Commercial", JobValue: 69621647, Name: "MARTA Five Points Station Transformation" })).toBeNull();
 });
+
+test("Chattanooga: commercial building permits only, columns found by name, company contractors only (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const rec = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [m.chattKey(k), v]));
+  const a = m.mapChattanoogaPermit(rec({ PermitNum: "B-26-2317", Description: "New retail shell building", AppliedDate: "2026-11-30 00:00:00 UTC", IssuedDate: "", OriginalAddress1: "104 MARKET ST", OriginalZip: "37,402", PermitType: "Commercial Building Permit", PermitClassMapped: "Non-Residential", StatusCurrent: "Active", EstProjectCost: "1,250,000", TotalSqFt: "8000", ContractorCompanyName: "R Walls, Inc." }), "2026-08-23");
+  expect([a?.source, a?.locality, a?.value, a?.sqft, a?.address, a?.appliedAt, a?.contractor]).toEqual(["chattanooga_tn_permits", "Chattanooga, TN", 1250000, 8000, "104 Market St, Chattanooga, TN 37402", "2026-11-30", "R Walls, Inc."]);
+  const base = { PermitNum: "B-1", AppliedDate: "2026-11-30", PermitType: "Commercial Building Permit", EstProjectCost: "90000" };
+  expect(m.mapChattanoogaPermit(rec({ ...base, PermitClassMapped: "Residential" }), "2026-08-23")).toBeNull();
+  expect(m.mapChattanoogaPermit(rec({ ...base, AppliedDate: "2025-01-02" }), "2026-08-23")).toBeNull();
+  expect(m.mapChattanoogaPermit(rec({ ...base, EstProjectCost: "30000" }), "2026-08-23")).toBeNull();
+  expect(m.mapChattanoogaPermit(rec({ ...base, ContractorCompanyName: "SMITH, JOHN" }), "2026-08-23")?.contractor).toBeUndefined();
+});

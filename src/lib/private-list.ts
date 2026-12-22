@@ -213,7 +213,7 @@ export const PRIVATE_PRICING_LIVE = true;
 export const PRIVATE_PLAN_DEFAULT: PrivatePlanId = "one";
 export const PRIVATE_PLAN_FROM = "From $49 a month";
 /** The places the list is read today. Add one only after its first read has come back with projects. */
-export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando", "Boston", "Charlotte", "Birmingham", "Seattle", "San Francisco", "Los Angeles", "San Diego", "Sacramento", "Portland, OR", "Nashville", "Louisville", "Columbus, OH", "Cleveland", "Knoxville", "Cincinnati", "Austin", "Dallas", "Houston", "Chicago", "Detroit", "Atlanta", "Denver", "Chattanooga", "Phoenix", "Minneapolis", "Kansas City", "Tucson", "Henderson, NV"] as const;
+export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando", "Boston", "Charlotte", "Birmingham", "Seattle", "San Francisco", "Los Angeles", "San Diego", "Sacramento", "Portland, OR", "Nashville", "Louisville", "Columbus, OH", "Cleveland", "Knoxville", "Cincinnati", "Austin", "Dallas", "Houston", "Chicago", "Detroit", "Atlanta", "Denver", "Chattanooga", "Phoenix", "Minneapolis", "Kansas City", "Tucson", "Henderson, NV", "San Jose"] as const;
 export const PRIVATE_MARKETS_LINE = `Pick from: ${PRIVATE_MARKETS.join(" · ")}`;
 /** Places read but too small to sell alone yet (owner 2026-12-20: keep them as All-Access extras). Must match ALL_ACCESS_EXTRA in private-delivery. */
 export const PRIVATE_ALL_ACCESS_EXTRA_LINE = "Also includes Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), Charleston, SC, approved development plans across Delaware, and planning and review board projects read weekly in Portland, ME, Manchester, NH, Providence, RI, Long Island, NY, Atlanta, GA, Charlotte, NC, and Tampa, Jacksonville and Fort Lauderdale, FL.";
@@ -269,7 +269,7 @@ export const PRIVATE_LIVE_REGIONS: readonly { region: string; places: string }[]
   { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga" },
   { region: "Texas", places: "Austin, Dallas, Houston" },
   { region: "Mountain West", places: "Denver, Phoenix, Tucson, Henderson, NV" },
-  { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, Sacramento, Los Angeles, San Diego" },
+  { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, San Jose, Sacramento, Los Angeles, San Diego" },
 ];
 export const PRIVATE_LIVE_STATES = PRIVATE_LIVE_REGIONS.map((g) => `${g.region}: ${g.places}`).join(" | ");
 export const PRIVATE_SEABOARD_LINE = `Coast to coast, ${PRIVATE_MARKETS.length} markets. Live today: ${PRIVATE_LIVE_STATES}.`;

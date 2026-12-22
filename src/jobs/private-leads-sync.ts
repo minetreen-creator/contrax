@@ -1096,7 +1096,7 @@ async function main() {
     { source: HOUSTON_SOURCE, label: "houston tx", read: readHouston, what: "rows in the weekly permit reports; kept commercial ones issued" },
     { source: CHICAGO_SOURCE, label: "chicago il", read: readChicago, what: `new construction and renovation permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: DURHAM_SOURCE, label: "durham nc", read: readDurham, what: `non-residential permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
-    { source: CHATTANOOGA_SOURCE, label: "chattanooga tn", read: readChattanooga, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for or issued` },
+    { source: CHATTANOOGA_SOURCE, label: "chattanooga tn", read: readChattanooga, what: "permits in the city's whole file; commercial building permits applied for or issued" },
     { source: DENVER_SOURCE, label: "denver co", read: readDenver, what: `commercial construction permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: ATLANTA_SOURCE, label: "atlanta ga", read: readAtlanta, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ opened` },
     { source: DETROIT_SOURCE, label: "detroit mi", read: readDetroit, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

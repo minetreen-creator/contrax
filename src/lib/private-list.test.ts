@@ -187,3 +187,16 @@ test("the pass credit: $19 off the first month of a monthly plan, once, inside t
   expect(store).toContain("billing = 'pass' AND credit_used_at IS NULL");
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("...(passRef ? { passRef } : {})");
 });
+
+test("the pass credit also finds the buyer by email and goes on the account; no refund is ever sent (owner 2026-12-21)", async () => {
+  const m = await import("./private-list");
+  const note = m.passCreditLaterNote();
+  expect(note.text).toContain("comes off your next monthly charge automatically");
+  expect(note.text).not.toMatch(/refund/i);
+  expect(m.privateListWelcome("one", "Chicago", "pass", "cs_live_a1B2c3D4e5F6").text).toContain("comes off your second month");
+  const server = readFileSync("src/lib/private-list.server.ts", "utf8");
+  expect(server).toContain('createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "7-Day Pass credit" })');
+  expect(server.indexOf("await markPassCreditUsed(ref);")).toBeLessThan(server.indexOf("createBalanceTransaction(customer"));
+  expect(server).not.toMatch(/refunds\.create/);
+  expect(readFileSync("src/lib/private-delivery.server.ts", "utf8")).toContain("export async function openPassForEmail(email: string, now: Date)");
+});

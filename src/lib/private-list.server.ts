@@ -8,10 +8,10 @@ import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
   PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_PASS_TERMS, passRefOk,
-  privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, privateYearlyCents, type PrivateListMoment,
+  passCreditLaterNote, privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privatePlanTerms, privateYearlyCents, type PrivateListMoment,
  privateTrade } from "./private-list";
 
-import { endSubscriber, markPassCreditUsed, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
+import { endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
 
 const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
@@ -121,6 +121,21 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
         await markPassCreditUsed(meta.pass_credit);
       } catch (e) {
         console.error("[private-list] pass credit not marked used:", (e as Error).message);
+      }
+    }
+    // No link used: the same email bought a pass this week, so the $19 goes on the account as a credit and
+    // Stripe takes it off the next month's charge. The credit is marked used first, so it can never be given twice.
+    if (!pass && !passRefOk(meta.pass_credit) && email && meta.billing !== "year") {
+      try {
+        const customer = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
+        const ref = customer ? await openPassForEmail(email, new Date()) : null;
+        if (ref && customer) {
+          await markPassCreditUsed(ref);
+          await getStripe().customers.createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "7-Day Pass credit" });
+          await send({ to: email, ...passCreditLaterNote(), key: `private-list-pass-credit-${ref}` });
+        }
+      } catch (e) {
+        console.error("[private-list] pass credit by email not applied:", (e as Error).message);
       }
     }
     await tellOwner("started", session.id, email, pass ? `${PRIVATE_PASS_NAME} ($19 one time): ${meta.markets ?? ""}` : meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);

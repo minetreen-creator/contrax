@@ -102,10 +102,13 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // Owner 2026-12-20 (Newark Airport post): checked the same day as Project RA and smaller, so it is second.
     // Owner 2026-12-22 (GE Aerospace post): the Washington Court House engine plant is the newest entry, so it leads.
     expect(slugs[0]).toBe("ge-aerospace-edison-works-washington-court-house-oh");
-    expect(slugs[1]).toBe("project-ra-gastonia-nc");
-    // Owner 2026-12-20 (Von Braun Center post): checked the same day; at $244 million it sits second.
-    expect(slugs[2]).toBe("von-braun-center-expansion-huntsville-al");
-    expect(slugs[3]).toBe("newark-airport-terminal-b-nj");
+    // Owner 2026-12-22 (Houston Business Journal post): Union Pacific's Rosenberg park, checked the same day with no dollar figure, is second.
+    expect(slugs[1]).toBe("union-pacific-mainline-texas-industrial-park-rosenberg-tx");
+    expect(slugs[2]).toBe("project-ra-gastonia-nc");
+    // Owner 2026-12-20 (Von Braun Center post): checked the same day; at $244 million it follows.
+    expect(slugs[3]).toBe("von-braun-center-expansion-huntsville-al");
+    // The Newark terminal left the top four when the Union Pacific park was added.
+    expect(slugs).not.toContain("newark-airport-terminal-b-nj");
     // Owner 2026-12-20 (I-81 post): checked the same day, next by size; it left the top four when the GE plant was added.
     expect(slugs).not.toContain("i-81-ironto-south-widening-va");
     // The National Harbor Sphere left the top four when the Von Braun Center was added; it is still listed (checked below).

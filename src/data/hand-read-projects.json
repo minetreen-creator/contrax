@@ -1150,5 +1150,17 @@
     "owner": "GE Aerospace",
     "designer": null,
     "sourceName": "Company announcement and Ohio news reports, read December 2026"
+  },
+  {
+    "ref": "tx-rosenberg-up-mainline-texas-industrial-park",
+    "locality": "Rosenberg, TX",
+    "title": "Mainline Texas Industrial Park: 2,040-acre rail-served industrial park, up to 20 million sq ft of buildings, build-to-suit sites",
+    "address": "US 90A at TX 36, Rosenberg, TX",
+    "sqft": null,
+    "status": "Development agreements signed with Rosenberg and Fort Bend County, December 2026; no tenants or builders announced",
+    "seen": "2026-12-22",
+    "owner": "Union Pacific Railroad",
+    "designer": null,
+    "sourceName": "Houston business press, read December 2026"
   }
 ]

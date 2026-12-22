@@ -656,11 +656,21 @@ test("Atlanta: commercial and multi-family permits only, public work out, no nam
 test("Chattanooga: commercial building permits only, columns found by name, company contractors only (owner 2026-12-21)", async () => {
   const m = await import("./private-leads");
   const rec = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [m.chattKey(k), v]));
-  const a = m.mapChattanoogaPermit(rec({ PermitNum: "B-26-2317", Description: "New retail shell building", AppliedDate: "2026-11-30 00:00:00 UTC", IssuedDate: "", OriginalAddress1: "104 MARKET ST", OriginalZip: "37,402", PermitType: "Commercial Building Permit", PermitClassMapped: "Non-Residential", StatusCurrent: "Active", EstProjectCost: "1,250,000", TotalSqFt: "8000", ContractorCompanyName: "R Walls, Inc." }), "2026-08-23");
+  const a = m.mapChattanoogaPermit(rec({ PermitNum: "B-26-2317", Description: "New retail shell building", AppliedDate: "2026-11-30 00:00:00 UTC", IssuedDate: "", OriginalAddress1: "104 MARKET ST", OriginalZip: "37,402", PermitClass: "Commercial Building Permit", PermitType: "Commercial", StatusCurrent: "Active", EstProjectCostDec: "1250000.00", TotalSqFt: "8000", ContractorCompanyName: "R Walls, Inc." }), "2026-08-23");
   expect([a?.source, a?.locality, a?.value, a?.sqft, a?.address, a?.appliedAt, a?.contractor]).toEqual(["chattanooga_tn_permits", "Chattanooga, TN", 1250000, 8000, "104 Market St, Chattanooga, TN 37402", "2026-11-30", "R Walls, Inc."]);
-  const base = { PermitNum: "B-1", AppliedDate: "2026-11-30", PermitType: "Commercial Building Permit", EstProjectCost: "90000" };
-  expect(m.mapChattanoogaPermit(rec({ ...base, PermitClassMapped: "Residential" }), "2026-08-23")).toBeNull();
+  const base = { PermitNum: "B-1", AppliedDate: "2026-11-30", PermitClass: "Commercial Building Permit", PermitType: "Commercial", EstProjectCost: "90000" };
+  expect(m.mapChattanoogaPermit(rec({ ...base, PermitType: "Residential" }), "2026-08-23")).toBeNull();
   expect(m.mapChattanoogaPermit(rec({ ...base, AppliedDate: "2025-01-02" }), "2026-08-23")).toBeNull();
   expect(m.mapChattanoogaPermit(rec({ ...base, EstProjectCost: "30000" }), "2026-08-23")).toBeNull();
   expect(m.mapChattanoogaPermit(rec({ ...base, ContractorCompanyName: "SMITH, JOHN" }), "2026-08-23")?.contractor).toBeUndefined();
+});
+
+test("Denver: commercial construction permits with the contractor company; exempt and cancelled rows out (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const d = m.mapDenverPermit({ PERMIT_NUM: "2026-COMMCON-0000831", DATE_ISSUED: 1797465600000, DATE_RECEIVED: 1777680000000, ADDRESS: "507 N Acoma St", CLASS: "New Building", UNITS: "82", VALUATION: 17576312, CONTRACTOR_NAME: "R.G. BRINKMANN COMPANY DBA BRINKMANN CONSTRUCTORS", EXEMPT: "0", NEIGHBORHOOD: "Baker" });
+  expect([d?.source, d?.locality, d?.value, d?.title, d?.address, d?.issuedAt, d?.contractor]).toEqual(["denver_co_permits", "Denver, CO", 17576312, "New Building · 82 units · Baker", "507 N Acoma St, Denver, CO", "2026-12-17", "R.G. BRINKMANN COMPANY DBA BRINKMANN CONSTRUCTORS"]);
+  expect(m.mapDenverPermit({ PERMIT_NUM: "X-1", VALUATION: 900000, EXEMPT: "1" })).toBeNull();
+  expect(m.mapDenverPermit({ PERMIT_NUM: "X-2", VALUATION: 900000, CANCEL: 1797465600000 })).toBeNull();
+  expect(m.mapDenverPermit({ PERMIT_NUM: "X-3", VALUATION: 20000 })).toBeNull();
+  expect(m.mapDenverPermit({ PERMIT_NUM: "X-4", VALUATION: 900000, CONTRACTOR_NAME: "JOHN Q SMITH" })?.contractor).toBeUndefined();
 });

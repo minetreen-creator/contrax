@@ -786,3 +786,15 @@ test("Sioux Falls: commercial building work only; trade permits repeating the jo
   expect(m.mapSiouxFallsPermit({ ...base, PERMITSTATUS: "Withdrawn" })).toBeNull();
   expect(m.mapSiouxFallsPermit({ ...base, WORKCLASS: "New \u2013 Group Home" })?.title).toBe("Commercial building · New - Group Home");
 });
+
+test("Greenville SC: commercial building permits with value, company owner and contractor (owner 2026-12-22)", async () => {
+  const m = await import("./private-leads");
+  const base = { PERMIT_NUM: "2600004520", PERMIT_TYPE: "BLDC", APPLICDATE: 20261012, APPLIC_DESCRIPTION: "COMMERCIAL, NEW OTHER", BP_STATUS: "IS", STREETADDRESS: "0 SWANSGATE PL", PERMIT_VALUATION: 850000, OWNER_NAME: "SWANSGATE HOLDINGS LLC", CONTRACTOR_NAME: "HARPER GENERAL CONTRACTORS INC", NewIssueDate: 1794546000000, PERMIT_COMMENTS: "New clubhouse building" };
+  const t = m.mapGreenvillePermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.address, t?.appliedAt, t?.issuedAt, t?.owner, t?.contractor, t?.status]).toEqual(["greenville_sc_permits", "Greenville, SC", 850000, "Swansgate Pl, Greenville, SC", "2026-10-12", "2026-11-13", "SWANSGATE HOLDINGS LLC", "HARPER GENERAL CONTRACTORS INC", "Issued"]);
+  expect(m.mapGreenvillePermit({ ...base, PERMIT_TYPE: "DEMC" })).toBeNull();
+  expect(m.mapGreenvillePermit({ ...base, PERMIT_VALUATION: 5000 })).toBeNull();
+  expect(m.mapGreenvillePermit({ ...base, OWNER_NAME: "CITY OF GREENVILLE" })).toBeNull();
+  expect(m.mapGreenvillePermit({ ...base, OWNER_NAME: "JANE DOE" })?.owner).toBeUndefined();
+  expect(m.GREENVILLE_FIELDS).not.toMatch(/ADDR|ZIP/);
+});

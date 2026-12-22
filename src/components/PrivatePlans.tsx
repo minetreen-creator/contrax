@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
+import { MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
+import { getMarketPage } from "~/lib/market-pages-data";
 
 /**
  * The Private Projects List plans with their buy buttons (owner 2026-12-20: Single Market,
@@ -55,6 +57,15 @@ export function PrivatePlans({ where }: { where: string }) {
     // The browser jumps to #pass before the page has finished laying out, which leaves the box low on the screen; bring it up once.
     if (window.location.hash === "#pass") window.setTimeout(() => document.getElementById("pass")?.scrollIntoView({ block: "start" }), 300);
   }, []);
+  // Owner 2026-12-22 ("Yes" to sample cards above the $19 button): once a market is picked, a few of its real
+  // projects are shown the way the city pages show them: kind, size, cost, place and date, never an address or a name.
+  const [passSample, setPassSample] = useState<MarketPageData>(null);
+  useEffect(() => {
+    if (!passMarket) { setPassSample(null); return; }
+    let on = true;
+    getMarketPage({ data: { slug: marketSlug(passMarket) } }).then((d) => { if (on) setPassSample(d && d.market === passMarket ? d : null); }).catch(() => { if (on) setPassSample(null); });
+    return () => { on = false; };
+  }, [passMarket]);
   const payPass = async () => {
     if (!passMarket) {
       setError("Pick the market for your pass first.");
@@ -93,6 +104,23 @@ export function PrivatePlans({ where }: { where: string }) {
             </li>
           ))}
         </ul>
+        {passSample && passSample.cards.length > 0 ? (
+          <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <p className="text-sm font-extrabold text-[#0a1f44]">
+              {passSample.counts.total.toLocaleString("en-US")} projects are on the {passSample.market} list right now. Here are {passSample.cards.slice(0, 4).length} of them:
+            </p>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {passSample.cards.slice(0, 4).map((c) => (
+                <li key={`${c.what}-${c.when}`} className="rounded-xl border border-slate-200 bg-white p-3">
+                  <p className="text-sm font-bold text-slate-900">{c.what}</p>
+                  <p className="mt-1 text-xs text-slate-600">{c.where} · {c.when}</p>
+                  <p className="mt-2 text-xs text-slate-500">{marketLockedFields(passSample.market)}: <span className="rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800">{MARKET_LOCKED}</span></p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-slate-600">Your $19 list has every one of the {passSample.counts.total.toLocaleString("en-US")}, with those details filled in.</p>
+          </div>
+        ) : null}
         <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <label className="block text-sm font-semibold text-slate-700">
             Your market

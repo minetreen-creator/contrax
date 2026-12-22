@@ -167,7 +167,7 @@ export const PRIVATE_PRICING_LIVE = true;
 export const PRIVATE_PLAN_DEFAULT: PrivatePlanId = "one";
 export const PRIVATE_PLAN_FROM = "From $49 a month";
 /** The places the list is read today. Add one only after its first read has come back with projects. */
-export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando", "Boston", "Charlotte", "Birmingham", "Seattle", "San Francisco", "Los Angeles", "San Diego", "Sacramento", "Portland, OR", "Nashville", "Louisville", "Columbus, OH", "Cleveland", "Knoxville", "Cincinnati", "Austin", "Dallas", "Houston", "Chicago", "Detroit"] as const;
+export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando", "Boston", "Charlotte", "Birmingham", "Seattle", "San Francisco", "Los Angeles", "San Diego", "Sacramento", "Portland, OR", "Nashville", "Louisville", "Columbus, OH", "Cleveland", "Knoxville", "Cincinnati", "Austin", "Dallas", "Houston", "Chicago", "Detroit", "Atlanta"] as const;
 export const PRIVATE_MARKETS_LINE = `Pick from: ${PRIVATE_MARKETS.join(" · ")}`;
 /** Places read but too small to sell alone yet (owner 2026-12-20: keep them as All-Access extras). Must match ALL_ACCESS_EXTRA in private-delivery. */
 export const PRIVATE_ALL_ACCESS_EXTRA_LINE = "Also includes Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), Charleston, SC, approved development plans across Delaware, and planning and review board projects read weekly in Portland, ME, Manchester, NH, Providence, RI, Long Island, NY, Atlanta, GA, Charlotte, NC, and Tampa, Jacksonville and Fort Lauderdale, FL.";
@@ -220,7 +220,7 @@ export function privatePlanLine(planId: unknown, markets: unknown): string {
 // single glance"): the live places are grouped by region so the line can be scanned.
 export const PRIVATE_LIVE_REGIONS: readonly { region: string; places: string }[] = [
   { region: "East Coast", places: "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Boston, Raleigh, Charlotte, Miami, Orlando" },
-  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit" },
+  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Atlanta" },
   { region: "Texas", places: "Austin, Dallas, Houston" },
   { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, Sacramento, Los Angeles, San Diego" },
 ];

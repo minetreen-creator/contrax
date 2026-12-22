@@ -91,3 +91,8 @@ export function marketCard(r: LiveSampleRow & { kind?: string | null }): MarketC
 export const MARKET_LOCKED = "Subscriber access";
 export const marketCta = (market: string, total: number): string =>
   `Get ${total > 0 ? `all ${total.toLocaleString("en-US")} ` : ""}${market} projects every Monday: $49 a month, month to month`;
+
+/** The city page's second button (owner 2026-12-22, "yes for the button"): the $19 7-Day Pass, with this market already picked on the plans page. */
+export const marketPassCta = (market: string): string => `Or see the full ${market} list for 7 days: $19`;
+export const marketPassHref = (market: string): string => `/private-projects?market=${encodeURIComponent(market)}&source=market_page_pass#pass`;
+export const MARKET_PASS_NOTE = "One time, one market. The $19 comes off your first month if you move to a monthly plan within the 7 days.";

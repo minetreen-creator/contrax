@@ -16,8 +16,19 @@ export const marketPath = (market: string): string => `/projects/${marketSlug(ma
 
 export const marketTitle = (market: string): string => `${market} Commercial Building Permits & Private Construction Projects | Contrax`;
 export const marketHeading = (market: string): string => `Private Construction Projects & Commercial Permits in ${market}`;
+/**
+ * Markets whose public filings name no contractor, owner or architect at all (owner 2026-12-22:
+ * "Update the Kansas City page copy immediately so it doesn't promise contractor or owner names it
+ * doesn't have"). Their pages say what the buyer gets and say plainly that names are not in the record.
+ */
+export const MARKETS_WITHOUT_NAMES: readonly string[] = ["Kansas City"];
+export const marketHasNames = (market: string): boolean => !MARKETS_WITHOUT_NAMES.includes(market);
+export const marketNoNamesNote = (market: string): string =>
+  `${market} city filings do not publish contractor or owner names. The paid list gives each project's street address, project name, work description and filing status.`;
+export const MARKET_LOCKED_FIELDS = "Address, owner, contractor, architect and phone";
+export const MARKET_LOCKED_FIELDS_NO_NAMES = "Street address, project name and filing status";
 export const marketDescription = (market: string, total: number): string =>
-  `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${market} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. The full list with names and phone numbers comes by email every Monday, from $49 a month.`;
+  `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${market} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. ${marketHasNames(market) ? "The full list with names and phone numbers comes by email every Monday, from $49 a month." : `The full list with street addresses, project names, work descriptions and filing status comes by email every Monday, from $49 a month. ${market} city filings do not publish contractor or owner names.`}`;
 
 export type MarketCounts = { total: number; early: number; filed: number; contractor: number; designer: number; owner: number; month: number };
 export type MarketCard = { what: string; where: string; when: string; path?: string };

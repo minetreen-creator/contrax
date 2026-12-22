@@ -663,6 +663,7 @@ test("Chattanooga: commercial building permits only, columns found by name, comp
   expect(m.mapChattanoogaPermit(rec({ ...base, AppliedDate: "2025-01-02" }), "2026-08-23")).toBeNull();
   expect(m.mapChattanoogaPermit(rec({ ...base, EstProjectCost: "30000" }), "2026-08-23")).toBeNull();
   expect(m.mapChattanoogaPermit(rec({ ...base, ContractorCompanyName: "SMITH, JOHN" }), "2026-08-23")?.contractor).toBeUndefined();
+  expect(m.mapChattanoogaPermit(rec({ ...base, EstProjectCost: "" }), "2026-08-23")?.value).toBeNull();
 });
 
 test("Denver: commercial construction permits with the contractor company; exempt and cancelled rows out (owner 2026-12-21)", async () => {

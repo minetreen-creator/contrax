@@ -682,7 +682,7 @@ test("Gwinnett County: weekly report links, one block per permit as the PDF real
   expect(m.gwinnettReportLinks(html)).toEqual(["/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-23-26-11-27-26", "/documents/d/gwinnett-county/gwinnett-county-building-permits-issued-11-16-26-11-20-26"]);
   const labels = "R75ZONING DISTRICT:CONTRACTOR:\nCENSUS TRACT:\nCOMM/RES: USE:\nTYPE OF WORK:\nBLOCK:\nLOT:\nNO. OF UNITS:\n";
   const house = "ST ADDRESS, CITY: 4487 OLD COUNTRY WAY, SNELLVILLE\nSUBDIVISION: COUNTRY MANOR\n" + labels + "4487 Old Country WayPROJECT:11/20/2026ISSUED ON6028 151PARCEL #BLD2026-03649CASE NUMBER\nTENANT:\nESTIMATED COST:\nUNHEATED AREA:\nHEATED AREA:\nElectrical Only\nSingle Family HouseResidential\n$5,000.00\nELITE ELECTRIC SOLUTIONS\n2315 Benji Blvd SE\nConyers, GA 30013\n7705551212\nSewer/Septic:\nUSE OF CONST.: Service Upgrade to 200amp\nSewer/Septic:\nCity Limit (TNC\nONLY):\nCENSUS CODE:\nPRINTED ON: 11/23/2026REPORT: BUILDING PERMITS ISSUED\nTOTAL PERMITS ISSUED: 194\n";
-  const shop = "ST ADDRESS, CITY: 1200 NORTHBROOK PKWY, SUWANEE\nSUBDIVISION:\n" + labels.replace("R75", "M1") + "BANNERBUZZPROJECT:11/19/2026ISSUED ON7125 015PARCEL #COMBLD2025-\n02616\nCASE NUMBER\nTENANT:\nESTIMATED COST:\nUNHEATED AREA:\nHEATED AREA:\nInterior Finish\nIndustrial FactoryCommercial\n437 Alterations (Non-Res)\n12000\n$230,250.00\nACME BUILDERS\nGROUP LLC\n100 Main St\nDuluth, GA 30096\n6785551212\nSewer/Septic: Sewer\nUSE OF CONST.: Interior finish for new tenant\n";
+  const shop = "ST ADDRESS, CITY: 1200 NORTHBROOK PKWY, SUWANEE\nSUBDIVISION:\n" + labels.replace("R75", "M1") + "BANNERBUZZPROJECT:11/19/2026ISSUED ON7125 015PARCEL #COMBLD2025-\n02616\nCASE NUMBER\nTENANT:\nESTIMATED COST:\nUNHEATED AREA:\nHEATED AREA:\nInterior Finish\nIndustrial FactoryCommercial\n437 Alterations (Non-Res)\n12000\n$230,250.00\nBANNERBUZZ\nACME BUILDERS\nGROUP LLC\n100 Main St\nDuluth, GA 30096\n6785551212\nSewer/Septic: Sewer\nUSE OF CONST.: Interior finish for new tenant\n";
   const small = shop.replace("COMBLD2025-\n02616", "COMBLD2026-02056").replace("$230,250.00", "$23,250.00");
   const pages = m.gwinnettPages(house + shop + small);
   expect(pages.length).toBe(3);
@@ -691,4 +691,20 @@ test("Gwinnett County: weekly report links, one block per permit as the PDF real
   expect(leads.length).toBe(1);
   expect([leads[0]?.ref, leads[0]?.value, leads[0]?.address, leads[0]?.issuedAt, leads[0]?.contractor]).toEqual(["COMBLD2025-02616", 230250, "1200 Northbrook Pkwy, Suwanee, GA", "2026-11-19", "ACME BUILDERS GROUP LLC"]);
   expect(leads[0]?.title).toBe("Commercial Industrial Factory · Interior Finish · BANNERBUZZ · Interior finish for new tenant");
+});
+
+test("Phoenix market sources: city planning applications, Mesa commercial permits, Tempe permits (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const p = m.mapPhoenixApp({ ID: "Z-55-26", NAME: "Camelback Retail Center", ADDRESS: "2400 E CAMELBACK RD", STATUS: "In Review", APPLICATION_TYPE: "Rezoning", SUBTYPE: "Planned Unit Development", EXISTING_ZONING: "C-1", PROPOSED_ZONING: "PUD", HEARING_DATE: 1799020800000, CREATED_DATE: 1797465600000 });
+  expect([p?.source, p?.kind, p?.locality, p?.address, p?.appliedAt, p?.status]).toEqual(["phoenix_az_plans", "plan", "Phoenix, AZ", "2400 E Camelback Rd, Phoenix, AZ", "2026-12-17", "Hearing 2027-01-04"]);
+  expect(p?.title).toBe("Rezoning · Planned Unit Development · Camelback Retail Center · Zoning C-1 to PUD");
+  expect(m.mapPhoenixApp({ ID: "ZA-1", APPLICATION_TYPE: "Zoning Adjustment", SUBTYPE: "Variance" })).toBeNull();
+  expect(m.mapPhoenixApp({ ID: "Z-2", APPLICATION_TYPE: "Rezoning", PROPOSED_ZONING: "R1-6" })).toBeNull();
+  const me = m.mapMesaPermit({ permit_number: "PMT26-20000", property_address: "7102 E BASELINE RD", status: "Issued", description_of_work: "New retail shell building", permit_type: "COM", type_of_work: "New Commercial", total_square_feet: "9000", contractor_name: "DESERT BUILDERS LLC", issued_date: "2026-12-01T00:00:00.000" });
+  expect([me?.source, me?.locality, me?.sqft, me?.issuedAt, me?.contractor, me?.value]).toEqual(["mesa_az_permits", "Mesa, AZ", 9000, "2026-12-01", "DESERT BUILDERS LLC", null]);
+  expect(m.mapMesaPermit({ permit_number: "PMT26-1", permit_type: "RES", type_of_work: "New" })).toBeNull();
+  expect(m.mapMesaPermit({ permit_number: "PMT26-2", permit_type: "COM", type_of_work: "Other Commercial", total_square_feet: "0" })).toBeNull();
+  const te = m.mapTempePermit({ PermitNum: "BP261234", Description: "Tenant improvement for office", IssuedDateDtm: 1797465600000, PermitClass: "Commercial", PermitTypeDesc: "Commercial Tenant Improvement", OriginalAddress1: "60 E RIO SALADO PKWY", OriginalZip: "85281", EstProjectCost: 750000, ContractorCompanyName: "VALLEY CONSTRUCTION INC" });
+  expect([te?.source, te?.value, te?.address, te?.issuedAt, te?.contractor]).toEqual(["tempe_az_permits", 750000, "60 E Rio Salado Pkwy, Tempe, AZ 85281", "2026-12-17", "VALLEY CONSTRUCTION INC"]);
+  expect(m.mapTempePermit({ PermitNum: "BP1", EstProjectCost: 900000, PermitClass: "Residential", PermitTypeDesc: "Single Family" })).toBeNull();
 });

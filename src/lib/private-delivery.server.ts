@@ -47,6 +47,13 @@ export async function passCreditOpen(ref: string, now: Date): Promise<boolean> {
   return rows.length === 1 && passActive(rows[0].started_at, now);
 }
 
+/** The payment reference of this email's 7-day pass, when it is still inside its days and its credit is unused. */
+export async function openPassForEmail(email: string, now: Date): Promise<string | null> {
+  await ensureSubscribersTable();
+  const rows = (await sql()`SELECT stripe_ref, started_at::text AS started_at FROM private_subscribers WHERE email = ${email.trim().toLowerCase()} AND billing = 'pass' AND credit_used_at IS NULL ORDER BY started_at DESC LIMIT 1`) as { stripe_ref: string; started_at: string }[];
+  return rows.length === 1 && passActive(rows[0].started_at, now) ? rows[0].stripe_ref : null;
+}
+
 export async function markPassCreditUsed(ref: string): Promise<void> {
   await ensureSubscribersTable();
   await sql()`UPDATE private_subscribers SET credit_used_at = NOW(), status = 'ended' WHERE stripe_ref = ${ref} AND billing = 'pass'`;

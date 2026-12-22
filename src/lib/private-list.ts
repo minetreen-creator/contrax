@@ -32,6 +32,24 @@ export const PRIVATE_PASS_TERMS = `$19 one time for one market. It does not rene
 export const PRIVATE_PASS_CREDIT_LINE = `Move to a monthly plan within the ${PRIVATE_PASS_DAYS} days and the $19 comes off your first month.`;
 /** The link in the pass welcome email; the pass's own payment reference is what earns the credit, once. */
 export const passCreditLink = (ref: string): string => `https://www.contrax.company/pricing?pass=${encodeURIComponent(ref)}`;
+/**
+ * Owner 2026-12-21 ("I don't want to approve refunds at all maybe a credit system"): a pass buyer who
+ * takes a monthly plan without using their link is found by their email, and the $19 goes on their
+ * account as a credit that Stripe takes off the next month's charge. No refund is ever sent. PURE.
+ */
+export function passCreditLaterNote(): { subject: string; text: string } {
+  return {
+    subject: "Your $19 pass credit is on your account",
+    text: [
+      "Thank you for moving to a monthly plan.",
+      "",
+      "You bought a 7-Day Pass with this email in the last week, so the $19 you paid for it is now a credit on your account. It comes off your next monthly charge automatically. There is nothing you need to do.",
+      "",
+      "Nathaniel",
+      "Contrax",
+    ].join("\n"),
+  };
+}
 /** A payment reference as Stripe writes one; anything else is ignored. */
 export const passRefOk = (v: unknown): v is string => typeof v === "string" && /^cs_[A-Za-z0-9_]{10,120}$/.test(v);
 export const PRIVATE_PASS_GETS: readonly string[] = [
@@ -62,6 +80,8 @@ export function privateListWelcome(planId?: unknown, markets?: unknown, billing?
         `The pass runs for ${PRIVATE_PASS_DAYS} days and does not renew. To keep the list coming every Monday, the Single Market plan is $49 a month.`,
         "",
         `${PRIVATE_PASS_CREDIT_LINE} Use this link so the credit is applied: ${passRefOk(ref) ? passCreditLink(ref) : "contrax.company/pricing"}`,
+        "",
+        "If you sign up another way with this same email, the $19 still counts: it goes on your account and comes off your second month.",
         "",
         "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
         "",

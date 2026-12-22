@@ -2445,8 +2445,11 @@ export function mapPhoenixApp(r: PhoenixAppRow): PrivateLead | null {
   const sub = plain(r.SUBTYPE);
   const label = plain(r.NAME);
   const to = plain(r.PROPOSED_ZONING);
-  // A change to single-family zoning, a house variance or a sign is not commercial work.
-  if (/\b(single[- ]family|variance|sign|short[- ]term|home occupation|fence|abandonment|street name)\b/i.test(`${type} ${sub}`)) return null;
+  // The city files about forty kinds of application here (first read, 2026-12-21): lot combinations, appeals, plats, historic
+  // reviews and the like. Only the ones that mean a project is coming are kept: site plans, development pre-applications,
+  // rezonings and general plan amendments. A model home or construction trailer plan and a one- or two-unit lot plan are not.
+  if (!/\b(site plan|pre-application - development|rezoning|general plan amendment)\b/i.test(type)) return null;
+  if (/\b(model home|construction trailer|individual lot|1-2 unit|single[- ]family)\b/i.test(`${type} ${sub}`)) return null;
   if (/^(R1|RE|R-?\d{1,2}\b|S-1)/i.test(to) && !/R-?[345]/i.test(to)) return null;
   if (isPublicProject(label) || /\b(city of phoenix|school district|maricopa county|state of arizona|\badot\b)\b/i.test(label)) return null;
   const street = plain(r.ADDRESS);
@@ -2492,8 +2495,12 @@ export function mapTempePermit(r: TempePermitRow): PrivateLead | null {
   if (!ref) return null;
   const value = Math.round(Number(r.EstProjectCost) || 0);
   if (value < PRIVATE_LEAD_MIN_VALUE) return null;
-  const kinds = `${plain(r.PermitClass)} ${plain(r.PermitType)} ${plain(r.PermitTypeDesc)} ${plain(r.Type)}`;
-  if (/\b(residential|single[- ]family|sfr|duplex|townho)/i.test(kinds) && !/\b(commercial|multi[- ]?family|non[- ]?residential)\b/i.test(kinds)) return null;
+  // Tempe's PermitClass is a census code and its name (first read, 2026-12-21): 104 and 105 are apartment buildings, the 300s
+  // are new commercial and industrial buildings, 437 is additions and alterations to them. Houses, guesthouses, pools,
+  // signs, solar and the "no value" trade codes are every other number.
+  const code = Number(/^\s*(\d{3})\b/.exec(plain(r.PermitClass))?.[1] ?? 0);
+  if (!(code === 104 || code === 105 || (code >= 300 && code < 400) || code === 437)) return null;
+  const kinds = plain(r.PermitClass).replace(/^\s*\d{3}\s*-\s*/, "");
   const desc = plain(r.Description);
   if (/\b(sign|solar|photovoltaic|pool|fence|roof)\b/i.test(kinds) || isTradeOnlyPermit(desc) || /\b(solar|photovoltaic)\b/i.test(desc)) return null;
   if (isPublicProject(`${desc} ${plain(r.ProjectName)}`) || /\b(city of tempe|arizona state university|\basu\b|tempe (union|elementary)|maricopa county|state of arizona)\b/i.test(`${desc} ${plain(r.ProjectName)}`)) return null;
@@ -2503,7 +2510,7 @@ export function mapTempePermit(r: TempePermitRow): PrivateLead | null {
   const co = plain(r.ContractorCompanyName);
   return {
     source: TEMPE_SOURCE, ref, kind: "permit", locality: "Tempe, AZ",
-    title: [...new Set([plain(r.PermitTypeDesc) || plain(r.PermitType) || "Building permit", plain(r.ProjectName).slice(0, 80), desc.slice(0, 160)].filter(Boolean))].join(" · "),
+    title: [...new Set([kinds || "Commercial building permit", plain(r.ProjectName).slice(0, 80), desc.slice(0, 160)].filter(Boolean))].join(" · "),
     address: street ? `${titleCase(street)}, Tempe, AZ${/^\d{5}$/.test(zip) ? ` ${zip}` : ""}` : null,
     value, sqft: sqft > 0 ? Math.round(sqft) : null, status: plain(r.StatusCurrent).slice(0, 30) || null,
     appliedAt: msDay(r.AppliedDateDtm), issuedAt: msDay(r.IssuedDateDtm),

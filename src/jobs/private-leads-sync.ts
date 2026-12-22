@@ -796,8 +796,9 @@ async function readPhoenixPlans(): Promise<{ rows: PrivateLead[]; fetched: numbe
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const all = await readLayer<PhoenixAppRow>("Phoenix plans", "https://maps.phoenix.gov/pds/rest/services/ShapePHX/ShapePHX_Application_Points/MapServer/0", `CREATED_DATE >= DATE '${since}'`, PHOENIX_PLANS_FIELDS);
   const rows = [...new Map(all.map(mapPhoenixApp).filter((x): x is PrivateLead => x != null).map((x) => [x.ref, x])).values()];
-  console.log(`[private-leads] phoenix plans kinds: ${[...new Set(all.map((r) => `${r.APPLICATION_TYPE ?? ""}/${r.SUBTYPE ?? ""}`))].slice(0, 40).join(" | ")}`);
-  return { rows, fetched: all.length };
+  const kept = new Set(rows.map((x) => x.ref));
+  // Applications stored under the first, wider rule are taken out again.
+  return { rows, fetched: all.length, dropped: all.map((r) => String(r.ID ?? "").trim()).filter((ref) => ref && !kept.has(ref)) };
 }
 /** Mesa, Arizona: commercial permits issued in the lookback window. */
 async function readMesa(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
@@ -812,8 +813,9 @@ async function readTempe(): Promise<{ rows: PrivateLead[]; fetched: number; drop
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const all = await readLayer<TempePermitRow>("Tempe", "https://services.arcgis.com/lQySeXwbBg53XWDi/arcgis/rest/services/building_permits/FeatureServer/0", `IssuedDateDtm >= DATE '${since}' AND EstProjectCost >= ${PRIVATE_LEAD_MIN_VALUE}`, TEMPE_FIELDS);
   const rows = [...new Map(all.map(mapTempePermit).filter((x): x is PrivateLead => x != null).map((x) => [x.ref, x])).values()];
-  console.log(`[private-leads] tempe kinds: ${[...new Set(all.map((r) => `${r.PermitClass ?? ""}/${r.PermitType ?? ""}/${r.PermitTypeDesc ?? ""}`))].slice(0, 40).join(" | ")}`);
-  return { rows, fetched: all.length };
+  const kept = new Set(rows.map((x) => x.ref));
+  console.log(`[private-leads] tempe: ${all.filter((r) => String(r.ContractorCompanyName ?? "").trim()).length} of ${all.length} rows carry a contractor company; e.g. ${all.map((r) => String(r.ContractorCompanyName ?? "").trim()).filter(Boolean).slice(0, 3).join(" | ")}`);
+  return { rows, fetched: all.length, dropped: all.map((r) => String(r.PermitNum ?? "").trim()).filter((ref) => ref && !kept.has(ref)) };
 }
 
 /** Gwinnett County, Georgia: the weekly "building permits issued" PDFs inside the lookback window, five seconds apart (the county's robots file asks for that). */

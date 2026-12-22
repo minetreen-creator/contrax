@@ -33,7 +33,11 @@ export const MARKET_LOCKED_FIELDS = "Address, owner, contractor, architect and p
 export const MARKETS_OWNER_ONLY: readonly string[] = ["Henderson, NV"];
 export const marketOwnerOnly = (market: string): boolean => MARKETS_OWNER_ONLY.includes(market);
 export const MARKET_LOCKED_FIELDS_OWNER_ONLY = "Address and owner";
-export const marketLockedFields = (market: string): string => (!marketHasNames(market) ? MARKET_LOCKED_FIELDS_NO_NAMES : marketOwnerOnly(market) ? MARKET_LOCKED_FIELDS_OWNER_ONLY : MARKET_LOCKED_FIELDS);
+/** Owner 2026-12-22: San Jose's record names the contractor and nothing else (no owner, architect or phone), so its pages promise only that. */
+export const MARKETS_CONTRACTOR_ONLY: readonly string[] = ["San Jose"];
+export const marketContractorOnly = (market: string): boolean => MARKETS_CONTRACTOR_ONLY.includes(market);
+export const MARKET_LOCKED_FIELDS_CONTRACTOR_ONLY = "Address and contractor";
+export const marketLockedFields = (market: string): string => (!marketHasNames(market) ? MARKET_LOCKED_FIELDS_NO_NAMES : marketOwnerOnly(market) ? MARKET_LOCKED_FIELDS_OWNER_ONLY : marketContractorOnly(market) ? MARKET_LOCKED_FIELDS_CONTRACTOR_ONLY : MARKET_LOCKED_FIELDS);
 export const marketOwnerOnlyNote = (market: string): string =>
   `${market.replace(/, [A-Z]{2}$/, "")} city filings name the owner on most projects, but not the contractor, and give no dollar value. The paid list gives each project's street address, owner where the record names one, work description and filing status.`;
 export const MARKET_LOCKED_FIELDS_NO_NAMES = "Street address, project name and filing status";

@@ -704,7 +704,12 @@ test("Phoenix market sources: city planning applications, Mesa commercial permit
   expect([me?.source, me?.locality, me?.sqft, me?.issuedAt, me?.contractor, me?.value]).toEqual(["mesa_az_permits", "Mesa, AZ", 9000, "2026-12-01", "DESERT BUILDERS LLC", null]);
   expect(m.mapMesaPermit({ permit_number: "PMT26-1", permit_type: "RES", type_of_work: "New" })).toBeNull();
   expect(m.mapMesaPermit({ permit_number: "PMT26-2", permit_type: "COM", type_of_work: "Other Commercial", total_square_feet: "0" })).toBeNull();
-  const te = m.mapTempePermit({ PermitNum: "BP261234", Description: "Tenant improvement for office", IssuedDateDtm: 1797465600000, PermitClass: "Commercial", PermitTypeDesc: "Commercial Tenant Improvement", OriginalAddress1: "60 E RIO SALADO PKWY", OriginalZip: "85281", EstProjectCost: 750000, ContractorCompanyName: "VALLEY CONSTRUCTION INC" });
+  const te = m.mapTempePermit({ PermitNum: "BP261234", Description: "Tenant improvement for office", IssuedDateDtm: 1797465600000, PermitClass: "437 - Additions and Alterations - Non-Residential", PermitTypeDesc: "Building Permit", OriginalAddress1: "60 E RIO SALADO PKWY", OriginalZip: "85281", EstProjectCost: 750000, ContractorCompanyName: "VALLEY CONSTRUCTION INC" });
   expect([te?.source, te?.value, te?.address, te?.issuedAt, te?.contractor]).toEqual(["tempe_az_permits", 750000, "60 E Rio Salado Pkwy, Tempe, AZ 85281", "2026-12-17", "VALLEY CONSTRUCTION INC"]);
-  expect(m.mapTempePermit({ PermitNum: "BP1", EstProjectCost: 900000, PermitClass: "Residential", PermitTypeDesc: "Single Family" })).toBeNull();
+  expect(te?.title).toBe("Additions and Alterations - Non-Residential · Tenant improvement for office");
+  expect(m.mapTempePermit({ PermitNum: "BP1", EstProjectCost: 900000, PermitClass: "434 - Additions or Alterations - Residential" })).toBeNull();
+  expect(m.mapTempePermit({ PermitNum: "BP2", EstProjectCost: 900000, PermitClass: "113 - Guesthouse" })).toBeNull();
+  expect(m.mapTempePermit({ PermitNum: "BP3", EstProjectCost: 9000000, PermitClass: "330 - Commercial Buildings" })?.value).toBe(9000000);
+  for (const kind of ["Lot Combination", "Plat", "Variance", "Water and Sewer Appeals", "Final Site Plan Model Home or Construction Trailer", "Individual Lot Plot Plan Review (1-2 Unit - Not Eligible for HP Sites)"]) expect([kind, m.mapPhoenixApp({ ID: "X-1", APPLICATION_TYPE: kind })]).toEqual([kind, null]);
+  for (const kind of ["Preliminary Site Plan", "Final Site Plan without Preliminary Site Plan Approval", "Pre-Application - Development", "General Plan Amendment"]) expect([kind, m.mapPhoenixApp({ ID: "X-2", APPLICATION_TYPE: kind })?.kind]).toEqual([kind, "plan"]);
 });

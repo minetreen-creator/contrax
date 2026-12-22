@@ -5,8 +5,28 @@
  * carries an address, an owner, a contractor or the free-text description, which can name a business.
  * Pure and client-safe.
  */
-export type LiveSampleRow = { source: string; locality: string; title: string; value: string | null; sqft: string | null; status: string | null; applied: string | null; issued: string | null };
-export type SampleCard = { region: string; what: string; where: string; stage: string };
+export type LiveSampleRow = { source: string; locality: string; title: string; value: string | null; sqft: string | null; status: string | null; applied: string | null; issued: string | null; has_contractor?: boolean | null; has_owner?: boolean | null; has_designer?: boolean | null };
+export type SampleCard = { region: string; what: string; where: string; stage: string; named?: string };
+
+/**
+ * Owner 2026-12-21 (a review he passed along: the New York card read "Alteration CO, 2 Family" under a
+ * headline promising shops, offices, warehouses, apartments and medical buildings): a one-, two- or
+ * three-family house, a townhouse or a duplex is never a sample card. One pattern, used by the stored
+ * query and by the card itself, any letter case.
+ */
+export const SAMPLE_HOUSE_PATTERN = "(^|[^a-z0-9])(1|2|3|one|two|three)[ -]*famil|single[ -]*famil|dwelling|townho|duplex";
+export const sampleIsHouse = (title: string): boolean => new RegExp(SAMPLE_HOUSE_PATTERN, "i").test(title);
+
+/**
+ * Same review: no card said whether the row names who is running the job. A card says which kind of
+ * company the paid row names, and never the name itself (no freebies).
+ */
+export function sampleNamed(r: LiveSampleRow): string | undefined {
+  const who = [r.has_contractor ? "Contractor" : "", r.has_owner ? "Owner" : "", r.has_designer ? "Architect" : ""].filter(Boolean);
+  if (who.length === 0) return undefined;
+  const list = who.length === 1 ? who[0] : `${who.slice(0, -1).join(", ")} and ${who[who.length - 1].toLowerCase()}`;
+  return `${list} named on the list`;
+}
 
 /** The sources a card may come from, in the order the homepage prefers them, with how many leading parts of the stored title are a category (not free text). */
 export const SAMPLE_SOURCES: readonly { source: string; market: string; parts: number }[] = [
@@ -41,7 +61,7 @@ export function aboutCost(value: string | null): string {
 
 export function sampleCard(r: LiveSampleRow): SampleCard | null {
   const src = SAMPLE_SOURCES.find((s) => s.source === r.source);
-  if (!src) return null;
+  if (!src || sampleIsHouse(r.title)) return null;
   const kind = r.title.split(" · ").slice(0, src.parts).map((p) => p.trim()).filter((p) => p && p.length <= 40 && !/\d{3,}|\bllc\b|\binc\b|#/i.test(p))
     // A raw catch-all category ("Other") reads like a database dump on the homepage (2026-12-20).
     .filter((p) => !/^(others?|misc(ellaneous)?|n\/?a|unknown|general)$/i.test(p)).join(", ") || "Commercial alteration";
@@ -54,6 +74,7 @@ export function sampleCard(r: LiveSampleRow): SampleCard | null {
     what: [kind, aboutCost(r.value), sqft].filter(Boolean).join(", "),
     where: r.locality,
     stage: stage ? stage.charAt(0).toUpperCase() + stage.slice(1) : "On this week's list",
+    ...(sampleNamed(r) ? { named: sampleNamed(r) } : {}),
   };
 }
 
@@ -61,7 +82,7 @@ export function sampleCard(r: LiveSampleRow): SampleCard | null {
 export function sampleCards(rows: LiveSampleRow[], count: number): SampleCard[] {
   const out: SampleCard[] = [];
   for (const s of SAMPLE_SOURCES) {
-    const row = rows.find((r) => r.source === s.source);
+    const row = rows.find((r) => r.source === s.source && !sampleIsHouse(r.title));
     const card = row ? sampleCard(row) : null;
     if (card && out.length < count) out.push(card);
   }

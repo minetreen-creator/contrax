@@ -124,6 +124,9 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
               <p className="mt-2 text-lg font-bold leading-snug text-[#0a1f44]">{p.what}</p>
               <p className="mt-1 text-sm font-medium text-slate-600">{p.where}</p>
               <p className="mt-3 border-t border-slate-200 pt-3 text-sm text-slate-700">{p.stage}</p>
+              {"named" in p && p.named ? (
+                <p className="mt-3 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">✓ {p.named}</p>
+              ) : null}
             </li>
           ))}
         </ul>

@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -781,10 +781,23 @@ async function readChattanooga(): Promise<{ rows: PrivateLead[]; fetched: number
   if (kept.length === 0) {
     // The shape of the file, so the rule can be fitted to it: the column names, and the kind, class, cost and date columns of the last rows.
     console.log(`[private-leads] chattanooga columns: ${head.slice(0, 80).join(",")}`);
-    const show = head.map((h, c) => (/type|class|cost|valu|date|status|work/.test(h) ? c : -1)).filter((c) => c >= 0).slice(0, 16);
-    for (const row of table.slice(-4)) console.log(`[private-leads] chattanooga sample: ${show.map((c) => `${head[c]}=${(row[c] ?? "").slice(0, 40)}`).join(" | ")}`);
+    const col = (n: string) => head.indexOf(n);
+    const dates = table.slice(1).map((row) => (row[col("applieddate")] ?? "").slice(0, 10)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const recent = table.slice(1).filter((row) => (row[col("applieddate")] ?? "").slice(0, 10) >= since);
+    console.log(`[private-leads] chattanooga newest applied date: ${dates[dates.length - 1] ?? "none"}; rows applied since ${since}: ${recent.length}; of those commercial building: ${recent.filter((row) => /commercial building/i.test(row[col("permitclass")] ?? "")).length}; with a cost: ${recent.filter((row) => /\d/.test(`${row[col("estprojectcost")] ?? ""}${row[col("estprojectcostdec")] ?? ""}`)).length}`);
+    const show = head.map((h, c) => (/type|class|cost|status|work/.test(h) ? c : -1)).filter((c) => c >= 0).slice(0, 14);
+    for (const row of recent.filter((r2) => /commercial building/i.test(r2[col("permitclass")] ?? "")).slice(0, 4)) console.log(`[private-leads] chattanooga sample: ${show.map((c) => `${head[c]}=${(row[c] ?? "").slice(0, 40)}`).join(" | ")}`);
   }
   return { rows: kept, fetched: Math.max(0, table.length - 1) };
+}
+
+/** Denver: commercial construction permits of the minimum valuation or more, issued in the lookback window. */
+async function readDenver(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `DATE_ISSUED >= DATE '${since}' AND VALUATION >= ${PRIVATE_LEAD_MIN_VALUE}`;
+  const all = await readLayer<DenverPermitRow>("Denver", "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/ArcGIS/rest/services/ODC_DEV_COMMERCIALCONSTPERMIT_P/FeatureServer/317", where, DENVER_FIELDS);
+  const rows = all.map(mapDenverPermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
 /** Atlanta: commercial and multi-family permits of the minimum value or more, opened in the lookback window. */
@@ -1084,6 +1097,7 @@ async function main() {
     { source: CHICAGO_SOURCE, label: "chicago il", read: readChicago, what: `new construction and renovation permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: DURHAM_SOURCE, label: "durham nc", read: readDurham, what: `non-residential permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CHATTANOOGA_SOURCE, label: "chattanooga tn", read: readChattanooga, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for or issued` },
+    { source: DENVER_SOURCE, label: "denver co", read: readDenver, what: `commercial construction permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: ATLANTA_SOURCE, label: "atlanta ga", read: readAtlanta, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ opened` },
     { source: DETROIT_SOURCE, label: "detroit mi", read: readDetroit, what: `commercial and multi-family permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CINCINNATI_SOURCE, label: "cincinnati oh", read: readCincinnati, what: "commercial-code building permits" },

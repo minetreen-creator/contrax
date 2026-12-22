@@ -2300,11 +2300,11 @@ export function mapChattanoogaPermit(r: Record<string, string>, since: string): 
   const pick = (...keys: string[]): string => { for (const k of keys) { const v = plain(r[k]); if (v) return v; } return ""; };
   const ref = pick("permitnum", "permitnumber", "recordid");
   if (!ref) return null;
-  const type = pick("permittype", "permittypedesc", "permittypemapped");
-  const cls = pick("permitclassmapped", "permitclass");
-  if (!/commercial|non[- ]?residential/i.test(`${type} ${cls}`) || (/residential/i.test(cls) && !/non[- ]?residential/i.test(cls))) return null;
-  if (/\b(electrical|plumbing|mechanical|gas|sign|demolition only|fence|roof)\b/i.test(type)) return null;
-  const value = money(pick("estprojectcost", "projectcost", "valuation", "jobvalue"));
+  // In the city's file "permitclass" is the kind of permit ("Commercial Building Permit") and "permittype" is Commercial or Residential.
+  const type = pick("permitclass", "permittypedesc", "permittypemapped");
+  const cls = pick("permittype", "permitclassmapped");
+  if (!/commercial building/i.test(type) || /residential/i.test(cls)) return null;
+  const value = money(pick("estprojectcost", "estprojectcostdec", "estprojectcosttext", "projectcost", "valuation", "jobvalue"));
   if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
   const applied = looseDay(pick("applieddate", "applicationdate"));
   const issued = looseDay(pick("issueddate", "issuedate"));
@@ -2319,10 +2319,44 @@ export function mapChattanoogaPermit(r: Record<string, string>, since: string): 
   const status = pick("statuscurrent", "statuscurrentmapped", "status");
   return {
     source: CHATTANOOGA_SOURCE, ref, kind: "permit", locality: "Chattanooga, TN",
-    title: [...new Set([type, pick("workclass"), desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    title: [...new Set([type, pick("workclass"), pick("projectname").slice(0, 80), desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
     address: street ? `${titleCase(street)}, Chattanooga, TN${zip.length === 5 ? ` ${zip}` : ""}` : null,
     value, sqft: sqft > 0 ? Math.round(sqft) : null, status: status.slice(0, 30) || null,
     appliedAt: applied, issuedAt: issued,
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
+ * Denver (owner 2026-12-21, "maybe add Denver, CO"): the city's commercial construction permits layer,
+ * taken from its permit system every day. Every row is a commercial permit (type COMMCON) with its
+ * valuation, the kind of work (New Building, Alteration/Tenant Finish and so on) and the contractor.
+ * A row marked exempt is public or tax-exempt work and is not read. A contractor is stored only when
+ * it reads as a company.
+ */
+export type DenverPermitRow = { PERMIT_NUM?: string | null; DATE_ISSUED?: number | string | null; DATE_RECEIVED?: number | string | null; ADDRESS?: string | null; CLASS?: string | null; UNITS?: string | number | null; VALUATION?: number | string | null; CONTRACTOR_NAME?: string | null; EXEMPT?: string | number | null; NEIGHBORHOOD?: string | null; CANCEL?: number | string | null };
+export const DENVER_SOURCE = "denver_co_permits";
+export const DENVER_FIELDS = "PERMIT_NUM,DATE_ISSUED,DATE_RECEIVED,ADDRESS,CLASS,UNITS,VALUATION,CONTRACTOR_NAME,EXEMPT,NEIGHBORHOOD,CANCEL";
+export function mapDenverPermit(r: DenverPermitRow): PrivateLead | null {
+  const ref = plain(r.PERMIT_NUM);
+  if (!ref || Number(r.CANCEL) > 0) return null;
+  const value = Math.round(Number(r.VALUATION) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (/^(1|y|yes|true)$/i.test(plain(String(r.EXEMPT ?? "")))) return null;
+  const kind = plain(r.CLASS);
+  if (isTradeOnlyPermit(kind) || /\b(sign|fence|solar|roof(ing)?|antenna|temporary)\b/i.test(kind)) return null;
+  const co = plain(r.CONTRACTOR_NAME);
+  if (/\b(city and county of denver|denver public schools|\brtd\b|state of colorado|denver water|denver housing authority|university of colorado|auraria)\b/i.test(co)) return null;
+  const ms = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  const units = Number(r.UNITS) > 1 ? `${Math.round(Number(r.UNITS))} units` : "";
+  const street = plain(r.ADDRESS);
+  const hood = plain(r.NEIGHBORHOOD);
+  return {
+    source: DENVER_SOURCE, ref, kind: "permit", locality: "Denver, CO",
+    title: [kind || "Commercial construction", units, hood].filter(Boolean).join(" · "),
+    address: street ? `${street.replace(/\b(ST|AVE|BLVD|DR|RD|CT|PL|WAY|PKWY|LN|CIR)\b/g, (q) => q.charAt(0) + q.slice(1).toLowerCase())}, Denver, CO` : null,
+    value, sqft: null, status: "Permit Issued",
+    appliedAt: ms(r.DATE_RECEIVED), issuedAt: ms(r.DATE_ISSUED),
     ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }

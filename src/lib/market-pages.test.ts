@@ -104,3 +104,12 @@ test("every city page offers the $19 7-Day Pass with its market picked (owner 20
   expect(readFileSync("src/routes/pricing/index.tsx", "utf8")).toContain("<PrivatePlans");
   expect(m.MARKET_PASS_NOTE).not.toMatch(/free|cancel/i);
 });
+
+test("the pass box shows a picked market's masked sample cards above the $19 button (owner 2026-12-22)", () => {
+  const box = readFileSync("src/components/PrivatePlans.tsx", "utf8");
+  expect(box).toContain("getMarketPage({ data: { slug: marketSlug(passMarket) } })");
+  expect(box.indexOf("passSample.cards.slice(0, 4).map")).toBeLessThan(box.indexOf("Get my list for $19"));
+  expect(box).toContain("{MARKET_LOCKED}");
+  // A card is what, where and when only: the card type carries no address or name to show.
+  expect(box).not.toMatch(/c\.(address|owner|contractor)/);
+});

@@ -5,7 +5,7 @@ import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
 import { etDayStartMs } from "~/lib/live-console";
 import { adminFunnelExclusionSQL, qaFunnelExclusionSQL } from "~/lib/qa-exclusion";
 import { ALL_ACCESS_EXTRA } from "~/lib/private-delivery";
-import { BOARD_STEPS, PRIVATE_CHECKOUT_EVENT, boardMarkets, boardSources, boardSubscribers, type BoardSourceCount, type BoardSourceRun, type BoardSubscriber, type PrivateBoardData } from "~/lib/private-board";
+import { BOARD_STEPS, PRIVATE_CHECKOUT_EVENT, checkoutPicks, boardMarkets, boardSources, boardSubscribers, type BoardSourceCount, type BoardSourceRun, type BoardSubscriber, type PrivateBoardData } from "~/lib/private-board";
 
 /**
  * GET /api/admin/private-board — the numbers for the private list board on Mission Control
@@ -46,6 +46,8 @@ async function handler({ request }: { request: Request }) {
       const r = await safe<{ n: number }>(db`SELECT COUNT(*)::int AS n FROM funnel_events WHERE created_at >= ${since} AND event_name = ${PRIVATE_CHECKOUT_EVENT}`);
       return r[0]?.n ?? 0;
     };
+    const picked = await safe<{ label: string | null; n: number }>(db`SELECT label, COUNT(*)::int AS n FROM funnel_events WHERE created_at >= ${week} AND event_name = ${PRIVATE_CHECKOUT_EVENT} GROUP BY label`);
+    const picks = checkoutPicks(picked);
     const PAGE = "(path = '/' OR path LIKE '/private-projects%')";
     const PRICING = "path LIKE '/pricing%'";
     const paidSince = (since: string) => subs.filter((s) => s.started_at >= since).length;
@@ -64,7 +66,7 @@ async function handler({ request }: { request: Request }) {
       extras: { projects: counts.filter((c) => ALL_ACCESS_EXTRA.includes(c.source)).reduce((n, c) => n + c.n, 0) },
       mondayList: { lastSentAt: sent.length ? sent[sent.length - 1] : null, sentLast7Days: sent.filter((x) => x >= week).length, neverSent: live.length - sent.length },
       sources: boardSources(counts, runs, now),
-      steps: BOARD_STEPS.map((s) => ({ ...s, today: numbers[s.key][0], week: numbers[s.key][1] })),
+      steps: BOARD_STEPS.map((s) => ({ ...s, ...(s.key === "checkout" && picks ? { note: `Last 7 days: ${picks}` } : {}), today: numbers[s.key][0], week: numbers[s.key][1] })),
     };
     return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

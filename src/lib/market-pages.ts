@@ -40,6 +40,12 @@ const day = (iso: string | null): string => {
   return m ? `${MONTHS[Number(m[2]) - 1]} ${Number(m[3])}, ${m[1]}` : "";
 };
 
+/** Kansas City's work classes, in plain words. Anything else shows no card. */
+const KANSAS_CITY_WORK: Record<string, string> = {
+  new: "new building", addition: "addition", "addition with change of occupancy": "addition", "site improvement": "site work",
+  "grading only": "grading", renovation: "renovation", "change of occupancy": "renovation",
+};
+
 /**
  * One described project. Sources whose stored title starts with a plain category (the homepage's
  * list) show that category; every other source shows a generic kind, because its title is free text
@@ -57,6 +63,11 @@ export function marketCard(r: LiveSampleRow & { kind?: string | null }): MarketC
   const sqft = Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "";
   const what = ["Commercial project", aboutCost(r.value), sqft].filter(Boolean).join(", ");
   // A source that gives no cost or size (Charlotte's city plans) still shows what kind of record it is and when it was filed.
+  // Kansas City's file gives no cost or size, but its stored title carries the city's own work class, a plain category (owner 2026-12-22, "yes" to project pages by type of work).
+  if (what === "Commercial project" && r.source === "kansas_city_mo_permits") {
+    const kind = KANSAS_CITY_WORK[String(r.title ?? "").split(" · ")[1]?.trim().toLowerCase() ?? ""];
+    return kind ? { what: `Commercial building permit, ${kind}`, where: r.locality, when } : null;
+  }
   if (what === "Commercial project") return r.kind === "plan" ? { what: r.source === "birmingham_al_plans" ? "Commercial project, planned or under construction" : "Commercial development plan in city review", where: r.locality, when: r.source === "birmingham_al_plans" ? when.replace(/^Filed/, "Added") : when } : null;
   return { what, where: r.locality, when };
 }

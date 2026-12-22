@@ -11,6 +11,8 @@ import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber, privateSampleSpread,
 } from "~/lib/private-list-sample";
 import type { SampleCard } from "~/lib/private-samples";
+import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
+import { freshnessLine } from "~/lib/market-preview";
 import { trackEvent } from "~/lib/track";
 
 const listHref = (source: string) => `${PRIVATE_LIST_PATH}?source=${source}`;
@@ -44,7 +46,9 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
   const featured = PRIVATE_SAMPLE[0];
   // One from each region in turn, so a visitor outside Richmond sees their own area too.
   // Real stored projects from the other markets first, then Virginia to fill the six (owner 2026-12-20: "not all should be in VA").
-  const more = [...live.slice(0, 4), ...privateSampleSpread(6, 1)].slice(0, 6);
+  const more: SampleCard[] = [...live.slice(0, 4), ...privateSampleSpread(6, 1)].slice(0, 6);
+  const preview = useMarketPreview();
+  const fresh = freshnessLine(preview);
   return (
     <div className="bg-white text-[#0f172a]">
       <section aria-labelledby="home-private-title" className="relative isolate overflow-hidden bg-[#0a1f44]">
@@ -112,7 +116,16 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
             </div>
           ))}
         </dl>
+        {fresh ? (
+          <p className="mx-auto max-w-7xl px-5 pb-5 text-base font-extrabold text-amber-300 sm:px-8 sm:text-xl">🟢 {fresh}</p>
+        ) : null}
       </section>
+
+      {preview ? (
+        <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
+          <MarketPreview data={preview} />
+        </div>
+      ) : null}
 
       <section aria-labelledby="home-private-sample" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
         <h2 id="home-private-sample" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">A look at this week&rsquo;s list</h2>
@@ -124,7 +137,7 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
               <p className="mt-2 text-lg font-bold leading-snug text-[#0a1f44]">{p.what}</p>
               <p className="mt-1 text-sm font-medium text-slate-600">{p.where}</p>
               <p className="mt-3 border-t border-slate-200 pt-3 text-sm text-slate-700">{p.stage}</p>
-              {"named" in p && p.named ? (
+              {p.named ? (
                 <p className="mt-3 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">✓ {p.named}</p>
               ) : null}
             </li>

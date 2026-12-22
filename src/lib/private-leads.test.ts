@@ -722,9 +722,14 @@ test("Minneapolis and Kansas City: commercial building permits; public owners, t
   expect(m.mapMinneapolisPermit({ permitNumber: "B2", permitType: "Commercial", permit_Value: 2696200, fullName: "HENNEPIN COUNTY", comments: "HENNEPIN COUNTY PUBLIC SAFETY FACILITY INTERIOR REMODEL" })).toBeNull();
   expect(m.mapMinneapolisPermit({ permitNumber: "B3", permitType: "Mechanical", permit_Value: 2329470 })).toBeNull();
   expect(m.mapMinneapolisPermit({ permitNumber: "B4", permitType: "Commercial", permit_Value: 900000, fullName: "JANE Q PUBLIC", applicantName: "JOHN SMITH" })?.owner).toBeUndefined();
-  const k = m.mapKansasCityPermit({ permit_number: "CRBC-2026-01234", application_date: "2026-10-01T09:00:00.000", issue_date: "2026-12-01T10:00:00.000", valuation: "4100000.0000", square_feet: "22000.00", project: "CROSSROADS OFFICE TENANT FINISH", permit_type: "CRBC - Building Commercial", work_class: "Tenant Finish", permit_status: "Issued", main_address_line1: "1989 Main St", main_address_line2: "Kansas City, MO 64108" });
-  expect([k?.source, k?.locality, k?.value, k?.sqft, k?.address, k?.issuedAt]).toEqual(["kansas_city_mo_permits", "Kansas City, MO", 4100000, 22000, "1989 Main St, Kansas City, MO 64108", "2026-12-01"]);
-  expect(k?.title).toBe("Building Commercial · Tenant Finish · Crossroads Office Tenant Finish");
+  const kc = { permit_number: "CPBC-2026-01334", application_date: "2026-10-01T09:00:00.000", issue_date: "2026-12-18T10:00:00.000", valuation: "0.0000", square_feet: "0.00", project: "The Lincoln Building", permit_type: "CPPU - Building (Commercial)", work_class: "Renovation", permit_status: "Issued", main_address_line1: "1601 E 18th St", main_address_line2: "Kansas City, MO 64108" };
+  const k = m.mapKansasCityPermit(kc);
+  expect([k?.source, k?.locality, k?.value, k?.sqft, k?.address, k?.issuedAt]).toEqual(["kansas_city_mo_permits", "Kansas City, MO", null, null, "1601 E 18th St, Kansas City, MO 64108", "2026-12-18"]);
+  expect(k?.title).toBe("Building (Commercial) · Renovation · The Lincoln Building");
+  expect(m.mapKansasCityPermit({ ...kc, project: "Target Store T-1436 Rooftop RTU Replacement" })).toBeNull();
+  expect(m.mapKansasCityPermit({ ...kc, work_class: "Grading Only", project: "Skyview Crossing Residential - 2nd Plat Development" })?.title).toContain("Grading Only");
+  expect(m.mapKansasCityPermit({ ...kc, work_class: "Other" })).toBeNull();
+  expect(m.mapKansasCityPermit({ ...kc, permit_type: "CPPU - Building (Residential)", work_class: "Single Family - New" })).toBeNull();
   expect(m.mapKansasCityPermit({ permit_number: "CVEL-2020-00135", valuation: "41900000", permit_type: "CPPU - Elevator Periodic (Commercial)", work_class: "Passenger" })).toBeNull();
   expect(m.mapKansasCityPermit({ permit_number: "SS15-T2721", valuation: "560000", permit_type: "PW - Traffic Control", work_class: "Traffic Control for Construction" })).toBeNull();
   expect(m.mapKansasCityPermit({ permit_number: "CITO-T918", valuation: "16829332", permit_type: "CPPU - Temporary Certificate of Occupancy", work_class: "Temporary Certificate of Occupancy (Commercial)" })).toBeNull();

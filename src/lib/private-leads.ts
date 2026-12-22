@@ -2554,23 +2554,30 @@ export function mapMinneapolisPermit(r: MinneapolisPermitRow): PrivateLead | nul
 /**
  * Kansas City, Missouri (same request): the city's "City Issued Permits" file, which mixes every
  * department's permits (traffic control, elevator inspections, certificates of occupancy) with
- * building permits. Kept: commercial building work of the minimum valuation or more. The file names
- * the project but no contractor or owner.
+ * building permits. The first real read (2026-12-22) showed the valuation and square-feet columns
+ * are 0 on every commercial building permit, so there is no dollar floor to apply: kept are
+ * "CPPU - Building (Commercial)" permits for new buildings, additions, site work and grading, and
+ * renovations whose project name does not read as a small trade job. The file names the project
+ * but no contractor or owner.
  */
 export type KansasCityPermitRow = { permit_number?: string | null; application_date?: string | null; issue_date?: string | null; valuation?: string | number | null; square_feet?: string | number | null; project?: string | null; permit_type?: string | null; work_class?: string | null; permit_status?: string | null; main_address_line1?: string | null; main_address_line2?: string | null };
 export const KANSAS_CITY_SOURCE = "kansas_city_mo_permits";
+/** Renovation project names that read as a small trade job, not a building project. */
+const KANSAS_CITY_SMALL = /\b(rtu|roof(ing|top)?|re-?roof|hvac|unit replacement|replac\w*|repair\w*|antenna|tower|cell|t-?mobile|verizon|at&t|sign(age)?|awning|fence|solar|generator|ev charg\w*|charger|racking|hood|cooler|freezer|fire (alarm|damage)|sprinkler|stair|deck|ramp|tent|temporary|kiosk|atm|door|window|dock|canopy)\b/i;
 export function mapKansasCityPermit(r: KansasCityPermitRow): PrivateLead | null {
   const ref = plain(r.permit_number);
   if (!ref) return null;
   const type = plain(r.permit_type);
   const work = plain(r.work_class);
-  const both = `${type} ${work}`;
-  if (!/commercial|multi[- ]?family|apartment/i.test(both)) return null;
-  if (/\b(elevator|periodic|certificate of occupancy|traffic|sign|electrical|mechanical|plumbing|fire|sprinkler|alarm|demolition|right[- ]of[- ]way|\brow\b|excavation|sidewalk|special event|tent|fence|roof|solar|antenna|temporary)\b/i.test(both)) return null;
-  const value = money(r.valuation ?? null);
-  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (!/^CPPU - Building \(Commercial\)$/i.test(type)) return null;
   const project = plain(r.project);
-  if (isPublicProject(project) || /\b(city of kansas city|\bkcmo\b|kansas city public|school district|jackson county|state of missouri|\bkcata\b|port authority|aviation department|\bkci\b)\b/i.test(project)) return null;
+  const ground = /^(new|addition|addition with change of occupancy|site improvement|grading only)$/i.test(work);
+  if (!ground && !/^(renovation|change of occupancy)$/i.test(work)) return null;
+  if (!ground && (!project || KANSAS_CITY_SMALL.test(project))) return null;
+  const v = money(r.valuation ?? null);
+  const value = v != null && v > 0 ? v : null;
+  if (value != null && value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (isPublicProject(project) || /\b(city of kansas city|kcmo|kansas city public|school district|jackson county|state of missouri|kcata|port authority|aviation department|kci)\b/i.test(project)) return null;
   const street = plain(r.main_address_line1);
   const sqft = Number(r.square_feet) || 0;
   return {

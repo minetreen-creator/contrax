@@ -734,3 +734,18 @@ test("Minneapolis and Kansas City: commercial building permits; public owners, t
   expect(m.mapKansasCityPermit({ permit_number: "SS15-T2721", valuation: "560000", permit_type: "PW - Traffic Control", work_class: "Traffic Control for Construction" })).toBeNull();
   expect(m.mapKansasCityPermit({ permit_number: "CITO-T918", valuation: "16829332", permit_type: "CPPU - Temporary Certificate of Occupancy", work_class: "Temporary Certificate of Occupancy (Commercial)" })).toBeNull();
 });
+
+test("Tucson and Henderson: commercial building work; public work, small jobs and people's names out (owner 2026-12-22)", async () => {
+  const m = await import("./private-leads");
+  const t = m.mapTucsonPermit({ NUMBER: "TC-COM-0626-00973", ADDRESS: "75 N 5TH AV", STATUS: "Issued", TYPE: "Commercial Building", WORKCLASS: "Commercial New Building Permit", APPLYDATE: 1782527856000, ISSUEDATE: 1797552000000, VALUE: 14039190, SQUAREFEET: 66305, PROJECTNAME: "The Moxy Hotel", DESCRIPTION: "New 6-story hotel" });
+  expect([t?.source, t?.locality, t?.value, t?.sqft, t?.address, t?.issuedAt]).toEqual(["tucson_az_permits", "Tucson, AZ", 14039190, 66305, "75 N 5th Av, Tucson, AZ", "2026-12-18"]);
+  expect(t?.title).toBe("Commercial New Building · The Moxy Hotel · New 6-story hotel");
+  expect(m.mapTucsonPermit({ NUMBER: "T2", WORKCLASS: "Commercial New Building Permit", VALUE: 1513630, PROJECTNAME: "Temporary Fire Station 3", ISSUEDATE: 1797206400000 })).toBeNull();
+  expect(m.mapTucsonPermit({ NUMBER: "T3", WORKCLASS: "Commercial Addition/Alteration Permit", VALUE: 20000, ISSUEDATE: 1797206400000 })).toBeNull();
+  const h = m.mapHendersonPermit({ CASENUMBER: "BCOM2026373606", STATUS: "Done", WORKCLASS: "Remodel", APPLICATIONDATE: 1768348800000, ISSUEDATE: 1772582400000, DESCRIPTION: "Cabinets to Go | Interior Remodel", MAIN_ADDRESS_LINE1: "581 W SUNSET RD", MAIN_ADDRESS_LINE2: "HENDERSON, NV", OWNER: "SUNSET PLAZA LLC" });
+  expect([h?.source, h?.locality, h?.value, h?.address, h?.appliedAt, h?.owner]).toEqual(["henderson_nv_permits", "Henderson, NV", null, "581 W Sunset Rd, Henderson, NV", "2026-01-14", "SUNSET PLAZA LLC"]);
+  expect(m.mapHendersonPermit({ CASENUMBER: "BCOM2026378513", STATUS: "Done", WORKCLASS: "Incident Repair", DESCRIPTION: "Incident Repair", MAIN_ADDRESS_LINE1: "220 E HORIZON DR A" })).toBeNull();
+  expect(m.mapHendersonPermit({ CASENUMBER: "BCOM2026378073", STATUS: "Cancelled", WORKCLASS: "Remodel", DESCRIPTION: "Store", MAIN_ADDRESS_LINE1: "540 MARKS ST" })).toBeNull();
+  expect(m.mapHendersonPermit({ CASENUMBER: "BSFD2026402831", STATUS: "Issued", WORKCLASS: "New", DESCRIPTION: "House", MAIN_ADDRESS_LINE1: "1 A ST" })).toBeNull();
+  expect(m.mapHendersonPermit({ CASENUMBER: "BCOM2026000001", STATUS: "Issued", WORKCLASS: "Remodel", DESCRIPTION: "Suite 110 Interior Remodel", MAIN_ADDRESS_LINE1: "1 A ST", OWNER: "JANE Q PUBLIC" })?.owner).toBeUndefined();
+});

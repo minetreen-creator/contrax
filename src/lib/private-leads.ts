@@ -2304,8 +2304,9 @@ export function mapChattanoogaPermit(r: Record<string, string>, since: string): 
   const type = pick("permitclass", "permittypedesc", "permittypemapped");
   const cls = pick("permittype", "permitclassmapped");
   if (!/commercial building/i.test(type) || /residential/i.test(cls)) return null;
+  // The real file leaves every cost column empty (first read, 2026-12-21), so a permit with no cost is kept; one with a cost under the floor is not.
   const value = money(pick("estprojectcost", "estprojectcostdec", "estprojectcosttext", "projectcost", "valuation", "jobvalue"));
-  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (value != null && value < PRIVATE_LEAD_MIN_VALUE) return null;
   const applied = looseDay(pick("applieddate", "applicationdate"));
   const issued = looseDay(pick("issueddate", "issuedate"));
   if ((applied ?? issued ?? "") < since) return null;

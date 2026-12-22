@@ -762,3 +762,27 @@ test("Tallahassee: commercial buildings only; the fee-as-cost column is not a va
   expect(m.mapTallahasseePermit({ ...base, ProjectName: "FSU Dining Hall", Description: "FSU Dining Hall" })).toBeNull();
   expect(m.mapTallahasseePermit({ ...base, ContractorCompanyName: "SMITH, JOHN" })?.contractor).toBeUndefined();
 });
+
+test("San Jose: commercial permits with value and company contractor; houses and the applicant column stay out (owner 2026-12-22)", async () => {
+  const m = await import("./private-leads");
+  const base = { FOLDERNUM: "2026-149630-CI", ADDRESS: "321  PARK AV  , SAN JOSE CA 95110", WORKDESC: "Tenant Improvement", SUBDESC: "Office", ISSUEDATE: 1797811200000, PERMITVALUE: 2400000, SQUAREFOOT: 18000, CONTRACTOR: "DEVCON CONSTRUCTION INC   " };
+  const t = m.mapSanJosePermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.sqft, t?.address, t?.issuedAt, t?.contractor, t?.title]).toEqual(["san_jose_ca_permits", "San Jose, CA", 2400000, 18000, "321 Park Av, San Jose, CA", "2026-12-21", "DEVCON CONSTRUCTION INC", "Tenant Improvement · Office"]);
+  expect(m.mapSanJosePermit({ ...base, SUBDESC: "Single-Family" })).toBeNull();
+  expect(m.mapSanJosePermit({ ...base, SUBDESC: "ADU Accessory Dwelling Unit" })).toBeNull();
+  expect(m.mapSanJosePermit({ ...base, WORKDESC: "ReRoof" })).toBeNull();
+  expect(m.mapSanJosePermit({ ...base, PERMITVALUE: 20000 })).toBeNull();
+  expect(m.mapSanJosePermit({ ...base, CONTRACTOR: "JOHN Q SMITH" })?.contractor).toBeUndefined();
+  expect(m.SAN_JOSE_FIELDS).not.toMatch(/APPLICANT/);
+});
+
+test("Sioux Falls: commercial building work only; trade permits repeating the job value stay out (owner 2026-12-22)", async () => {
+  const m = await import("./private-leads");
+  const base = { PERMITNUMBER: "Permit-CB-415585-2026", MAINADDRESS: "5478 S Loop Pl, Sioux Falls, SD 57108", PERMITTYPE: "Commercial Building", PERMITSTATUS: "Issued", WORKCLASS: "New", APPLYDATE: 1793218190000, ISSUEDATE: 1794564007000, VALUATION: 784876, contractor_name: "Journey Group Companies" };
+  const t = m.mapSiouxFallsPermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.address, t?.issuedAt, t?.title]).toEqual(["sioux_falls_sd_permits", "Sioux Falls, SD", 784876, "5478 S Loop Pl, Sioux Falls, SD", "2026-11-13", "Commercial building · New"]);
+  expect(m.mapSiouxFallsPermit({ ...base, WORKCLASS: "Mechanical" })).toBeNull();
+  expect(m.mapSiouxFallsPermit({ ...base, PERMITTYPE: "Residential Building" })).toBeNull();
+  expect(m.mapSiouxFallsPermit({ ...base, PERMITSTATUS: "Withdrawn" })).toBeNull();
+  expect(m.mapSiouxFallsPermit({ ...base, WORKCLASS: "New \u2013 Group Home" })?.title).toBe("Commercial building · New - Group Home");
+});

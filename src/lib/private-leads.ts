@@ -2697,3 +2697,69 @@ export function mapTallahasseePermit(r: TallahasseePermitRow): PrivateLead | nul
     ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }
+
+/**
+ * San Jose, California (owner 2026-12-22, pasted list, "yes"): the city's own map server, "Active
+ * Building Permit" layer, refreshed daily. Value, size, the city's work and building type, and the
+ * contractor when it reads as a company. Houses, duplexes, backyard units, re-roofs, solar and cell
+ * sites are left out. The applicant column carries people's names and is never read.
+ */
+export type SanJosePermitRow = { FOLDERNUM?: string | null; ADDRESS?: string | null; WORKDESC?: string | null; SUBDESC?: string | null; ISSUEDATE?: number | null; PERMITVALUE?: number | null; SQUAREFOOT?: number | null; CONTRACTOR?: string | null };
+export const SAN_JOSE_SOURCE = "san_jose_ca_permits";
+export const SAN_JOSE_FIELDS = "FOLDERNUM,ADDRESS,WORKDESC,SUBDESC,ISSUEDATE,PERMITVALUE,SQUAREFOOT,CONTRACTOR";
+export function mapSanJosePermit(r: SanJosePermitRow): PrivateLead | null {
+  const ref = plain(r.FOLDERNUM);
+  if (!ref) return null;
+  const value = Math.round(Number(r.PERMITVALUE) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const work = plain(r.WORKDESC);
+  const use = plain(r.SUBDESC);
+  if (!work || !use) return null;
+  if (isTradeOnlyPermit(work) || /\b(re-?roof|photovoltaic|solar|demolition|sign|pool|fence|antenna)\b/i.test(work)) return null;
+  if (/\b(single[- ]family|duplex|adu|accessory dwelling|1 & 2 family|townhouse|antenna|cell site|undefined|mobile ?home)\b/i.test(use)) return null;
+  if (/^condo$/i.test(use) && !/new construction/i.test(work)) return null;
+  const co = plain(r.CONTRACTOR).replace(/,(?=\S)/g, ", ");
+  if (isPublicProject(`${use} ${co}`) || /\b(city of san jose|county of santa clara|santa clara county|san jose unified|school district|state of california|valley water|\bvta\b|san jose state)\b/i.test(co)) return null;
+  const street = plain(r.ADDRESS).split(",")[0].replace(/\s+/g, " ").trim();
+  const sqft = Math.round(Number(r.SQUAREFOOT) || 0);
+  return {
+    source: SAN_JOSE_SOURCE, ref, kind: "permit", locality: "San Jose, CA",
+    title: `${work} · ${use}`,
+    address: street ? `${titleCase(street)}, San Jose, CA` : null,
+    value, sqft: sqft >= 100 ? sqft : null, status: "Issued",
+    appliedAt: null, issuedAt: Number(r.ISSUEDATE) > 0 ? new Date(Number(r.ISSUEDATE)).toISOString().slice(0, 10) : null,
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
+ * Sioux Falls, South Dakota (same day, pasted list): the city's "Building Permits" layer. Commercial
+ * building permits for new buildings, apartments, additions, build-outs, shells and remodels, with
+ * the city's valuation. The trade permits on the same job repeat its valuation and are left out.
+ * The contractor is stored when it reads as a company.
+ */
+export type SiouxFallsPermitRow = { PERMITNUMBER?: string | null; MAINADDRESS?: string | null; PERMITTYPE?: string | null; PERMITSTATUS?: string | null; WORKCLASS?: string | null; APPLYDATE?: number | null; ISSUEDATE?: number | null; VALUATION?: number | null; contractor_name?: string | null };
+export const SIOUX_FALLS_SOURCE = "sioux_falls_sd_permits";
+export const SIOUX_FALLS_FIELDS = "PERMITNUMBER,MAINADDRESS,PERMITTYPE,PERMITSTATUS,WORKCLASS,APPLYDATE,ISSUEDATE,VALUATION,contractor_name";
+export function mapSiouxFallsPermit(r: SiouxFallsPermitRow): PrivateLead | null {
+  const ref = plain(r.PERMITNUMBER);
+  if (!ref || !/^commercial building$/i.test(plain(r.PERMITTYPE))) return null;
+  const value = Math.round(Number(r.VALUATION) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.PERMITSTATUS);
+  if (/\b(void|cancel|withdraw|denied|expired)/i.test(status)) return null;
+  const work = plain(r.WORKCLASS).replace(/\s*[\u2013-]\s*/g, " - ");
+  if (!/^(new( - (apartment|group home))?|addition|build out|remodel\/renovation|shell|white box|change in use)$/i.test(work)) return null;
+  const co = plain(r.contractor_name);
+  if (isPublicProject(co) || /\b(city of sioux falls|minnehaha county|lincoln county|school district|state of south dakota)\b/i.test(co)) return null;
+  const street = plain(r.MAINADDRESS).split(",")[0].replace(/\s+/g, " ").trim();
+  const ms = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  return {
+    source: SIOUX_FALLS_SOURCE, ref, kind: "permit", locality: "Sioux Falls, SD",
+    title: `Commercial building · ${work}`,
+    address: street ? `${titleCase(street)}, Sioux Falls, SD` : null,
+    value, sqft: null, status: status.slice(0, 30) || null,
+    appliedAt: ms(r.APPLYDATE), issuedAt: ms(r.ISSUEDATE),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}

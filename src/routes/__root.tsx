@@ -56,7 +56,7 @@ export const Route = createRootRoute({
       { property: "og:site_name", content: "Contrax Private Projects" },
       { property: "og:image", content: `${PROD_URL}/og/general.png` },
       { property: "og:image:type", content: "image/png" },
-      { property: "og:image:alt", content: "Contrax: federal, state and local bids for small businesses" },
+      { property: "og:image:alt", content: "Contrax: private construction projects from public permit records" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
 
@@ -65,7 +65,7 @@ export const Route = createRootRoute({
       { name: "twitter:title", content: SITE_TITLE },
       { name: "twitter:description", content: SITE_DESCRIPTION },
       { name: "twitter:image", content: `${PROD_URL}/og/general.png` },
-      { name: "twitter:image:alt", content: "Contrax: federal, state and local bids for small businesses" },
+      { name: "twitter:image:alt", content: "Contrax: private construction projects from public permit records" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

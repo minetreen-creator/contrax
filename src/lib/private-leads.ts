@@ -2285,3 +2285,44 @@ export function mapAtlantaPermit(r: AtlantaPermitRow): PrivateLead | null {
     appliedAt: ms(r.Opend), issuedAt: issued ? ms(r.StatusDate) : null,
   };
 }
+
+/**
+ * Chattanooga (owner 2026-12-21, "Chattanooga, Tennessee"): the city's daily "All Permits" file on its
+ * open data hub, in the shared permit-data layout (permitnum, applieddate, permittype, estprojectcost,
+ * contractorcompanyname and so on). The file could not be sampled before the first read, so columns
+ * are found by name, whatever their order or letter case, and the job logs the header when it keeps
+ * nothing. Kept: commercial building permits of the minimum cost or more that are not classed
+ * residential. A contractor is stored only when it reads as a company.
+ */
+export const CHATTANOOGA_SOURCE = "chattanooga_tn_permits";
+export const chattKey = (h: string): string => h.toLowerCase().replace(/[^a-z0-9]/g, "");
+export function mapChattanoogaPermit(r: Record<string, string>, since: string): PrivateLead | null {
+  const pick = (...keys: string[]): string => { for (const k of keys) { const v = plain(r[k]); if (v) return v; } return ""; };
+  const ref = pick("permitnum", "permitnumber", "recordid");
+  if (!ref) return null;
+  const type = pick("permittype", "permittypedesc", "permittypemapped");
+  const cls = pick("permitclassmapped", "permitclass");
+  if (!/commercial|non[- ]?residential/i.test(`${type} ${cls}`) || (/residential/i.test(cls) && !/non[- ]?residential/i.test(cls))) return null;
+  if (/\b(electrical|plumbing|mechanical|gas|sign|demolition only|fence|roof)\b/i.test(type)) return null;
+  const value = money(pick("estprojectcost", "projectcost", "valuation", "jobvalue"));
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const applied = looseDay(pick("applieddate", "applicationdate"));
+  const issued = looseDay(pick("issueddate", "issuedate"));
+  if ((applied ?? issued ?? "") < since) return null;
+  const desc = pick("description", "projectname", "workdescription");
+  if (isPublicProject(desc) || /\b(city of chattanooga|hamilton county|\butc\b|university of tennessee|\btva\b|\bepb\b|carta|chattanooga housing authority|board of education)\b/i.test(desc)) return null;
+  if (/\b(solar|photovoltaic)\b/i.test(desc) || isTradeOnlyPermit(desc)) return null;
+  const street = pick("originaladdress1", "address", "originaladdress");
+  const zip = pick("originalzip", "zip").replace(/[^0-9]/g, "").slice(0, 5);
+  const sqft = Number(pick("totalsqft").replace(/[^0-9.]/g, "")) || 0;
+  const co = pick("contractorcompanyname", "contractorcompany");
+  const status = pick("statuscurrent", "statuscurrentmapped", "status");
+  return {
+    source: CHATTANOOGA_SOURCE, ref, kind: "permit", locality: "Chattanooga, TN",
+    title: [...new Set([type, pick("workclass"), desc.slice(0, 160)].filter(Boolean))].join(" · ") || "Commercial building permit",
+    address: street ? `${titleCase(street)}, Chattanooga, TN${zip.length === 5 ? ` ${zip}` : ""}` : null,
+    value, sqft: sqft > 0 ? Math.round(sqft) : null, status: status.slice(0, 30) || null,
+    appliedAt: applied, issuedAt: issued,
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}

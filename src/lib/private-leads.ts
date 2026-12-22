@@ -2588,3 +2588,71 @@ export function mapKansasCityPermit(r: KansasCityPermitRow): PrivateLead | null 
     appliedAt: looseDay(r.application_date), issuedAt: looseDay(r.issue_date),
   };
 }
+
+/**
+ * Tucson (owner 2026-12-22, pasted list): the city's "PDSD_CommercialBldg" layer. Value, size, the
+ * city's work class and a description; no contractor or owner. City projects (fire stations) and
+ * rows the city marks restricted keep only the work class as their title.
+ */
+export type TucsonPermitRow = { NUMBER?: string | null; ADDRESS?: string | null; UNITORSUITE?: string | null; STATUS?: string | null; TYPE?: string | null; WORKCLASS?: string | null; APPLYDATE?: number | null; ISSUEDATE?: number | null; VALUE?: number | null; SQUAREFEET?: number | null; PROJECTNAME?: string | null; DESCRIPTION?: string | null };
+export const TUCSON_SOURCE = "tucson_az_permits";
+export const TUCSON_FIELDS = "NUMBER,ADDRESS,UNITORSUITE,STATUS,TYPE,WORKCLASS,APPLYDATE,ISSUEDATE,VALUE,SQUAREFEET,PROJECTNAME,DESCRIPTION";
+export function mapTucsonPermit(r: TucsonPermitRow): PrivateLead | null {
+  const ref = plain(r.NUMBER);
+  if (!ref) return null;
+  const value = Math.round(Number(r.VALUE) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.STATUS);
+  if (/\b(void|cancel|withdraw|denied|expired)/i.test(status)) return null;
+  const work = plain(r.WORKCLASS).replace(/\s*permit$/i, "");
+  if (isTradeOnlyPermit(work) || /\b(sign|fence|solar|roof(ing)?|antenna|temporary|demolition|pool)\b/i.test(work)) return null;
+  const name = plain(r.PROJECTNAME);
+  const desc = plain(r.DESCRIPTION);
+  const both = `${name} ${desc}`;
+  if (isPublicProject(both) || /\b(city of tucson|pima county|fire station|tucson unified|\btusd\b|university of arizona|state of arizona|tucson water|sun tran|davis[- ]monthan|pima community college)\b/i.test(both)) return null;
+  const ms = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  const street = plain(r.ADDRESS);
+  const sqft = Number(r.SQUAREFEET) || 0;
+  const restricted = /restricted record/i.test(desc);
+  return {
+    source: TUCSON_SOURCE, ref, kind: "permit", locality: "Tucson, AZ",
+    title: [work || "Commercial building", titleCase(name).slice(0, 80), restricted ? "" : desc.slice(0, 160)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Tucson, AZ` : null,
+    value, sqft: sqft > 0 ? Math.round(sqft) : null, status: status.slice(0, 30) || null,
+    appliedAt: ms(r.APPLYDATE), issuedAt: ms(r.ISSUEDATE),
+  };
+}
+
+/**
+ * Henderson, Nevada (same list; the way into the Las Vegas valley while the City of Las Vegas layer
+ * returns nothing current): the city's "Other Permits" layer, commercial building cases (BCOM). No
+ * valuation, so kept by work class: new buildings, additions, shells, tenant improvements and
+ * remodels. The owner is stored only when it reads as a company; the phone column is not read.
+ */
+export type HendersonPermitRow = { CASENUMBER?: string | null; STATUS?: string | null; WORKCLASS?: string | null; CASETYPE?: string | null; APPLICATIONDATE?: number | null; ISSUEDATE?: number | null; PROJECTNAME?: string | null; DESCRIPTION?: string | null; MAIN_ADDRESS_LINE1?: string | null; MAIN_ADDRESS_LINE2?: string | null; OWNER?: string | null };
+export const HENDERSON_SOURCE = "henderson_nv_permits";
+export const HENDERSON_FIELDS = "CASENUMBER,STATUS,WORKCLASS,CASETYPE,APPLICATIONDATE,ISSUEDATE,PROJECTNAME,DESCRIPTION,MAIN_ADDRESS_LINE1,MAIN_ADDRESS_LINE2,OWNER";
+export function mapHendersonPermit(r: HendersonPermitRow): PrivateLead | null {
+  const ref = plain(r.CASENUMBER);
+  if (!/^BCOM/i.test(ref)) return null;
+  const status = plain(r.STATUS);
+  if (/\b(cancel|void|withdraw|denied|expired)/i.test(status)) return null;
+  const work = plain(r.WORKCLASS);
+  if (!/\b(new|addition|shell|tenant|remodel|alteration|improvement|build[- ]?out)\b/i.test(work) || /\b(repair|accessory|sign|fence|solar|roof|antenna|temporary|demolition|pool|trailer)\b/i.test(work)) return null;
+  const street = plain(r.MAIN_ADDRESS_LINE1);
+  const desc = plain(r.DESCRIPTION);
+  if (!street || !desc) return null;
+  const owner = plain(r.OWNER);
+  const both = `${plain(r.PROJECTNAME)} ${desc} ${owner}`;
+  if (isPublicProject(both) || /\b(city of henderson|clark county|school district|\bccsd\b|state of nevada|nevada state|college of southern nevada|water district|redevelopment agency)\b/i.test(both)) return null;
+  if (/\b(rtu|re-?roof|roof(ing|top)?|antenna|t-?mobile|verizon|at&t|sign(age)?|awning|fence|solar|generator|ev charg\w*|racking|fire (alarm|damage)|sprinkler|temporary|kiosk|atm|turnstile|enclosure)\b/i.test(desc)) return null;
+  const ms = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  return {
+    source: HENDERSON_SOURCE, ref, kind: "permit", locality: "Henderson, NV",
+    title: [`Commercial ${work}`, titleCase(desc).slice(0, 140)].filter(Boolean).join(" · "),
+    address: `${titleCase(street)}, Henderson, NV`,
+    value: null, sqft: null, status: status.slice(0, 30) || null,
+    appliedAt: ms(r.APPLICATIONDATE), issuedAt: ms(r.ISSUEDATE),
+    ...(owner && WEST_COMPANY.test(owner) ? { owner } : {}),
+  };
+}

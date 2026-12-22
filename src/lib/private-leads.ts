@@ -2733,6 +2733,41 @@ export function mapSanJosePermit(r: SanJosePermitRow): PrivateLead | null {
 }
 
 /**
+ * Greenville, South Carolina (owner 2026-12-22: "we have nothing for SC", "yes"): the city's
+ * "Building Permits, prior two years" layer. Commercial building permits (type BLDC) with the
+ * city's valuation, and the owner and contractor when each reads as a company. The owner and
+ * contractor mailing-address columns are not read.
+ */
+export type GreenvillePermitRow = { PERMIT_NUM?: string | number | null; PERMIT_TYPE?: string | null; APPLICDATE?: number | null; APPLIC_DESCRIPTION?: string | null; BP_STATUS?: string | null; STREETADDRESS?: string | null; PERMIT_VALUATION?: number | null; OWNER_NAME?: string | null; CONTRACTOR_NAME?: string | null; NewIssueDate?: number | null; PERMIT_COMMENTS?: string | null };
+export const GREENVILLE_SOURCE = "greenville_sc_permits";
+export const GREENVILLE_FIELDS = "PERMIT_NUM,PERMIT_TYPE,APPLICDATE,APPLIC_DESCRIPTION,BP_STATUS,STREETADDRESS,PERMIT_VALUATION,OWNER_NAME,CONTRACTOR_NAME,NewIssueDate,PERMIT_COMMENTS";
+export function mapGreenvillePermit(r: GreenvillePermitRow): PrivateLead | null {
+  const ref = plain(String(r.PERMIT_NUM ?? ""));
+  if (!ref || plain(r.PERMIT_TYPE).toUpperCase() !== "BLDC") return null;
+  const value = Math.round(Number(r.PERMIT_VALUATION) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const kind = plain(r.APPLIC_DESCRIPTION);
+  const note = plain(r.PERMIT_COMMENTS);
+  if (/\b(demolition|sign|re-?roof|roofing|pool|fence|antenna|tower|temporary|tent|solar)\b/i.test(`${kind} ${note}`)) return null;
+  const owner = plain(r.OWNER_NAME);
+  const co = plain(r.CONTRACTOR_NAME);
+  const both = `${kind} ${note} ${owner}`;
+  if (isPublicProject(both) || /\b(city of greenville|greenville county|county of greenville|school district|state of south carolina|greenville technical|housing authority|greenville water|renewable water)\b/i.test(both)) return null;
+  const day = String(Math.round(Number(r.APPLICDATE) || 0));
+  const street = plain(r.STREETADDRESS).replace(/^0\s+/, "").replace(/\s+/g, " ").trim();
+  return {
+    source: GREENVILLE_SOURCE, ref, kind: "permit", locality: "Greenville, SC",
+    title: [titleCase(kind) || "Commercial building", titleCase(note).slice(0, 140)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Greenville, SC` : null,
+    value, sqft: null, status: plain(r.BP_STATUS).toUpperCase() === "IS" ? "Issued" : null,
+    appliedAt: /^20\d{6}$/.test(day) ? `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}` : null,
+    issuedAt: Number(r.NewIssueDate) > 0 ? new Date(Number(r.NewIssueDate)).toISOString().slice(0, 10) : null,
+    ...(owner && WEST_COMPANY.test(owner) ? { owner } : {}),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
  * Sioux Falls, South Dakota (same day, pasted list): the city's "Building Permits" layer. Commercial
  * building permits for new buildings, apartments, additions, build-outs, shells and remodels, with
  * the city's valuation. The trade permits on the same job repeat its valuation and are left out.

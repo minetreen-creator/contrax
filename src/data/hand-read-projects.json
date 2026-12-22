@@ -1138,5 +1138,17 @@
     "owner": null,
     "designer": null,
     "sourceName": "Local news and business press, read December 2026"
+  },
+  {
+    "ref": "oh-wch-ge-aerospace-edison-works",
+    "locality": "Washington Court House, OH",
+    "title": "New 442,000 sq ft military engine manufacturing plant (GE Aerospace Edison Works), nearly $350 million to build and equip",
+    "address": null,
+    "sqft": 442000,
+    "status": "Announced December 15, 2026; operations expected in the early 2030s; no site address or builder published yet",
+    "seen": "2026-12-22",
+    "owner": "GE Aerospace",
+    "designer": null,
+    "sourceName": "Company announcement and Ohio news reports, read December 2026"
   }
 ]

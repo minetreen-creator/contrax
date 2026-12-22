@@ -442,7 +442,7 @@ describe("projects read by hand from planning agendas (owner 2026-12-20)", () =>
       expect(x!.source).toBe(x!.locality.endsWith(", AL") ? "birmingham_al_plans" : HAND_READ_SOURCE);
       expect(x!.kind).toBe("plan");
       expect(x!.value).toBeNull();
-      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE|NY|AL)$/);
+      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE|NY|AL|OH)$/);
     }
   });
   test("an entry without a day or a state is refused", () => {
@@ -748,4 +748,17 @@ test("Tucson and Henderson: commercial building work; public work, small jobs an
   expect(m.mapHendersonPermit({ CASENUMBER: "BCOM2026378073", STATUS: "Cancelled", WORKCLASS: "Remodel", DESCRIPTION: "Store", MAIN_ADDRESS_LINE1: "540 MARKS ST" })).toBeNull();
   expect(m.mapHendersonPermit({ CASENUMBER: "BSFD2026402831", STATUS: "Issued", WORKCLASS: "New", DESCRIPTION: "House", MAIN_ADDRESS_LINE1: "1 A ST" })).toBeNull();
   expect(m.mapHendersonPermit({ CASENUMBER: "BCOM2026000001", STATUS: "Issued", WORKCLASS: "Remodel", DESCRIPTION: "Suite 110 Interior Remodel", MAIN_ADDRESS_LINE1: "1 A ST", OWNER: "JANE Q PUBLIC" })?.owner).toBeUndefined();
+});
+
+test("Tallahassee: commercial buildings only; the fee-as-cost column is not a value; no person's name is read (owner 2026-12-22)", async () => {
+  const m = await import("./private-leads");
+  const base = { PermitNum: "TCB260123", Description: "Midtown Retail Shell", AppliedDate: 1797616800000, IssuedDate: null, StatusCurrent: "PENDING", OriginalAddress1: "1300 N ADAMS ST", OriginalCity: "Tallahassee", PermitClassMapped: "Store Mercantile", PermitTypeMapped: "New", PermitTypeDesc: "BI : Commercial Building Permit", TotalSqFt: 7352, ContractorCompanyName: "HANNON CONSTRUCTION COMPANY LLC", ProjectName: "Midtown Retail Shell" };
+  const t = m.mapTallahasseePermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.sqft, t?.address, t?.appliedAt, t?.contractor]).toEqual(["tallahassee_fl_permits", "Tallahassee, FL", null, 7352, "1300 N Adams St, Tallahassee, FL", "2026-12-18", "HANNON CONSTRUCTION COMPANY LLC"]);
+  expect(m.TALLAHASSEE_FIELDS).not.toMatch(/FullName|Phone|Email/);
+  expect(m.mapTallahasseePermit({ ...base, PermitTypeDesc: "BI : Residential Building Permit" })).toBeNull();
+  expect(m.mapTallahasseePermit({ ...base, PermitClassMapped: "One Family Detached" })).toBeNull();
+  expect(m.mapTallahasseePermit({ ...base, PermitTypeDesc: "Commercial Cell Tower", PermitClassMapped: "Cell Tower" })).toBeNull();
+  expect(m.mapTallahasseePermit({ ...base, ProjectName: "FSU Dining Hall", Description: "FSU Dining Hall" })).toBeNull();
+  expect(m.mapTallahasseePermit({ ...base, ContractorCompanyName: "SMITH, JOHN" })?.contractor).toBeUndefined();
 });

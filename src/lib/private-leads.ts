@@ -2656,3 +2656,44 @@ export function mapHendersonPermit(r: HendersonPermitRow): PrivateLead | null {
     ...(owner && WEST_COMPANY.test(owner) ? { owner } : {}),
   };
 }
+
+/**
+ * Tallahassee and Leon County, Florida (owner 2026-12-22: "look into Valdosta" / "and southern GA";
+ * Valdosta publishes nothing readable, and this is the nearest city that does). TLCGIS's "Active
+ * Building Permits" layer, taken daily from both permitting systems. Kept: commercial building
+ * permits for real buildings (not cell towers, pools, utility work or single houses). The layer's
+ * cost column repeats the permit fee, so it is not used as a value. The contractor's company name
+ * is stored when it reads as a company; the person's name, phone and email columns are never read.
+ */
+export type TallahasseePermitRow = { PermitNum?: string | null; Description?: string | null; AppliedDate?: number | null; IssuedDate?: number | null; StatusCurrent?: string | null; OriginalAddress1?: string | null; OriginalCity?: string | null; Jurisdiction?: string | null; PermitClassMapped?: string | null; PermitTypeMapped?: string | null; PermitTypeDesc?: string | null; TotalSqFt?: number | string | null; ContractorCompanyName?: string | null; ProjectName?: string | null };
+export const TALLAHASSEE_SOURCE = "tallahassee_fl_permits";
+export const TALLAHASSEE_FIELDS = "PermitNum,Description,AppliedDate,IssuedDate,StatusCurrent,OriginalAddress1,OriginalCity,Jurisdiction,PermitClassMapped,PermitTypeMapped,PermitTypeDesc,TotalSqFt,ContractorCompanyName,ProjectName";
+export function mapTallahasseePermit(r: TallahasseePermitRow): PrivateLead | null {
+  const ref = plain(r.PermitNum);
+  if (!ref) return null;
+  const type = plain(r.PermitTypeDesc);
+  if (!/commercial/i.test(type) || /\b(cell|tower|pool|sign|demolition|roof|mechanical|electrical|plumbing)\b/i.test(type)) return null;
+  const use = plain(r.PermitClassMapped);
+  if (/\b(one family|single family|two family|duplex|townhouse|triplex|quadriplex|mobile|manufactured|cellular|tower|utility|pool|not used)\b/i.test(use)) return null;
+  const work = plain(r.PermitTypeMapped);
+  if (/\b(demol|roof|repair|sign|mechanical|electrical|plumbing|gas|fence|pool|tent|temporary)/i.test(work)) return null;
+  const status = plain(r.StatusCurrent);
+  if (/\b(void|cancel|withdraw|denied|expired)/i.test(status)) return null;
+  const name = plain(r.ProjectName) || plain(r.Description);
+  const co = plain(r.ContractorCompanyName);
+  const both = `${name} ${co}`;
+  if (isPublicProject(both) || /\b(city of tallahassee|leon county|florida state university|\bfsu\b|florida a&m|\bfamu\b|tallahassee (state|community) college|state of florida|school board|\bcot\b)\b/i.test(both)) return null;
+  const sqft = Math.round(Number(r.TotalSqFt) || 0);
+  if (!/\bnew\b|addition/i.test(work) && sqft < 1500) return null;
+  const ms = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  const street = plain(r.OriginalAddress1);
+  const city = titleCase(plain(r.OriginalCity) || "Tallahassee");
+  return {
+    source: TALLAHASSEE_SOURCE, ref, kind: "permit", locality: "Tallahassee, FL",
+    title: [use || "Commercial building", work, titleCase(name).slice(0, 120)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, ${city}, FL` : null,
+    value: null, sqft: sqft >= 100 ? sqft : null, status: status.slice(0, 30) || null,
+    appliedAt: ms(r.AppliedDate), issuedAt: ms(r.IssuedDate),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}

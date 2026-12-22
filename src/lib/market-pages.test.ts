@@ -58,3 +58,13 @@ test("a market whose filings name no companies does not promise names (owner 202
   expect(p.projectLocked("Denver")).toContain("General contractor or builder");
   expect(p.projectDescription("Office", "Kansas City, MO", "Filed", "Kansas City")).not.toContain("companies");
 });
+
+test("Kansas City cards come from the type of work, never the project name (owner 2026-12-22)", async () => {
+  const m = await import("./market-pages");
+  const row = { source: "kansas_city_mo_permits", kind: "permit", locality: "Kansas City, MO", title: "Building (Commercial) · New · Quiktrip Store 0168", value: null, sqft: null, status: "Issued", applied: "2026-10-01", issued: "2026-12-18" };
+  const c = m.marketCard(row as never);
+  expect(c?.what).toBe("Commercial building permit, new building");
+  expect(JSON.stringify(c)).not.toContain("Quiktrip");
+  expect(m.marketCard({ ...row, title: "Building (Commercial) · Grading Only · X" } as never)?.what).toBe("Commercial building permit, grading");
+  expect(m.marketCard({ ...row, title: "Something Else" } as never)).toBeNull();
+});

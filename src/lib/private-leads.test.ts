@@ -646,6 +646,9 @@ test("Atlanta: commercial and multi-family permits only, public work out, no nam
   expect(a?.title).toBe("Commercial Alteration · RETAIL SUITE 500 (LC)");
   expect([a?.owner, a?.contractor]).toEqual([undefined, undefined]);
   expect(m.mapAtlantaPermit({ RecordID: "BB-1", Use_: "Residential", JobValue: 900000 })).toBeNull();
+  const b = m.mapAtlantaPermit({ RecordID: "BB-202610300", Name: "OFFICE BUILD OUT", Opend: 1797465600000, Use_: "Multi Family", TypeCombo: "Multi Family New", Address: "10 MAIN ST SW, ATLANTA, GA 30303", Status_1: "Issued", StatusDate: 1797552000000, JOB_VALUE: 2500000.4, JobValue: "2500000", statusP: "Issued" });
+  expect([b?.value, b?.issuedAt, b?.address]).toEqual([2500000, "2026-12-18", "10 Main St SW, Atlanta, GA 30303"]);
+  expect(m.mapAtlantaPermit({ RecordID: "BB-9", Use_: "Commercial", JOB_VALUE: 90000, Status_1: "Approved", StatusDate: 1797552000000, statusP: "Under Review (not issued)" })?.issuedAt).toBeNull();
   expect(m.mapAtlantaPermit({ RecordID: "BB-2", Use_: "Commercial", JobValue: 20000 })).toBeNull();
   expect(m.mapAtlantaPermit({ RecordID: "BB-3", Use_: "Commercial", JobValue: 69621647, Name: "MARTA Five Points Station Transformation" })).toBeNull();
 });

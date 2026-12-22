@@ -765,8 +765,8 @@ async function readDurham(): Promise<{ rows: PrivateLead[]; fetched: number; dro
 /** Atlanta: commercial and multi-family permits of the minimum value or more, opened in the lookback window. */
 async function readAtlanta(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
-  const where = `Use_ IN ('Commercial','Multi Family') AND JobValue >= ${PRIVATE_LEAD_MIN_VALUE} AND Opend >= DATE '${since}'`;
-  const all = await readLayer<AtlantaPermitRow>("Atlanta", "https://services5.arcgis.com/5RxyIIJ9boPdptdo/ArcGIS/rest/services/Building_Permit_Tracker/FeatureServer/2", where, ATLANTA_FIELDS, "FID");
+  const where = `Use_ IN ('Commercial','Multi Family') AND JOB_VALUE >= ${PRIVATE_LEAD_MIN_VALUE} AND Opend >= DATE '${since}'`;
+  const all = await readLayer<AtlantaPermitRow>("Atlanta", "https://services5.arcgis.com/5RxyIIJ9boPdptdo/ArcGIS/rest/services/building_permit_featureLayer/FeatureServer/0", where, ATLANTA_FIELDS, "ObjectId2");
   const rows = all.map(mapAtlantaPermit).filter((x): x is PrivateLead => x != null);
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }

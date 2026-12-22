@@ -2254,25 +2254,27 @@ export function mapDetroitPermit(r: DetroitPermitRow): PrivateLead | null {
 
 /**
  * Atlanta (owner 2026-12-21, "add atlanta", after a paving contractor in an Atlanta subcontractors
- * group asked for work): the Department of City Planning's Building Permit Tracker layer. Use_ is
+ * group asked for work): the Department of City Planning's building permit layer. The first real read
+ * of the older "Building_Permit_Tracker" service kept nothing: it stopped in November 2024. The city's
+ * current service is "building_permit_featureLayer", with the same columns and the cost in JOB_VALUE. Use_ is
  * Commercial, Multi Family, Residential or Online; only the first two are read. The layer carries the
  * job value and the project's name but no contractor, owner or applicant.
  */
-export type AtlantaPermitRow = { RecordID?: string | null; Name?: string | null; Opend?: number | string | null; Use_?: string | null; Subtype?: string | null; TypeCombo?: string | null; Address?: string | null; Status_1?: string | null; StatusDate?: number | string | null; JobValue?: number | string | null; GrpdStatus?: string | null };
+export type AtlantaPermitRow = { RecordID?: string | null; Name?: string | null; Opend?: number | string | null; Use_?: string | null; Subtype?: string | null; TypeCombo?: string | null; Address?: string | null; Status_1?: string | null; StatusDate?: number | string | null; JobValue?: number | string | null; JOB_VALUE?: number | string | null; GrpdStatus?: string | null; statusP?: string | null };
 export const ATLANTA_SOURCE = "atlanta_ga_permits";
-export const ATLANTA_FIELDS = "RecordID,Name,Opend,Use_,Subtype,TypeCombo,Address,Status_1,StatusDate,JobValue,GrpdStatus";
+export const ATLANTA_FIELDS = "RecordID,Name,Opend,Use_,Subtype,TypeCombo,Address,Status_1,StatusDate,JOB_VALUE,JobValue,statusP";
 export function mapAtlantaPermit(r: AtlantaPermitRow): PrivateLead | null {
   const ref = plain(r.RecordID);
   const use = plain(r.Use_);
   if (!ref || !/^(commercial|multi family)$/i.test(use)) return null;
-  const value = Number(r.JobValue) || 0;
+  const value = Math.round(Number(r.JOB_VALUE) || Number(r.JobValue) || 0);
   if (value < PRIVATE_LEAD_MIN_VALUE) return null;
   const name = plain(r.Name);
   if (isPublicProject(name) || /\b(marta|city of atlanta|atlanta public schools|\baps\b|fulton county|dekalb county|state of georgia|georgia state univ|georgia tech|georgia institute|atlanta housing|hartsfield|beltline inc|invest atlanta|watershed)\b/i.test(name)) return null;
   if (/\b(solar|photovoltaic)\b/i.test(name) || isTradeOnlyPermit(name)) return null;
   const ms = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
   const status = plain(r.Status_1);
-  const issued = /issued|constructed|closed|complete/i.test(`${status} ${plain(r.GrpdStatus)}`);
+  const issued = !/not issued/i.test(plain(r.statusP)) && /issued|constructed|closed|complete/i.test(`${status} ${plain(r.GrpdStatus)} ${plain(r.statusP)}`);
   // The layer writes "GA 00000" where it has no zip code.
   const street = plain(r.Address).replace(/,?\s*GA\s+00000$/i, ", GA");
   return {

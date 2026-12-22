@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { getMarketPage } from "~/lib/market-pages-data";
+import { getMarketProjectList } from "~/lib/project-pages-data";
+import { marketListPath } from "~/lib/project-pages";
 import { MARKET_LOCKED, MARKET_PAGES, marketCta, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 
@@ -10,13 +12,19 @@ import { seoHead } from "~/lib/seo-landing";
  * never on the page. An unknown market is noindex and points to the list.
  */
 export const Route = createFileRoute("/projects/$market")({
-  loader: ({ params }) => getMarketPage({ data: { slug: params.market } }),
+  // ?page=2 and on: the rest of the market's projects, 100 links a page, so every project page is linked from here.
+  validateSearch: (s: Record<string, unknown>): { page?: number } => ({ page: Number(s.page) > 1 ? Math.floor(Number(s.page)) : undefined }),
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  loader: async ({ params, deps }) => {
+    const [page, list] = await Promise.all([getMarketPage({ data: { slug: params.market } }), getMarketProjectList({ data: { slug: params.market, page: deps.page } })]);
+    return page ? { ...page, list } : null;
+  },
   head: ({ loaderData }) => {
     const market = loaderData?.market ?? null;
     const head = seoHead({
       title: market ? marketTitle(market) : "Private Construction Projects by Market | Contrax",
       description: market ? marketDescription(market, loaderData?.counts.total ?? 0) : "Private construction projects from public permit and planning records, by market.",
-      canonical: market ? `https://www.contrax.company${marketPath(market)}` : "https://www.contrax.company/private-projects",
+      canonical: market ? `https://www.contrax.company${marketListPath(market, loaderData?.list.page ?? 1)}` : "https://www.contrax.company/private-projects",
     });
     if (!market) head.meta = head.meta.map((m) => ("name" in m && m.name === "robots" ? { name: "robots", content: "noindex, follow" } : m));
     return head;
@@ -39,7 +47,7 @@ function MarketPage() {
       </div>
     );
   }
-  const { market, counts, cards } = data;
+  const { market, counts, cards, list } = data;
   const named = [
     counts.contractor ? `${num(counts.contractor)} name the contractor` : "",
     counts.designer ? `${num(counts.designer)} name the architect or engineer` : "",
@@ -100,6 +108,26 @@ function MarketPage() {
               {marketCta(market, counts.total)} →
             </a>
           </div>
+        </section>
+      ) : null}
+
+      {list.links.length ? (
+        <section className="mx-auto max-w-4xl px-4 pt-10">
+          <h2 className="text-xl font-bold text-slate-900">Every {market} project on the list{list.pages > 1 ? `, page ${list.page} of ${list.pages}` : ""}</h2>
+          <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            {list.links.map((l) => (
+              <li key={l.path}><a href={l.path} className="font-semibold text-blue-700 hover:text-blue-600">{l.what}</a> <span className="text-slate-500">· {l.when}</span></li>
+            ))}
+          </ul>
+          {list.pages > 1 ? (
+            <nav aria-label="Pages" className="mt-6 flex flex-wrap gap-2 text-sm">
+              {Array.from({ length: list.pages }, (_, i) => i + 1).map((n) => (
+                n === list.page
+                  ? <span key={n} className="rounded-lg bg-[#0a1f44] px-3 py-1 font-bold text-white">{n}</span>
+                  : <a key={n} href={marketListPath(market, n)} className="rounded-lg border border-slate-300 px-3 py-1 font-semibold text-blue-700 hover:bg-slate-50">{n}</a>
+              ))}
+            </nav>
+          ) : null}
         </section>
       ) : null}
 

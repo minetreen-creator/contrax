@@ -1,7 +1,7 @@
 /** One stored project for its public page (project-pages.ts). The database is read inside the server function only. */
 import { createServerFn } from "@tanstack/react-start";
 import { marketFromSlug } from "./market-pages";
-import { keyFromSlug, projectPage, type ProjectPageData, type ProjectRow } from "./project-pages";
+import { MARKET_LIST_SIZE, keyFromSlug, projectLink, projectPage, type MarketProjectList, type ProjectLink, type ProjectPageData, type ProjectRow } from "./project-pages";
 
 export const getProjectPage = createServerFn({ method: "GET" })
   .validator((d: unknown) => ({
@@ -35,5 +35,35 @@ export const getProjectPage = createServerFn({ method: "GET" })
     } catch (e) {
       console.error("[project-page] unavailable:", (e as Error).message);
       return null;
+    }
+  });
+
+/** One page of a market's full list of project links, newest first, so every project page is linked from its market. */
+export const getMarketProjectList = createServerFn({ method: "GET" })
+  .validator((d: unknown) => ({
+    slug: String((d as { slug?: unknown })?.slug ?? "").toLowerCase().slice(0, 60),
+    page: Math.min(500, Math.max(1, Math.floor(Number((d as { page?: unknown })?.page) || 1))),
+  }))
+  .handler(async ({ data }): Promise<MarketProjectList> => {
+    const market = marketFromSlug(data.slug);
+    const none: MarketProjectList = { links: [], page: 1, pages: 1 };
+    if (!market || market.sources.length === 0) return none;
+    try {
+      const { sql } = await import("~/db");
+      const sources = [...market.sources];
+      const total = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads WHERE source = ANY(${sources}::text[]) AND COALESCE(applied_at, issued_at) <= NOW() + INTERVAL '1 day'`) as { n: number }[];
+      const pages = Math.max(1, Math.ceil((total[0]?.n ?? 0) / MARKET_LIST_SIZE));
+      const page = Math.min(data.page, pages);
+      const rows = (await sql()`
+        SELECT source, kind, locality, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
+               substr(md5(source || ':' || ref), 1, 10) AS key
+        FROM private_leads
+        WHERE source = ANY(${sources}::text[]) AND COALESCE(applied_at, issued_at) <= NOW() + INTERVAL '1 day'
+        ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, source, ref
+        LIMIT ${MARKET_LIST_SIZE} OFFSET ${(page - 1) * MARKET_LIST_SIZE}`) as ProjectRow[];
+      return { links: rows.map((r) => projectLink(market.market, r)).filter((x): x is ProjectLink => x != null), page, pages };
+    } catch (e) {
+      console.error("[market-list] unavailable:", (e as Error).message);
+      return none;
     }
   });

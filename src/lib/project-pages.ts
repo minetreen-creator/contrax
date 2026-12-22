@@ -61,3 +61,14 @@ export const projectTitle = (what: string, where: string): string => `${what.spl
 export const projectDescription = (what: string, where: string, when: string, market: string): string =>
   `${what} in ${where}. ${when}. From public permit and planning records. The address and the companies behind it are on the ${market} list, from $49 a month.`;
 export const projectCta = (market: string): string => `Unlock the ${market} list: $49 a month`;
+
+/** How many project links one page of a market's full list shows. */
+export const MARKET_LIST_SIZE = 100;
+export type MarketProjectList = { links: ProjectLink[]; page: number; pages: number };
+export const marketListPath = (market: string, page: number): string => (page > 1 ? `${marketPath(market)}?page=${page}` : marketPath(market));
+
+/** /sitemap-projects.xml: every project page, one address each. PURE. */
+export function projectSitemapXml(paths: readonly string[], origin = "https://www.contrax.company"): string {
+  const urls = [...new Set(paths)].map((p) => `  <url>\n    <loc>${origin}${p}</loc>\n    <changefreq>weekly</changefreq>\n  </url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}

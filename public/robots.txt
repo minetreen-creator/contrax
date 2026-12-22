@@ -30,3 +30,4 @@ Sitemap: https://www.contrax.company/sitemap-bids.xml
 Sitemap: https://www.contrax.company/sitemap-local.xml
 Sitemap: https://www.contrax.company/sitemap-companies.xml
 Sitemap: https://www.contrax.company/sitemap-awards.xml
+Sitemap: https://www.contrax.company/sitemap-projects.xml

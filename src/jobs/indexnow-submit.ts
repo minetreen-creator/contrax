@@ -56,6 +56,7 @@ async function resubmit(which: keyof typeof INDEXNOW_SITEMAPS) {
 async function main() {
   if (process.argv.includes("--all")) return resubmit("all");
   if (process.argv.includes("--companies")) return resubmit("companies");
+  if (process.argv.includes("--projects")) return resubmit("projects");
   if (process.argv.includes("--pages")) return resubmit("pages");
   const since = new Date(process.env.SYNC_STARTED_AT ?? Date.now() - 6 * 3600_000);
   if (Number.isNaN(since.getTime())) { console.log("[indexnow] bad SYNC_STARTED_AT; skipped"); return; }

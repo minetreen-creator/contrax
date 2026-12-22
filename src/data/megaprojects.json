@@ -2161,5 +2161,26 @@
       "url": "https://axios.com/local/huntsville/2026/12/18/von-braun-center-expansion-huntsville-alabama-smd"
     },
     "checked": "2026-12-20"
+  },
+  {
+    "slug": "ge-aerospace-edison-works-washington-court-house-oh",
+    "company": "GE Aerospace",
+    "project": "Edison Works military engine manufacturing plant",
+    "city": "Washington Court House",
+    "state": "OH",
+    "sector": "aerospace-defense",
+    "amount": 350000000,
+    "amountNote": "nearly, to build and equip",
+    "jobs": 250,
+    "jobsNote": null,
+    "status": "Announced December 15, 2026; operations expected in the early 2030s; no construction schedule published",
+    "summary": "A new 442,000-square-foot plant in Fayette County, between Cincinnati and Columbus, to make parts and assemble advanced engines for military aircraft. Privately owned and run by GE Aerospace's Edison Works business, with state incentives.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "Spectrum News 1, December 2026",
+      "url": "https://spectrumnews1.com/oh/cincinnati/news/2026/12/17/ge-aerospace-to-build-new--350m-facility-in-sw-ohio"
+    },
+    "checked": "2026-12-22"
   }
 ]

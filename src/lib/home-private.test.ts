@@ -45,3 +45,17 @@ test("cards from other markets carry the kind, size, cost and place, and never a
   expect(aboutCost("12000000")).toBe("about $12 million");
   expect(sampleCards([phl, nyc], 4).map((c) => c.region)).toEqual(["New York City", "Philadelphia"]);
 });
+
+test("a sample card is never a one- or two-family house, and says which kind of company the paid row names (owner 2026-12-21)", async () => {
+  const m = await import("./private-samples");
+  const row = { source: "nyc_dob_filings", locality: "Brooklyn", value: "900000", sqft: null, status: null, applied: "2026-12-15", issued: null };
+  expect(m.sampleCard({ ...row, title: "Alteration CO · 2 Family" })).toBeNull();
+  expect(m.sampleIsHouse("New Building · One Family Dwelling")).toBe(true);
+  expect(m.sampleIsHouse("Alteration · Multi-family apartments")).toBe(false);
+  expect(m.sampleIsHouse("Alteration CO · Retail store, 12 Family Dollar")).toBe(false);
+  const card = m.sampleCard({ ...row, title: "Alteration CO · Office", has_contractor: true, has_owner: true });
+  expect(card?.named).toBe("Contractor and owner named on the list");
+  expect(m.sampleCard({ ...row, title: "Alteration CO · Office" })?.named).toBeUndefined();
+  expect(m.sampleCards([{ ...row, title: "Alteration · 2 Family" }, { ...row, title: "Alteration · Store" }], 4)[0].what).toContain("Store");
+  expect(readFileSync("src/lib/private-samples.server.ts", "utf8")).toContain("AND title !~* ${SAMPLE_HOUSE_PATTERN}");
+});

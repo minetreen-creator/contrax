@@ -6,7 +6,7 @@
  * an architect, a phone number or the record's free text, and the page's address is built from a short
  * fingerprint, never from the permit number. Pure and client-safe.
  */
-import { marketCard, marketPath, marketHasNames, marketNoNamesNote, marketOwnerOnly, marketOwnerOnlyNote } from "./market-pages";
+import { marketCard, marketPath, marketHasNames, marketNoNamesNote, marketOwnerOnly, marketOwnerOnlyNote, marketContractorOnly } from "./market-pages";
 import { aboutCost, type LiveSampleRow } from "./private-samples";
 
 export type ProjectRow = LiveSampleRow & { kind?: string | null; key: string };
@@ -61,7 +61,8 @@ export const projectTitle = (what: string, where: string): string => `${what.spl
 /** The same box for a market whose filings name no companies (MARKETS_WITHOUT_NAMES). */
 export const PROJECT_LOCKED_NO_NAMES: readonly string[] = ["Street address", "Project name", "Work description", "Filing status"];
 export const PROJECT_LOCKED_OWNER_ONLY: readonly string[] = ["Street address", "Owner, where the record names one", "Work description", "Filing status"];
-export const projectLocked = (market: string): readonly string[] => (!marketHasNames(market) ? PROJECT_LOCKED_NO_NAMES : marketOwnerOnly(market) ? PROJECT_LOCKED_OWNER_ONLY : PROJECT_LOCKED);
+export const PROJECT_LOCKED_CONTRACTOR_ONLY: readonly string[] = ["Street address", "Contractor, where the record names one", "Type of work", "Permit value and size"];
+export const projectLocked = (market: string): readonly string[] => (!marketHasNames(market) ? PROJECT_LOCKED_NO_NAMES : marketOwnerOnly(market) ? PROJECT_LOCKED_OWNER_ONLY : marketContractorOnly(market) ? PROJECT_LOCKED_CONTRACTOR_ONLY : PROJECT_LOCKED);
 export const projectLockedHeading = (market: string): string => (marketOwnerOnly(market) ? "Who owns this project?" : marketHasNames(market) ? "Who is running this job?" : "Where is this job?");
 export const projectLockedNote = (market: string): string =>
   marketOwnerOnly(market) ? `${marketOwnerOnlyNote(market)} Subscribers see it for every project on the ${market} list.` : marketHasNames(market) ? `Where the public record names them, subscribers see it, along with every other project on the ${market} list.` : `${marketNoNamesNote(market)} Subscribers see it for every project on the ${market} list.`;

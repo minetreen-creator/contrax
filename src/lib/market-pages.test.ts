@@ -137,3 +137,11 @@ test("the city hall line sits in the homepage hero and above the $19 button (own
   expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("{CITY_HALL_LINE}");
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("{CITY_HALL_LINE}");
 });
+
+test("San Jose promises only the address and contractor (owner 2026-12-22)", async () => {
+  const m = await import("./market-pages");
+  const p = await import("./project-pages");
+  expect(m.marketLockedFields("San Jose")).toBe("Address and contractor");
+  expect(m.marketLockedFields("Chicago")).toBe(m.MARKET_LOCKED_FIELDS);
+  expect(p.projectLocked("San Jose").join(" ")).not.toMatch(/owner|architect|phone/i);
+});

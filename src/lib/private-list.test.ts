@@ -218,3 +218,24 @@ test("the all-markets report: $149 once, every market, sent once, no credit and 
   expect(delivery).toContain(`s.billing === "report" && s.last_sent_at != null`);
   expect(fs.readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("Get every market for $149");
 });
+
+test("the payment page no longer carries the no-refund sentence; the pricing page and the emails still do (owner 2026-12-22)", async () => {
+  const m = await import("./private-list");
+  const plan = m.PRIVATE_PLANS[0];
+  for (const note of [m.PRIVATE_PASS_PAY_NOTE, m.PRIVATE_REPORT_PAY_NOTE, m.privatePlanPayNote(plan), m.privatePlanPayNote(plan, true)]) expect(note).not.toMatch(/refund/i);
+  expect(m.PRIVATE_PASS_TERMS).toMatch(/not refunded/);
+  expect(m.PRIVATE_REPORT_TERMS).toMatch(/not refunded/);
+  expect(m.privatePlanTerms(plan)).toMatch(/not refunded/);
+  expect(m.privateListWelcome("one", "Denver", "pass", "cs_test_1").text).toMatch(/not refunded/);
+  const fs = await import("node:fs");
+  const server = fs.readFileSync("src/lib/private-list.server.ts", "utf8");
+  expect(server).not.toMatch(/custom_text: \{ submit: \{ message: (PRIVATE_PASS_TERMS|PRIVATE_REPORT_TERMS|privatePlanTerms)/);
+  const box = fs.readFileSync("src/components/PrivatePlans.tsx", "utf8");
+  expect(box).toContain("{PRIVATE_PASS_TERMS}");
+  expect(box).toContain("{PRIVATE_REPORT_TERMS}");
+});
+test("the console names the plan each trip to checkout picked (owner 2026-12-22)", async () => {
+  const b = await import("./private-board");
+  expect(b.checkoutPicks([{ label: "one", n: 1 }, { label: "pass", n: 2 }, { label: null, n: 1 }])).toBe("2 × 7-Day Pass $19 · 1 × Single Market $49 · 1 × plan not recorded");
+  expect(b.checkoutPicks([])).toBe("");
+});

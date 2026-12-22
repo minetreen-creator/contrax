@@ -61,6 +61,16 @@ export const PRIVATE_REPORT_CENTS = 14900;
 export const PRIVATE_REPORT_NAME = "All-Markets Report";
 export const PRIVATE_REPORT_PRICE = "$149 one time";
 export const PRIVATE_REPORT_TERMS = "$149 one time for every market. It does not renew, and it is not refunded. Your list is emailed within minutes of paying. It is sent once; nothing follows.";
+/**
+ * What the Stripe payment page says above its Pay button (owner 2026-12-22, "move the refund line"):
+ * the no-refund sentence stays on the pricing page at each button and in the email sent after paying,
+ * and is no longer the last thing a buyer reads before paying.
+ */
+export const PRIVATE_REPORT_PAY_NOTE = "One payment of $149. It does not renew. Your list is emailed within minutes of paying.";
+export const PRIVATE_PASS_PAY_NOTE = `One payment of $19 for one market. It does not renew. Your list is emailed within minutes of paying.`;
+export function privatePlanPayNote(plan: PrivatePlan, yearly = false): string {
+  return yearly ? `${privateYearlyPrice(plan)} until you cancel: two months free compared with paying monthly.` : `${plan.price} until you cancel.`;
+}
 export const PRIVATE_REPORT_GETS: readonly string[] = [
   "Every project in every market, in one spreadsheet",
   "The contractor's and owner's names wherever the record gives them",

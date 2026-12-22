@@ -40,7 +40,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
-  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow, GWINNETT_SOURCE, GWINNETT_SITE, GWINNETT_INDEX, gwinnettReportLinks, gwinnettPages, gwinnettCase, mapGwinnettPage, PHOENIX_PLANS_SOURCE, PHOENIX_PLANS_FIELDS, mapPhoenixApp, type PhoenixAppRow, MESA_SOURCE, mapMesaPermit, type MesaPermitRow, TEMPE_SOURCE, TEMPE_FIELDS, mapTempePermit, type TempePermitRow,
+  COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow, GWINNETT_SOURCE, GWINNETT_SITE, GWINNETT_INDEX, gwinnettReportLinks, gwinnettPages, gwinnettCase, mapGwinnettPage, PHOENIX_PLANS_SOURCE, PHOENIX_PLANS_FIELDS, mapPhoenixApp, type PhoenixAppRow, MESA_SOURCE, mapMesaPermit, type MesaPermitRow, TEMPE_SOURCE, TEMPE_FIELDS, mapTempePermit, type TempePermitRow, MINNEAPOLIS_SOURCE, MINNEAPOLIS_FIELDS, mapMinneapolisPermit, type MinneapolisPermitRow, KANSAS_CITY_SOURCE, mapKansasCityPermit, type KansasCityPermitRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
   LA_SOURCE, LA_FIELDS, LA_TYPES, mapLaPermit, type LaPermitRow, SAN_DIEGO_SOURCE, mapSanDiegoApproval, sanDiegoCreated,
@@ -791,6 +791,25 @@ async function readChattanooga(): Promise<{ rows: PrivateLead[]; fetched: number
   return { rows: kept, fetched: Math.max(0, table.length - 1) };
 }
 
+/** Minneapolis: commercial building permits of the minimum value or more, issued in the lookback window. One permit can sit on two parcels; it is kept once. */
+async function readMinneapolis(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = `permitType = 'Commercial' AND permit_Value >= ${PRIVATE_LEAD_MIN_VALUE} AND issueDate >= DATE '${since}'`;
+  const all = await readLayer<MinneapolisPermitRow>("Minneapolis", "https://services.arcgis.com/afSMGVsC7QlRK1kZ/arcgis/rest/services/CCS_Permits/FeatureServer/0", where, MINNEAPOLIS_FIELDS);
+  const rows = [...new Map(all.map(mapMinneapolisPermit).filter((x): x is PrivateLead => x != null).map((x) => [x.ref, x])).values()];
+  return { rows, fetched: all.length };
+}
+/** Kansas City, Missouri: permits of the minimum valuation or more issued in the lookback window; commercial building work is kept. Logs the kinds it saw when it keeps few. */
+async function readKansasCity(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const all = await readSocrata<KansasCityPermitRow>("Kansas City", "https://data.kcmo.org/resource/w8jz-wjgn.json", `$where=${encodeURIComponent(`issue_date >= '${since}T00:00:00' AND valuation >= ${PRIVATE_LEAD_MIN_VALUE}`)}`, "permit_number");
+  const rows = [...new Map(all.map(mapKansasCityPermit).filter((x): x is PrivateLead => x != null).map((x) => [x.ref, x])).values()];
+  const kinds = new Map<string, number>();
+  for (const r of all) { const k = `${r.permit_type ?? ""} / ${r.work_class ?? ""}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+  console.log(`[private-leads] kansas city kinds (of ${all.length}): ${[...kinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 45).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
+  return { rows, fetched: all.length };
+}
+
 /** Phoenix: planning applications created in the lookback window (the early plans). Logs the kinds it saw when it keeps nothing. */
 async function readPhoenixPlans(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1158,6 +1177,8 @@ async function main() {
     { source: CHICAGO_SOURCE, label: "chicago il", read: readChicago, what: `new construction and renovation permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: DURHAM_SOURCE, label: "durham nc", read: readDurham, what: `non-residential permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: CHATTANOOGA_SOURCE, label: "chattanooga tn", read: readChattanooga, what: "permits in the city's whole file; commercial building permits applied for or issued" },
+    { source: MINNEAPOLIS_SOURCE, label: "minneapolis mn", read: readMinneapolis, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: KANSAS_CITY_SOURCE, label: "kansas city mo", read: readKansasCity, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: PHOENIX_PLANS_SOURCE, label: "phoenix az plans", read: readPhoenixPlans, what: "planning applications created" },
     { source: MESA_SOURCE, label: "mesa az", read: readMesa, what: "commercial permits issued" },
     { source: TEMPE_SOURCE, label: "tempe az", read: readTempe, what: `permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

@@ -713,3 +713,19 @@ test("Phoenix market sources: city planning applications, Mesa commercial permit
   for (const kind of ["Lot Combination", "Plat", "Variance", "Water and Sewer Appeals", "Final Site Plan Model Home or Construction Trailer", "Individual Lot Plot Plan Review (1-2 Unit - Not Eligible for HP Sites)"]) expect([kind, m.mapPhoenixApp({ ID: "X-1", APPLICATION_TYPE: kind })]).toEqual([kind, null]);
   for (const kind of ["Preliminary Site Plan", "Final Site Plan without Preliminary Site Plan Approval", "Pre-Application - Development", "General Plan Amendment"]) expect([kind, m.mapPhoenixApp({ ID: "X-2", APPLICATION_TYPE: kind })?.kind]).toEqual([kind, "plan"]);
 });
+
+test("Minneapolis and Kansas City: commercial building permits; public owners, trade and inspection permits out; companies only (owner 2026-12-22)", async () => {
+  const m = await import("./private-leads");
+  const a = m.mapMinneapolisPermit({ permitNumber: "BLDG1188155", Display: "108 3RD ST N", applicantName: "Jaeger Construction", permitType: "Commercial", occupancyType: "Comm", workType: "Remodel", status: "Issued", permit_Value: 3700000, comments: "shell remodel of building including new stairs", issueDate: 1796394146000, fullName: "NOKOMIS PROPERTIES COM LLC", Neighborhoods_Desc: "Downtown West" });
+  expect([a?.source, a?.locality, a?.value, a?.address, a?.issuedAt, a?.owner, a?.contractor]).toEqual(["minneapolis_mn_permits", "Minneapolis, MN", 3700000, "108 3rd St N, Minneapolis, MN", "2026-12-04", "NOKOMIS PROPERTIES COM LLC", "Jaeger Construction"]);
+  expect(a?.title).toBe("Commercial Remodel · Downtown West · shell remodel of building including new stairs");
+  expect(m.mapMinneapolisPermit({ permitNumber: "B2", permitType: "Commercial", permit_Value: 2696200, fullName: "HENNEPIN COUNTY", comments: "HENNEPIN COUNTY PUBLIC SAFETY FACILITY INTERIOR REMODEL" })).toBeNull();
+  expect(m.mapMinneapolisPermit({ permitNumber: "B3", permitType: "Mechanical", permit_Value: 2329470 })).toBeNull();
+  expect(m.mapMinneapolisPermit({ permitNumber: "B4", permitType: "Commercial", permit_Value: 900000, fullName: "JANE Q PUBLIC", applicantName: "JOHN SMITH" })?.owner).toBeUndefined();
+  const k = m.mapKansasCityPermit({ permit_number: "CRBC-2026-01234", application_date: "2026-10-01T09:00:00.000", issue_date: "2026-12-01T10:00:00.000", valuation: "4100000.0000", square_feet: "22000.00", project: "CROSSROADS OFFICE TENANT FINISH", permit_type: "CRBC - Building Commercial", work_class: "Tenant Finish", permit_status: "Issued", main_address_line1: "1989 Main St", main_address_line2: "Kansas City, MO 64108" });
+  expect([k?.source, k?.locality, k?.value, k?.sqft, k?.address, k?.issuedAt]).toEqual(["kansas_city_mo_permits", "Kansas City, MO", 4100000, 22000, "1989 Main St, Kansas City, MO 64108", "2026-12-01"]);
+  expect(k?.title).toBe("Building Commercial · Tenant Finish · Crossroads Office Tenant Finish");
+  expect(m.mapKansasCityPermit({ permit_number: "CVEL-2020-00135", valuation: "41900000", permit_type: "CPPU - Elevator Periodic (Commercial)", work_class: "Passenger" })).toBeNull();
+  expect(m.mapKansasCityPermit({ permit_number: "SS15-T2721", valuation: "560000", permit_type: "PW - Traffic Control", work_class: "Traffic Control for Construction" })).toBeNull();
+  expect(m.mapKansasCityPermit({ permit_number: "CITO-T918", valuation: "16829332", permit_type: "CPPU - Temporary Certificate of Occupancy", work_class: "Temporary Certificate of Occupancy (Commercial)" })).toBeNull();
+});

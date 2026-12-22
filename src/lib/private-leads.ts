@@ -2517,3 +2517,67 @@ export function mapTempePermit(r: TempePermitRow): PrivateLead | null {
     ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }
+
+/**
+ * Minneapolis (owner 2026-12-22, "lets add: Minneapolis, Kansas City, and Pittsburgh"): the city's
+ * Construction Code Services permits layer. permitType "Commercial" is a building permit on a
+ * commercial or apartment building (trade permits have their own types); it carries the value, the
+ * kind of work, the applicant (the contractor's company on the rows checked) and the owner.
+ * A person's name is never stored: only names that read as a company.
+ */
+export type MinneapolisPermitRow = { permitNumber?: string | null; Display?: string | null; applicantName?: string | null; permitType?: string | null; occupancyType?: string | null; workType?: string | null; status?: string | null; permit_Value?: number | string | null; comments?: string | null; issueDate?: number | string | null; fullName?: string | null; Neighborhoods_Desc?: string | null };
+export const MINNEAPOLIS_SOURCE = "minneapolis_mn_permits";
+export const MINNEAPOLIS_FIELDS = "permitNumber,Display,applicantName,permitType,occupancyType,workType,status,permit_Value,comments,issueDate,fullName,Neighborhoods_Desc";
+export function mapMinneapolisPermit(r: MinneapolisPermitRow): PrivateLead | null {
+  const ref = plain(r.permitNumber);
+  if (!ref || !/^commercial$/i.test(plain(r.permitType))) return null;
+  const value = Math.round(Number(r.permit_Value) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const owner = plain(r.fullName);
+  const note = plain(r.comments);
+  if (/\b(hennepin county|city of minneapolis|minneapolis public|public schools|park (and|&) recreation board|state of minnesota|university of minnesota|regents of|metropolitan council|metro transit|housing authority|united states|\busps\b)\b/i.test(`${owner} ${note}`) || isPublicProject(note)) return null;
+  const work = plain(r.workType);
+  if (isTradeOnlyPermit(note) || /\b(sign|solar|photovoltaic|antenna|reroof|re-roof)\b/i.test(`${work} ${note.slice(0, 60)}`)) return null;
+  const street = plain(r.Display);
+  const co = plain(r.applicantName);
+  const day = Number(r.issueDate) > 0 ? new Date(Number(r.issueDate)).toISOString().slice(0, 10) : null;
+  return {
+    source: MINNEAPOLIS_SOURCE, ref, kind: "permit", locality: "Minneapolis, MN",
+    title: [...new Set([`Commercial ${work || "building permit"}`.trim(), plain(r.Neighborhoods_Desc), note.slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? `${titleCase(street)}, Minneapolis, MN` : null,
+    value, sqft: null, status: plain(r.status).slice(0, 30) || null,
+    appliedAt: null, issuedAt: day,
+    ...(owner && WEST_COMPANY.test(owner) ? { owner } : {}),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+/**
+ * Kansas City, Missouri (same request): the city's "City Issued Permits" file, which mixes every
+ * department's permits (traffic control, elevator inspections, certificates of occupancy) with
+ * building permits. Kept: commercial building work of the minimum valuation or more. The file names
+ * the project but no contractor or owner.
+ */
+export type KansasCityPermitRow = { permit_number?: string | null; application_date?: string | null; issue_date?: string | null; valuation?: string | number | null; square_feet?: string | number | null; project?: string | null; permit_type?: string | null; work_class?: string | null; permit_status?: string | null; main_address_line1?: string | null; main_address_line2?: string | null };
+export const KANSAS_CITY_SOURCE = "kansas_city_mo_permits";
+export function mapKansasCityPermit(r: KansasCityPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_number);
+  if (!ref) return null;
+  const type = plain(r.permit_type);
+  const work = plain(r.work_class);
+  const both = `${type} ${work}`;
+  if (!/commercial|multi[- ]?family|apartment/i.test(both)) return null;
+  if (/\b(elevator|periodic|certificate of occupancy|traffic|sign|electrical|mechanical|plumbing|fire|sprinkler|alarm|demolition|right[- ]of[- ]way|\brow\b|excavation|sidewalk|special event|tent|fence|roof|solar|antenna|temporary)\b/i.test(both)) return null;
+  const value = money(r.valuation ?? null);
+  if (value == null || value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const project = plain(r.project);
+  if (isPublicProject(project) || /\b(city of kansas city|\bkcmo\b|kansas city public|school district|jackson county|state of missouri|\bkcata\b|port authority|aviation department|\bkci\b)\b/i.test(project)) return null;
+  const street = plain(r.main_address_line1);
+  const sqft = Number(r.square_feet) || 0;
+  return {
+    source: KANSAS_CITY_SOURCE, ref, kind: "permit", locality: "Kansas City, MO",
+    title: [...new Set([type.replace(/^[A-Z]{2,6}\s*-\s*/, ""), work, titleCase(project).slice(0, 100)].filter(Boolean))].join(" · "),
+    address: street ? `${street}, ${plain(r.main_address_line2) || "Kansas City, MO"}` : null,
+    value, sqft: sqft > 0 ? Math.round(sqft) : null, status: plain(r.permit_status).slice(0, 30) || null,
+    appliedAt: looseDay(r.application_date), issuedAt: looseDay(r.issue_date),
+  };
+}

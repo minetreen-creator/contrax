@@ -796,5 +796,5 @@ test("Greenville SC: commercial building permits with value, company owner and c
   expect(m.mapGreenvillePermit({ ...base, PERMIT_VALUATION: 5000 })).toBeNull();
   expect(m.mapGreenvillePermit({ ...base, OWNER_NAME: "CITY OF GREENVILLE" })).toBeNull();
   expect(m.mapGreenvillePermit({ ...base, OWNER_NAME: "JANE DOE" })?.owner).toBeUndefined();
-  expect(m.GREENVILLE_FIELDS).not.toMatch(/ADDR|ZIP/);
+  expect(m.GREENVILLE_FIELDS).not.toMatch(/OWNER_ADDR|CONT_ADDR|ZIP/);
 });

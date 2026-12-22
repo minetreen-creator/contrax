@@ -638,3 +638,14 @@ test("Columbus and Cleveland keep commercial permits and never read a person's n
   expect(m.mapKnoxvillePermit({ PERMITNUMBER: "26-B2", PERMITVALUE: 900000, RESNONRES: "Res", PERMITTYPE: "SFR" })).toBeNull();
   expect(m.mapKnoxvillePermit({ PERMITNUMBER: "IBC-1", PERMITVALUE: 15900000, RESNONRES: "Non-Res", PERMITTYPE: "CO", OWNER: "KNOXVILLES COMMUNITY DEV CORP" })).toBeNull();
 });
+
+test("Atlanta: commercial and multi-family permits only, public work out, no names stored (owner 2026-12-21)", async () => {
+  const m = await import("./private-leads");
+  const a = m.mapAtlantaPermit({ RecordID: "BB-202610200", Name: "RETAIL SUITE 500 (LC)", Opend: 1797465600000, Use_: "Commercial", Subtype: "Alteration", TypeCombo: "Commercial Alteration", Address: "999 PEACHTREE ST NE, ATLANTA, GA 00000", Status_1: "Routed for Review", StatusDate: 1797552000000, JobValue: 510000, GrpdStatus: "Submitted/In Review" });
+  expect([a?.source, a?.locality, a?.value, a?.address, a?.appliedAt, a?.issuedAt, a?.status]).toEqual(["atlanta_ga_permits", "Atlanta, GA", 510000, "999 Peachtree St NE, Atlanta, GA", "2026-12-17", null, "Routed for Review"]);
+  expect(a?.title).toBe("Commercial Alteration · RETAIL SUITE 500 (LC)");
+  expect([a?.owner, a?.contractor]).toEqual([undefined, undefined]);
+  expect(m.mapAtlantaPermit({ RecordID: "BB-1", Use_: "Residential", JobValue: 900000 })).toBeNull();
+  expect(m.mapAtlantaPermit({ RecordID: "BB-2", Use_: "Commercial", JobValue: 20000 })).toBeNull();
+  expect(m.mapAtlantaPermit({ RecordID: "BB-3", Use_: "Commercial", JobValue: 69621647, Name: "MARTA Five Points Station Transformation" })).toBeNull();
+});

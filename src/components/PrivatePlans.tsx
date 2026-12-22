@@ -52,6 +52,8 @@ export function PrivatePlans({ where }: { where: string }) {
     // Owner 2026-12-22 ("yes for the button"): a city page's $19 button arrives with its market picked.
     const m = new URLSearchParams(window.location.search).get("market");
     if (m && (PRIVATE_MARKETS as readonly string[]).includes(m)) setPassMarket(m);
+    // The browser jumps to #pass before the page has finished laying out, which leaves the box low on the screen; bring it up once.
+    if (window.location.hash === "#pass") window.setTimeout(() => document.getElementById("pass")?.scrollIntoView({ block: "start" }), 300);
   }, []);
   const payPass = async () => {
     if (!passMarket) {

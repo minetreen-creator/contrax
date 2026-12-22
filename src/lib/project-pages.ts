@@ -1,0 +1,63 @@
+/**
+ * One public page per stored project (owner 2026-12-21, a page layout and a note he passed along:
+ * "every commercial rezoning, site plan, and permit should have its own clean, Google-indexable summary
+ * page"). No freebies holds exactly as on the market pages: a page carries the kind of work, the rounded
+ * cost, the size, the place, the stage and the date. It never carries an address, an owner, a contractor,
+ * an architect, a phone number or the record's free text, and the page's address is built from a short
+ * fingerprint, never from the permit number. Pure and client-safe.
+ */
+import { marketCard, marketPath } from "./market-pages";
+import { aboutCost, type LiveSampleRow } from "./private-samples";
+
+export type ProjectRow = LiveSampleRow & { kind?: string | null; key: string };
+export type ProjectLink = { what: string; when: string; path: string };
+export type ProjectPageData = {
+  market: string; marketSlug: string; total: number; path: string;
+  what: string; where: string; when: string; stage: string; status: string; cost: string; size: string;
+  more: ProjectLink[];
+} | null;
+
+/** The fingerprint is ten letters and digits, a to f and 0 to 9. */
+export const projectKeyOk = (key: string): boolean => /^[0-9a-f]{10}$/.test(key);
+export const keyFromSlug = (slug: string): string | null => /(?:^|-)([0-9a-f]{10})$/.exec(String(slug || "").toLowerCase())?.[1] ?? null;
+export function projectSlug(what: string, key: string): string {
+  const words = what.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  return `${words || "project"}-${key}`;
+}
+export const projectPath = (market: string, slug: string): string => `${marketPath(market)}/${slug}`;
+
+export const PROJECT_STAGE_EARLY = "Early plan, before a builder is picked";
+export function projectStage(r: { kind?: string | null; issued: string | null }): string {
+  return r.kind === "plan" ? PROJECT_STAGE_EARLY : r.issued ? "Permit issued" : "Permit filed";
+}
+
+/** The link to one project's page, or null when the row cannot be described without its free text. */
+export function projectLink(market: string, r: ProjectRow): ProjectLink | null {
+  const card = projectKeyOk(r.key) ? marketCard(r) : null;
+  return card ? { what: card.what, when: card.when, path: projectPath(market, projectSlug(card.what, r.key)) } : null;
+}
+
+export function projectPage(market: string, marketSlug: string, total: number, r: ProjectRow, others: ProjectRow[]): ProjectPageData {
+  const card = projectKeyOk(r.key) ? marketCard(r) : null;
+  if (!card) return null;
+  const links = others.filter((o) => o.key !== r.key).map((o) => projectLink(market, o)).filter((x): x is ProjectLink => x != null)
+    .filter((x, i, all) => all.findIndex((y) => y.what === x.what && y.when === x.when) === i);
+  // Start at a different place for each page, so the pages between them link to more than the same five.
+  const start = links.length > 5 ? parseInt(r.key.slice(0, 6), 16) % links.length : 0;
+  const more = [...links.slice(start), ...links.slice(0, start)].slice(0, 5);
+  const status = (r.status ?? "").trim();
+  return {
+    market, marketSlug, total, path: projectPath(market, projectSlug(card.what, r.key)),
+    what: card.what, where: card.where, when: card.when, stage: projectStage(r),
+    status: status && status.length <= 30 && !/\d{3,}/.test(status) ? status : "",
+    cost: aboutCost(r.value) || "Not listed on the filing",
+    size: Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "Not listed on the filing",
+    more,
+  };
+}
+
+export const PROJECT_LOCKED: readonly string[] = ["General contractor or builder", "Owner or developer", "Architect or engineer", "Street address", "Phone number, where the record lists one"];
+export const projectTitle = (what: string, where: string): string => `${what.split(",")[0]} in ${where} | Contrax Private Projects`;
+export const projectDescription = (what: string, where: string, when: string, market: string): string =>
+  `${what} in ${where}. ${when}. From public permit and planning records. The address and the companies behind it are on the ${market} list, from $49 a month.`;
+export const projectCta = (market: string): string => `Unlock the ${market} list: $49 a month`;

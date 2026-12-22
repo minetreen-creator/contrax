@@ -20,7 +20,7 @@ export const marketDescription = (market: string, total: number): string =>
   `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${market} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. The full list with names and phone numbers comes by email every Monday, from $49 a month.`;
 
 export type MarketCounts = { total: number; early: number; filed: number; contractor: number; designer: number; owner: number; month: number };
-export type MarketCard = { what: string; where: string; when: string };
+export type MarketCard = { what: string; where: string; when: string; path?: string };
 export type MarketPageData = { market: string; slug: string; counts: MarketCounts; cards: MarketCard[] } | null;
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

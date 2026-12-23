@@ -28,7 +28,8 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   // Owner 2026-12-21 ("add the West Coast now", "add San Diego too"), after a real first read of each.
   Seattle: ["seattle_wa_permits"],
   "San Francisco": ["sf_ca_permits"],
-  "Los Angeles": ["la_ca_permits"],
+  // Owner 2026-12-23 ("yes"): LA County (unincorporated areas and the cities the county permits for) kept 95 on its first real read (of 202 fetched; void, denied, reroofs, antennas and public work out); no owner or contractor column.
+  "Los Angeles": ["la_ca_permits", "la_county_ca_permits"],
   "San Diego": ["san_diego_ca_permits"],
   // Owner 2026-12-21 ("arent we missing oregon?", "and sacramento", "lets add, WV, TN, Kentucky"), each after a real first read.
   Sacramento: ["sacramento_ca_permits"],
@@ -78,7 +79,7 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
 };
 
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
-export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "delaware_dev_plans", "hand_read_plans", "tallahassee_fl_permits", "sioux_falls_sd_permits", "la_county_ca_permits"];
+export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "delaware_dev_plans", "hand_read_plans", "tallahassee_fl_permits", "sioux_falls_sd_permits"];
 
 /** The stored sources for a subscriber's markets; every market's sources, and the extra places, when the plan covers all of them. */
 export function sourcesFor(markets: readonly string[], all: boolean): string[] {

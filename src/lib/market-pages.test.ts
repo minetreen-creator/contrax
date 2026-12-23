@@ -145,3 +145,14 @@ test("San Jose promises only the address and contractor (owner 2026-12-22)", asy
   expect(m.marketLockedFields("Chicago")).toBe(m.MARKET_LOCKED_FIELDS);
   expect(p.projectLocked("San Jose").join(" ")).not.toMatch(/owner|architect|phone/i);
 });
+
+test("the $19 pass can be bought from the homepage hero and the top of the list page (owner 2026-12-22)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const c = readFileSync("src/components/PassQuick.tsx", "utf8");
+  expect(c).toContain("/api/private-list/checkout");
+  expect(c).toContain("pass: true");
+  expect(c).toContain("PRIVATE_PASS_TERMS");
+  expect(c).not.toMatch(/cancel anytime|\bfree\b/i);
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain('<PassQuick where="home_hero" dark />');
+  expect(readFileSync("src/routes/private-projects.tsx", "utf8")).toContain('<PassQuick where="list_top" />');
+});

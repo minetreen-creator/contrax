@@ -28,3 +28,8 @@ export const HOME_PRIVATE_STEPS: readonly { n: string; title: string; what: stri
 ];
 
 export const HOME_PRIVATE_CREDITS = `Video: ${HOME_V3_VIDEO.credit}. Photo: ${HOME_V3_PHOTOS.street.credit} on Unsplash. They show construction work in general, not Contrax customers or projects on the list.`;
+
+/** Owner 2026-12-23: the Contrax commercial on the homepage, under the hero. Re-render the file when the market count in it goes stale. */
+export const HOME_VIDEO = { src: "/media/contrax-commercial.mp4", poster: "/media/contrax-commercial-poster.jpg" } as const;
+export const HOME_VIDEO_HEAD = "See how it works in 37 seconds";
+export const HOME_VIDEO_BUTTON = "See your city for 7 days: $19 →";

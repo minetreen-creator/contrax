@@ -221,7 +221,12 @@ export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New J
  */
 export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Worth" };
 export const marketLabel = (market: string): string => MARKET_LABELS[market] ?? market;
-/** Owner 2026-12-23 ("yes"): the line above the $19 pass on the sign-in page, for buyers who think they must sign in before they can pay. */
+/** Owner 2026-12-23 ("yes" to tightening the pricing page): the one line that stands in for the full market list until it is opened, and the Multi-Market picker's closed label. */
+export const PRICING_MARKETS_SUMMARY = `${PRIVATE_MARKETS.length} markets coast to coast. See them all`;
+export function fourPickerLabel(picked: readonly string[]): string {
+  return picked.length === 0 ? "Pick up to four markets" : `${picked.length} of 4 picked: ${picked.map(marketLabel).join(", ")}`;
+}
+/** Owner 2026-12-23 ("yes" to the $19 box on the sign-in page): the line above the $19 pass on the sign-in page, for buyers who think they must sign in before they can pay. */
 export const LOGIN_NO_ACCOUNT_LINE = "You do not need an account to buy. Pick your city, pay $19, and see its full list for 7 days.";
 export const PRIVATE_MARKETS_LINE = `Pick from: ${PRIVATE_MARKETS.map(marketLabel).join(" · ")}`;
 /** Places read but too small to sell alone yet (owner 2026-12-20: keep them as All-Access extras). Must match ALL_ACCESS_EXTRA in private-delivery. */

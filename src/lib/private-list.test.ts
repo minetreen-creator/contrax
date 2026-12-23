@@ -102,7 +102,9 @@ test("the pricing page sells the three plans and the checkout takes the plan", (
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("plan: body?.plan");
   // Owner 2026-12-20: the same plan can be paid yearly at ten months' price.
   expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("unit_amount: yearly ? privateYearlyCents(plan) : plan.cents");
-  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("{PRIVATE_MARKETS_LINE}");
+  // Owner 2026-12-23 ("yes"): the city list no longer repeats in the cards; the pickers show it, and the four-market picker opens on a tap.
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).not.toContain("{PRIVATE_MARKETS_LINE}");
+  expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain("{fourPickerLabel(four)}");
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("markets: body?.markets");
 });
 
@@ -260,4 +262,13 @@ test("the sign-in page offers the $19 pass with no account, above the form (owne
   expect(m.LOGIN_NO_ACCOUNT_LINE).not.toMatch(/\bfree\b|cancel anytime/i);
   expect(page).toContain('<PassQuick where="login" />');
   expect(page.indexOf('<PassQuick where="login" />')).toBeLessThan(page.indexOf("Continue with Google"));
+});
+
+test("pricing page layout: one-line market summary and a closed four-market picker that names the picks (owner 2026-12-23)", async () => {
+  const m = await import("./private-list");
+  expect(m.PRICING_MARKETS_SUMMARY).toBe(`${m.PRIVATE_MARKETS.length} markets coast to coast. See them all`);
+  expect(m.fourPickerLabel([])).toBe("Pick up to four markets");
+  expect(m.fourPickerLabel(["Dallas", "New Orleans"])).toBe("2 of 4 picked: Dallas–Fort Worth, New Orleans");
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync("src/routes/pricing/index.tsx", "utf8")).toContain("{PRICING_MARKETS_SUMMARY}");
 });

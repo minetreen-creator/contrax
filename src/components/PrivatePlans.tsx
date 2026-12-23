@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, marketLabel, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_REPORT_GETS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, marketLabel, fourPickerLabel, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_REPORT_GETS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 import { CITY_HALL_LINE, CONTRACTOR_COMMENT, MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
 import { getMarketPage } from "~/lib/market-pages-data";
@@ -15,6 +15,8 @@ export function PrivatePlans({ where }: { where: string }) {
   const [error, setError] = useState<string | null>(null);
   const [one, setOne] = useState("");
   const [four, setFour] = useState<string[]>([]);
+  // Owner 2026-12-23 ("yes"): the 40 checkboxes made this card twice the height of the others, so they open on a tap.
+  const [fourOpen, setFourOpen] = useState(false);
   // Owner 2026-12-20: the buyer's trade, so the projects that name it lead their list. Optional.
   const [trade, setTrade] = useState("");
   const toggle = (m: string) => {
@@ -25,6 +27,7 @@ export function PrivatePlans({ where }: { where: string }) {
     const markets = plan.id === "one" ? (one ? [one] : []) : plan.id === "four" ? four : [];
     if (plan.id !== "all" && markets.length === 0) {
       setError(plan.id === "one" ? "Pick your market first." : "Pick one to four markets first.");
+      if (plan.id === "four") setFourOpen(true);
       return;
     }
     trackEvent("private_projects_pay_click", `${where}_${plan.id}${yearly ? "_year" : ""}`);
@@ -166,7 +169,8 @@ export function PrivatePlans({ where }: { where: string }) {
           Your 7-Day Pass credit is ready: pick a monthly plan below and $19 comes off your first month.
         </p>
       ) : null}
-      <label className="mx-auto mb-5 block max-w-md text-sm font-semibold text-amber-500">
+      <h2 className="mb-1 text-center text-2xl font-extrabold tracking-tight text-[#0a1f44] sm:text-3xl">Monthly plans: a new list every Monday</h2>
+      <label className="mx-auto mb-5 block max-w-md text-center text-sm font-semibold text-slate-700">
         Your trade (optional): projects that name it come first on your list
         <select value={trade} onChange={(e) => setTrade(e.target.value)} className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]">
           <option value="">Any trade</option>
@@ -186,7 +190,8 @@ export function PrivatePlans({ where }: { where: string }) {
                 <span className="ml-1 text-base font-semibold text-slate-500">a month</span>
               </p>
               <p className="mt-2 text-base font-semibold text-slate-700">{plan.covers}</p>
-              {plan.id === "all" ? <p className="mt-2 text-sm text-slate-600">{PRIVATE_ALL_ACCESS_EXTRA_LINE}</p> : <p className="mt-2 text-sm text-slate-600">{PRIVATE_MARKETS_LINE}</p>}
+              {/* Owner 2026-12-23 ("yes"): the full city list sat in both of the first two cards as well as in their pickers; the pickers show it. */}
+              {plan.id === "all" ? <p className="mt-2 text-sm text-slate-600">{PRIVATE_ALL_ACCESS_EXTRA_LINE}</p> : null}
               <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-700 sm:text-base">
                 {plan.gets.map((g) => (
                   <li key={g} className="flex gap-2">
@@ -214,9 +219,9 @@ export function PrivatePlans({ where }: { where: string }) {
                 </label>
               ) : null}
               {plan.id === "four" ? (
-                <fieldset className="mt-5">
-                  <legend className="text-sm font-semibold text-slate-700">Your markets ({four.length} of 4 picked)</legend>
-                  <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+                <details open={fourOpen} onToggle={(e) => setFourOpen((e.currentTarget as HTMLDetailsElement).open)} className="mt-5 rounded-xl border-2 border-slate-300 bg-white">
+                  <summary className="cursor-pointer px-3 py-3 text-base font-semibold text-[#0f1f38]">{fourPickerLabel(four)}</summary>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 px-3 py-3">
                     {PRIVATE_MARKETS.map((m) => {
                       const on = four.includes(m);
                       return (
@@ -227,7 +232,7 @@ export function PrivatePlans({ where }: { where: string }) {
                       );
                     })}
                   </div>
-                </fieldset>
+                </details>
               ) : null}
               <button
                 type="button"

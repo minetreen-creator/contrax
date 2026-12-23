@@ -1174,5 +1174,17 @@
     "owner": null,
     "designer": null,
     "sourceName": "Triangle Business Journal, read December 2026"
+  },
+  {
+    "ref": "fl-dade-city-walmart-supercenter-clinton-301",
+    "locality": "Dade City, FL",
+    "title": "New 187,412 sq ft Walmart Supercenter with a fuel station",
+    "address": "Clinton Ave at US 301, Dade City, FL",
+    "sqft": 187412,
+    "status": "Plans reported December 2026; no builder announced",
+    "seen": "2026-12-23",
+    "owner": "Walmart",
+    "designer": null,
+    "sourceName": "Tampa Bay Business Journal, read December 2026"
   }
 ]

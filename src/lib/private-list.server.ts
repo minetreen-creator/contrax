@@ -3,6 +3,7 @@
  * private-list.ts). Modelled on the Bid Desk: every event that carries this product is consumed
  * here, so a list subscriber is never treated as a plan member by the plan-tier flow.
  */
+import { saleAlert } from "./sale-alerts";
 import { CHECKOUT_IMAGE, checkoutReturnUrls } from "./checkout-return";
 import type Stripe from "stripe";
 import { Resend } from "resend";
@@ -129,6 +130,15 @@ async function send(m: { to: string; subject: string; text: string; key: string 
 }
 
 async function tellOwner(moment: PrivateListMoment, ref: string, email: string | null, planLine?: string): Promise<void> {
+  // Owner 2026-12-23: a paid order also rings his phone, at once, with the plan, the city and the buyer's email.
+  if (moment === "started") {
+    try {
+      const { alertOwner } = await import("./live-push.server");
+      await alertOwner(saleAlert({ planLine: planLine ?? null, email, ref }));
+    } catch (e) {
+      console.error("[private-list] sale alert failed:", (e as Error).message);
+    }
+  }
   try {
     await send({ to: OWNER, ...privateListOwnerNotice(moment, ref, email, planLine), key: `private-list-owner-${moment}-${ref}` });
   } catch (e) {

@@ -79,30 +79,35 @@ export function PrivateBoard() {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      {/* Owner 2026-12-23 (space theme): the market table is split into two columns and Sources runs full width under it, so neither leaves a tall empty column. */}
+      <div className="space-y-4">
         <div className="mc-panel">
           <h2 className="mc-title">Markets</h2>
-          <table className="w-full text-left text-sm text-slate-200">
-            <thead className="text-xs text-slate-400">
-              <tr><th className="py-1 pr-2 font-medium">Market</th><th className="py-1 pr-2 text-right font-medium">Projects</th><th className="py-1 pr-2 text-right font-medium">Name a contractor</th><th className="py-1 text-right font-medium">Subscribers</th></tr>
-            </thead>
-            <tbody>
-              {data.markets.map((m) => (
-                <tr key={m.market} className="border-t border-slate-700/50">
-                  <td className="py-1.5 pr-2">{m.market}</td>
-                  <td className="py-1.5 pr-2 text-right tabular-nums">{num(m.projects)}</td>
-                  <td className="py-1.5 pr-2 text-right tabular-nums">{num(m.nameContractor)}</td>
-                  <td className="py-1.5 text-right tabular-nums">{num(m.subscribers)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="mc-markets">
+            {[data.markets.slice(0, Math.ceil(data.markets.length / 2)), data.markets.slice(Math.ceil(data.markets.length / 2))].map((half, n) => (
+              <table key={n} className="w-full self-start text-left text-sm text-slate-200">
+                <thead className="text-xs text-slate-400">
+                  <tr><th className="py-1 pr-2 font-medium">Market</th><th className="py-1 pr-2 text-right font-medium">Projects</th><th className="py-1 pr-2 text-right font-medium">Name a contractor</th><th className="py-1 text-right font-medium">Subscribers</th></tr>
+                </thead>
+                <tbody>
+                  {half.map((m) => (
+                    <tr key={m.market} className="border-t border-slate-700/50">
+                      <td className="py-1.5 pr-2">{m.market}</td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">{num(m.projects)}</td>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">{num(m.nameContractor)}</td>
+                      <td className="py-1.5 text-right tabular-nums">{num(m.subscribers)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+          </div>
           <p className="mt-2 text-[11px] text-slate-500">All-Access extras (Buffalo, Hartford, DeKalb County, Charleston): {num(data.extras.projects)} projects.</p>
         </div>
 
         <div className="mc-panel">
           <h2 className="mc-title">Sources {stale.length ? <span className="ml-2 rounded-full bg-rose-500/20 px-2 py-0.5 text-xs text-rose-300">{stale.length} need a look</span> : <span className="ml-2 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs text-emerald-300">all read</span>}</h2>
-          <ul className="max-h-80 space-y-1 overflow-y-auto text-sm text-slate-200">
+          <ul className="mc-sources text-sm text-slate-200">
             {data.sources.map((s) => (
               <li key={s.source} className="flex items-baseline justify-between gap-3 border-t border-slate-700/50 py-1.5">
                 <span className="min-w-0 truncate"><span className={`mr-2 inline-block h-2 w-2 rounded-full ${s.stale ? "bg-rose-400" : s.retrying ? "bg-amber-400" : "bg-emerald-400"}`} aria-hidden="true" />{SOURCE_NAMES[s.source] ?? s.source}</span>

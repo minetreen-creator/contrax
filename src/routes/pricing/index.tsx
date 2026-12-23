@@ -28,7 +28,7 @@ import { getNearYou, type NearYou } from "~/lib/near-you";
 import { pricingDue, pricingListContext, type PricingListContext } from "~/lib/pricing-context";
 import { trackEvent } from "~/lib/track";
 import { SERVICES, SERVICES_PATH, servicePath } from "~/lib/services";
-import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS, PRIVATE_PRICING_LIVE } from "~/lib/private-list";
+import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS, PRIVATE_PRICING_LIVE, PRICING_MARKETS_SUMMARY } from "~/lib/private-list";
 import { SeaboardLine } from "~/components/SeaboardLine";
 import { PrivatePlans } from "~/components/PrivatePlans";
 import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber } from "~/lib/private-list-sample";
@@ -304,7 +304,11 @@ function PricingPage() {
             {privateNumber(shown.named)} of them {shown.live ? HOME_NAMED_LABEL : "name who is running the job"}.{" "}
             <a href={`${PRIVATE_LIST_PATH}?source=pricing`} className="font-bold text-blue-700 underline">See what is on the list</a>
           </p>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-amber-700 sm:text-base"><SeaboardLine /></p>
+          {/* Owner 2026-12-23 ("yes"): the six-line market list pushed the $19 box down the page. One line here; the full list opens on a tap. */}
+          <details className="mx-auto mt-3 max-w-2xl text-center text-sm text-amber-700 sm:text-base">
+            <summary className="cursor-pointer font-extrabold">{PRICING_MARKETS_SUMMARY}</summary>
+            <p className="mt-2"><SeaboardLine /></p>
+          </details>
           <div className="mt-10">
             <PrivatePlans where="pricing" />
           </div>

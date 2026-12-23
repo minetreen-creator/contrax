@@ -2227,5 +2227,26 @@
       "url": "https://www.bizjournals.com/triangle/news/2026/12/22/downtown-raleigh-omni-convention-center-tourism.html"
     },
     "checked": "2026-12-23"
+  },
+  {
+    "slug": "sunset-place-redevelopment-south-miami-fl",
+    "company": "Midtown Development",
+    "project": "Sunset Place redevelopment",
+    "city": "South Miami",
+    "state": "FL",
+    "sector": "housing",
+    "amount": null,
+    "amountNote": "total cost not published; South Miami's redevelopment agency and City Commission were set to take up an incentive deal of about $178 million on December 22, 2026",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Site plan approved by the City Commission in October 2024; incentive deal before the city in December 2026; no general contractor announced",
+    "summary": "The Shops at Sunset Place mall at 5701 Sunset Drive, about 10 acres beside the South Miami Metrorail station, is to be torn down and replaced by seven towers of 12 to 33 stories: 1,513 residences, a 287-room hotel, a 1,300-seat theater, about 140,000 sq ft of shops and about 51,000 sq ft of offices, with a rooftop park. Designed by Heatherwick Studio.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "South Florida Business Journal",
+      "url": "https://www.bizjournals.com/southflorida"
+    },
+    "checked": "2026-12-23"
   }
 ]

@@ -88,3 +88,15 @@ export function sampleCards(rows: LiveSampleRow[], count: number): SampleCard[] 
   }
   return out;
 }
+
+/**
+ * Owner 2026-12-23 ("why the difference?", "yes"): the homepage showed a sum written into the code
+ * on the day each source was added, so it fell behind the console's live count as the daily reads
+ * added projects. The homepage now shows the same stored count the console does.
+ */
+export type LiveCounts = { total: number; early: number; starting: number; named: number };
+/** The counts to show: the live ones when the read worked and looks whole, else the written ones. A live total under 90% of the written one means a partial read, not a real drop. */
+export function shownCounts(live: LiveCounts | null | undefined, written: LiveCounts): LiveCounts & { live: boolean } {
+  const ok = live != null && [live.total, live.early, live.starting, live.named].every((n) => Number.isFinite(n) && n >= 0) && live.total >= written.total * 0.9 && live.early + live.starting === live.total;
+  return ok ? { ...live, live: true } : { ...written, live: false };
+}

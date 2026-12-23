@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, marketLabel, fourPickerLabel, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_REPORT_GETS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
+import { CHECKOUT_BACK_LINE } from "~/lib/checkout-return";
 import { CITY_HALL_LINE, CONTRACTOR_COMMENT, MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
 import { getMarketPage } from "~/lib/market-pages-data";
 
@@ -51,12 +52,15 @@ export function PrivatePlans({ where }: { where: string }) {
   const [passMarket, setPassMarket] = useState("");
   // A pass buyer arriving from the link in their welcome email: the reference rides along so the $19 comes off month one.
   const [passRef, setPassRef] = useState<string | null>(null);
+  const [backedOut, setBackedOut] = useState(false);
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get("pass");
     if (passRefOk(v)) setPassRef(v);
     // Owner 2026-12-22 ("yes for the button"): a city page's $19 button arrives with its market picked.
     const m = new URLSearchParams(window.location.search).get("market");
     if (m && (PRIVATE_MARKETS as readonly string[]).includes(m)) setPassMarket(m);
+    // Owner 2026-12-23 ("5"): someone who backed out of checkout comes back here, to the offer, with their city still picked.
+    if (new URLSearchParams(window.location.search).get("order") === "cancelled") setBackedOut(true);
     // The browser jumps to #pass before the page has finished laying out, which leaves the box low on the screen; bring it up once.
     if (window.location.hash === "#pass") window.setTimeout(() => document.getElementById("pass")?.scrollIntoView({ block: "start" }), 300);
   }, []);
@@ -112,6 +116,11 @@ export function PrivatePlans({ where }: { where: string }) {
   };
   return (
     <div>
+      {backedOut ? (
+        <p role="status" className="mx-auto mb-5 max-w-3xl rounded-2xl border-2 border-amber-400 bg-amber-50 px-5 py-4 text-center text-base font-bold text-[#0a1f44]">
+          {CHECKOUT_BACK_LINE}{passMarket ? ` Your ${marketLabel(passMarket)} list is still one click away.` : ""}
+        </p>
+      ) : null}
       <div id="pass" className="mx-auto mb-8 max-w-3xl scroll-mt-24 rounded-3xl border-2 border-amber-400 bg-white p-6 text-[#0f1f38] shadow-md sm:p-7">
         <p className="text-sm font-extrabold uppercase tracking-wide text-amber-600">Not ready for a monthly plan? See the real list first.</p>
         <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">

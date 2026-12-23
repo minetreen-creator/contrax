@@ -13,6 +13,7 @@
  * recorded on the subscription row.
  */
 import webpush from "web-push";
+import { pricingAlert } from "~/lib/sale-alerts";
 import { sql } from "~/db";
 import { alertText, chatReplyAlertText, hotAlertText, repeatUpgradeEligible, repeatUpgradeText, subscriptionExpired, type PushSubscriptionInput } from "~/lib/live-push";
 
@@ -165,6 +166,7 @@ export async function alertHotLead(v: {
   city: string | null;
   region: string | null;
   device: string | null;
+  source?: string | null;
 }): Promise<void> {
   try {
     await ensureTables();
@@ -181,7 +183,9 @@ export async function alertHotLead(v: {
       ON CONFLICT DO NOTHING RETURNING visitor_id
     `) as unknown[];
     if (!claimed.length) return;
-    const sent = await sendTo(subs, hotAlertText(v));
+    // Owner 2026-12-23: on the pricing page the alert says where they came from and which city they are looking at.
+    const onPricing = /^\/pricing(\/|\?|#|$)/.test(v.path.toLowerCase());
+    const sent = await sendTo(subs, onPricing ? pricingAlert({ ...v, source: v.source ?? null }) : hotAlertText(v));
     await sql()`UPDATE visit_alerts SET sent = ${sent} WHERE visitor_id = ${v.visitorId} AND visit_id = ${key}`;
   } catch (err) {
     console.error("[live-push] hot-lead alert failed (non-fatal):", err);

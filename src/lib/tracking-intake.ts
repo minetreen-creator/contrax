@@ -815,7 +815,7 @@ export async function handleIntake(request: Request, kindOverride?: IntakeKind, 
         // Owner 2026-10-27: a second push when the visit reaches a buy page.
         const { hotPushPage } = await import("~/lib/live-push");
         if (hotPushPage(pagePath)) {
-          await alertHotLead({ visitorId, visitId, path: pagePath, city: ctx.city, region: ctx.region, device: ctx.device_type });
+          await alertHotLead({ visitorId, visitId, path: pagePath, city: ctx.city, region: ctx.region, device: ctx.device_type, source: attr.source });
         }
         // Owner 2026-11-15: a signed-in account back on a buy page without a plan.
         const { repeatUpgradePage } = await import("~/lib/live-push");

@@ -24,6 +24,20 @@ async function handler({ request }: { request: Request }) {
     } catch (e) {
       console.error("[private-list/checkout] count not recorded", e);
     }
+    // Owner 2026-12-23: a phone alert the moment someone is sent to the payment page, with the plan and city and nothing about the person.
+    try {
+      const { alertOwner } = await import("~/lib/live-push.server");
+      const { checkoutAlert } = await import("~/lib/sale-alerts");
+      const { PRIVATE_PASS_NAME, PRIVATE_REPORT_NAME, privateYearlyPrice, privatePlanMarkets: marketsOf } = await import("~/lib/private-list");
+      await alertOwner(checkoutAlert({
+        what: report ? PRIVATE_REPORT_NAME : pass ? PRIVATE_PASS_NAME : chosen.name,
+        price: report ? "$149 one time" : pass ? "$19 one time" : body?.yearly === true ? privateYearlyPrice(chosen) : chosen.price,
+        markets: report ? [] : marketsOf(chosen, body?.markets) ?? [],
+        at: Date.now(),
+      }));
+    } catch (e) {
+      console.error("[private-list/checkout] alert not sent", e);
+    }
     return Response.json({ url }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[private-list/checkout] failed", error);

@@ -103,10 +103,13 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // Owner 2026-12-22 (GE Aerospace post): the Washington Court House engine plant is the newest entry, so it leads.
     // Owner 2026-12-23 (Triangle Business Journal post): the Raleigh Convention Center expansion is the newest entry, so it leads.
     expect(slugs[0]).toBe("raleigh-convention-center-expansion-nc");
-    expect(slugs[1]).toBe("ge-aerospace-edison-works-washington-court-house-oh");
+    // Owner 2026-12-23 (South Florida Business Journal post): Sunset Place, checked the same day with no dollar figure, is second.
+    expect(slugs[1]).toBe("sunset-place-redevelopment-south-miami-fl");
+    expect(slugs[2]).toBe("ge-aerospace-edison-works-washington-court-house-oh");
     // Owner 2026-12-22 (Houston Business Journal post): Union Pacific's Rosenberg park, checked the same day with no dollar figure, follows.
-    expect(slugs[2]).toBe("union-pacific-mainline-texas-industrial-park-rosenberg-tx");
-    expect(slugs[3]).toBe("project-ra-gastonia-nc");
+    expect(slugs[3]).toBe("union-pacific-mainline-texas-industrial-park-rosenberg-tx");
+    // Project RA left the top four when Sunset Place was added.
+    expect(slugs).not.toContain("project-ra-gastonia-nc");
     // The Von Braun Center left the top four when the Raleigh expansion was added.
     expect(slugs).not.toContain("von-braun-center-expansion-huntsville-al");
     // The Newark terminal left the top four when the Union Pacific park was added.

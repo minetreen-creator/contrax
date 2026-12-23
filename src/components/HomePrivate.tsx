@@ -10,7 +10,7 @@ import { SeaboardLine } from "~/components/SeaboardLine";
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber, privateSampleSpread,
 } from "~/lib/private-list-sample";
-import type { SampleCard } from "~/lib/private-samples";
+import { shownCounts, type LiveCounts, type SampleCard } from "~/lib/private-samples";
 import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
 import { PassQuick } from "~/components/PassQuick";
 import { CITY_HALL_LINE, CONTRACTOR_COMMENT } from "~/lib/market-pages";
@@ -26,7 +26,8 @@ const BUTTON =
  * behind the headline, same clip beside "How it works", same street photograph; every word and
  * number is about the Private Projects List. Projects are described, never named (no freebies).
  */
-export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
+export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[]; counts?: LiveCounts | null }) {
+  const shown = shownCounts(counts, { total: PRIVATE_TOTAL_COUNT, early: PRIVATE_EARLY_COUNT, starting: PRIVATE_STARTING_COUNT, named: PRIVATE_NAMED_COUNT });
   // The clip is chosen after load, by screen width, so a phone never downloads the large one.
   const [videoSrc, setVideoSrc] = useState("");
   const [workSrc, setWorkSrc] = useState("");
@@ -72,7 +73,7 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
             <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-white/80 min-[420px]:hidden">Contrax · First to the job</p>
             <p className="inline-block rounded-full bg-amber-400 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0a1f44] sm:text-sm">{HOME_PRIVATE_KICKER}</p>
             <h1 id="home-private-title" className="mt-6 font-extrabold tracking-tight text-white">
-              <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl">{privateNumber(PRIVATE_TOTAL_COUNT)}</span>
+              <span className="block text-7xl leading-none text-amber-400 sm:text-8xl lg:text-9xl">{privateNumber(shown.total)}</span>
               <span className="mt-3 block text-3xl leading-tight sm:text-5xl">{HOME_PRIVATE_HEAD}</span>
               <span className="mt-3 block text-xl font-bold leading-snug text-slate-200 sm:text-2xl">{HOME_PRIVATE_HEAD_2}</span>
             </h1>
@@ -110,9 +111,9 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
         </div>
         <dl className="relative mx-auto grid max-w-7xl grid-cols-3 divide-x divide-white/20 border-t border-white/20 px-5 text-white sm:px-8">
           {[
-            { big: privateNumber(PRIVATE_EARLY_COUNT), small: "plans filed before a builder is picked" },
-            { big: privateNumber(PRIVATE_STARTING_COUNT), small: "sites starting or permits filed" },
-            { big: privateNumber(PRIVATE_NAMED_COUNT), small: "name who is running the job" },
+            { big: privateNumber(shown.early), small: "plans filed before a builder is picked" },
+            { big: privateNumber(shown.starting), small: "sites starting or permits filed" },
+            { big: privateNumber(shown.named), small: shown.live ? "name the contractor on the job" : "name who is running the job" },
           ].map((s) => (
             <div key={s.small} className="px-3 py-4 first:pl-0 sm:px-8 sm:py-5">
               <dt className="text-2xl font-extrabold leading-none sm:text-5xl">{s.big}</dt>
@@ -141,7 +142,7 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
 
       <section aria-labelledby="home-private-sample" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
         <h2 id="home-private-sample" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">A look at this week&rsquo;s list</h2>
-        <p className="mt-3 text-lg text-slate-600">Six of the {privateNumber(PRIVATE_TOTAL_COUNT)}. Subscribers get every project, with where it is and who is behind it.</p>
+        <p className="mt-3 text-lg text-slate-600">Six of the {privateNumber(shown.total)}. Subscribers get every project, with where it is and who is behind it.</p>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {more.map((p) => (
             <li key={`${p.what}-${p.where}`} className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-sm">
@@ -197,7 +198,7 @@ export function HomePrivate({ live = [] }: { live?: SampleCard[] }) {
             <p className="text-xs font-bold uppercase tracking-wider text-amber-400">The Private Projects List</p>
             <h2 id="home-private-offer" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Hear about the job while it is still on paper</h2>
             <p className="mt-4 text-lg text-slate-200">
-              Each project comes with what it is, where it is, where it stands and the next date that matters. Counts are as of {PRIVATE_COUNTS_AS_OF}.
+              Each project comes with what it is, where it is, where it stands and the next date that matters. {shown.live ? "Counts are read from the list today." : `Counts are as of ${PRIVATE_COUNTS_AS_OF}.`}
               These come from public records and published reports, and plans can change.
             </p>
             <a href={listHref("home_private_offer")} onClick={() => trackEvent("home_private_click", "offer")} className={`mt-7 ${BUTTON}`}>

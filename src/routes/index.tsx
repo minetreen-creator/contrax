@@ -17,7 +17,7 @@ import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { HomeV2 } from "~/components/HomeV2";
 import { HomeV3 } from "~/components/HomeV3";
 import { HomePrivate } from "~/components/HomePrivate";
-import type { SampleCard } from "~/lib/private-samples";
+import type { LiveCounts, SampleCard } from "~/lib/private-samples";
 import { HOME_PRIVATE_LIVE, showHomePrivate } from "~/lib/home-private";
 import { HOME_V3_LIVE, homeV3Preview, showHomeV3 } from "~/lib/home-v3";
 import { HOME_V2_LIVE, homeV2Preview } from "~/lib/home-v2";
@@ -181,11 +181,21 @@ const getPrivateLiveSamples = createServerFn({ method: "GET" }).handler(async ()
   }
 });
 
+/** The stored project counts for the homepage headline, the same count the owner console shows. Null if the read fails, and the page falls back to the written counts. */
+const getPrivateLiveCounts = createServerFn({ method: "GET" }).handler(async (): Promise<LiveCounts | null> => {
+  try {
+    const { loadLiveCounts } = await import("~/lib/private-samples.server");
+    return await loadLiveCounts();
+  } catch {
+    return null;
+  }
+});
+
 export const Route = createFileRoute("/")({
   loader: async () => {
     const [landing, sample, supplierSamples, subsBoard, ending] = await Promise.all([getLandingData(), getEverydaySample(), getSupplierSamples(), getHomeSubsBoard(), getHomeEnding()]);
-    const privateSamples = await getPrivateLiveSamples();
-    return { ...landing, sample, supplierSamples, subsBoard, ending, privateSamples };
+    const [privateSamples, privateCounts] = await Promise.all([getPrivateLiveSamples(), getPrivateLiveCounts()]);
+    return { ...landing, sample, supplierSamples, subsBoard, ending, privateSamples, privateCounts };
   },
   component: Home,
   head: () => ({
@@ -271,7 +281,7 @@ function Home() {
       {showHomePrivate(HOME_PRIVATE_LIVE, previewV2, previewV3) ? (
         <>
           {/* Owner 2026-12-20: no government bids from this day forward; the homepage is the private jobs list. */}
-          <HomePrivate live={privateSamples} />
+          <HomePrivate live={privateSamples} counts={privateCounts} />
           <Footer />
         </>
       ) : showHomeV3(HOME_V3_LIVE, previewV2, previewV3) ? (

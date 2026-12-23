@@ -798,3 +798,19 @@ test("Greenville SC: commercial building permits with value, company owner and c
   expect(m.mapGreenvillePermit({ ...base, OWNER_NAME: "JANE DOE" })?.owner).toBeUndefined();
   expect(m.GREENVILLE_FIELDS).not.toMatch(/OWNER_ADDR|CONT_ADDR|ZIP/);
 });
+
+test("New Orleans: building permits with value, company owner and contractor; homes, public owners and people stay out (owner 2026-12-23)", async () => {
+  const m = await import("./private-leads");
+  const base = { numstring: "26-30111-RENO", address: "6700 PLAZA DR", owner: "6700 Plaza Drive LLC", description: "Interior renovation of existing office floor", type: "Renovation (Structural or Non-structural)", code: "RENO", filingdate: "2026-10-02T09:00:00.000", issuedate: "2026-12-01T10:00:00.000", currentstatus: "Permit Issued", landuse: "Business Use", landuseshort: "COMM", bldgarea: "12000.0", constrval: "850000.0", contractors: "Strategic Support Corporation Inc." };
+  const t = m.mapNewOrleansPermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.sqft, t?.address, t?.appliedAt, t?.issuedAt, t?.owner, t?.contractor]).toEqual(["new_orleans_la_permits", "New Orleans, LA", 850000, 12000, "6700 Plaza Dr, New Orleans, LA", "2026-10-02", "2026-12-01", "6700 Plaza Drive LLC", "Strategic Support Corporation Inc."]);
+  expect(m.mapNewOrleansPermit({ ...base, landuseshort: "RSFD", landuse: "Single Family" })).toBeNull();
+  expect(m.mapNewOrleansPermit({ ...base, code: "HVAC" })).toBeNull();
+  expect(m.mapNewOrleansPermit({ ...base, constrval: "9000" })).toBeNull();
+  expect(m.mapNewOrleansPermit({ ...base, owner: "Housing Authority of New Orleans, Idb - LGD Rental Ii LLC" })).toBeNull();
+  expect(m.newOrleansOwner("Hri Redemptorist LLC, Society of Redemptorist %Rev Byron Miller")).toBe("Hri Redemptorist LLC");
+  expect(m.newOrleansOwner("Cobalt Construction, Inc")).toBe("Cobalt Construction, Inc");
+  expect(m.newOrleansOwner("David Andrew Daniels Trust")).toBeNull();
+  expect(m.newOrleansOwner("Andronaco Peter")).toBeNull();
+  expect(m.NEW_ORLEANS_FIELDS).not.toMatch(/applicant/);
+});

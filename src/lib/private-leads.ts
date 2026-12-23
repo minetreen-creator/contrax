@@ -2768,6 +2768,55 @@ export function mapGreenvillePermit(r: GreenvillePermitRow): PrivateLead | null 
 }
 
 /**
+ * New Orleans, Louisiana (owner 2026-12-23, pasted list, "yes"): the city's permits table on
+ * data.nola.gov. New construction and renovations of the minimum value or more, with the city's
+ * construction value, building area, work description, and the owner and contractor when each
+ * reads as a company. One- and two-family homes are left out. The applicant column carries
+ * people's names and is never read; an owner that is a person, a trust, an estate or a
+ * succession is not stored.
+ */
+export type NewOrleansPermitRow = { numstring?: string | null; address?: string | null; owner?: string | null; description?: string | null; type?: string | null; code?: string | null; filingdate?: string | null; issuedate?: string | null; currentstatus?: string | null; landuse?: string | null; landuseshort?: string | null; bldgarea?: string | number | null; constrval?: string | number | null; contractors?: string | null };
+export const NEW_ORLEANS_SOURCE = "new_orleans_la_permits";
+export const NEW_ORLEANS_FIELDS = "numstring,address,owner,description,type,code,filingdate,issuedate,currentstatus,landuse,landuseshort,bldgarea,constrval,contractors";
+export const NEW_ORLEANS_CODES: readonly string[] = ["NEWC", "RENO", "RNVS", "RNVN"];
+/** The first owner named, with any "%care of" tail cut off; null unless it reads as a company. */
+export function newOrleansOwner(raw: string | null | undefined): string | null {
+  let o = plain(raw).split("%")[0].trim().replace(/,\s*$/, "");
+  const parts = o.split(/,\s+(?!(?:inc|llc|l\.l\.c|ltd|lp|l\.p|llp|corp|co|pllc|apc)\b)/i);
+  o = (parts[0] ?? "").trim();
+  if (!o || /\b(trust|trustee|estate|succession|heirs|et al|etal|rev|usufruct)\b/i.test(o)) return null;
+  return WEST_COMPANY.test(o) ? o : null;
+}
+export function mapNewOrleansPermit(r: NewOrleansPermitRow): PrivateLead | null {
+  const ref = plain(r.numstring);
+  const code = plain(r.code).toUpperCase();
+  if (!ref || !NEW_ORLEANS_CODES.includes(code)) return null;
+  const value = Math.round(Number(r.constrval) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  if (/^(RSFD|RSF2)$/i.test(plain(r.landuseshort)) || /\b(single|two)[- ]family\b/i.test(plain(r.landuse))) return null;
+  const status = plain(r.currentstatus);
+  if (/\b(denied|withdrawn|void|cancel|expired|revoked)/i.test(status)) return null;
+  const desc = plain(r.description);
+  const rawOwner = plain(r.owner);
+  const co = plain(r.contractors);
+  const both = `${desc} ${rawOwner}`;
+  if (isPublicProject(both) || /\b(city of new orleans|orleans parish|parish of orleans|state of louisiana|housing authority|sewerage (and|&) water|school board|regional transit|port of new orleans|board of commissioners|aviation board|united states)\b/i.test(both)) return null;
+  const owner = newOrleansOwner(rawOwner);
+  const street = plain(r.address).replace(/\s+/g, " ").trim();
+  const sqft = Math.round(Number(r.bldgarea) || 0);
+  const day = (v: string | null | undefined): string | null => (/^\d{4}-\d{2}-\d{2}/.test(v ?? "") ? (v as string).slice(0, 10) : null);
+  return {
+    source: NEW_ORLEANS_SOURCE, ref, kind: "permit", locality: "New Orleans, LA",
+    title: [plain(r.type) || "Building permit", plain(r.landuse), desc.slice(0, 160)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, New Orleans, LA` : null,
+    value, sqft: sqft >= 100 ? sqft : null, status: status.slice(0, 30) || null,
+    appliedAt: day(r.filingdate), issuedAt: day(r.issuedate),
+    ...(owner ? { owner } : {}),
+    ...(co && WEST_COMPANY.test(co) && !/\b(owner|homeowner|self)\b/i.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
  * Sioux Falls, South Dakota (same day, pasted list): the city's "Building Permits" layer. Commercial
  * building permits for new buildings, apartments, additions, build-outs, shells and remodels, with
  * the city's valuation. The trade permits on the same job repeat its valuation and are left out.

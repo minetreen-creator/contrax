@@ -4,6 +4,7 @@
  * of /admin/live: subscribers by plan, projects on the list, each market, the Monday list, each
  * reader's last run and the steps from the page to a payment.
  */
+import { sourcePausedUntil } from "./source-pauses";
 import { PRIVATE_MARKETS, PRIVATE_PLANS, type PrivatePlanId } from "./private-list";
 import { ALL_ACCESS_EXTRA, MARKET_SOURCES } from "./private-delivery";
 
@@ -18,7 +19,7 @@ export interface PrivateBoardData {
   markets: { market: string; projects: number; nameContractor: number; subscribers: number }[];
   extras: { projects: number };
   mondayList: { lastSentAt: string | null; sentLast7Days: number; neverSent: number };
-  sources: { source: string; kept: number; fetched: number | null; added: number | null; errors: string | null; lastRunAt: string | null; stale: boolean; retrying?: boolean }[];
+  sources: { source: string; kept: number; fetched: number | null; added: number | null; errors: string | null; lastRunAt: string | null; stale: boolean; retrying?: boolean; pausedUntil?: string | null }[];
   steps: BoardStep[];
 }
 
@@ -64,7 +65,10 @@ export function boardSources(counts: BoardSourceCount[], runs: BoardSourceRun[],
     const goodAt = run?.goodAt ? Date.parse(run.goodAt) : NaN;
     const retrying = failed && !Number.isNaN(goodAt) && now - goodAt <= 2 * 86_400_000;
     const stale = !run || Number.isNaN(ranAt) || now - ranAt > 2 * 86_400_000 || (failed && !retrying) || (kept.get(source) ?? 0) === 0;
-    return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: failed ? run!.errors : null, lastRunAt: run?.at ?? null, stale, retrying };
+    // Owner 2026-12-23: a source he paused is neither red nor "retrying" while the pause runs, as long as it still holds projects.
+    const pausedUntil = sourcePausedUntil(source, now);
+    if (pausedUntil && (kept.get(source) ?? 0) > 0) return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: null, lastRunAt: run?.at ?? null, stale: false, retrying: false, pausedUntil };
+    return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: failed ? run!.errors : null, lastRunAt: run?.at ?? null, stale, retrying, pausedUntil: null };
   }).sort((a, b) => Number(b.stale) - Number(a.stale) || a.source.localeCompare(b.source));
 }
 

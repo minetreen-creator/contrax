@@ -2817,6 +2817,43 @@ export function mapNewOrleansPermit(r: NewOrleansPermitRow): PrivateLead | null 
 }
 
 /**
+ * Fort Worth, Texas (owner 2026-12-23: "Look at fort worth too", "we could combine Forth Worth
+ * with Dallas"): the city's open-data "Development Permits" layer, refreshed hourly in business
+ * hours. Commercial building permits (new, addition, remodel) with the project name, work
+ * description, job value, use and status, many still in review. The owner is stored when it reads
+ * as a company; the record names no contractor.
+ */
+export type FortWorthPermitRow = { Permit_No?: string | null; Permit_Type?: string | null; Permit_SubType?: string | null; B1_SPECIAL_TEXT?: string | null; B1_WORK_DESC?: string | null; Address?: string | null; Owner_Full_Name?: string | null; File_Date?: number | null; Current_Status?: string | null; Status_Date?: number | null; JobValue?: number | null; Use_Type?: string | null; Specific_Use?: string | null; SqFt?: number | null };
+export const FORT_WORTH_SOURCE = "fort_worth_tx_permits";
+export const FORT_WORTH_FIELDS = "Permit_No,Permit_Type,Permit_SubType,B1_SPECIAL_TEXT,B1_WORK_DESC,Address,Owner_Full_Name,File_Date,Current_Status,Status_Date,JobValue,Use_Type,Specific_Use,SqFt";
+export function mapFortWorthPermit(r: FortWorthPermitRow): PrivateLead | null {
+  const ref = plain(r.Permit_No);
+  if (!ref || !/^commercial building permit$/i.test(plain(r.Permit_Type))) return null;
+  const value = Math.round(Number(r.JobValue) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.Current_Status);
+  if (/\b(withdrawn|void|denied|expired|cancel|revoked|duplicate)/i.test(status)) return null;
+  const name = plain(r.B1_SPECIAL_TEXT).replace(/^x[- ]?team\s*\/+\s*/i, "").trim();
+  const desc = plain(r.B1_WORK_DESC);
+  const rawOwner = plain(r.Owner_Full_Name);
+  const both = `${name} ${desc} ${rawOwner}`;
+  if (isPublicProject(both) || /\b(city of fort worth|tarrant county|denton county|\bisd\b|independent school district|state of texas|tarrant regional water|trinity metro|housing authority|united states|dfw airport)\b/i.test(both)) return null;
+  const street = plain(r.Address).replace(/\s+/g, " ").trim();
+  const sqft = Math.round(Number(r.SqFt) || 0);
+  const ms = (v: number | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  const use = [plain(r.Use_Type), plain(r.Specific_Use)].filter((x, i, all) => x && all.indexOf(x) === i).join(", ");
+  const issued = /^(issued|finaled|complete|closed|co issued)/i.test(status);
+  return {
+    source: FORT_WORTH_SOURCE, ref, kind: "permit", locality: "Fort Worth, TX",
+    title: [`Commercial building · ${plain(r.Permit_SubType) || "work"}`, use, name.slice(0, 80), desc.slice(0, 160)].filter(Boolean).join(" · "),
+    address: street && !/for review only/i.test(street) ? `${titleCase(street)}, Fort Worth, TX` : null,
+    value, sqft: sqft >= 100 ? sqft : null, status: status.slice(0, 30) || null,
+    appliedAt: ms(r.File_Date), issuedAt: issued ? ms(r.Status_Date) : null,
+    ...(rawOwner && WEST_COMPANY.test(rawOwner) && !/\b(trustee|estate of|living trust|family trust|revocable)\b/i.test(rawOwner) ? { owner: rawOwner } : {}),
+  };
+}
+
+/**
  * Sioux Falls, South Dakota (same day, pasted list): the city's "Building Permits" layer. Commercial
  * building permits for new buildings, apartments, additions, build-outs, shells and remodels, with
  * the city's valuation. The trade permits on the same job repeat its valuation and are left out.

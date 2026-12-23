@@ -19,6 +19,7 @@
  * THE LOG IS PUBLIC. It prints counts and category names only: never an address, a permit number,
  * an owner or a contractor. A source that cannot be read is skipped and keeps its stored rows.
  */
+import { SOURCE_PAUSES, sourcePausedUntil } from "~/lib/source-pauses";
 import { sql } from "~/db";
 import {
   MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, BALT_COUNTY_SOURCE, BALT_COUNTY_TYPES, mapBaltCountyPermit, type BaltCountyPermitRow, BALT_CITY_SOURCE, mapBaltCityPermit, type BaltCityPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
@@ -1297,6 +1298,20 @@ async function main() {
     { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: PHILLY_SOURCE, label: "philadelphia pa", read: readPhilly, what: "commercial building permits issued" },
   ]) {
+    // Owner 2026-12-23: a paused source is not asked at all until its date. From that date it is tried once;
+    // if that first try failed, it stays paused until the owner lifts the pause.
+    const pause = SOURCE_PAUSES[src.source];
+    if (pause) {
+      if (sourcePausedUntil(src.source, Date.now())) {
+        console.log(`${src.label}: paused until ${pause.until} (${pause.why}); not read, stored rows kept`);
+        continue;
+      }
+      const firstAfter = (await sql()`SELECT errors::text AS errors FROM sync_logs WHERE source = ${src.source} AND created_at >= ${`${pause.until}T00:00:00-05:00`} ORDER BY created_at ASC LIMIT 1`) as { errors: string | null }[];
+      if (firstAfter.length && (firstAfter[0].errors ?? "0").trim() !== "0") {
+        console.log(`${src.label}: its one try after the pause failed; paused until the owner says otherwise; stored rows kept`);
+        continue;
+      }
+    }
     let f = 0;
     let a = 0;
     let err = 0;

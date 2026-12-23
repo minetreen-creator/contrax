@@ -2207,24 +2207,24 @@
   {
     "slug": "raleigh-convention-center-expansion-nc",
     "company": "City of Raleigh",
-    "project": "Raleigh Convention Center expansion and Omni Raleigh Hotel",
+    "project": "Atlantic Union Bank Convention Center expansion and Omni Raleigh Hotel",
     "city": "Raleigh",
     "state": "NC",
     "sector": "entertainment",
     "amount": 387500000,
-    "amountNote": "$387.5 million for the convention center expansion alone; the Omni hotel's cost is not published, and a December 2026 report puts the downtown program at $1 billion by 2030",
+    "amountNote": "$387.5 million for the convention center expansion alone; the Downtown Raleigh Alliance puts public and private investment in the expansion, the Omni hotel, the Sheraton's conversion to a Westin and the amphitheater move at about $1 billion",
     "jobs": null,
     "jobsNote": null,
-    "status": "Under construction; the Omni hotel is due to open in late 2028 and the expansion is reported complete between 2028 and 2030",
-    "summary": "A 300,000 sq ft expansion of the city-owned Raleigh Convention Center, taking it to 800,000 sq ft with 80,000 sq ft of flexible event space and 30 meeting rooms, designed by TVS and RATIO. Beside it, Omni is building a 29-story, 600-room convention hotel with a 20,000 sq ft ballroom, backed by up to $75 million in tourism tax funding, and the Red Hat Amphitheater is being moved to make room.",
+    "status": "Under construction: relocated Red Hat Amphitheater due spring 2027, Omni hotel late 2028, convention center expansion by the end of 2029",
+    "summary": "A 300,000 sq ft expansion of the city-owned Raleigh Convention Center, renamed the Atlantic Union Bank Convention Center, taking it to 800,000 sq ft with 80,000 sq ft of flexible event space and 30 meeting rooms, designed by TVS and RATIO. Beside it, Omni is building a 29-story, 600-room convention hotel with a 20,000 sq ft ballroom, backed by up to $75 million in tourism tax funding. The Red Hat Amphitheater is being moved to make room, and the downtown Sheraton closes in March 2027 for a $70 million conversion to a Westin.",
     "generalContractor": {
       "name": "Skanska, Clancy & Theys and D.A. Everett (joint venture, convention center expansion)",
       "url": null
     },
     "supplierUrl": null,
     "source": {
-      "name": "Building Design+Construction",
-      "url": "https://www.bdcnetwork.com/home/news/55166177/raleigh-to-start-construction-on-convention-center-expansion"
+      "name": "Triangle Business Journal",
+      "url": "https://www.bizjournals.com/triangle/news/2026/12/22/downtown-raleigh-omni-convention-center-tourism.html"
     },
     "checked": "2026-12-23"
   }

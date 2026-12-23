@@ -1,5 +1,7 @@
 import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { PassQuick } from "~/components/PassQuick";
+import { LOGIN_NO_ACCOUNT_LINE } from "~/lib/private-list";
 import { cleanLoginEmailHint, LOGIN_EMAIL_HINT_KEY } from "~/lib/login-email-hint";
 import { embeddedAppName, IN_APP_GOOGLE_NOTE, isEmbeddedBrowser } from "~/lib/in-app-browser";
 import { getCurrentUser } from "~/lib/auth";
@@ -163,9 +165,14 @@ function LoginPage({ linkedInAuthUrl, googleAuthUrl }: { linkedInAuthUrl: string
           <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
             <p className="font-semibold text-slate-900">New to Contrax?</p>
             {/* Owner 2026-12-21: found while looking for where buyers drop off. This box still sold the government Starter plan, dropped 2026-12-20. */}
-            <p className="mt-1 text-sm text-slate-600">Contrax is the list of private construction projects in your market, with the builder's name where the record has one. From $49 a month. No account needed first.</p>
-            <a href="/private-projects" className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800">
-              See the list
+            {/* Owner 2026-12-23 ("yes"): a visitor went from pricing to this page and left. Nobody needs an account to buy, so the $19 pass sits here, above the sign-in form. */}
+            <p className="mt-1 text-base font-bold text-slate-900">{LOGIN_NO_ACCOUNT_LINE}</p>
+            <p className="mt-1 text-sm text-slate-600">Contrax is the list of private construction projects in your market, with the builder's name where the record has one. Monthly plans from $49.</p>
+            <div className="mt-3">
+              <PassQuick where="login" />
+            </div>
+            <a href="/private-projects" className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-blue-700 px-4 py-2.5 text-sm font-bold text-blue-800 hover:bg-blue-100">
+              See what is on the list first
             </a>
           </div>
 

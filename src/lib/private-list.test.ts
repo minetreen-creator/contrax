@@ -250,3 +250,14 @@ test("Dallas shows as Dallas–Fort Worth while its stored name and page address
   expect(m.marketSlug("Dallas")).toBe("dallas");
   expect(m.marketPassHref("Dallas")).toContain("market=Dallas&");
 });
+
+test("the sign-in page offers the $19 pass with no account, above the form (owner 2026-12-23)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const m = await import("./private-list");
+  const page = readFileSync("src/routes/login.tsx", "utf8");
+  expect(m.LOGIN_NO_ACCOUNT_LINE).toContain("do not need an account");
+  expect(m.LOGIN_NO_ACCOUNT_LINE).toContain("$19");
+  expect(m.LOGIN_NO_ACCOUNT_LINE).not.toMatch(/\bfree\b|cancel anytime/i);
+  expect(page).toContain('<PassQuick where="login" />');
+  expect(page.indexOf('<PassQuick where="login" />')).toBeLessThan(page.indexOf("Continue with Google"));
+});

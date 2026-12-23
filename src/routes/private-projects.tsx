@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { getPrivateLiveCounts } from "~/lib/live-counts";
+import { HOME_NAMED_LABEL, shownCounts } from "~/lib/private-samples";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM } from "~/lib/private-list";
 import { SeaboardLine } from "~/components/SeaboardLine";
@@ -24,6 +26,7 @@ import { MARKET_PAGES, marketPath } from "~/lib/market-pages";
  * page is invented and there is no made-up deadline or scarcity: the pitch is what the list is.
  */
 export const Route = createFileRoute("/private-projects")({
+  loader: async () => ({ counts: await getPrivateLiveCounts() }),
   head: () =>
     seoHead({
       title: "Private Building Projects Coast to Coast, From the Plan to the Permit | Contrax",
@@ -37,6 +40,7 @@ export const Route = createFileRoute("/private-projects")({
 
 
 function PrivateProjectsPage() {
+  const shown = shownCounts(Route.useLoaderData().counts, { total: PRIVATE_TOTAL_COUNT, early: PRIVATE_EARLY_COUNT, starting: PRIVATE_STARTING_COUNT, named: PRIVATE_NAMED_COUNT });
   const [state, setState] = useState<"" | "started" | "cancelled">("");
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -81,25 +85,25 @@ function PrivateProjectsPage() {
         )}
         <p className="text-xs uppercase tracking-widest text-amber-600"><span className="font-extrabold">Private work</span> <SeaboardLine /></p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects coast to coast, from the plan to the permit.
+          {privateNumber(shown.total)} private building projects coast to coast, from the plan to the permit.
         </h1>
         <div className="mt-5"><PassQuick where="list_top" /></div>
         <div className="mt-5"><MarketPreviewLive /></div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">
-            <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_EARLY_COUNT)}</p>
+            <p className="text-3xl font-extrabold">{privateNumber(shown.early)}</p>
             <p className="mt-1 font-semibold">before the builder is picked</p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Rezonings, site plans and announcements. For general contractors who want on the bid list.</p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">
-            <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_STARTING_COUNT)}</p>
+            <p className="text-3xl font-extrabold">{privateNumber(shown.starting)}</p>
             <p className="mt-1 font-semibold">sites starting and permits filed</p>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              State site filings and commercial permits, {privateNumber(PRIVATE_DC_COUNT)} of them in Washington, DC and {privateNumber(PRIVATE_MD_COUNT)} in Maryland (Montgomery County, Baltimore County and Baltimore City). {privateNumber(PRIVATE_NAMED_COUNT)} name who is running the job, and some of those filings carry a phone number. For subcontractors.
+              State site filings and commercial permits, {privateNumber(PRIVATE_DC_COUNT)} of them in Washington, DC and {privateNumber(PRIVATE_MD_COUNT)} in Maryland (Montgomery County, Baltimore County and Baltimore City). {privateNumber(shown.named)} {shown.live ? `projects on the list ${HOME_NAMED_LABEL}` : "name who is running the job"}, and some filings carry a phone number. For subcontractors.
             </p>
           </div>
         </div>
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Counted {PRIVATE_COUNTS_AS_OF}. Read from state, city and county records every morning.</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{shown.live ? "Counted from the list today." : `Counted ${PRIVATE_COUNTS_AS_OF}.`} Read from state, city and county records every morning.</p>
         <p className="mt-4 text-lg text-slate-700 dark:text-slate-300">
           By the time a job has a sign in the ground, the builder and most of the subs are already chosen. The list catches jobs at
           two earlier points: when the plan is filed, and when the site is about to start.
@@ -124,7 +128,7 @@ function PrivateProjectsPage() {
 
         <section>
           <h2 className="mt-10 text-xl font-bold">
-            Sites starting now: Northern Virginia <span className="font-normal text-slate-500 dark:text-slate-400">· {PRIVATE_STARTING_SAMPLE.length} of {privateNumber(PRIVATE_STARTING_COUNT)}</span>
+            Sites starting now: Northern Virginia <span className="font-normal text-slate-500 dark:text-slate-400">· {PRIVATE_STARTING_SAMPLE.length} of {privateNumber(shown.starting)}</span>
           </h2>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             From the state's construction site filings. On the full list each one comes with who filed and the phone number on the filing.
@@ -170,7 +174,7 @@ function PrivateProjectsPage() {
         <div className="mt-10 rounded-2xl border-2 border-amber-400 bg-white p-6 dark:bg-[#111c30]">
           <h2 className="text-xl font-bold">Every Monday, before your competitors see it</h2>
           <p className="mt-3 text-slate-700 dark:text-slate-300">
-            All {privateNumber(PRIVATE_TOTAL_COUNT)} projects with their addresses, and the names and phone numbers wherever the record gives them, by email, with a new list every Monday.
+            All {privateNumber(shown.total)} projects with their addresses, and the names and phone numbers wherever the record gives them, by email, with a new list every Monday.
             Tell us your trade and where you work and the closest matches go at the top of yours.
           </p>
           {button("bottom")}

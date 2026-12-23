@@ -32,6 +32,8 @@ import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS, PRIVATE_PRICING_LIVE } from "~/l
 import { SeaboardLine } from "~/components/SeaboardLine";
 import { PrivatePlans } from "~/components/PrivatePlans";
 import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber } from "~/lib/private-list-sample";
+import { getPrivateLiveCounts } from "~/lib/live-counts";
+import { HOME_NAMED_LABEL, shownCounts } from "~/lib/private-samples";
 
 // Owner 2026-10-19 (item 6): descriptive title (prices in the title itself);
 // og:title / twitter:title read the same string. The meta descriptions are
@@ -42,6 +44,7 @@ const META_DESCRIPTION =
   "The Contrax Private Projects List: one market for $49 a month, four for $129, every market for $249. Or see one market's full list for 7 days for $19.";
 
 export const Route = createFileRoute("/pricing/")({
+  loader: async () => ({ counts: await getPrivateLiveCounts() }),
   component: PricingPage,
   head: () => ({
     meta: [
@@ -245,6 +248,7 @@ function PricingListBox({ list, onStart, href, yearlyFirst }: { list: PricingLis
 }
 
 function PricingPage() {
+  const shown = shownCounts(Route.useLoaderData().counts, { total: PRIVATE_TOTAL_COUNT, early: PRIVATE_EARLY_COUNT, starting: PRIVATE_STARTING_COUNT, named: PRIVATE_NAMED_COUNT });
   // Owner 2026-10-19 (item 3): same Monthly/Yearly switch as /upgrade. The
   // displayed price swaps in place; monthly is the default.
   // Owner 2026-11-06 ("simplify the offer"): one price, monthly; no yearly toggle.
@@ -296,8 +300,8 @@ function PricingPage() {
           <p className="text-center text-xs font-extrabold uppercase tracking-widest text-amber-600">Contrax Private Projects List</p>
           <h1 className="mt-3 text-center text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">Pick how much of the list you want</h1>
           <p className="mx-auto mt-4 max-w-2xl text-center text-base text-slate-600 sm:text-lg">
-            {privateNumber(PRIVATE_TOTAL_COUNT)} private building projects coast to coast, read from state, city and county records.{" "}
-            {privateNumber(PRIVATE_NAMED_COUNT)} of them name who is running the job.{" "}
+            {privateNumber(shown.total)} private building projects coast to coast, read from state, city and county records.{" "}
+            {privateNumber(shown.named)} of them {shown.live ? HOME_NAMED_LABEL : "name who is running the job"}.{" "}
             <a href={`${PRIVATE_LIST_PATH}?source=pricing`} className="font-bold text-blue-700 underline">See what is on the list</a>
           </p>
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-amber-700 sm:text-base"><SeaboardLine /></p>

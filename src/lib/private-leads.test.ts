@@ -829,3 +829,21 @@ test("Fort Worth: commercial building permits with project name, value and compa
   expect(m.mapFortWorthPermit({ ...base, Owner_Full_Name: "SMITH JOHN" })?.owner).toBeUndefined();
   expect(m.mapFortWorthPermit({ ...base, Current_Status: "Issued" })?.issuedAt).toBe("2026-12-22");
 });
+
+test("LA County: commercial and multifamily building cases with address and valuation; reroofs, antennas, void and house cases stay out (owner 2026-12-23)", async () => {
+  const m = await import("./private-leads");
+  const base = { CASENUMBER: "UNC-BLDC260829000934", CASENAME: "Unincorporated Building Commercial", WORKCLASS_NAME: "Addition/Alteration/TI", STATUS: "In Review", DESCRIPTION: "RESTAURANT 2ND FLOOR ADDITION 1500 S.F", PROJECT_NAME: null, STAT_CLASS: "Add, Alt, Repair Commercial Bldg, Signs, Racks", MAIN_ADDRESS: "18295 Colima Road, Rowland Heights CA 91748", APPLY_DATE: 1787990400000, ISSUANCE_DATE: null, PERMIT_VALUATION: 200000 };
+  const t = m.mapLaCountyPermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.address, t?.appliedAt, t?.issuedAt, t?.status]).toEqual(["la_county_ca_permits", "Rowland Heights, CA (LA County)", 200000, "18295 Colima Road, Rowland Heights, CA", "2026-08-29", null, "In Review"]);
+  expect(t?.owner).toBeUndefined();
+  expect(t?.contractor).toBeUndefined();
+  expect(m.mapLaCountyPermit({ ...base, CASENAME: "Westlake Village Building Commercial" })).not.toBeNull();
+  expect(m.mapLaCountyPermit({ ...base, CASENAME: "Unincorporated Building Multifamily" })?.title).toMatch(/^Multifamily/);
+  expect(m.mapLaCountyPermit({ ...base, CASENAME: "Unincorporated Building Residential" })).toBeNull();
+  expect(m.mapLaCountyPermit({ ...base, CASENAME: "Unincorporated Electrical" })).toBeNull();
+  expect(m.mapLaCountyPermit({ ...base, STATUS: "Void" })).toBeNull();
+  expect(m.mapLaCountyPermit({ ...base, PERMIT_VALUATION: 30000 })).toBeNull();
+  expect(m.mapLaCountyPermit({ ...base, DESCRIPTION: "TEAR OFF EXISTING ROOF ON COMMERCIAL BUILDING, 22 SQS" })).toBeNull();
+  expect(m.mapLaCountyPermit({ ...base, DESCRIPTION: "MODIFICATIONS TO AN EXISTING VERIZON WIRELESS UNMANNED FACILITY" })).toBeNull();
+  expect(m.LA_COUNTY_FIELDS).not.toMatch(/owner|applicant|contractor/i);
+});

@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE } from "~/lib/home-v2";
 import { HOME_V3_PHOTOS, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3VideoSrc } from "~/lib/home-v3";
 import {
-  HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB,
-} from "~/lib/home-private";
+  HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB, HOME_VIDEO, HOME_VIDEO_BUTTON, HOME_VIDEO_HEAD } from "~/lib/home-private";
 import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM, PRICING_MARKETS_SUMMARY } from "~/lib/private-list";
 import { SeaboardLine } from "~/components/SeaboardLine";
 import {
@@ -142,6 +141,25 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
           <MarketPreview data={preview} />
         </div>
       ) : null}
+
+      {/* Owner 2026-12-23 ("I was thinking maybe the homepage?"): the 37-second commercial, under the hero as its own section. It plays on a click, with sound, and nothing downloads until then. */}
+      <section aria-labelledby="home-private-video" className="bg-[#061230] px-5 py-12 text-white sm:px-8 sm:py-16">
+        <div className="mx-auto max-w-4xl">
+          <h2 id="home-private-video" className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">{HOME_VIDEO_HEAD}</h2>
+          <video
+            className="mt-6 aspect-video w-full rounded-2xl border border-white/20 bg-black shadow-2xl"
+            src={HOME_VIDEO.src}
+            poster={HOME_VIDEO.poster}
+            controls
+            playsInline
+            preload="none"
+            onPlay={() => trackEvent("home_private_click", "video_play")}
+          />
+          <div className="mt-6 flex justify-center">
+            <a href="/pricing#pass" onClick={() => trackEvent("home_private_click", "video_button")} className={BUTTON}>{HOME_VIDEO_BUTTON}</a>
+          </div>
+        </div>
+      </section>
 
       <section aria-labelledby="home-private-sample" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
         <h2 id="home-private-sample" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">A look at this week&rsquo;s list</h2>

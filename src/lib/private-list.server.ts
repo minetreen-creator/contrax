@@ -8,13 +8,12 @@ import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "./stripe";
 import {
-  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PATH, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_REPORT_CENTS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_PAY_NOTE, PRIVATE_PASS_PAY_NOTE, privatePlanPayNote, passRefOk,
+  PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_REPORT_CENTS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_PAY_NOTE, PRIVATE_PASS_PAY_NOTE, privatePlanPayNote, passRefOk,
   passCreditLaterNote, privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privateYearlyCents, type PrivateListMoment,
  privateTrade } from "./private-list";
 
 import { endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
 
-const SITE = "https://www.contrax.company";
 const OWNER = "contrax.companyllc@gmail.com";
 
 /** The all-markets report: every market, one payment of $149, sent once (owner 2026-12-22). */

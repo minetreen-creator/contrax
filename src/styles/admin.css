@@ -380,70 +380,102 @@
 .admin-console main .mc-topbar h1 { font-size: 15px; line-height: 1.2; letter-spacing: 0; font-weight: 600; color: #cbd5e1; }
 .admin-console .mc-topbar img { height: 30px; }
 
-/* Owner 2026-12-23 ("can we make this more appealing, maybe a space theme?"): Mission Control as a
-   night sky. Deep-space backdrop with two drifting star layers and a nebula glow, glass panels with
-   a thin light edge, and readouts that glow. Numbers, order and wording are unchanged. */
+/* Owner 2026-12-23 ("can we make this more appealing, maybe a space theme?", then "doesn't look like
+   space"): Mission Control in orbit. A planet with a lit edge rises behind the top right corner, a
+   blue, violet and rose nebula fills the ground, and two layers of stars drift behind see-through
+   glass panels. Checked in a headless browser on a mock of the page. Numbers and wording unchanged. */
 .admin-console .live-shell.mc-shell {
-  position: relative; isolation: isolate; overflow: hidden; border-radius: 18px;
-  border: 1px solid rgba(125,211,252,0.22);
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; padding: 0 22px 26px;
+  border: 1px solid rgba(125,211,252,0.28);
   background:
-    radial-gradient(900px 520px at 12% -8%, rgba(56,189,248,0.20), transparent 62%),
-    radial-gradient(820px 560px at 96% 4%, rgba(167,139,250,0.20), transparent 60%),
-    radial-gradient(900px 700px at 50% 108%, rgba(45,212,191,0.12), transparent 62%),
-    linear-gradient(180deg, #050816 0%, #070b1f 45%, #040611 100%);
-  box-shadow: 0 0 0 1px rgba(2,6,23,0.6), 0 30px 80px rgba(2,6,23,0.55);
+    radial-gradient(38% 38% at 34% 30%, rgba(147,197,253,0.95), rgba(59,130,246,0.55) 55%, transparent 100%) no-repeat right -190px top -250px / 600px 600px,
+    radial-gradient(circle closest-side, #1d4ed8 0%, #1e3a8a 45%, #172554 72%, #0a0f2c 97%, rgba(125,211,252,0.9) 98.5%, rgba(56,189,248,0.25) 99.4%, transparent 100%) no-repeat right -190px top -250px / 600px 600px,
+    radial-gradient(circle closest-side, rgba(56,189,248,0.0) 78%, rgba(56,189,248,0.22) 90%, transparent 100%) no-repeat right -270px top -330px / 760px 760px,
+    radial-gradient(1100px 520px at 8% -6%, rgba(56,189,248,0.30), transparent 60%),
+    radial-gradient(900px 600px at 60% 34%, rgba(168,85,247,0.24), transparent 62%),
+    radial-gradient(1000px 700px at 26% 88%, rgba(236,72,153,0.14), transparent 60%),
+    radial-gradient(900px 700px at 92% 100%, rgba(45,212,191,0.18), transparent 62%),
+    linear-gradient(180deg, #030514 0%, #060a22 40%, #03040f 100%);
+  box-shadow: 0 0 0 1px rgba(2,6,23,0.6), 0 30px 90px rgba(2,6,23,0.6), inset 0 0 120px rgba(56,189,248,0.06);
 }
 .admin-console .live-shell.mc-shell::before,
 .admin-console .live-shell.mc-shell::after {
-  content: ""; position: absolute; inset: -400px 0 0 0; z-index: -1; pointer-events: none;
-  background-repeat: repeat;
+  content: ""; position: absolute; left: 0; right: 0; top: -600px; bottom: 0; z-index: -1; pointer-events: none; background-repeat: repeat;
 }
 .admin-console .live-shell.mc-shell::before {
   background-image:
-    radial-gradient(1.2px 1.2px at 24px 38px, rgba(255,255,255,0.95), transparent 60%),
-    radial-gradient(1px 1px at 142px 92px, rgba(186,230,253,0.9), transparent 60%),
-    radial-gradient(1.4px 1.4px at 231px 187px, rgba(255,255,255,0.85), transparent 60%),
-    radial-gradient(1px 1px at 318px 54px, rgba(221,214,254,0.9), transparent 60%),
-    radial-gradient(1px 1px at 76px 246px, rgba(255,255,255,0.7), transparent 60%),
-    radial-gradient(1.2px 1.2px at 372px 301px, rgba(165,243,252,0.85), transparent 60%);
-  background-size: 400px 400px; opacity: 0.75;
-  animation: mc-drift 160s linear infinite;
+    radial-gradient(2.4px 2.4px at 293px 67px, #fff, transparent 72%),
+    radial-gradient(2.8px 2.8px at 326px 325px, #ddd6fe, transparent 72%),
+    radial-gradient(2.6px 2.6px at 35px 299px, #ddd6fe, transparent 72%),
+    radial-gradient(2px 2px at 207px 29px, #fff, transparent 72%),
+    radial-gradient(2px 2px at 27px 289px, #fde68a, transparent 72%),
+    radial-gradient(2.8px 2.8px at 72px 152px, #bae6fd, transparent 72%),
+    radial-gradient(2px 2px at 77px 280px, #fff, transparent 72%),
+    radial-gradient(2.4px 2.4px at 296px 161px, #ddd6fe, transparent 72%),
+    radial-gradient(2.8px 2.8px at 353px 96px, #fff, transparent 72%),
+    radial-gradient(2px 2px at 301px 296px, #a5f3fc, transparent 72%),
+    radial-gradient(2.8px 2.8px at 100px 194px, #fff, transparent 72%),
+    radial-gradient(2.8px 2.8px at 284px 36px, #ddd6fe, transparent 72%),
+    radial-gradient(2px 2px at 34px 320px, #fff, transparent 72%),
+    radial-gradient(2px 2px at 258px 352px, #ddd6fe, transparent 72%),
+    radial-gradient(2.6px 2.6px at 222px 164px, #bae6fd, transparent 72%),
+    radial-gradient(2.6px 2.6px at 303px 236px, #fff, transparent 72%),
+    radial-gradient(2px 2px at 157px 131px, #fde68a, transparent 72%),
+    radial-gradient(2.8px 2.8px at 96px 128px, #fff, transparent 72%),
+    radial-gradient(2px 2px at 298px 157px, #ddd6fe, transparent 72%),
+    radial-gradient(2.8px 2.8px at 257px 179px, #a5f3fc, transparent 72%),
+    radial-gradient(2.6px 2.6px at 233px 151px, #ddd6fe, transparent 72%),
+    radial-gradient(2px 2px at 41px 64px, #ddd6fe, transparent 72%);
+  background-size: 360px 360px; opacity: 1;
+  animation: mc-drift 240s linear infinite;
+}
+.admin-console .live-shell.mc-shell::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -600px; bottom: 0; z-index: -1; pointer-events: none; background-repeat: repeat;
+}
+.admin-console .live-shell.mc-shell::before {
+  background-image:
+    radial-gradient(2.2px 2.2px at 24px 38px, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 92px 141px, #bae6fd, transparent 70%),
+    radial-gradient(2.4px 2.4px at 151px 62px, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 203px 214px, #ddd6fe, transparent 70%),
+    radial-gradient(2px 2px at 258px 118px, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 47px 251px, #fff, transparent 70%),
+    radial-gradient(2.2px 2.2px at 279px 271px, #a5f3fc, transparent 70%),
+    radial-gradient(1.1px 1.1px at 118px 287px, #fff, transparent 70%),
+    radial-gradient(1.3px 1.3px at 232px 22px, #fde68a, transparent 70%),
+    radial-gradient(1.1px 1.1px at 8px 172px, #fff, transparent 70%);
+  background-size: 300px 300px; opacity: 0.95;
+  animation: mc-drift 240s linear infinite;
 }
 .admin-console .live-shell.mc-shell::after {
   background-image:
-    radial-gradient(2px 2px at 60px 120px, rgba(255,255,255,0.95), transparent 60%),
-    radial-gradient(1.6px 1.6px at 290px 40px, rgba(253,230,138,0.9), transparent 60%),
-    radial-gradient(1.8px 1.8px at 470px 260px, rgba(186,230,253,0.95), transparent 60%),
-    radial-gradient(1.6px 1.6px at 180px 330px, rgba(255,255,255,0.8), transparent 60%);
-  background-size: 560px 400px; opacity: 0.6;
-  animation: mc-drift 90s linear infinite, mc-twinkle 5s ease-in-out infinite alternate;
+    radial-gradient(3px 3px at 80px 150px, #fff, rgba(186,230,253,0.5) 45%, transparent 75%),
+    radial-gradient(2.6px 2.6px at 410px 60px, #fff, rgba(253,230,138,0.5) 45%, transparent 75%),
+    radial-gradient(3.2px 3.2px at 620px 330px, #fff, rgba(196,181,253,0.5) 45%, transparent 75%),
+    radial-gradient(2.4px 2.4px at 250px 420px, #fff, rgba(165,243,252,0.5) 45%, transparent 75%),
+    radial-gradient(2.8px 2.8px at 520px 540px, #fff, rgba(186,230,253,0.5) 45%, transparent 75%);
+  background-size: 720px 600px;
+  animation: mc-drift 120s linear infinite, mc-twinkle 4s ease-in-out infinite alternate;
 }
-@keyframes mc-drift { from { transform: translateY(0); } to { transform: translateY(400px); } }
-@keyframes mc-twinkle { from { opacity: 0.35; } to { opacity: 0.8; } }
-@media (prefers-reduced-motion: reduce) {
-  .admin-console .live-shell.mc-shell::before, .admin-console .live-shell.mc-shell::after { animation: none; }
+@keyframes mc-drift { from { transform: translateY(0); } to { transform: translateY(600px); } }
+@keyframes mc-twinkle { from { opacity: 0.45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .admin-console .live-shell.mc-shell::before, .admin-console .live-shell.mc-shell::after { animation: none; } }
+.admin-console .mc-topbar { padding: 26px 0 22px; border-bottom: 1px solid rgba(125,211,252,0.25); box-shadow: 0 1px 0 rgba(56,189,248,0.12), 0 14px 30px -18px rgba(56,189,248,0.45); margin-bottom: 4px; }
+.admin-console main .mc-topbar h1 { text-transform: uppercase; letter-spacing: 0.32em; font-size: 15px; font-weight: 700; color: #e0f2fe; text-shadow: 0 0 18px rgba(56,189,248,0.9), 0 0 40px rgba(56,189,248,0.5); }
+.admin-console .mc-panel, .admin-console .mc-tile {
+  background: linear-gradient(180deg, rgba(13,20,48,0.40), rgba(6,9,28,0.50));
+  border: 1px solid rgba(125,211,252,0.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), inset 0 0 40px rgba(56,189,248,0.05), 0 12px 34px rgba(2,6,23,0.45);
+  
 }
-.admin-console .mc-topbar { border-bottom: 1px solid rgba(125,211,252,0.18); }
-.admin-console main .mc-topbar h1 { text-transform: uppercase; letter-spacing: 0.22em; font-size: 12px; color: #7dd3fc; text-shadow: 0 0 14px rgba(56,189,248,0.55); }
-.admin-console .mc-panel,
-.admin-console .mc-tile {
-  background: linear-gradient(180deg, rgba(15,23,42,0.62), rgba(8,13,32,0.72));
-  border: 1px solid rgba(125,211,252,0.16);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 10px 30px rgba(2,6,23,0.35);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
-.admin-console .mc-panel:hover, .admin-console .mc-tile:hover { border-color: rgba(125,211,252,0.34); }
-.admin-console .mc-title { display: flex; align-items: center; text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; font-weight: 700; color: #bae6fd; }
-.admin-console .mc-title::before { content: ""; width: 7px; height: 7px; margin-right: 10px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 10px 2px rgba(56,189,248,0.7); flex: none; }
-.admin-console .mc-tile-value { text-shadow: 0 0 18px rgba(125,211,252,0.45); }
-.admin-console .mc-tile.is-lead {
-  border-color: rgba(45,212,191,0.7);
-  background: linear-gradient(160deg, rgba(45,212,191,0.20), rgba(8,13,32,0.72) 62%);
-  box-shadow: 0 0 0 1px rgba(45,212,191,0.25), 0 0 34px rgba(45,212,191,0.22), inset 0 1px 0 rgba(255,255,255,0.08);
-}
-.admin-console .mc-tile.is-lead .mc-tile-value { text-shadow: 0 0 20px rgba(45,212,191,0.6); }
-.admin-console .mc-table th { background: rgba(56,189,248,0.10); color: #bae6fd; }
-.admin-console .mc-feed .live-row { background: rgba(8,13,32,0.55); border: 1px solid rgba(125,211,252,0.10); }
+.admin-console .mc-panel:hover, .admin-console .mc-tile:hover { border-color: rgba(125,211,252,0.55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(56,189,248,0.25), 0 0 34px rgba(56,189,248,0.18); }
+.admin-console .mc-title { display: flex; align-items: center; text-transform: uppercase; letter-spacing: 0.18em; font-size: 12px; font-weight: 700; color: #bae6fd; text-shadow: 0 0 12px rgba(56,189,248,0.6); }
+.admin-console .mc-title::before { content: ""; width: 8px; height: 8px; margin-right: 10px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 12px 3px rgba(56,189,248,0.8); flex: none; }
+.admin-console .mc-tile-value { color: #f0f9ff; text-shadow: 0 0 22px rgba(125,211,252,0.75), 0 0 2px rgba(255,255,255,0.6); }
+.admin-console .mc-tile.is-lead { border-color: rgba(45,212,191,0.85); background: linear-gradient(160deg, rgba(45,212,191,0.26), rgba(6,9,28,0.55) 65%); box-shadow: 0 0 0 1px rgba(45,212,191,0.3), 0 0 44px rgba(45,212,191,0.32), inset 0 1px 0 rgba(255,255,255,0.12); }
+.admin-console .mc-tile.is-lead .mc-tile-value { text-shadow: 0 0 24px rgba(45,212,191,0.85); }
+.admin-console .mc-table th { background: rgba(56,189,248,0.12); color: #bae6fd; }
+.admin-console .mc-feed .live-row { background: rgba(6,9,28,0.5); border: 1px solid rgba(125,211,252,0.14); }
 /* The 40-market table ran far past the short Sources box beside it; both now use the full width in columns. */
 .admin-console .mc-markets { display: grid; gap: 0 28px; }
 @media (min-width: 900px) { .admin-console .mc-markets { grid-template-columns: 1fr 1fr; } }

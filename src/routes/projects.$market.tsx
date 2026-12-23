@@ -3,6 +3,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
+import { marketLabel } from "~/lib/private-list";
 import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketContractorOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 
@@ -58,7 +59,7 @@ function MarketPage() {
     counts.owner ? `${num(counts.owner)} name the owner` : "",
   ].filter(Boolean);
   const stats: { label: string; value: number }[] = [
-    { label: `Private projects in ${market}`, value: counts.total },
+    { label: `Private projects in ${marketLabel(market)}`, value: counts.total },
     { label: "Early plans and rezonings", value: counts.early },
     { label: "Filed or issued permits", value: counts.filed },
     { label: "Filed in the last 30 days", value: counts.month },
@@ -68,7 +69,7 @@ function MarketPage() {
       <SiteHeader />
       <section className="bg-slate-950 px-4 py-14 text-white">
         <div className="mx-auto max-w-4xl">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">Contrax Private Projects · {market}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">Contrax Private Projects · {marketLabel(market)}</p>
           <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">{marketHeading(market)}</h1>
           <p className="mt-4 max-w-2xl text-slate-300">
             Offices, retail, restaurants, apartments, warehouses and medical buildings, read every day from public permit and planning records.
@@ -88,7 +89,7 @@ function MarketPage() {
 
       {stats.length ? (
         <section className="mx-auto max-w-4xl px-4 py-10">
-          <h2 className="text-xl font-bold text-slate-900">{market} right now</h2>
+          <h2 className="text-xl font-bold text-slate-900">{marketLabel(market)} right now</h2>
           <dl className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="rounded-2xl border border-slate-200 p-4">
@@ -112,7 +113,7 @@ function MarketPage() {
       {cards.length ? (
         <section className="bg-slate-50 px-4 py-10">
           <div className="mx-auto max-w-4xl">
-            <h2 className="text-xl font-bold text-slate-900">A few {market} projects on the list</h2>
+            <h2 className="text-xl font-bold text-slate-900">A few {marketLabel(market)} projects on the list</h2>
             <ul className="mt-4 space-y-3">
               {cards.map((c) => (
                 <li key={`${c.what}-${c.when}`} className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -137,7 +138,7 @@ function MarketPage() {
 
       {list.links.length ? (
         <section className="mx-auto max-w-4xl px-4 pt-10">
-          <h2 className="text-xl font-bold text-slate-900">Every {market} project on the list{list.pages > 1 ? `, page ${list.page} of ${list.pages}` : ""}</h2>
+          <h2 className="text-xl font-bold text-slate-900">Every {marketLabel(market)} project on the list{list.pages > 1 ? `, page ${list.page} of ${list.pages}` : ""}</h2>
           <ul className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
             {list.links.map((l) => (
               <li key={l.path}><a href={l.path} className="font-semibold text-blue-700 hover:text-blue-600">{l.what}</a> <span className="text-slate-500">· {l.when}</span></li>

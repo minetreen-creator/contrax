@@ -5,7 +5,7 @@
  * the place and the date. It never carries an address, an owner, a contractor, an architect, a
  * phone number or free text. Pure and client-safe.
  */
-import { PRIVATE_MARKETS } from "./private-list";
+import { PRIVATE_MARKETS, marketLabel } from "./private-list";
 import { MARKET_SOURCES } from "./private-delivery";
 import { SAMPLE_SOURCES, aboutCost, sampleCard, type LiveSampleRow } from "./private-samples";
 
@@ -14,8 +14,8 @@ export const MARKET_PAGES: readonly { market: string; slug: string; sources: rea
 export const marketFromSlug = (slug: string) => MARKET_PAGES.find((p) => p.slug === String(slug || "").toLowerCase()) ?? null;
 export const marketPath = (market: string): string => `/projects/${marketSlug(market)}`;
 
-export const marketTitle = (market: string): string => `${market} Commercial Building Permits & Private Construction Projects | Contrax`;
-export const marketHeading = (market: string): string => `Private Construction Projects & Commercial Permits in ${market}`;
+export const marketTitle = (market: string): string => `${marketLabel(market)} Commercial Building Permits & Private Construction Projects | Contrax`;
+export const marketHeading = (market: string): string => `Private Construction Projects & Commercial Permits in ${marketLabel(market)}`;
 /**
  * Markets whose public filings name no contractor, owner or architect at all (owner 2026-12-22:
  * "Update the Kansas City page copy immediately so it doesn't promise contractor or owner names it
@@ -42,7 +42,7 @@ export const marketOwnerOnlyNote = (market: string): string =>
   `${market.replace(/, [A-Z]{2}$/, "")} city filings name the owner on most projects, but not the contractor, and give no dollar value. The paid list gives each project's street address, owner where the record names one, work description and filing status.`;
 export const MARKET_LOCKED_FIELDS_NO_NAMES = "Street address, project name and filing status";
 export const marketDescription = (market: string, total: number): string =>
-  `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${market} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. ${marketOwnerOnly(market) ? "The full list with street addresses, owners where the record names them, work descriptions and filing status comes by email every Monday, from $49 a month. The city's filings do not name the contractor." : marketContractorOnly(market) ? "The full list with street addresses, and the contractor where the record names one, comes by email every Monday, from $49 a month." : marketHasNames(market) ? "The full list with names and phone numbers comes by email every Monday, from $49 a month." : `The full list with street addresses, project names, work descriptions and filing status comes by email every Monday, from $49 a month. ${market} city filings do not publish contractor or owner names.`}`;
+  `${total > 0 ? `${total.toLocaleString("en-US")} private construction projects` : "Private construction projects"} in ${marketLabel(market)} from public permit and planning records: offices, retail, apartments, warehouses and medical buildings. ${marketOwnerOnly(market) ? "The full list with street addresses, owners where the record names them, work descriptions and filing status comes by email every Monday, from $49 a month. The city's filings do not name the contractor." : marketContractorOnly(market) ? "The full list with street addresses, and the contractor where the record names one, comes by email every Monday, from $49 a month." : marketHasNames(market) ? "The full list with names and phone numbers comes by email every Monday, from $49 a month." : `The full list with street addresses, project names, work descriptions and filing status comes by email every Monday, from $49 a month. ${market} city filings do not publish contractor or owner names.`}`;
 
 export type MarketCounts = { total: number; early: number; filed: number; contractor: number; designer: number; owner: number; month: number };
 export type MarketCard = { what: string; where: string; when: string; path?: string };
@@ -94,10 +94,10 @@ export function marketCard(r: LiveSampleRow & { kind?: string | null }): MarketC
 /** The words every card shows where the paid details would be. */
 export const MARKET_LOCKED = "Subscriber access";
 export const marketCta = (market: string, total: number): string =>
-  `Get ${total > 0 ? `all ${total.toLocaleString("en-US")} ` : ""}${market} projects every Monday: $49 a month, month to month`;
+  `Get ${total > 0 ? `all ${total.toLocaleString("en-US")} ` : ""}${marketLabel(market)} projects every Monday: $49 a month, month to month`;
 
 /** The city page's second button (owner 2026-12-22, "yes for the button"): the $19 7-Day Pass, with this market already picked on the plans page. */
-export const marketPassCta = (market: string): string => `Or see the full ${market} list for 7 days: $19`;
+export const marketPassCta = (market: string): string => `Or see the full ${marketLabel(market)} list for 7 days: $19`;
 export const marketPassHref = (market: string): string => `/pricing?market=${encodeURIComponent(market)}&source=market_page_pass#pass`;
 export const MARKET_PASS_NOTE = "One time, one market. The $19 comes off your first month if you move to a monthly plan within the 7 days.";
 

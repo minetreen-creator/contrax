@@ -27,7 +27,8 @@ export async function loadLiveCounts(now = Date.now()): Promise<LiveCounts> {
     SELECT COUNT(*)::int AS total,
            COUNT(*) FILTER (WHERE kind = 'plan')::int AS early,
            COUNT(*) FILTER (WHERE kind <> 'plan')::int AS starting,
-           COUNT(*) FILTER (WHERE kind <> 'plan' AND contractor IS NOT NULL AND contractor <> '')::int AS named
+           -- Owner 2026-12-23 ("yes"): a project counts as named when its record gives a contractor, an owner or an architect or engineer, since each is someone a sub can call.
+           COUNT(*) FILTER (WHERE (contractor IS NOT NULL AND contractor <> '') OR (owner IS NOT NULL AND owner <> '') OR (designer IS NOT NULL AND designer <> ''))::int AS named
     FROM private_leads
   `) as LiveCounts[];
   const counts = rows[0] ?? { total: 0, early: 0, starting: 0, named: 0 };

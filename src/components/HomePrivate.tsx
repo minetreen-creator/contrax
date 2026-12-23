@@ -10,7 +10,7 @@ import { SeaboardLine } from "~/components/SeaboardLine";
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber, privateSampleSpread,
 } from "~/lib/private-list-sample";
-import { shownCounts, type LiveCounts, type SampleCard } from "~/lib/private-samples";
+import { HOME_NAMED_LABEL, shownCounts, type LiveCounts, type SampleCard } from "~/lib/private-samples";
 import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
 import { PassQuick } from "~/components/PassQuick";
 import { CITY_HALL_LINE, CONTRACTOR_COMMENT } from "~/lib/market-pages";
@@ -113,7 +113,7 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
           {[
             { big: privateNumber(shown.early), small: "plans filed before a builder is picked" },
             { big: privateNumber(shown.starting), small: "sites starting or permits filed" },
-            { big: privateNumber(shown.named), small: shown.live ? "name the contractor on the job" : "name who is running the job" },
+            { big: privateNumber(shown.named), small: shown.live ? HOME_NAMED_LABEL : "name who is running the job" },
           ].map((s) => (
             <div key={s.small} className="px-3 py-4 first:pl-0 sm:px-8 sm:py-5">
               <dt className="text-2xl font-extrabold leading-none sm:text-5xl">{s.big}</dt>

@@ -100,3 +100,6 @@ export function shownCounts(live: LiveCounts | null | undefined, written: LiveCo
   const ok = live != null && [live.total, live.early, live.starting, live.named].every((n) => Number.isFinite(n) && n >= 0) && live.total >= written.total * 0.9 && live.early + live.starting === live.total;
   return ok ? { ...live, live: true } : { ...written, live: false };
 }
+
+/** Owner 2026-12-23 ("yes"): the third homepage stat counts every project whose record names a contractor, an owner or an architect or engineer, and the label says exactly that. */
+export const HOME_NAMED_LABEL = "name the contractor, owner or architect";

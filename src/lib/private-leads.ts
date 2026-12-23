@@ -2854,6 +2854,45 @@ export function mapFortWorthPermit(r: FortWorthPermitRow): PrivateLead | null {
 }
 
 /**
+ * Los Angeles County, California (owner 2026-12-23: "what other big city could we use in CA?",
+ * "yes"): the county's "LA County Permitting (EPIC-LA Case History)" layer, refreshed each business
+ * day. It covers the unincorporated communities and the contract cities the county permits for
+ * (East LA, Altadena, Rowland Heights, Westlake Village and so on), which the City of Los Angeles
+ * feed does not. Commercial and multifamily building cases with the address, valuation, work class
+ * and status, many still in review. The record names no owner and no contractor. A case appears
+ * once per geometry, so rows are keyed by case number.
+ */
+export type LaCountyPermitRow = { CASENUMBER?: string | null; CASENAME?: string | null; WORKCLASS_NAME?: string | null; STATUS?: string | null; DESCRIPTION?: string | null; PROJECT_NAME?: string | null; STAT_CLASS?: string | null; MAIN_ADDRESS?: string | null; APPLY_DATE?: number | null; ISSUANCE_DATE?: number | null; PERMIT_VALUATION?: number | null };
+export const LA_COUNTY_SOURCE = "la_county_ca_permits";
+export const LA_COUNTY_FIELDS = "CASENUMBER,CASENAME,WORKCLASS_NAME,STATUS,DESCRIPTION,PROJECT_NAME,STAT_CLASS,MAIN_ADDRESS,APPLY_DATE,ISSUANCE_DATE,PERMIT_VALUATION";
+export function mapLaCountyPermit(r: LaCountyPermitRow): PrivateLead | null {
+  const ref = plain(r.CASENUMBER);
+  const kind = plain(r.CASENAME);
+  if (!ref || !/building (commercial|multifamily)$/i.test(kind)) return null;
+  const value = Math.round(Number(r.PERMIT_VALUATION) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.STATUS);
+  if (/\b(void|denied|withdrawn|expired|cancel|revoked|duplicate)/i.test(status)) return null;
+  const desc = plain(r.DESCRIPTION).replace(/\s+/g, " ").trim();
+  const name = plain(r.PROJECT_NAME).replace(/\s+/g, " ").trim();
+  const both = `${name} ${desc}`;
+  // Reroofs, antenna swaps and wireless carrier work are trade jobs, not building projects.
+  if (isPublicProject(both) || isTradeOnlyPermit(desc) || /\b(re-?roof|tear off|antenna|wireless|eligible facilities request|chloramine|county of los angeles|la county|school district|unified school|water district|sanitation district|housing authority|metro(politan)? transportation)\b/i.test(both)) return null;
+  const m = /^(.*?),\s*([A-Za-z .'-]+?)\s+CA\b/.exec(plain(r.MAIN_ADDRESS).replace(/\s+/g, " "));
+  const street = m ? m[1].trim() : "";
+  const city = m ? titleCase(m[2].trim()) : "";
+  const ms = (v: number | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  const multi = /multifamily/i.test(kind);
+  return {
+    source: LA_COUNTY_SOURCE, ref, kind: "permit", locality: city ? `${city}, CA (LA County)` : "Los Angeles County, CA",
+    title: [`${multi ? "Multifamily" : "Commercial"} building · ${plain(r.WORKCLASS_NAME) || "work"}`, name.slice(0, 80), desc.slice(0, 160)].filter(Boolean).join(" · "),
+    address: street && city ? `${titleCase(street)}, ${city}, CA` : null,
+    value, sqft: null, status: status.slice(0, 30) || null,
+    appliedAt: ms(r.APPLY_DATE), issuedAt: ms(r.ISSUANCE_DATE),
+  };
+}
+
+/**
  * Sioux Falls, South Dakota (same day, pasted list): the city's "Building Permits" layer. Commercial
  * building permits for new buildings, apartments, additions, build-outs, shells and remodels, with
  * the city's valuation. The trade permits on the same job repeat its valuation and are left out.

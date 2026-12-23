@@ -248,7 +248,7 @@ function Home() {
   }, []);
 
   const { contractMap } = Route.useLoaderData();
-  const { sample, supplierSamples, subsBoard, ending, privateSamples } = Route.useLoaderData();
+  const { sample, supplierSamples, subsBoard, ending, privateSamples, privateCounts } = Route.useLoaderData();
   // The simplified homepage (owner 2026-12-10), switched off: only the owner's preview address
   // (/?preview=v2) shows it until HOME_V2_LIVE is turned on. Read after load, so the page every
   // visitor and search engine gets is unchanged.

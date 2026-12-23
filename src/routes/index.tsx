@@ -17,7 +17,8 @@ import { HomeContractFinder } from "~/components/HomeContractFinder";
 import { HomeV2 } from "~/components/HomeV2";
 import { HomeV3 } from "~/components/HomeV3";
 import { HomePrivate } from "~/components/HomePrivate";
-import type { LiveCounts, SampleCard } from "~/lib/private-samples";
+import type { SampleCard } from "~/lib/private-samples";
+import { getPrivateLiveCounts } from "~/lib/live-counts";
 import { HOME_PRIVATE_LIVE, showHomePrivate } from "~/lib/home-private";
 import { HOME_V3_LIVE, homeV3Preview, showHomeV3 } from "~/lib/home-v3";
 import { HOME_V2_LIVE, homeV2Preview } from "~/lib/home-v2";
@@ -178,16 +179,6 @@ const getPrivateLiveSamples = createServerFn({ method: "GET" }).handler(async ()
     return await loadLiveSamples(4);
   } catch {
     return [];
-  }
-});
-
-/** The stored project counts for the homepage headline, the same count the owner console shows. Null if the read fails, and the page falls back to the written counts. */
-const getPrivateLiveCounts = createServerFn({ method: "GET" }).handler(async (): Promise<LiveCounts | null> => {
-  try {
-    const { loadLiveCounts } = await import("~/lib/private-samples.server");
-    return await loadLiveCounts();
-  } catch {
-    return null;
   }
 });
 

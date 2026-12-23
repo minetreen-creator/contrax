@@ -47,7 +47,8 @@ export function PrivateBoard() {
   const tiles = [
     { label: "Subscribers", value: num(data.subscribers.total), note: plans },
     { label: "Paid each month", value: `$${num(data.subscribers.monthly)}`, note: "private list plans only" },
-    { label: "Projects on the list", value: num(data.projects.total), note: `${num(data.projects.addedThisWeek)} added in the last 7 days` },
+    { label: "Projects on the list", value: num(data.projects.total), // While the whole list is under a week old, "added in the last 7 days" just repeats the total (owner asked why the numbers differed, 2026-12-23).
+    note: data.projects.addedThisWeek >= data.projects.total ? "live count, same as the homepage" : `${num(data.projects.addedThisWeek)} added in the last 7 days` },
     { label: "Monday list", value: data.subscribers.total ? `sent ${day(data.mondayList.lastSentAt)}` : "no one yet", note: data.subscribers.total ? `${data.mondayList.sentLast7Days} sent in 7 days${data.mondayList.neverSent ? ` · ${data.mondayList.neverSent} waiting for a first list` : ""}` : "goes out when the first subscriber joins" },
   ];
   const stale = data.sources.filter((s) => s.stale);

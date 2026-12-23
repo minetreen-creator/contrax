@@ -1162,5 +1162,17 @@
     "owner": "Union Pacific Railroad",
     "designer": null,
     "sourceName": "Houston business press, read December 2026"
+  },
+  {
+    "ref": "nc-raleigh-sheraton-westin-conversion",
+    "locality": "Raleigh, NC",
+    "title": "Downtown Sheraton hotel: $70 million renovation and conversion to a Westin, closing March 2027 and reopening in 2028",
+    "address": "421 S Salisbury St, Raleigh, NC",
+    "sqft": null,
+    "status": "Announced December 2026; hotel closes for construction in March 2027; no builder announced",
+    "seen": "2026-12-23",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Triangle Business Journal, read December 2026"
   }
 ]

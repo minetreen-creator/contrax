@@ -2203,5 +2203,29 @@
       "url": "https://coveringkaty.com/news/fort-bend/union-pacific-developing-2-040-acre-industrial-park-near-ros/"
     },
     "checked": "2026-12-22"
+  },
+  {
+    "slug": "raleigh-convention-center-expansion-nc",
+    "company": "City of Raleigh",
+    "project": "Atlantic Union Bank Convention Center expansion and Omni Raleigh Hotel",
+    "city": "Raleigh",
+    "state": "NC",
+    "sector": "entertainment",
+    "amount": 387500000,
+    "amountNote": "$387.5 million for the convention center expansion alone; the Downtown Raleigh Alliance puts public and private investment in the expansion, the Omni hotel, the Sheraton's conversion to a Westin and the amphitheater move at about $1 billion",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Under construction: relocated Red Hat Amphitheater due spring 2027, Omni hotel late 2028, convention center expansion by the end of 2029",
+    "summary": "A 300,000 sq ft expansion of the city-owned Raleigh Convention Center, renamed the Atlantic Union Bank Convention Center, taking it to 800,000 sq ft with 80,000 sq ft of flexible event space and 30 meeting rooms, designed by TVS and RATIO. Beside it, Omni is building a 29-story, 600-room convention hotel with a 20,000 sq ft ballroom, backed by up to $75 million in tourism tax funding. The Red Hat Amphitheater is being moved to make room, and the downtown Sheraton closes in March 2027 for a $70 million conversion to a Westin.",
+    "generalContractor": {
+      "name": "Skanska, Clancy & Theys and D.A. Everett (joint venture, convention center expansion)",
+      "url": null
+    },
+    "supplierUrl": null,
+    "source": {
+      "name": "Triangle Business Journal",
+      "url": "https://www.bizjournals.com/triangle/news/2026/12/22/downtown-raleigh-omni-convention-center-tourism.html"
+    },
+    "checked": "2026-12-23"
   }
 ]

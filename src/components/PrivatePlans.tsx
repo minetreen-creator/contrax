@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_REPORT_GETS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
+import { PRIVATE_ALL_ACCESS_EXTRA_LINE, PRIVATE_MARKETS, marketLabel, PRIVATE_MARKETS_LINE, PRIVATE_PASS_CREDIT_LINE, PRIVATE_PASS_DAYS, PRIVATE_PASS_GETS, PRIVATE_PASS_TERMS, PRIVATE_REPORT_GETS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_TERMS, passRefOk, PRIVATE_PLANS, PRIVATE_TRADES, privatePlanTerms, privateYearlyPrice, type PrivatePlan } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 import { CITY_HALL_LINE, CONTRACTOR_COMMENT, MARKET_LOCKED, marketLockedFields, marketSlug, type MarketPageData } from "~/lib/market-pages";
 import { getMarketPage } from "~/lib/market-pages-data";
@@ -151,7 +151,7 @@ export function PrivatePlans({ where }: { where: string }) {
             <select value={passMarket} onChange={(e) => { setPassMarket(e.target.value); setError(null); }} className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]">
               <option value="">Choose one</option>
               {PRIVATE_MARKETS.map((m) => (
-                <option key={m} value={m}>{m}</option>
+                <option key={m} value={m}>{marketLabel(m)}</option>
               ))}
             </select>
           </label>
@@ -208,7 +208,7 @@ export function PrivatePlans({ where }: { where: string }) {
                   >
                     <option value="">Choose one</option>
                     {PRIVATE_MARKETS.map((m) => (
-                      <option key={m} value={m}>{m}</option>
+                      <option key={m} value={m}>{marketLabel(m)}</option>
                     ))}
                   </select>
                 </label>
@@ -222,7 +222,7 @@ export function PrivatePlans({ where }: { where: string }) {
                       return (
                         <label key={m} className={`flex items-center gap-2 text-sm ${!on && four.length >= 4 ? "text-slate-400" : "text-slate-700"}`}>
                           <input type="checkbox" checked={on} disabled={!on && four.length >= 4} onChange={() => toggle(m)} className="h-4 w-4 shrink-0" />
-                          <span>{m}</span>
+                          <span>{marketLabel(m)}</span>
                         </label>
                       );
                     })}

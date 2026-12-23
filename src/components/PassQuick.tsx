@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVATE_MARKETS, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
+import { PRIVATE_MARKETS, marketLabel, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /** The button's words, here so a test can hold them. */
@@ -51,7 +51,7 @@ export function PassQuick({ where, dark = false }: { where: string; dark?: boole
           >
             <option value="">Choose one…</option>
             {PRIVATE_MARKETS.map((m) => (
-              <option key={m} value={m}>{m}</option>
+              <option key={m} value={m}>{marketLabel(m)}</option>
             ))}
           </select>
         </label>

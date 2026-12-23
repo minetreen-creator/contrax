@@ -67,7 +67,7 @@ test("plans by market: Single Market $49, Multi-Market $129 (up to four), All-Ac
   expect(PRIVATE_PLANS.map((p) => [p.name, p.cents, p.markets])).toEqual([["Single Market", 4900, 1], ["Multi-Market", 12900, 4], ["All-Access", 24900, 0]]);
   expect(privatePlan("nonsense").id).toBe("one");
   expect(PRIVATE_MARKETS.length).toBe(40);
-  expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando · Boston · Charlotte · Birmingham · Seattle · San Francisco · Los Angeles · San Diego · Sacramento · Portland, OR · Nashville · Louisville · Columbus, OH · Cleveland · Knoxville · Cincinnati · Austin · Dallas · Houston · Chicago · Detroit · Atlanta · Denver · Chattanooga · Phoenix · Minneapolis · Kansas City · Tucson · Henderson, NV · San Jose · South Carolina · New Orleans");
+  expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando · Boston · Charlotte · Birmingham · Seattle · San Francisco · Los Angeles · San Diego · Sacramento · Portland, OR · Nashville · Louisville · Columbus, OH · Cleveland · Knoxville · Cincinnati · Austin · Dallas–Fort Worth · Houston · Chicago · Detroit · Atlanta · Denver · Chattanooga · Phoenix · Minneapolis · Kansas City · Tucson · Henderson, NV · San Jose · South Carolina · New Orleans");
   expect(privateMarkets(["Miami", "Atlantis", "Virginia", "Miami"])).toEqual(["Virginia", "Miami"]);
   expect(privateMarkets("New York City; New Jersey; Philadelphia")).toEqual(["New Jersey", "New York City", "Philadelphia"]);
   expect(privatePlanMarkets(privatePlan("one"), ["Orlando"])).toEqual(["Orlando"]);
@@ -238,4 +238,15 @@ test("the console names the plan each trip to checkout picked (owner 2026-12-22)
   const b = await import("./private-board");
   expect(b.checkoutPicks([{ label: "one", n: 1 }, { label: "pass", n: 2 }, { label: null, n: 1 }])).toBe("2 × 7-Day Pass $19 · 1 × Single Market $49 · 1 × plan not recorded");
   expect(b.checkoutPicks([])).toBe("");
+});
+
+test("Dallas shows as Dallas–Fort Worth while its stored name and page address stay Dallas (owner 2026-12-23)", async () => {
+  const l = await import("./private-list");
+  const m = await import("./market-pages");
+  expect(l.marketLabel("Dallas")).toBe("Dallas–Fort Worth");
+  expect(l.marketLabel("Chicago")).toBe("Chicago");
+  expect((l.PRIVATE_MARKETS as readonly string[]).includes("Dallas")).toBe(true);
+  expect(m.marketHeading("Dallas")).toContain("Dallas–Fort Worth");
+  expect(m.marketSlug("Dallas")).toBe("dallas");
+  expect(m.marketPassHref("Dallas")).toContain("market=Dallas&");
 });

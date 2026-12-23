@@ -814,3 +814,18 @@ test("New Orleans: building permits with value, company owner and contractor; ho
   expect(m.newOrleansOwner("Andronaco Peter")).toBeNull();
   expect(m.NEW_ORLEANS_FIELDS).not.toMatch(/applicant/);
 });
+
+test("Fort Worth: commercial building permits with project name, value and company owner; review-only addresses and public owners stay out (owner 2026-12-23)", async () => {
+  const m = await import("./private-leads");
+  const base = { Permit_No: "PB26-16344", Permit_Type: "Commercial Building Permit", Permit_SubType: "New", B1_SPECIAL_TEXT: "X TEAM /// Club Car Wash Operating, LLC", B1_WORK_DESC: "Ground-up automated tunnel car wash with vacuum stalls", Address: "13951 SENDERA RANCH BLVD", Owner_Full_Name: "DIAMONDBACK HOLDINGS LLC", File_Date: 1797552000000, Current_Status: "Plan Review", Status_Date: 1797897600000, JobValue: 2564072, Use_Type: "Sales and Service", Specific_Use: "Auto Wash", SqFt: null };
+  const t = m.mapFortWorthPermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.address, t?.appliedAt, t?.issuedAt, t?.owner, t?.status]).toEqual(["fort_worth_tx_permits", "Fort Worth, TX", 2564072, "13951 Sendera Ranch Blvd, Fort Worth, TX", "2026-12-18", null, "DIAMONDBACK HOLDINGS LLC", "Plan Review"]);
+  expect(t?.title).toContain("Club Car Wash Operating, LLC");
+  expect(t?.title).not.toMatch(/x team/i);
+  expect(m.mapFortWorthPermit({ ...base, Address: "26060062 FOR REVIEW ONLY WAY" })?.address).toBeNull();
+  expect(m.mapFortWorthPermit({ ...base, Permit_Type: "Residential Building Permit" })).toBeNull();
+  expect(m.mapFortWorthPermit({ ...base, Current_Status: "Withdrawn" })).toBeNull();
+  expect(m.mapFortWorthPermit({ ...base, Owner_Full_Name: "CITY OF FORT WORTH" })).toBeNull();
+  expect(m.mapFortWorthPermit({ ...base, Owner_Full_Name: "SMITH JOHN" })?.owner).toBeUndefined();
+  expect(m.mapFortWorthPermit({ ...base, Current_Status: "Issued" })?.issuedAt).toBe("2026-12-22");
+});

@@ -156,3 +156,11 @@ test("the $19 pass can be bought from the homepage hero and the top of the list 
   expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain('<PassQuick where="home_hero" dark />');
   expect(readFileSync("src/routes/private-projects.tsx", "utf8")).toContain('<PassQuick where="list_top" />');
 });
+
+test("San Jose's search description promises no phone numbers; Fort Worth rides in the Dallas market (owner 2026-12-23)", async () => {
+  const m = await import("./market-pages");
+  const d = await import("./private-delivery");
+  expect(m.marketDescription("San Jose", 265)).not.toMatch(/phone/i);
+  expect(m.marketDescription("San Jose", 265)).toContain("contractor");
+  expect(d.MARKET_SOURCES["Dallas"]).toEqual(["dallas_tx_permits", "fort_worth_tx_permits"]);
+});

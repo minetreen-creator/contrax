@@ -379,3 +379,75 @@
    2026-11-16 showed the admin-wide h1 size making "Mission control" tower over the logo). */
 .admin-console main .mc-topbar h1 { font-size: 15px; line-height: 1.2; letter-spacing: 0; font-weight: 600; color: #cbd5e1; }
 .admin-console .mc-topbar img { height: 30px; }
+
+/* Owner 2026-12-23 ("can we make this more appealing, maybe a space theme?"): Mission Control as a
+   night sky. Deep-space backdrop with two drifting star layers and a nebula glow, glass panels with
+   a thin light edge, and readouts that glow. Numbers, order and wording are unchanged. */
+.admin-console .live-shell.mc-shell {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 18px;
+  border: 1px solid rgba(125,211,252,0.22);
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(56,189,248,0.20), transparent 62%),
+    radial-gradient(820px 560px at 96% 4%, rgba(167,139,250,0.20), transparent 60%),
+    radial-gradient(900px 700px at 50% 108%, rgba(45,212,191,0.12), transparent 62%),
+    linear-gradient(180deg, #050816 0%, #070b1f 45%, #040611 100%);
+  box-shadow: 0 0 0 1px rgba(2,6,23,0.6), 0 30px 80px rgba(2,6,23,0.55);
+}
+.admin-console .live-shell.mc-shell::before,
+.admin-console .live-shell.mc-shell::after {
+  content: ""; position: absolute; inset: -400px 0 0 0; z-index: -1; pointer-events: none;
+  background-repeat: repeat;
+}
+.admin-console .live-shell.mc-shell::before {
+  background-image:
+    radial-gradient(1.2px 1.2px at 24px 38px, rgba(255,255,255,0.95), transparent 60%),
+    radial-gradient(1px 1px at 142px 92px, rgba(186,230,253,0.9), transparent 60%),
+    radial-gradient(1.4px 1.4px at 231px 187px, rgba(255,255,255,0.85), transparent 60%),
+    radial-gradient(1px 1px at 318px 54px, rgba(221,214,254,0.9), transparent 60%),
+    radial-gradient(1px 1px at 76px 246px, rgba(255,255,255,0.7), transparent 60%),
+    radial-gradient(1.2px 1.2px at 372px 301px, rgba(165,243,252,0.85), transparent 60%);
+  background-size: 400px 400px; opacity: 0.75;
+  animation: mc-drift 160s linear infinite;
+}
+.admin-console .live-shell.mc-shell::after {
+  background-image:
+    radial-gradient(2px 2px at 60px 120px, rgba(255,255,255,0.95), transparent 60%),
+    radial-gradient(1.6px 1.6px at 290px 40px, rgba(253,230,138,0.9), transparent 60%),
+    radial-gradient(1.8px 1.8px at 470px 260px, rgba(186,230,253,0.95), transparent 60%),
+    radial-gradient(1.6px 1.6px at 180px 330px, rgba(255,255,255,0.8), transparent 60%);
+  background-size: 560px 400px; opacity: 0.6;
+  animation: mc-drift 90s linear infinite, mc-twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes mc-drift { from { transform: translateY(0); } to { transform: translateY(400px); } }
+@keyframes mc-twinkle { from { opacity: 0.35; } to { opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-console .live-shell.mc-shell::before, .admin-console .live-shell.mc-shell::after { animation: none; }
+}
+.admin-console .mc-topbar { border-bottom: 1px solid rgba(125,211,252,0.18); }
+.admin-console main .mc-topbar h1 { text-transform: uppercase; letter-spacing: 0.22em; font-size: 12px; color: #7dd3fc; text-shadow: 0 0 14px rgba(56,189,248,0.55); }
+.admin-console .mc-panel,
+.admin-console .mc-tile {
+  background: linear-gradient(180deg, rgba(15,23,42,0.62), rgba(8,13,32,0.72));
+  border: 1px solid rgba(125,211,252,0.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 10px 30px rgba(2,6,23,0.35);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.admin-console .mc-panel:hover, .admin-console .mc-tile:hover { border-color: rgba(125,211,252,0.34); }
+.admin-console .mc-title { display: flex; align-items: center; text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; font-weight: 700; color: #bae6fd; }
+.admin-console .mc-title::before { content: ""; width: 7px; height: 7px; margin-right: 10px; border-radius: 999px; background: #38bdf8; box-shadow: 0 0 10px 2px rgba(56,189,248,0.7); flex: none; }
+.admin-console .mc-tile-value { text-shadow: 0 0 18px rgba(125,211,252,0.45); }
+.admin-console .mc-tile.is-lead {
+  border-color: rgba(45,212,191,0.7);
+  background: linear-gradient(160deg, rgba(45,212,191,0.20), rgba(8,13,32,0.72) 62%);
+  box-shadow: 0 0 0 1px rgba(45,212,191,0.25), 0 0 34px rgba(45,212,191,0.22), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.admin-console .mc-tile.is-lead .mc-tile-value { text-shadow: 0 0 20px rgba(45,212,191,0.6); }
+.admin-console .mc-table th { background: rgba(56,189,248,0.10); color: #bae6fd; }
+.admin-console .mc-feed .live-row { background: rgba(8,13,32,0.55); border: 1px solid rgba(125,211,252,0.10); }
+/* The 40-market table ran far past the short Sources box beside it; both now use the full width in columns. */
+.admin-console .mc-markets { display: grid; gap: 0 28px; }
+@media (min-width: 900px) { .admin-console .mc-markets { grid-template-columns: 1fr 1fr; } }
+.admin-console .mc-sources { columns: 1; column-gap: 28px; }
+@media (min-width: 700px) { .admin-console .mc-sources { columns: 2; } }
+@media (min-width: 1100px) { .admin-console .mc-sources { columns: 3; } }
+.admin-console .mc-sources li { break-inside: avoid; }

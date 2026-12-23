@@ -221,6 +221,8 @@ export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New J
  */
 export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Worth" };
 export const marketLabel = (market: string): string => MARKET_LABELS[market] ?? market;
+/** Owner 2026-12-23 ("yes"): the line above the $19 pass on the sign-in page, for buyers who think they must sign in before they can pay. */
+export const LOGIN_NO_ACCOUNT_LINE = "You do not need an account to buy. Pick your city, pay $19, and see its full list for 7 days.";
 export const PRIVATE_MARKETS_LINE = `Pick from: ${PRIVATE_MARKETS.map(marketLabel).join(" · ")}`;
 /** Places read but too small to sell alone yet (owner 2026-12-20: keep them as All-Access extras). Must match ALL_ACCESS_EXTRA in private-delivery. */
 export const PRIVATE_ALL_ACCESS_EXTRA_LINE = "Also includes Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), approved development plans across Delaware, and planning and review board projects read weekly in Portland, ME, Manchester, NH, Providence, RI, Long Island, NY, Atlanta, GA, Charlotte, NC, and Tampa, Jacksonville and Fort Lauderdale, FL.";

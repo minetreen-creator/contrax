@@ -3,6 +3,7 @@
  * private-list.ts). Modelled on the Bid Desk: every event that carries this product is consumed
  * here, so a list subscriber is never treated as a plan member by the plan-tier flow.
  */
+import { CHECKOUT_IMAGE, checkoutReturnUrls } from "./checkout-return";
 import type Stripe from "stripe";
 import { Resend } from "resend";
 import { getStripe } from "./stripe";
@@ -29,14 +30,15 @@ export async function createPrivateReportCheckout(choice: { trade?: unknown } = 
         currency: "usd",
         unit_amount: PRIVATE_REPORT_CENTS,
         product_data: {
+          images: [CHECKOUT_IMAGE],
           name: `${PRIVATE_LIST_NAME}: ${PRIVATE_REPORT_NAME}`,
           description: "Every private project in every market on the list, with the names the records give, emailed once as a spreadsheet. One payment, no renewal.",
         },
       },
     }],
     custom_text: { submit: { message: PRIVATE_REPORT_PAY_NOTE } },
-    success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
-    cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
+    success_url: checkoutReturnUrls("report").success,
+    cancel_url: checkoutReturnUrls("report").cancel,
   });
   if (!session.url) throw new Error("Checkout unavailable");
   return session.url;
@@ -58,14 +60,15 @@ export async function createPrivatePassCheckout(choice: { markets?: unknown; tra
         currency: "usd",
         unit_amount: PRIVATE_PASS_CENTS,
         product_data: {
+          images: [CHECKOUT_IMAGE],
           name: `${PRIVATE_LIST_NAME}: ${PRIVATE_PASS_NAME} (${markets[0]})`,
           description: `Every private project in ${markets[0]} with the names the records give, emailed with a spreadsheet. ${PRIVATE_PASS_DAYS} days, one payment, no renewal.`,
         },
       },
     }],
     custom_text: { submit: { message: PRIVATE_PASS_PAY_NOTE } },
-    success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
-    cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
+    success_url: checkoutReturnUrls("pass", markets).success,
+    cancel_url: checkoutReturnUrls("pass", markets).cancel,
   });
   if (!session.url) throw new Error("Checkout unavailable");
   return session.url;
@@ -103,14 +106,15 @@ export async function createPrivateListCheckout(choice: { plan?: unknown; market
         unit_amount: yearly ? privateYearlyCents(plan) : plan.cents,
         recurring: { interval: yearly ? "year" : "month" },
         product_data: {
+          images: [CHECKOUT_IMAGE],
           name: `${PRIVATE_LIST_NAME}: ${plan.name}${markets.length ? ` (${markets.join(", ")})` : ""}`,
           description: `${plan.covers}. Private building projects found early, emailed every Monday. First list within ${PRIVATE_LIST_FIRST}.`,
         },
       },
     }],
     custom_text: { submit: { message: privatePlanPayNote(plan, yearly) } },
-    success_url: `${SITE}${PRIVATE_LIST_PATH}?started=1`,
-    cancel_url: `${SITE}${PRIVATE_LIST_PATH}?order=cancelled`,
+    success_url: checkoutReturnUrls("plan", markets).success,
+    cancel_url: checkoutReturnUrls("plan", markets).cancel,
   });
   if (!session.url) throw new Error("Checkout unavailable");
   return session.url;

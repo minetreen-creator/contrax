@@ -151,3 +151,23 @@ export function isStaleChromeOutreachScanner(userAgent: string | null | undefine
 
 /** The same visits as a SQL predicate on `user_agent` and `medium` (for BOT_EXCLUSION_SQL). Covers Chrome 100 to 153. */
 export const STALE_CHROME_SCANNER_SQL = `(COALESCE(medium,'') = 'outreach' AND COALESCE(user_agent,'') ~ '^Mozilla/5\\.0 \\(Windows NT 10\\.0; Win64; x64\\) AppleWebKit/537\\.36 \\(KHTML, like Gecko\\) Chrome/(1[0-4][0-9]|15[0-3])\\.0\\.0\\.0 Safari/537\\.36$')`;
+
+/**
+ * Owner 2026-12-23 ("this machine keeps coming back", "yes"): something replays a saved list of the
+ * old government bid addresses (/bid/<number>), one page per visit, from data center addresses,
+ * calling itself a current desktop Chrome, so no browser rule can tell it from a person. Those pages
+ * send a signed-out visitor on to the private list, and each replay showed in Mission Control as a
+ * person and a list reader. Counted out by behaviour instead: a visitor who arrived directly on an
+ * old bid address at least once in the last 35 days, never signed in, and has viewed nothing but old
+ * bid addresses and the list page they lead to. Anyone who opens the homepage, a city page, pricing
+ * or anything else counts as before. Never blocked: it only stops counting. For page_views queries.
+ */
+export const OLD_BID_REPLAY_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
+  SELECT COALESCE(visitor_id, ip) FROM page_views
+  WHERE created_at >= NOW() - INTERVAL '35 days' AND COALESCE(visitor_id, ip) IS NOT NULL
+  GROUP BY 1
+  HAVING bool_or(path ~ '^/bid/[0-9]+' AND COALESCE(referrer, '') = '')
+     AND bool_and(split_part(path, '?', 1) ~ '^/(bid/[0-9]+|private-projects)$')
+     AND bool_and(user_id IS NULL)
+)), false)`;
+// The outer COALESCE matters: a row with no visitor id and no address would otherwise compare as unknown, and NOT unknown drops the row.

@@ -176,3 +176,14 @@ describe("the network behind a visit (owner 2026-12-16)", () => {
     expect(src).toContain("browser_label, lat, lon, asn)");
   });
 });
+
+test("old bid replay: counted out by behaviour on the two boards, never by browser string (owner 2026-12-23)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const m = await import("./blocked-user-agents");
+  expect(m.OLD_BID_REPLAY_SQL).toContain("path ~ '^/bid/[0-9]+' AND COALESCE(referrer, '') = ''");
+  expect(m.OLD_BID_REPLAY_SQL).toContain("bool_and(user_id IS NULL)");
+  expect(m.OLD_BID_REPLAY_SQL).toContain("^/(bid/[0-9]+|private-projects)$");
+  expect(m.OLD_BID_REPLAY_SQL).not.toMatch(/user_agent/);
+  expect(readFileSync("src/routes/api/admin/overview-board.ts", "utf8").match(/\$\{cleanViews\}/g)?.length).toBe(3);
+  expect(readFileSync("src/routes/api/admin/private-board.ts", "utf8")).toContain("AND NOT ${db.unsafe(OLD_BID_REPLAY_SQL)}");
+});

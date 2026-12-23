@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "~/db";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
+import { OLD_BID_REPLAY_SQL } from "~/lib/blocked-user-agents";
 import { MONEY_CLICKED_SQL, MONEY_OPENED_SQL, placeLabel } from "~/lib/live-console";
 import { PRIVATE_CHECKOUT_EVENT } from "~/lib/private-board";
 
@@ -28,6 +29,8 @@ async function handler({ request }: { request: Request }) {
   const since7 = keys.slice(-7);
   const db = sql();
   const clean = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
+  // Page views only: the old-bid replay rule reads page_views, so it is kept out of the funnel_events filter above.
+  const cleanViews = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND NOT ${OLD_BID_REPLAY_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
   const day = db.unsafe(ET_DAY);
   const tapSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_CLICKED_SQL} OR event_name IN (${PREP_TAP_EVENTS.map((e) => `'${e}'`).join(", ")}))`);
   const checkoutSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_OPENED_SQL} OR event_name = '${PREP_CHECKOUT_EVENT}')`);
@@ -35,7 +38,7 @@ async function handler({ request }: { request: Request }) {
     const views = (await db`
       SELECT ${day} AS d, COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS people,
              COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE ${db.unsafe(LIST_PAGE_SQL)})::int AS readers
-      FROM page_views WHERE created_at >= ${since} AND ${clean} GROUP BY 1`) as { d: string; people: number; readers: number }[];
+      FROM page_views WHERE created_at >= ${since} AND ${cleanViews} GROUP BY 1`) as { d: string; people: number; readers: number }[];
     const events = (await db`
       SELECT ${day} AS d,
              COUNT(DISTINCT COALESCE(visitor_id, ip, id::text)) FILTER (WHERE ${tapSql} AND ${clean})::int AS taps,
@@ -44,10 +47,10 @@ async function handler({ request }: { request: Request }) {
       FROM funnel_events WHERE created_at >= ${since} GROUP BY 1`) as { d: string; taps: number; checkouts: number; sales: number }[];
     const bySource = (await db`
       SELECT ${day} AS d, COALESCE(source, '') AS source, COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS people
-      FROM page_views WHERE created_at >= ${since} AND ${day} >= ${since7[0]} AND ${clean} GROUP BY 1, 2`) as { d: string; source: string; people: number }[];
+      FROM page_views WHERE created_at >= ${since} AND ${day} >= ${since7[0]} AND ${cleanViews} GROUP BY 1, 2`) as { d: string; source: string; people: number }[];
     const latest = (await db`
       SELECT DISTINCT ON (COALESCE(visitor_id, ip)) created_at AS at, city, region, path, source
-      FROM page_views WHERE created_at >= ${new Date(now - 2 * 86_400_000).toISOString()} AND ${db.unsafe(LIST_PAGE_SQL)} AND ${clean}
+      FROM page_views WHERE created_at >= ${new Date(now - 2 * 86_400_000).toISOString()} AND ${db.unsafe(LIST_PAGE_SQL)} AND ${cleanViews}
       ORDER BY COALESCE(visitor_id, ip), created_at DESC`) as { at: string | Date; city: string | null; region: string | null; path: string | null; source: string | null }[];
 
     const v = new Map(views.map((r) => [r.d, r]));

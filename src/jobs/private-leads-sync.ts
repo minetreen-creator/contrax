@@ -681,10 +681,10 @@ async function readNewOrleans(): Promise<{ rows: PrivateLead[]; fetched: number;
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
-/** Fort Worth: commercial building permits of the minimum value or more filed in the lookback window. Logs the kinds and statuses it saw. */
+/** Fort Worth: commercial building permits of the minimum value or more filed in the lookback window. Logs the kinds and statuses it saw. The layer's row id is CAPID, so rows are paged in that order. */
 async function readFortWorth(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
-  const all = await readLayer<FortWorthPermitRow>("Fort Worth", "https://mapit.fortworthtexas.gov/ags/rest/services/CIVIC/Permits/MapServer/0", `Permit_Type = 'Commercial Building Permit' AND File_Date >= DATE '${since}' AND JobValue >= ${PRIVATE_LEAD_MIN_VALUE}`, FORT_WORTH_FIELDS);
+  const all = await readLayer<FortWorthPermitRow>("Fort Worth", "https://mapit.fortworthtexas.gov/ags/rest/services/CIVIC/Permits/MapServer/0", `Permit_Type = 'Commercial Building Permit' AND File_Date >= DATE '${since}' AND JobValue >= ${PRIVATE_LEAD_MIN_VALUE}`, FORT_WORTH_FIELDS, "CAPID");
   const rows = all.map(mapFortWorthPermit).filter((x): x is PrivateLead => x != null);
   const kinds = new Map<string, number>();
   for (const r of all) { const k = `${r.Permit_SubType ?? ""} / ${r.Current_Status ?? ""}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }

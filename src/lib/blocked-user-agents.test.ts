@@ -187,3 +187,8 @@ test("old bid replay: counted out by behaviour on the two boards, never by brows
   expect(readFileSync("src/routes/api/admin/overview-board.ts", "utf8").match(/\$\{cleanViews\}/g)?.length).toBe(3);
   expect(readFileSync("src/routes/api/admin/private-board.ts", "utf8")).toContain("AND NOT ${db.unsafe(OLD_BID_REPLAY_SQL)}");
 });
+
+test("old bid link checkers stay off the live visitor list, today's count and the chart (owner 2026-12-23)", () => {
+  const live = readFileSync("src/routes/api/admin/live-console.ts", "utf8");
+  expect(live.match(/NOT \$\{(db\.unsafe\()?OLD_BID_REPLAY_SQL\)?\}/g)?.length).toBe(3);
+});

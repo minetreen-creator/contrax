@@ -34,7 +34,7 @@ test("the pages show counts only, the index is not a ranking, and the sitemap is
   const selects = [...server.matchAll(/SELECT[\s\S]*?FROM private_leads/g)].map((m) => m[0]);
   expect(selects.length).toBe(2);
   for (const q of selects) expect(q).not.toMatch(/\baddress\b|contractor_phone|\bowner\b|designer/);
-  expect(server).toContain("if (!looksLikeCompany(r.name)) continue;");
+  expect(server).toContain("if (!looksLikeCompany(r.name) || looksLikePersonTrade(r.name) || notAContractor(r.name)) continue;");
   expect(server).toContain("looksCutOff(name)");
   expect(server).toContain("BUILDER_REMOVED.includes(key)");
   const page = readFileSync("src/routes/builders.$slug.tsx", "utf8");

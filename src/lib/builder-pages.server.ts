@@ -1,6 +1,6 @@
 /** The data behind /builders (builder-pages.ts). Counts only leave this file: no title, address, owner or phone. */
 import { sql } from "~/db";
-import { companyClean, companyKey, companySlug, looksCutOff, looksLikeCompany } from "./company-names";
+import { companyClean, companyKey, companySlug, looksCutOff, looksLikeCompany, looksLikePersonTrade, notAContractor } from "./company-names";
 import { BUILDER_MIN, BUILDER_PAGES_LIVE, BUILDER_REMOVED, builderSlugOk, monthLabel, projectCategory, sourceMarket, valueBand, type Builder, type BuilderPage, type Tally } from "./builder-pages";
 
 const SIX_HOURS = 6 * 60 * 60 * 1000;
@@ -17,7 +17,7 @@ export async function loadBuilders(now = Date.now()): Promise<Builder[]> {
     GROUP BY contractor, source, locality`) as { name: string; source: string; locality: string; jobs: number; latest: string | null }[];
   const by = new Map<string, { jobs: number; latest: string | null; spell: Map<string, number>; raw: Set<string>; markets: Map<string, number>; towns: Map<string, number> }>();
   for (const r of rows) {
-    if (!looksLikeCompany(r.name)) continue;
+    if (!looksLikeCompany(r.name) || looksLikePersonTrade(r.name) || notAContractor(r.name)) continue;
     const key = companyKey(r.name);
     if (!key || BUILDER_REMOVED.includes(key)) continue;
     const g = by.get(key) ?? { jobs: 0, latest: null, spell: new Map(), raw: new Set(), markets: new Map(), towns: new Map() };

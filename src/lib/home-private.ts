@@ -39,3 +39,8 @@ export const SUPPLIER_LINK_LINE = "Sell to contractors? Suppliers, rental yards 
 export const SUPPLIER_LINK_BUTTON = "See how suppliers use it →";
 export const SUPPLIER_PASS_LINE = "Try one city first: 7 days of its full list, contractors named where the record names them.";
 export const SUPPLIER_PLAN_STEER = "Most suppliers sell in more than one city. Multi-Market covers up to four for $129 a month, and All-Access covers every market for $249 with a spreadsheet your sales team can sort.";
+
+/** Owner 2026-12-23 ("yes"): a follow link where it costs no sale: after a payment, after a Monday email signup, and in the footer. Never above the buy box. */
+export const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=61593835047770";
+export const FOLLOW_LINE = "Follow Contrax on Facebook for new markets and big projects as they land";
+export const FOLLOW_LABEL = "Follow us on Facebook";

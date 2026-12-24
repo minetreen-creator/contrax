@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trackEvent } from "~/lib/track";
+import { FACEBOOK_PAGE, FOLLOW_LABEL, FOLLOW_LINE } from "~/lib/home-private";
 import { MARKET_WATCH_BUTTON, MARKET_WATCH_SMALL, marketWatchDone, marketWatchHead, marketWatchLine } from "~/lib/market-watch";
 
 /**
@@ -26,7 +27,15 @@ export function MarketWatchBar({ market, where }: { market: string; where: "mark
     }
   }
   if (status === "done") {
-    return <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-sm font-semibold text-emerald-900">✓ {marketWatchDone(market)}</div>;
+    return (
+      <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-sm font-semibold text-emerald-900">
+        ✓ {marketWatchDone(market)}
+        <p className="mt-2 font-normal">
+          {FOLLOW_LINE}.{" "}
+          <a href={FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("follow_facebook_click", "market_watch")} className="font-bold underline">{FOLLOW_LABEL} →</a>
+        </p>
+      </div>
+    );
   }
   return (
     <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">

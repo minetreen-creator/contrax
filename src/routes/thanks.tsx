@@ -4,6 +4,7 @@ import { checkoutKind, checkoutMarket, thanksCopy } from "~/lib/checkout-return"
 import { getMarketPage } from "~/lib/market-pages-data";
 import { marketSlug } from "~/lib/market-pages";
 import { trackEvent } from "~/lib/track";
+import { FACEBOOK_PAGE, FOLLOW_LABEL, FOLLOW_LINE } from "~/lib/home-private";
 import { reportPurchaseConversion } from "~/lib/google-ads";
 
 /**
@@ -73,6 +74,10 @@ function ThanksPage() {
         <p className="mt-8 text-sm text-slate-300">
           Nothing in your inbox after a few minutes? Check spam, then write to{" "}
           <a href="mailto:contrax.companyllc@gmail.com" className="font-bold text-sky-300 underline">contrax.companyllc@gmail.com</a>.
+        </p>
+        <p className="mt-6 text-sm text-slate-300">
+          {FOLLOW_LINE}.{" "}
+          <a href={FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("follow_facebook_click", "thanks")} className="font-bold text-sky-300 underline">{FOLLOW_LABEL} →</a>
         </p>
         <p className="mt-10 text-xs font-extrabold uppercase tracking-[0.3em] text-sky-300">Contrax · First to the job</p>
       </main>

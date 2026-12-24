@@ -1046,6 +1046,7 @@ const FOOTER_GROUPS = [
       { href: "/our-story", label: "Our Story" },
       { href: "/from-the-ceo", label: "From the CEO" },
       { href: "mailto:contrax.companyllc@gmail.com", label: "Contact" },
+      { href: "https://www.facebook.com/profile.php?id=61593835047770", label: "Follow us on Facebook" },
       { href: "/login", label: "Member sign in" },
     ],
   },
@@ -1069,7 +1070,7 @@ export function Footer() {
               <ul className="m-0 list-none space-y-1 p-0">
                 {group.links.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} className={linkClass}>{link.label}</a>
+                    <a href={link.href} className={linkClass} {...(link.href.startsWith("https://www.facebook.com/") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}</a>
                   </li>
                 ))}
               </ul>

@@ -37,6 +37,33 @@ export const passCreditLink = (ref: string): string => `https://www.contrax.comp
  * takes a monthly plan without using their link is found by their email, and the $19 goes on their
  * account as a credit that Stripe takes off the next month's charge. No refund is ever sent. PURE.
  */
+/**
+ * Owner 2026-12-23 ("do everything but 2", fix 3 of the buying-path review): three people reached the
+ * payment page that week and all three left without a trace. When a payment page is left unfinished,
+ * Stripe gives back the email the visitor typed (only if they typed one and agreed to hear from us)
+ * and a link that reopens the same page. One note goes out, once, and says so.
+ */
+export const PRIVATE_RECOVERY_ON = true;
+/** Minutes a payment page stays open before it counts as left unfinished. Stripe's floor is 30. */
+export const PRIVATE_CHECKOUT_MINUTES = 60;
+export function privateRecoveryNote(what: string, url: string): { subject: string; text: string } {
+  return {
+    subject: `Your ${what} is still here`,
+    text: [
+      `You started to get the ${what} from Contrax and did not finish.`,
+      "",
+      "If something got in the way, this link opens the same payment page with your choice already filled in:",
+      url,
+      "",
+      "The link works for 30 days. If you decided it is not for you, ignore this note. It is the only one we send about it.",
+      "",
+      "Nathaniel",
+      "Contrax",
+      "www.contrax.company",
+    ].join("\n"),
+  };
+}
+
 export function passCreditLaterNote(): { subject: string; text: string } {
   return {
     subject: "Your $19 pass credit is on your account",

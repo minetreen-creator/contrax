@@ -46,6 +46,16 @@ export function checkoutAlert(v: { what: string; price: string; markets: readonl
   };
 }
 
+/** A payment page was left unfinished. `followUp` says whether the one follow-up note went out. */
+export function abandonAlert(v: { what: string; typedEmail: boolean; followUp: boolean; ref: string }): SaleAlert {
+  return {
+    title: "🚪 Left the payment page without paying",
+    body: `${v.what} · ${v.typedEmail ? "typed an email" : "typed nothing"} · ${v.followUp ? "follow-up note sent" : "no follow-up sent"}`,
+    tag: `abandon-${v.ref}`,
+    url: CONSOLE,
+  };
+}
+
 /** A payment went through. `planLine` is the same line the owner's email carries. */
 export function saleAlert(v: { planLine: string | null; email: string | null; ref: string }): SaleAlert {
   const plan = (v.planLine ?? "Private Projects List").replace(/^Plan: /, "");

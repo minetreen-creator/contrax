@@ -48,6 +48,12 @@ export async function passCreditOpen(ref: string, now: Date): Promise<boolean> {
 }
 
 /** The payment reference of this email's 7-day pass, when it is still inside its days and its credit is unused. */
+/** True when this email bought anything from the list in the last 7 days, so a buyer is never chased for a page they left before buying elsewhere on the site. */
+export async function boughtRecently(email: string): Promise<boolean> {
+  const rows = (await sql()`SELECT 1 FROM private_subscribers WHERE email = ${email.trim().toLowerCase()} AND started_at >= NOW() - INTERVAL '7 days' LIMIT 1`) as unknown[];
+  return rows.length > 0;
+}
+
 export async function openPassForEmail(email: string, now: Date): Promise<string | null> {
   await ensureSubscribersTable();
   const rows = (await sql()`SELECT stripe_ref, started_at::text AS started_at FROM private_subscribers WHERE email = ${email.trim().toLowerCase()} AND billing = 'pass' AND credit_used_at IS NULL ORDER BY started_at DESC LIMIT 1`) as { stripe_ref: string; started_at: string }[];

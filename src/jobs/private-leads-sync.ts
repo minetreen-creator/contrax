@@ -606,12 +606,20 @@ async function readMiamiDade(): Promise<{ rows: PrivateLead[]; fetched: number; 
   const all: MiamiDadePermitRow[] = [];
   for (let offset = 0; offset < 30000; offset += 1000) {
     const url = `${MIAMI_DADE_FEED}/query?where=${encodeURIComponent(where)}&outFields=${MIAMI_DADE_FIELDS}&orderByFields=ObjectId&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
-    const r = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!r.ok) throw new Error(`Miami-Dade answered ${r.status}`);
-    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: MiamiDadePermitRow }[] };
-    if (j.error) throw new Error(`Miami-Dade answered ${j.error.code} ${j.error.message}`);
-    const page = (j.features ?? []).map((f) => f.attributes);
-    if (offset === 0 && page.length === 0) console.log(`miami-dade county fl: first page came back empty; the answer held ${Object.keys(j).join(",") || "nothing"}`);
+    // The county's layer sometimes answers a well-formed but empty first page (seen three runs in two
+    // days, 2026-12-23/24) and reads normally minutes later, so an empty first page is asked again
+    // twice, slowly, before the run accepts it. An error or a refusal is never asked again here.
+    let page: MiamiDadePermitRow[] = [];
+    for (let attempt = 1; attempt <= (offset === 0 ? 3 : 1); attempt++) {
+      const r = await fetch(url, { headers: { "User-Agent": UA } });
+      if (!r.ok) throw new Error(`Miami-Dade answered ${r.status}`);
+      const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: MiamiDadePermitRow }[]; exceededTransferLimit?: boolean };
+      if (j.error) throw new Error(`Miami-Dade answered ${j.error.code} ${j.error.message}`);
+      page = (j.features ?? []).map((f) => f.attributes);
+      if (offset !== 0 || page.length > 0) break;
+      console.log(`miami-dade county fl: first page came back empty (try ${attempt} of 3); the answer held ${Object.keys(j).join(",") || "nothing"}`);
+      if (attempt < 3) await new Promise((res) => setTimeout(res, 30000 * attempt));
+    }
     all.push(...page);
     if (page.length < 1000) break;
     await new Promise((res) => setTimeout(res, 2000));

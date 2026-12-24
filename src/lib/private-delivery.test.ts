@@ -67,6 +67,11 @@ test("the supplier page sells the same plans, names no one and is linked from th
   expect(page).not.toMatch(/guarantee|\bfree trial\b/i);
   expect(readFileSync("src/routes/index.tsx", "utf8")).toContain('{ href: "/for-suppliers", label: "For suppliers and rental yards" }');
   expect(readFileSync("scripts/generate-sitemap.mjs", "utf8")).toContain('["/for-suppliers", "weekly", "0.8"]');
+  // Owner 2026-12-23 ("Only do 4"): a buy box on the page, live counts, and a link a visitor can see.
+  expect(page).toContain('<PassQuick where="suppliers" />');
+  expect(page).toContain("getPrivateLiveCounts()");
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain('href="/for-suppliers"');
+  expect(readFileSync("src/routes/pricing/index.tsx", "utf8")).toContain('href="/for-suppliers"');
   expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeInsurance privateWork />");
 });
 

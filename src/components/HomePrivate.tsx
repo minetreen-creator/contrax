@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE } from "~/lib/home-v2";
 import { HOME_V3_PHOTOS, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3VideoSrc } from "~/lib/home-v3";
 import {
-  HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB, HOME_VIDEO, HOME_VIDEO_BUTTON, HOME_VIDEO_HEAD } from "~/lib/home-private";
+  HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB, HOME_VIDEO, HOME_VIDEO_BUTTON, HOME_VIDEO_HEAD, SUPPLIER_LINK_BUTTON, SUPPLIER_LINK_LINE } from "~/lib/home-private";
 import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM, PRICING_MARKETS_SUMMARY } from "~/lib/private-list";
 import { SeaboardLine } from "~/components/SeaboardLine";
 import {
@@ -91,6 +91,10 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
               <p className="text-sm text-slate-200 sm:text-base">{PRIVATE_PLAN_FROM}. A new list every Monday.</p>
             </div>
             <div className="mt-6 max-w-2xl"><PassQuick where="home_hero" dark /></div>
+            <p className="mt-4 max-w-2xl text-sm text-slate-200 sm:text-base">
+              {SUPPLIER_LINK_LINE}.{" "}
+              <a href="/for-suppliers" onClick={() => trackEvent("home_private_click", "suppliers")} className="font-extrabold text-amber-400 underline">{SUPPLIER_LINK_BUTTON}</a>
+            </p>
           </div>
           {featured ? (
             <a

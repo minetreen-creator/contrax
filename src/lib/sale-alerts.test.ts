@@ -41,3 +41,9 @@ test("an unfinished payment page: one honest note, only with an email and a yes,
   expect(server.split("await openCheckout(stripe, {").length - 1).toBe(3);
   expect(readFileSync("src/lib/stripe-setup.server.ts", "utf8")).toContain('"checkout.session.expired"');
 });
+
+test("a sale is reported to Google Ads as the Purchase conversion, with its value where it is known (owner 2026-12-23)", async () => {
+  const { purchaseConversionCall } = await import("./google-ads");
+  expect(purchaseConversionCall("pass")).toEqual(["event", "conversion", { send_to: "AW-18493657028/hWLvCJmIs9MdEMSfu_JE", value: 19, currency: "USD" }]);
+  expect(purchaseConversionCall("plan")).toEqual(["event", "conversion", { send_to: "AW-18493657028/hWLvCJmIs9MdEMSfu_JE" }]);
+});

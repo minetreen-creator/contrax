@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PRIVATE_MARKETS, PRIVATE_PLANS, PRIVATE_SEABOARD_LINE } from "~/lib/private-list";
-import { PRIVATE_COUNTS_AS_OF, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, privateNumber, privateSampleSpread } from "~/lib/private-list-sample";
+import { PRIVATE_COUNTS_AS_OF, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber, privateSampleSpread } from "~/lib/private-list-sample";
+import { getPrivateLiveCounts } from "~/lib/live-counts";
+import { HOME_NAMED_LABEL, shownCounts } from "~/lib/private-samples";
+import { PassQuick } from "~/components/PassQuick";
+import { SUPPLIER_PASS_LINE, SUPPLIER_PLAN_STEER } from "~/lib/home-private";
 
 /**
  * /for-suppliers — the Private Projects List pitched to the people who sell to contractors
@@ -14,6 +18,7 @@ const description = "Material suppliers, equipment rental yards and staffing fir
 const url = "https://www.contrax.company/for-suppliers";
 
 export const Route = createFileRoute("/for-suppliers")({
+  loader: async () => ({ counts: await getPrivateLiveCounts() }),
   component: ForSuppliersPage,
   head: () => ({
     meta: [
@@ -40,6 +45,8 @@ const WHO = [
 
 function ForSuppliersPage() {
   const samples = privateSampleSpread(3);
+  // Owner 2026-12-23 ("Only do 4"): the same live counts the homepage shows, and the $19 pass on the page itself.
+  const shown = shownCounts(Route.useLoaderData().counts, { total: PRIVATE_TOTAL_COUNT, early: PRIVATE_EARLY_COUNT, starting: PRIVATE_STARTING_COUNT, named: PRIVATE_NAMED_COUNT });
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-white">
       <SiteHeader />
@@ -54,15 +61,18 @@ function ForSuppliersPage() {
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#111c30]">
-            <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_STARTING_COUNT)}</p>
+            <p className="text-3xl font-extrabold">{privateNumber(shown.starting)}</p>
             <p className="mt-1 font-semibold">sites starting and permits filed</p>
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#111c30]">
-            <p className="text-3xl font-extrabold">{privateNumber(PRIVATE_NAMED_COUNT)}</p>
-            <p className="mt-1 font-semibold">name who is running the job</p>
+            <p className="text-3xl font-extrabold">{privateNumber(shown.named)}</p>
+            <p className="mt-1 font-semibold">{shown.live ? HOME_NAMED_LABEL : "name who is running the job"}</p>
           </div>
         </div>
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Counted {PRIVATE_COUNTS_AS_OF}, across every market. Not every record names a contractor, and coverage differs by market.</p>
+        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{shown.live ? "Counts are read from the list today" : `Counted ${PRIVATE_COUNTS_AS_OF}`}, across every market. Not every record names a contractor, and coverage differs by market.</p>
+
+        <p className="mt-8 max-w-2xl text-base font-bold">{SUPPLIER_PASS_LINE}</p>
+        <div className="mt-3 max-w-2xl"><PassQuick where="suppliers" /></div>
 
         <h2 className="mt-12 text-2xl font-extrabold">Who uses it</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -104,6 +114,7 @@ function ForSuppliersPage() {
             </div>
           ))}
         </div>
+        <p className="mt-4 max-w-3xl text-base font-semibold">{SUPPLIER_PLAN_STEER}</p>
         <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">Markets: {PRIVATE_MARKETS.join(", ")}. {PRIVATE_SEABOARD_LINE}</p>
         <a href="/pricing" className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-full bg-amber-400 px-8 py-3 text-base font-extrabold uppercase tracking-wide text-slate-950 hover:bg-amber-300">
           Pick your markets →

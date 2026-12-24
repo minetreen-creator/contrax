@@ -47,3 +47,12 @@ test("the send selects no name, address or phone, skips buyers and quiet markets
   expect(readFileSync(".github/workflows/market-watch.yml", "utf8")).toContain('cron: "41 11 * * 1"');
   expect(JSON.parse(readFileSync("package.json", "utf8")).scripts["market-watch"]).toBe("bun run src/jobs/market-watch.ts");
 });
+
+test("the follow link sits after a payment, after a signup and in the footer, and not in the homepage hero (owner 2026-12-23)", () => {
+  const fb = "https://www.facebook.com/profile.php?id=61593835047770";
+  expect(readFileSync("src/lib/home-private.ts", "utf8")).toContain(`FACEBOOK_PAGE = "${fb}"`);
+  expect(readFileSync("src/routes/thanks.tsx", "utf8")).toContain('trackEvent("follow_facebook_click", "thanks")');
+  expect(readFileSync("src/components/MarketWatchBar.tsx", "utf8")).toContain('trackEvent("follow_facebook_click", "market_watch")');
+  expect(readFileSync("src/routes/index.tsx", "utf8")).toContain(`{ href: "${fb}", label: "Follow us on Facebook" }`);
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).not.toContain("facebook.com");
+});

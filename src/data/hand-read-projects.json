@@ -1198,5 +1198,17 @@
     "owner": "Midtown Development",
     "designer": "Heatherwick Studio",
     "sourceName": "South Florida Business Journal and The Real Deal, read December 2026"
+  },
+  {
+    "ref": "nc-charlotte-logistics-485-phase-one-garrison-rd",
+    "locality": "Charlotte, NC",
+    "title": "Logistics 485, phase one: 947,418 sq ft industrial park, four warehouses plus a 245,000 sq ft build-to-suit distribution center",
+    "address": "10515 Garrison Rd, Charlotte, NC",
+    "sqft": 947418,
+    "status": "Construction loan of $87.53 million closed December 2026; no general contractor announced",
+    "seen": "2026-12-24",
+    "owner": "McCraney Property Company",
+    "designer": null,
+    "sourceName": "JLL announcement of December 18, 2026, read December 2026"
   }
 ]

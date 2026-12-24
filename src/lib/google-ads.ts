@@ -67,3 +67,29 @@ export function reportSignupConversion(): void {
     // ads reporting must never break the signup flow
   }
 }
+
+/**
+ * Owner 2026-12-23 (the buying-path review): the only thing reported to Google Ads was a signup,
+ * and nobody signs up any more, so the ads could not be judged by sales. A purchase is now reported
+ * from the thanks page. Set GOOGLE_ADS_PURCHASE_LABEL to the label of a "Purchase" conversion action
+ * in the Ads account; until then it goes as a standard "purchase" event, which the account records
+ * but does not count as a conversion.
+ */
+export const GOOGLE_ADS_PURCHASE_LABEL = "";
+const PURCHASE_VALUE: Record<string, number> = { pass: 19, report: 149 };
+export function purchaseConversionCall(kind: string, label: string = GOOGLE_ADS_PURCHASE_LABEL): [string, string, Record<string, string | number>] {
+  const value = PURCHASE_VALUE[kind];
+  const money = value ? { value, currency: "USD" } : {};
+  return label ? ["event", "conversion", { send_to: `${GOOGLE_ADS_ID}/${label}`, ...money }] : ["event", "purchase", { send_to: GOOGLE_ADS_ID, ...money }];
+}
+/** Report a purchase once per browser tab (a reload of the thanks page is not a second sale). */
+export function reportPurchaseConversion(kind: string): void {
+  if (typeof window === "undefined" || typeof window.gtag !== "function" || isQaTraffic()) return;
+  try {
+    if (window.sessionStorage.getItem("cx_purchase_reported") === "1") return;
+    window.sessionStorage.setItem("cx_purchase_reported", "1");
+    window.gtag(...purchaseConversionCall(kind));
+  } catch {
+    // ads reporting must never break the thanks page
+  }
+}

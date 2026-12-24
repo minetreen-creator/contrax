@@ -98,7 +98,13 @@ test("every city page offers the $19 7-Day Pass with its market picked (owner 20
   expect(m.marketPassCta("Dallas")).toBe("Or see the full Dallas–Fort Worth list for 7 days: $19");
   expect(m.marketPassHref("Washington, DC")).toBe("/pricing?market=Washington%2C%20DC&source=market_page_pass#pass");
   const page = readFileSync("src/routes/projects.$market.tsx", "utf8");
-  expect(page.split("marketPassHref(market)").length - 1).toBe(2);
+  // Owner 2026-12-23: the top of the page now takes the payment itself, city already chosen; the lower button still points at pricing.
+  expect(page.split("marketPassHref(market)").length - 1).toBe(1);
+  expect(page).toContain('<PassQuick where="city" market={market} monthly dark />');
+  const box = readFileSync("src/components/PassQuick.tsx", "utf8");
+  expect(box).toContain('{ plan: "one", markets: [market], yearly: false, trade: "" }');
+  expect(box).toContain('trackEvent("private_projects_city_pick", where)');
+  expect(box).toContain('trackEvent("private_projects_checkout_error"');
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain('id="pass"');
   // The pass box lives on the pricing page; the button must point at the page that shows it.
   expect(readFileSync("src/routes/pricing/index.tsx", "utf8")).toContain("<PrivatePlans");

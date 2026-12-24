@@ -4,6 +4,7 @@ import { checkoutKind, checkoutMarket, thanksCopy } from "~/lib/checkout-return"
 import { getMarketPage } from "~/lib/market-pages-data";
 import { marketSlug } from "~/lib/market-pages";
 import { trackEvent } from "~/lib/track";
+import { reportPurchaseConversion } from "~/lib/google-ads";
 
 /**
  * The "you're in" screen a buyer lands on after paying (owner 2026-12-23, "4"): their city by name,
@@ -45,7 +46,12 @@ const STARS =
 function ThanksPage() {
   const { kind, market, count } = Route.useLoaderData();
   const copy = thanksCopy(kind, market, count);
-  useEffect(() => { trackEvent("private_projects_thanks_view", kind); }, [kind]);
+  useEffect(() => {
+    trackEvent("private_projects_thanks_view", kind);
+    // The ads tag loads just after the page does, so give it a moment before reporting the sale.
+    const t = window.setTimeout(() => reportPurchaseConversion(kind), 1500);
+    return () => window.clearTimeout(t);
+  }, [kind]);
   return (
     <div className="relative min-h-screen overflow-hidden text-white" style={{ background: SKY }}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: STARS, backgroundSize: "320px 320px" }} />

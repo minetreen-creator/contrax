@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
+import { PassQuick } from "~/components/PassQuick";
 import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
@@ -75,15 +76,10 @@ function MarketPage() {
             Offices, retail, restaurants, apartments, warehouses and medical buildings, read every day from public permit and planning records.
             Not government work. The full list comes by email every Monday.
           </p>
-          <a href="/private-projects" className="mt-6 inline-block rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400">
-            {marketCta(market, counts.total)} →
-          </a>
-          <div className="mt-3">
-            <a href={marketPassHref(market)} className="inline-block rounded-xl border-2 border-amber-400 px-6 py-3 text-sm font-bold text-amber-300 hover:bg-amber-400 hover:text-slate-950">
-              {marketPassCta(market)} →
-            </a>
-            <p className="mt-2 max-w-xl text-xs text-slate-400">{MARKET_PASS_NOTE}</p>
-          </div>
+          {/* Owner 2026-12-23: every post links here, and paying took three clicks and picking the city twice. Both buttons now open the payment page from this page, with the city already chosen. */}
+          <div className="mt-6 max-w-2xl"><PassQuick where="city" market={market} monthly dark /></div>
+          <p className="mt-2 max-w-xl text-xs text-slate-400">{MARKET_PASS_NOTE}</p>
+          <a href="/private-projects?source=market_page" className="mt-3 inline-block text-sm font-bold text-amber-300 underline hover:text-amber-200">See what is on the list →</a>
         </div>
       </section>
 

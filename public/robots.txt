@@ -27,3 +27,4 @@ Allow: /
 
 Sitemap: https://www.contrax.company/sitemap.xml
 Sitemap: https://www.contrax.company/sitemap-projects.xml
+Sitemap: https://www.contrax.company/sitemap-builders.xml

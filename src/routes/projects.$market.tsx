@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PassQuick } from "~/components/PassQuick";
+import { MarketWatchBar } from "~/components/MarketWatchBar";
 import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
@@ -151,6 +152,11 @@ function MarketPage() {
           ) : null}
         </section>
       ) : null}
+
+      {/* Owner 2026-12-23: the Monday Market Watch, for the visitor who read to the bottom and did not buy. */}
+      <section className="mx-auto max-w-4xl px-4 pt-10">
+        <MarketWatchBar market={market} where="market_page" />
+      </section>
 
       <section className="mx-auto max-w-4xl px-4 py-10">
         <h2 className="text-lg font-bold text-slate-900">Other markets</h2>

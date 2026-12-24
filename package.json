@@ -17,6 +17,7 @@
     "daily-emails": "bun run src/jobs/daily-emails.ts",
     "autopilot-preview": "bun run src/jobs/autopilot-preview.ts",
     "weekly-digest": "bun run src/jobs/send-weekly-digest.ts",
+    "market-watch": "bun run src/jobs/market-watch.ts",
     "trial-emails": "bun run src/jobs/send-trial-emails.ts",
     "announcement": "bun run src/jobs/send-announcement.ts",
     "radar-search-usage": "bun run src/jobs/radar-search-usage.ts",

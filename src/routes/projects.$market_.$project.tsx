@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
+import { MarketWatchBar } from "~/components/MarketWatchBar";
 import { getProjectPage } from "~/lib/project-pages-data";
 import { projectLocked, projectLockedHeading, projectLockedNote, projectCta, projectDescription, projectTitle } from "~/lib/project-pages";
 import { marketPassHref, MARKET_LOCKED, marketPath } from "~/lib/market-pages";
@@ -96,6 +97,10 @@ function ProjectPage() {
           <p className="mt-3 text-xs text-slate-600">All {data.total.toLocaleString("en-US")} {data.market} projects, by email every Monday. <a href={marketPassHref(data.market)} className="font-bold text-[#0a1f44] underline hover:text-blue-700">Or see the full list for 7 days for $19 →</a></p>
         </section>
       </div>
+
+      <section className="mx-auto max-w-4xl px-4 pb-10">
+        <MarketWatchBar market={data.market} where="project_page" />
+      </section>
 
       {data.more.length ? (
         <section className="bg-slate-50 px-4 py-10">

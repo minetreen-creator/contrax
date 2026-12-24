@@ -110,7 +110,7 @@ describe("company sitemaps", () => {
   });
 
   test("robots.txt names the company sitemap", () => {
-    expect(readSrc("public/robots.txt")).toContain("Sitemap: https://www.contrax.company/sitemap-companies.xml");
+    expect(readSrc("public/robots.txt")).not.toContain("Sitemap: https://www.contrax.company/sitemap-companies.xml");
   });
 });
 

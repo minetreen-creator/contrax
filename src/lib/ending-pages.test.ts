@@ -82,7 +82,7 @@ test("the page offers both doors, the list needs an account, and the pages are c
   const map = readFileSync("scripts/generate-sitemap.mjs", "utf8");
   expect(map).toContain(`const ENDING_TRADES = ${JSON.stringify([...ENDING_TRADES]).replace(/,/g, ", ")};`);
   expect(map).toContain(`const ENDING_MIN_CONTRACTS = ${ENDING_MIN_CONTRACTS};`);
-  expect(map).toContain("...endingBlocks,");
+  expect(map).toContain("...endingBlocks.filter(live),");
   expect(readFileSync("src/components/FederalTradeFacts.tsx", "utf8")).toContain("endingPath(stateName, tradeSlug)");
 });
 

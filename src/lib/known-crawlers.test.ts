@@ -15,7 +15,7 @@ test("robots.txt turns Reflectionbot away and still lets everyone else in", () =
   expect(robots).toContain("User-agent: Reflectionbot\nDisallow: /\n");
   expect(robots).toContain("User-agent: *\nAllow: /\n");
   expect(robots.indexOf("User-agent: Reflectionbot")).toBeLessThan(robots.indexOf("User-agent: *"));
-  expect(robots).toContain("Sitemap: https://www.contrax.company/sitemap-bids.xml");
+  expect(robots).not.toContain("Sitemap: https://www.contrax.company/sitemap-bids.xml");
 });
 
 // Owner 2026-11-29 ("Yes"): 1,224 of 1,421 marked bid-page loads in a day were ElevenlabsCrawler.

@@ -238,6 +238,17 @@ function readStaticUrlBlocks() {
 }
 
 /** Minimal fallback when there is no previous sitemap AND the DB is down. */
+/** The first path parts of the retired government pages, read from the list the site itself redirects by. Empty if it cannot be read, so the sitemap is still written. */
+function retiredSegments() {
+  try {
+    const src = readFileSync(join(root, "src", "lib", "gov-retired.ts"), "utf8");
+    const body = src.slice(src.indexOf("RETIRED_GOV_SEGMENTS"), src.indexOf("]);", src.indexOf("RETIRED_GOV_SEGMENTS")));
+    return new Set([...body.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]));
+  } catch {
+    return new Set();
+  }
+}
+
 function writeFallback(reason) {
   const blocks = [
     `<url>\n    <loc>${PROD_URL}/</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>`,
@@ -415,17 +426,28 @@ async function main() {
         `  <url>\n    <loc>${PROD_URL}/contracts-in/${STATE_SLUGS[code]}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>`,
     );
 
+  // Owner 2026-12-23 (the buying-path review, "do everything but 2"): 42 of the 90 fixed entries, and
+  // every region, trade and ending page, were government pages that now send a visitor to the private
+  // list. A sitemap that lists redirects tells a search engine to keep the old pages. Any address
+  // whose first part is retired (src/lib/gov-retired.ts) is left out here; the entries above stay
+  // as they are so nothing else that reads them changes.
+  const retired = retiredSegments();
+  const live = (block) => {
+    const loc = /<loc>([^<]+)<\/loc>/.exec(block)?.[1] ?? "";
+    const first = loc.replace(PROD_URL, "").split("/")[1] ?? "";
+    return !retired.has(first.toLowerCase());
+  };
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...staticBlocks.map((b) => `  ${b}`),
-    ...productBlocks,
-    indexBlock,
-    ...landBlocks,
-    ...regionBlocks,
-    ...tradeBlocks,
-    ...subBlocks,
-    ...endingBlocks,
+    ...staticBlocks.filter(live).map((b) => `  ${b}`),
+    ...productBlocks.filter(live),
+    ...[indexBlock].filter(live),
+    ...landBlocks.filter(live),
+    ...regionBlocks.filter(live),
+    ...tradeBlocks.filter(live),
+    ...subBlocks.filter(live),
+    ...endingBlocks.filter(live),
     // Owner 2026-11-09 (Search Console): 4,730 FAR clause pages, word for word the government's own
     // text, were most of the "Crawled - currently not indexed" list and brought 4 visitors in 60
     // days. They stay live (and indexable) but leave the sitemap so Google spends its crawl on bid,

@@ -74,7 +74,8 @@ describe("live bid sitemap", () => {
 
   test("wiring: robots.txt lists it, the route reads open bids, the page is server-rendered", () => {
     const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-    expect(read("public/robots.txt")).toContain("Sitemap: https://www.contrax.company/sitemap-bids.xml");
+    // Owner 2026-12-23: bid pages now send visitors to the private list, so robots.txt no longer points search engines at them.
+    expect(read("public/robots.txt")).not.toContain("Sitemap: https://www.contrax.company/sitemap-bids.xml");
     const route = read("src/routes/sitemap-bids[.]xml.ts");
     expect(route).toContain('createFileRoute("/sitemap-bids.xml")');
     expect(route).toContain("WHERE due_date > NOW()");

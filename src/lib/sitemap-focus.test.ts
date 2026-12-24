@@ -18,6 +18,6 @@ test("the main sitemap leaves out per-clause and set-aside x NAICS pages", () =>
 
 test("bid and city pages keep their own live sitemaps", () => {
   const robots = readFileSync(new URL("../../public/robots.txt", import.meta.url), "utf8");
-  expect(robots).toContain("Sitemap: https://www.contrax.company/sitemap-bids.xml");
-  expect(robots).toContain("Sitemap: https://www.contrax.company/sitemap-local.xml");
+  expect(robots).not.toContain("Sitemap: https://www.contrax.company/sitemap-bids.xml");
+  expect(robots).not.toContain("Sitemap: https://www.contrax.company/sitemap-local.xml");
 });

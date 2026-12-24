@@ -44,7 +44,45 @@ async function builders(locality: string, limit: number): Promise<void> {
   if (!ok) process.exit(1);
 }
 
+/**
+ * REPORT=names (owner 2026-12-23): the companies named on the most projects, as owner and as
+ * contractor, with spellings folded together (company-names.ts). Read-only. Emailed to the owner;
+ * the log prints counts only.
+ */
+async function names(limit: number): Promise<void> {
+  const { groupCompanies } = await import("~/lib/company-names");
+  const out: string[] = [];
+  const totals: string[] = [];
+  for (const role of ["contractor", "owner"] as const) {
+    const rows = (role === "contractor"
+      ? await sql()`
+        SELECT contractor AS name, locality, COUNT(*)::int AS jobs,
+               COUNT(*) FILTER (WHERE COALESCE(applied_at, issued_at, first_seen::date) >= CURRENT_DATE - 365)::int AS recent,
+               MAX(COALESCE(applied_at, issued_at))::text AS latest
+        FROM private_leads WHERE contractor IS NOT NULL AND contractor <> '' GROUP BY contractor, locality`
+      : await sql()`
+        SELECT owner AS name, locality, COUNT(*)::int AS jobs,
+               COUNT(*) FILTER (WHERE COALESCE(applied_at, issued_at, first_seen::date) >= CURRENT_DATE - 365)::int AS recent,
+               MAX(COALESCE(applied_at, issued_at))::text AS latest
+        FROM private_leads WHERE owner IS NOT NULL AND owner <> '' GROUP BY owner, locality`) as { name: string; locality: string; jobs: number; recent: number; latest: string | null }[];
+    const { companies, setAside } = groupCompanies(rows);
+    const named = rows.reduce((n, r) => n + r.jobs, 0);
+    const three = companies.filter((c) => c.recent >= 3).length;
+    const folded = companies.filter((c) => c.spellings > 1).length;
+    totals.push(`${role}: ${named} projects name one; ${companies.length} companies after folding ${rows.length} name-and-place rows; ${folded} had more than one spelling; ${three} have 3 or more projects in the last 12 months; ${setAside} projects set aside (a person's name or a placeholder)`);
+    out.push(`TOP ${limit} AS ${role.toUpperCase()}`, "company | projects | in last 12 months | places | spellings | latest", ...companies.slice(0, limit).map((c) => [c.shown, String(c.jobs), String(c.recent), String(c.places), String(c.spellings), c.latest ?? ""].map((x) => x.replace(/\s*\|\s*/g, " / ")).join(" | ")), "");
+  }
+  const text = [...totals, "", ...out].join("\n");
+  const ok = await sendBasicEmail({ to: OWNER_INBOX, subject: `Company names report: top ${limit} owners and contractors`, text, html: `<pre style="font:12px monospace;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` });
+  console.log(`names: report ${ok ? "emailed to the owner's inbox" : "NOT sent"}`);
+  for (const t of totals) console.log(t);
+  if (!ok) process.exit(1);
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "names") {
+    return names(Math.min(Math.max(Number(process.env.LIMIT) || 15, 1), 50));
+  }
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "builders") {
     return builders(clean(process.env.LOCALITY, 200), Math.min(Math.max(Number(process.env.LIMIT) || 25, 1), 100));
   }

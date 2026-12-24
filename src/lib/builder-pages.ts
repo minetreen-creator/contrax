@@ -5,14 +5,14 @@
  * counts only: how many projects, in which markets and towns, what kinds, how large, and in which
  * months. It never lists a project, an address or a phone number, and no locked project links here,
  * because that link would name the contractor on that project. A person's name is never a page
- * (company-names.ts), and BUILDER_REMOVED takes a company off at its request.
+ * (company-names.ts), and BUILDER_REMOVED takes a page down when the record behind it is wrong (owner 2026-12-23: a company that simply does not want to be listed stays listed; the records are public).
  */
 import { MARKET_SOURCES } from "./private-delivery";
 
 export const BUILDER_PAGES_LIVE = true;
 /** Fewest projects in twelve months for a page, so no page is thin. */
 export const BUILDER_MIN = 3;
-/** Company keys (company-names.ts companyKey) taken off at the company's request. */
+/** Company keys (company-names.ts companyKey) taken down because the record was wrong: not that company, or a clerk's error. */
 export const BUILDER_REMOVED: readonly string[] = [];
 
 export const builderPath = (slug: string): string => `/builders/${slug}`;
@@ -63,7 +63,7 @@ export function builderDescription(p: NonNullable<BuilderPage>): string {
   return `${p.name} is named as contractor on ${p.projects} private commercial projects filed in the last 12 months${where ? ` in ${where}` : ""}, from public permit records. See the kinds of work, sizes and filing months.`;
 }
 export const BUILDER_LOCKED_LINE = "Which projects, the street addresses, the owners and the phone numbers are on the paid list.";
-export const BUILDER_SOURCE_LINE = "These counts come from public permit and planning records, and cover every record that carries this name; two different companies can share a name. Contrax does not rate, review or endorse any company, and a company can ask to have its page removed at contrax.companyllc@gmail.com.";
+export const BUILDER_SOURCE_LINE = "These counts come from public permit and planning records, and cover every record that carries this name; two different companies can share a name. Contrax does not rate, review or endorse any company. If something on this page is wrong, write to contrax.companyllc@gmail.com and we will correct it.";
 
 export function builderSitemapXml(slugs: readonly string[], origin = "https://www.contrax.company"): string {
   const urls = [...new Set(slugs)].filter(builderSlugOk).map((s) => `  <url>\n    <loc>${origin}${builderPath(s)}</loc>\n    <changefreq>weekly</changefreq>\n  </url>`).join("\n");

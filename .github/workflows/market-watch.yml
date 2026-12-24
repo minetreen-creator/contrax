@@ -1,0 +1,37 @@
+name: Send the Monday Market Watch
+# The weekly email to visitors who left an address on a city page (src/jobs/market-watch.ts).
+# Mondays, after the readers and the paid list have run. The log prints counts only.
+on:
+  schedule:
+    - cron: "41 11 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Type 1 to count what would go out and send nothing"
+        type: string
+        default: "1"
+concurrency:
+  group: market-watch
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  send:
+    name: Send the Monday Market Watch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Send this week's emails
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DRY: ${{ inputs.dry }}
+        run: bun src/jobs/market-watch.ts

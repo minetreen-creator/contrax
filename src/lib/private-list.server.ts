@@ -3,7 +3,7 @@
  * private-list.ts). Modelled on the Bid Desk: every event that carries this product is consumed
  * here, so a list subscriber is never treated as a plan member by the plan-tier flow.
  */
-import { saleAlert } from "./sale-alerts";
+import { abandonAlert, saleAlert } from "./sale-alerts";
 import { CHECKOUT_IMAGE, checkoutReturnUrls } from "./checkout-return";
 import type Stripe from "stripe";
 import { Resend } from "resend";
@@ -11,16 +11,36 @@ import { getStripe } from "./stripe";
 import {
   PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_REPORT_CENTS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_PAY_NOTE, PRIVATE_PASS_PAY_NOTE, privatePlanPayNote, passRefOk,
   passCreditLaterNote, privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privateYearlyCents, type PrivateListMoment,
- privateTrade } from "./private-list";
+ privateTrade, PRIVATE_CHECKOUT_MINUTES, PRIVATE_RECOVERY_ON, privateRecoveryNote } from "./private-list";
 
-import { endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
+import { boughtRecently, endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
 
 const OWNER = "contrax.companyllc@gmail.com";
+
+/**
+ * Opens a payment page that Stripe will report if it is left unfinished (see privateRecoveryNote).
+ * The extra settings are tried first; if Stripe refuses them for any reason the page is opened
+ * exactly as it was before, because a buyer who cannot reach the payment page is the worse outcome.
+ */
+async function openCheckout(stripe: Stripe, params: Stripe.Checkout.SessionCreateParams): Promise<Stripe.Checkout.Session> {
+  if (!PRIVATE_RECOVERY_ON) return stripe.checkout.sessions.create(params);
+  try {
+    return await stripe.checkout.sessions.create({
+      ...params,
+      expires_at: Math.floor(Date.now() / 1000) + PRIVATE_CHECKOUT_MINUTES * 60,
+      after_expiration: { recovery: { enabled: true } },
+      consent_collection: { promotions: "auto" },
+    });
+  } catch (e) {
+    console.error("[private-list] payment page opened without the unfinished-page settings:", (e as Error).message);
+    return stripe.checkout.sessions.create(params);
+  }
+}
 
 /** The all-markets report: every market, one payment of $149, sent once (owner 2026-12-22). */
 export async function createPrivateReportCheckout(choice: { trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: "all", billing: "report", ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
-  const session = await stripe.checkout.sessions.create({
+  const session = await openCheckout(stripe, {
     mode: "payment",
     metadata,
     payment_intent_data: { metadata },
@@ -50,7 +70,7 @@ export async function createPrivatePassCheckout(choice: { markets?: unknown; tra
   const markets = privatePlanMarkets(plan, choice.markets);
   if (markets == null || markets.length !== 1) throw new Error("Pick your market");
   const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: "pass", markets: markets[0], ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
-  const session = await stripe.checkout.sessions.create({
+  const session = await openCheckout(stripe, {
     mode: "payment",
     metadata,
     payment_intent_data: { metadata },
@@ -94,7 +114,7 @@ export async function createPrivateListCheckout(choice: { plan?: unknown; market
   if (markets == null) throw new Error("Pick your markets");
   // Stripe metadata values are text, so the markets travel as "A; B".
   const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, ...(credit && passRefOk(choice.passRef) ? { pass_credit: choice.passRef } : {}), plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}), ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
-  const session = await stripe.checkout.sessions.create({
+  const session = await openCheckout(stripe, {
     mode: "subscription",
     metadata,
     subscription_data: { metadata },
@@ -200,6 +220,39 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
           console.error("[private-list] pass list not sent at once:", (e as Error).message);
         }
       }
+    }
+    return true;
+  }
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object as Stripe.Checkout.Session;
+    if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
+    const meta = session.metadata ?? {};
+    const what = meta.billing === "report" ? PRIVATE_REPORT_NAME : meta.billing === "pass" ? `${meta.markets ?? ""} ${PRIVATE_PASS_NAME}`.trim() : `${privatePlan(meta.plan).name} plan`;
+    const email = session.customer_details?.email ?? null;
+    const link = session.after_expiration?.recovery?.url ?? null;
+    let followUp = false;
+    // One note, and only to someone who typed an email, agreed to hear from us, and has not bought since.
+    if (PRIVATE_RECOVERY_ON && email && link && session.consent?.promotions === "opt_in") {
+      try {
+        if (!(await boughtRecently(email))) {
+          await send({ to: email, ...privateRecoveryNote(what, link), key: `private-list-recovery-${session.id}` });
+          followUp = true;
+        }
+      } catch (e) {
+        console.error("[private-list] unfinished-page note not sent:", (e as Error).message);
+      }
+    }
+    try {
+      const { sql } = await import("~/db");
+      await sql()`INSERT INTO funnel_events (event_name, label, path) VALUES ('private_checkout_left', ${`${meta.billing === "report" ? "report" : meta.billing === "pass" ? "pass" : meta.plan ?? "plan"}${email ? ":email" : ""}${followUp ? ":note" : ""}`}, '/pricing')`;
+    } catch (e) {
+      console.error("[private-list] unfinished page not counted:", (e as Error).message);
+    }
+    try {
+      const { alertOwner } = await import("~/lib/live-push.server");
+      await alertOwner(abandonAlert({ what, typedEmail: Boolean(email), followUp, ref: session.id }));
+    } catch (e) {
+      console.error("[private-list] unfinished-page alert not sent:", (e as Error).message);
     }
     return true;
   }

@@ -22,6 +22,8 @@ import { getStripe } from "~/lib/stripe";
 export const SITE_WEBHOOK_EVENTS: readonly string[] = [
   "checkout.session.completed",
   "checkout.session.async_payment_succeeded",
+  // Owner 2026-12-23: a private-list payment page left unfinished (private-list.server.ts).
+  "checkout.session.expired",
   "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",

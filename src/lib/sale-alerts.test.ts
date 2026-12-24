@@ -19,3 +19,25 @@ test("checkout and sale alerts carry the plan, price and city", () => {
   expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("await alertOwner(saleAlert({ planLine: planLine ?? null, email, ref }));");
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("await alertOwner(checkoutAlert({");
 });
+
+// Owner 2026-12-23 ("do everything but 2"): a payment page left unfinished is counted, the owner is told, and one note goes out.
+test("an unfinished payment page: one honest note, only with an email and a yes, never to a buyer", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { privateRecoveryNote, PRIVATE_CHECKOUT_MINUTES } = await import("./private-list");
+  const { abandonAlert } = await import("./sale-alerts");
+  const note = privateRecoveryNote("New Orleans 7-Day Pass", "https://buy.stripe.com/c/x");
+  expect(note.subject).toBe("Your New Orleans 7-Day Pass is still here");
+  expect(note.text).toContain("https://buy.stripe.com/c/x");
+  expect(note.text).toContain("It is the only one we send about it.");
+  expect(note.text).not.toMatch(/cancel anytime|\bfree\b|last chance|hurry/i);
+  expect(PRIVATE_CHECKOUT_MINUTES).toBeGreaterThanOrEqual(30);
+  expect(abandonAlert({ what: "All-Access plan", typedEmail: true, followUp: false, ref: "cs_1" }).body).toBe("All-Access plan · typed an email · no follow-up sent");
+  const server = readFileSync("src/lib/private-list.server.ts", "utf8");
+  expect(server).toContain('session.consent?.promotions === "opt_in"');
+  expect(server).toContain("if (!(await boughtRecently(email)))");
+  expect(server).toContain("key: `private-list-recovery-${session.id}`");
+  // If Stripe refuses the extra settings, the payment page still opens the old way.
+  expect(server).toContain("return stripe.checkout.sessions.create(params);");
+  expect(server.split("await openCheckout(stripe, {").length - 1).toBe(3);
+  expect(readFileSync("src/lib/stripe-setup.server.ts", "utf8")).toContain('"checkout.session.expired"');
+});

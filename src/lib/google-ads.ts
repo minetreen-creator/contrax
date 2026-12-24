@@ -75,7 +75,8 @@ export function reportSignupConversion(): void {
  * in the Ads account; until then it goes as a standard "purchase" event, which the account records
  * but does not count as a conversion.
  */
-export const GOOGLE_ADS_PURCHASE_LABEL = "";
+// Set 2026-12-23: the "Purchase" conversion action made that evening in the Ads account that runs the campaign.
+export const GOOGLE_ADS_PURCHASE_LABEL = "hWLvCJmIs9MdEMSfu_JE";
 const PURCHASE_VALUE: Record<string, number> = { pass: 19, report: 149 };
 export function purchaseConversionCall(kind: string, label: string = GOOGLE_ADS_PURCHASE_LABEL): [string, string, Record<string, string | number>] {
   const value = PURCHASE_VALUE[kind];

@@ -79,7 +79,7 @@ export const GOOGLE_ADS_PURCHASE_LABEL = "";
 const PURCHASE_VALUE: Record<string, number> = { pass: 19, report: 149 };
 export function purchaseConversionCall(kind: string, label: string = GOOGLE_ADS_PURCHASE_LABEL): [string, string, Record<string, string | number>] {
   const value = PURCHASE_VALUE[kind];
-  const money = value ? { value, currency: "USD" } : {};
+  const money: Record<string, string | number> = value ? { value, currency: "USD" } : {};
   return label ? ["event", "conversion", { send_to: `${GOOGLE_ADS_ID}/${label}`, ...money }] : ["event", "purchase", { send_to: GOOGLE_ADS_ID, ...money }];
 }
 /** Report a purchase once per browser tab (a reload of the thanks page is not a second sale). */

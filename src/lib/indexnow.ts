@@ -43,12 +43,14 @@ export function sitemapLocs(xml: string): string[] {
 export const INDEXNOW_SITEMAPS = {
   // The award pages (src/lib/award-pages.ts) ride with the weekly "pages" resubmit (owner 2026-11-24).
   // The private project pages (src/lib/project-pages.ts) ride with the weekly "pages" resubmit (owner 2026-12-21).
-  pages: ["/sitemap.xml", "/sitemap-local.xml", "/sitemap-awards.xml", "/sitemap-projects.xml"],
+  pages: ["/sitemap.xml", "/sitemap-local.xml", "/sitemap-awards.xml", "/sitemap-projects.xml", "/sitemap-builders.xml"],
   all: ["/sitemap.xml", "/sitemap-local.xml", "/sitemap-awards.xml", "/sitemap-bids.xml"],
   // The company pages (src/lib/company-pages.ts). This one is a sitemap index: one child per state.
   companies: ["/sitemap-companies.xml"],
   // Only the private project pages, for the night they first go live or after the page itself changes.
   projects: ["/sitemap-projects.xml"],
+  // Only the contractor pages (src/lib/builder-pages.ts), for the night they first go live.
+  builders: ["/sitemap-builders.xml"],
 } as const;
 
 /** True for a sitemap index (its <loc> entries are other sitemaps, not pages). PURE. */

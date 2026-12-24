@@ -79,7 +79,18 @@ async function names(limit: number): Promise<void> {
   if (!ok) process.exit(1);
 }
 
+/** REPORT=builder-pages: every contractor that would get a public page, so the names can be read before and after launch. Emailed; the log prints the count only. */
+async function builderPages(): Promise<void> {
+  const { loadBuilders } = await import("~/lib/builder-pages.server");
+  const list = await loadBuilders();
+  const text = [`${list.length} contractor pages`, "", "name | projects in 12 months | markets | slug", ...list.map((b) => [b.name, String(b.projects), b.markets.map((m) => m.market).join(", "), b.slug].map((x) => x.replace(/\s*\|\s*/g, " / ")).join(" | "))].join("\n");
+  const ok = await sendBasicEmail({ to: OWNER_INBOX, subject: `Builder pages: ${list.length} contractors`, text, html: `<pre style="font:12px monospace;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` });
+  console.log(`builder pages: ${list.length} contractors ${ok ? "emailed to the owner's inbox" : "NOT sent"}`);
+  if (!ok) process.exit(1);
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "builder-pages") return builderPages();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "names") {
     return names(Math.min(Math.max(Number(process.env.LIMIT) || 15, 1), 50));
   }

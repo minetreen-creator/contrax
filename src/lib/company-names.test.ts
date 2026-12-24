@@ -26,3 +26,13 @@ test("grouping adds the spellings up, shows the commonest one and sets people as
   expect(companies.length).toBe(2);
   expect(setAside).toBe(5);
 });
+
+test("clerk tags, quotes and doubled names are cleaned, and a name the city cut short is caught", async () => {
+  const { companyClean, looksCutOff } = await import("./company-names");
+  expect(companyClean("OHT Construction LLC ***MAIN***")).toBe("OHT Construction LLC");
+  expect(companyClean('"MODEL CONSTRUCTION LLC"')).toBe("MODEL CONSTRUCTION LLC");
+  expect(companyClean("NORTHSIDE CITY DEVELOPMENT PAR, NORTHSIDE CITY DEVELOPMENT PARTNERS")).toBe("NORTHSIDE CITY DEVELOPMENT PARTNERS");
+  expect(companyKey("OHT Construction LLC ***MAIN***")).toBe("OHT CONSTRUCTION");
+  expect(looksCutOff("TRI-STAR CONSTRUCTION COR")).toBe(true);
+  for (const v of ["Smith Construction", "ABC Builders Inc", "Harbor Group", "Acme Co", "Riverbend Partners"]) expect([v, looksCutOff(v)]).toEqual([v, false]);
+});

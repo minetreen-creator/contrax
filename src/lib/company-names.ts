@@ -10,8 +10,28 @@ const BUSINESS = /\b(LLC|LLP|PLLC|INC|INCORPORATED|CORP|CORPORATION|COMPANY|LTD|
 const JUNK = /^(OWNER|OWNER BUILDER|HOME ?OWNER|SELF|SAME|SAME AS OWNER|N ?A|NONE|TBD|TO BE DETERMINED|UNKNOWN|NOT LISTED|NOT PROVIDED|PENDING|SEE PLANS|VARIOUS|TENANT|APPLICANT|X+|-+)$/;
 
 /** The grouping key: upper case, "&" as AND, punctuation gone, "THE" and a trailing "doing business as" name dropped, legal endings stripped. Empty when nothing is left. */
+/** A clerk's tag ("***MAIN***"), wrapping quotes, and a name typed twice in one field ("ABC PAR, ABC PARTNERS") taken out. */
+export function companyClean(name: unknown): string {
+  let s = String(name ?? "").replace(/\*+[^*]*\*+/g, " ").replace(/["`]/g, " ").replace(/\s+/g, " ").trim();
+  const parts = s.split(/\s*,\s*/);
+  if (parts.length === 2 && parts[0].length >= 6 && parts[1].length >= 6) {
+    const [a, b] = parts.map((x) => x.toUpperCase());
+    if (b.startsWith(a)) s = parts[1];
+    else if (a.startsWith(b)) s = parts[0];
+  }
+  return s.replace(/^[\s,.-]+|[\s,-]+$/g, "");
+}
+
+const WHOLE = ["CORP", "CORPORATION", "CONSTRUCTION", "CONSTRUCTORS", "COMPANY", "INCORPORATED", "LIMITED", "PARTNERS", "DEVELOPMENT", "SERVICES", "BUILDERS", "CONTRACTING", "CONTRACTORS", "MANAGEMENT", "ENTERPRISES", "PROPERTIES", "ASSOCIATES", "MECHANICAL", "ELECTRIC", "ELECTRICAL", "GROUP", "HOLDINGS"];
+/** True when the city's field cut the name short ("TRI-STAR CONSTRUCTION COR"): the last word is the start of a business word and not a word itself. */
+export function looksCutOff(name: unknown): boolean {
+  const last = companyClean(name).toUpperCase().replace(/[^A-Z ]/g, " ").trim().split(/\s+/).pop() ?? "";
+  if (last.length < 3 || WHOLE.includes(last) || ["INC", "LLC", "LTD", "LLP", "THE", "AND", "CON", "PRO", "SERV"].includes(last)) return false;
+  return WHOLE.some((w) => w.length > last.length && w.startsWith(last));
+}
+
 export function companyKey(name: unknown): string {
-  let s = String(name ?? "").toUpperCase().replace(/&/g, " AND ").replace(/[.,'"`()]/g, " ").replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  let s = companyClean(name).toUpperCase().replace(/&/g, " AND ").replace(/[.,'"`()]/g, " ").replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   s = s.replace(/\s+(D B A|DBA|T A)\s+.*$/, "").replace(/^THE\s+/, "");
   for (let i = 0; i < 3 && SUFFIX.test(s); i += 1) s = s.replace(SUFFIX, "").trim();
   return JUNK.test(s) ? "" : s;
@@ -19,7 +39,7 @@ export function companyKey(name: unknown): string {
 
 /** True only when the name is plainly a business: it carries a legal ending or a business word. A bare personal name is false. */
 export function looksLikeCompany(name: unknown): boolean {
-  const raw = String(name ?? "").toUpperCase().replace(/&/g, " AND ").replace(/[.,'"`()]/g, " ").replace(/\s+/g, " ").trim();
+  const raw = companyClean(name).toUpperCase().replace(/&/g, " AND ").replace(/[.,'"`()]/g, " ").replace(/\s+/g, " ").trim();
   if (!companyKey(raw)) return false;
   // "SMITH, JOHN" and "JOHN A SMITH" with no business word are people.
   return BUSINESS.test(raw) || SUFFIX.test(raw);

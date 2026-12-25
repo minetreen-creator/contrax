@@ -26,6 +26,8 @@ export function projectSlug(what: string, key: string): string {
 }
 export const projectPath = (market: string, slug: string): string => `${marketPath(market)}/${slug}`;
 
+/** How many other projects in the same market each project page links to. */
+export const PROJECT_MORE = 12;
 export const PROJECT_STAGE_EARLY = "Early plan, before a builder is picked";
 export function projectStage(r: { kind?: string | null; issued: string | null }): string {
   return r.kind === "plan" ? PROJECT_STAGE_EARLY : r.issued ? "Permit issued" : "Permit filed";
@@ -43,8 +45,10 @@ export function projectPage(market: string, marketSlug: string, total: number, r
   const links = others.filter((o) => o.key !== r.key).map((o) => projectLink(market, o)).filter((x): x is ProjectLink => x != null)
     .filter((x, i, all) => all.findIndex((y) => y.what === x.what && y.when === x.when) === i);
   // Start at a different place for each page, so the pages between them link to more than the same five.
-  const start = links.length > 5 ? parseInt(r.key.slice(0, 6), 16) % links.length : 0;
-  const more = [...links.slice(start), ...links.slice(0, start)].slice(0, 5);
+  // Twelve, not five (2026-12-25, after reading how the largest lead service links its project pages
+  // to about fifteen neighbours each): more ways for a reader and a crawler to reach the next project.
+  const start = links.length > PROJECT_MORE ? parseInt(r.key.slice(0, 6), 16) % links.length : 0;
+  const more = [...links.slice(start), ...links.slice(0, start)].slice(0, PROJECT_MORE);
   const status = (r.status ?? "").trim();
   return {
     market, marketSlug, total, path: projectPath(market, projectSlug(card.what, r.key)),

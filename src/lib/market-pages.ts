@@ -14,7 +14,8 @@ export const MARKET_PAGES: readonly { market: string; slug: string; sources: rea
 export const marketFromSlug = (slug: string) => MARKET_PAGES.find((p) => p.slug === String(slug || "").toLowerCase()) ?? null;
 export const marketPath = (market: string): string => `/projects/${marketSlug(market)}`;
 
-export const marketTitle = (market: string): string => `${marketLabel(market)} Commercial Building Permits & Private Construction Projects | Contrax`;
+/** Worded the way people search ("construction projects in Dallas"), place right after the phrase (2026-12-25). */
+export const marketTitle = (market: string): string => `Construction Projects in ${marketLabel(market)}: Commercial Permits & Private Jobs | Contrax`;
 export const marketHeading = (market: string): string => `Private Construction Projects & Commercial Permits in ${marketLabel(market)}`;
 /**
  * Markets whose public filings name no contractor, owner or architect at all (owner 2026-12-22:

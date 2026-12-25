@@ -102,7 +102,7 @@ test("every city page offers the $19 7-Day Pass with its market picked (owner 20
   expect(page.split("marketPassHref(market)").length - 1).toBe(1);
   expect(page).toContain('<PassQuick where="city" market={market} monthly dark />');
   const box = readFileSync("src/components/PassQuick.tsx", "utf8");
-  expect(box).toContain('{ plan: "one", markets: [market], yearly: false, trade: "" }');
+  expect(box).toContain('{ plan: "one", markets: [market], yearly: false, trade }');
   expect(box).toContain('trackEvent("private_projects_city_pick", where)');
   expect(box).toContain('trackEvent("private_projects_checkout_error"');
   expect(readFileSync("src/components/PrivatePlans.tsx", "utf8")).toContain('id="pass"');

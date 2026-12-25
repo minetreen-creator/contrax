@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "~/db";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
-import { OLD_BID_REPLAY_SQL } from "~/lib/blocked-user-agents";
+import { OLD_BID_REPLAY_SQL, ONE_PAGE_REPEAT_SQL } from "~/lib/blocked-user-agents";
 import { MONEY_CLICKED_SQL, MONEY_OPENED_SQL, placeLabel } from "~/lib/live-console";
 import { PRIVATE_CHECKOUT_EVENT } from "~/lib/private-board";
 
@@ -30,7 +30,7 @@ async function handler({ request }: { request: Request }) {
   const db = sql();
   const clean = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
   // Page views only: the old-bid replay rule reads page_views, so it is kept out of the funnel_events filter above.
-  const cleanViews = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND NOT ${OLD_BID_REPLAY_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
+  const cleanViews = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND NOT ${OLD_BID_REPLAY_SQL} AND NOT ${ONE_PAGE_REPEAT_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
   const day = db.unsafe(ET_DAY);
   const tapSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_CLICKED_SQL} OR event_name IN (${PREP_TAP_EVENTS.map((e) => `'${e}'`).join(", ")}))`);
   const checkoutSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_OPENED_SQL} OR event_name = '${PREP_CHECKOUT_EVENT}')`);

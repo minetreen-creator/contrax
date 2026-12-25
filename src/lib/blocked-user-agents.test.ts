@@ -192,3 +192,12 @@ test("old bid link checkers stay off the live visitor list, today's count and th
   const live = readFileSync("src/routes/api/admin/live-console.ts", "utf8");
   expect(live.match(/NOT \$\{(db\.unsafe\()?OLD_BID_REPLAY_SQL\)?\}/g)?.length).toBe(3);
 });
+
+test("a checker that opens one page from the same place day after day is counted out by its pattern (owner 2026-12-25)", () => {
+  const m = require("./blocked-user-agents") as typeof import("./blocked-user-agents");
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '') AND bool_and(user_id IS NULL)");
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("HAVING COUNT(*) >= 3 AND COUNT(DISTINCT d) >= 2");
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("INTERVAL '14 days'");
+  expect(m.ONE_PAGE_REPEAT_SQL.startsWith("COALESCE((")).toBe(true);
+  for (const f of ["private-board", "live-console", "overview-board"]) expect(readFileSync(`src/routes/api/admin/${f}.ts`, "utf8")).toContain("ONE_PAGE_REPEAT_SQL");
+});

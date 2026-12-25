@@ -52,6 +52,16 @@ describe("city questions, trade pages and guides (owner 2026-12-25: 'do the 3 we
     const retired = readFileSync(new URL("./gov-retired.ts", import.meta.url), "utf8");
     expect(retired).not.toMatch(/"for"|"guides"/);
   });
+  test("the footer has a top-markets column of real markets and the renamed directory link", () => {
+    const page = readFileSync(new URL("../routes/index.tsx", import.meta.url), "utf8");
+    const names = /const FOOTER_TOP_MARKETS = \[(.*?)\] as const/.exec(page)?.[1].match(/"[^"]+"/g)?.map((x) => x.slice(1, -1)) ?? [];
+    expect(names.length).toBe(7);
+    for (const m of names) expect((PRIVATE_MARKETS as readonly string[]).includes(m)).toBe(true);
+    expect(page).toContain('title: "Top markets"');
+    expect(page).toContain('label: "Builder & GC directory"');
+    expect(page).toContain("lg:grid-cols-3");
+    expect(page).toContain("Read every day from public permit and planning records");
+  });
   test("the city page shows the questions and links to trades and guides", () => {
     const page = readFileSync(new URL("../routes/projects.$market.tsx", import.meta.url), "utf8");
     expect(page).toContain("marketFaq(market, counts)");

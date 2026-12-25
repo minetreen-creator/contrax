@@ -1,3 +1,5 @@
+import { marketPath } from "~/lib/market-pages";
+import { PRIVATE_MARKETS } from "~/lib/private-list";
 import { useEffect, useState } from "react";
 import { CURRENT_SPONSOR, SPONSOR_PATH, SPONSOR_PRICE, SPONSOR_SPOT_OFFERED } from "~/lib/sponsor";
 import { AGENCY_POST_PATH } from "~/lib/agency-bid-post";
@@ -1027,18 +1029,28 @@ function Navbar() {
 
 // Owner 2026-12-20: no government bids from this day forward, so the footer carries the private
 // jobs list, megaprojects (kept on the owner's word) and the company pages, and nothing else.
+const FOOTER_TOP_MARKETS = ["New York City", "Los Angeles", "Chicago", "Dallas", "Atlanta", "Miami", "Washington, DC"] as const;
 const FOOTER_GROUPS = [
   {
     title: "Private jobs",
     links: [
       { href: "/private-projects", label: "Private Projects List" },
       { href: "/pricing", label: "Plans and prices" },
+      { href: "/compare", label: "Compare lead services" },
       { href: "/for-suppliers", label: "For suppliers and rental yards" },
-      { href: "/builders", label: "Active contractors" },
+      { href: "/builders", label: "Builder & GC directory" },
       { href: "/for", label: "Projects by trade" },
       { href: "/guides", label: "How-to guides" },
-      { href: "/compare", label: "Compare lead services" },
       { href: "/megaprojects", label: "Megaprojects" },
+    ],
+  },
+  // Owner 2026-12-25 (a footer review he passed along): a middle column of the largest markets, so the
+  // two columns no longer sit at the far edges and every page links straight to the city pages.
+  {
+    title: "Top markets",
+    links: [
+      ...FOOTER_TOP_MARKETS.map((m) => ({ href: marketPath(m), label: m })),
+      { href: "/private-projects", label: `All ${PRIVATE_MARKETS.length} markets →` },
     ],
   },
   {
@@ -1065,7 +1077,7 @@ export function Footer() {
   return (
     <footer className="pt-14 pb-9 text-sm text-[#56647a] dark:text-[#9fb0c8]">
       <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[#dde3ec] py-8 lg:gap-10 dark:border-[#24334f]">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-[#dde3ec] py-8 lg:grid-cols-3 lg:gap-10 dark:border-[#24334f]">
           {FOOTER_GROUPS.map((group) => (
             <div key={group.title} className="min-w-0">
               <h2 className="mb-3 font-semibold text-[#0f1f38] dark:text-white">{group.title}</h2>
@@ -1080,7 +1092,7 @@ export function Footer() {
           ))}
         </nav>
         <div className="flex flex-col gap-4 border-t border-[#dde3ec] pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#24334f]">
-          <span>Contrax Private Projects &middot; &copy; {new Date().getFullYear()} Contrax LLC</span>
+          <span>&copy; {new Date().getFullYear()} Contrax LLC &middot; Read every day from public permit and planning records</span>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-1">
             {FOOTER_LEGAL_LINKS.map((link) => (
               <a key={link.href} href={link.href} className={linkClass}>{link.label}</a>

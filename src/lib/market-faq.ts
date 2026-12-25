@@ -15,7 +15,10 @@ const n = (x: number) => x.toLocaleString("en-US");
 export function marketFaq(market: string, c: MarketCounts): Faq[] {
   const place = marketLabel(market);
   if (!c || c.total <= 0) return [];
-  const stages = [c.early ? `${n(c.early)} are early plans or rezonings, before a builder is picked` : "", c.filed ? `${n(c.filed)} are filed or issued permits` : ""].filter(Boolean).join(" and ");
+  // One stage only reads "618 right now, all filed or issued permits", not "618 right now: 618 are ...".
+  const stages = c.early && c.filed
+    ? `: ${n(c.early)} are early plans or rezonings, before a builder is picked, and ${n(c.filed)} are filed or issued permits`
+    : c.filed ? ", all filed or issued permits" : c.early ? ", all early plans or rezonings, before a builder is picked" : "";
   const named = [c.contractor ? `${n(c.contractor)} name the contractor` : "", c.owner ? `${n(c.owner)} name the owner` : "", c.designer ? `${n(c.designer)} name the architect or engineer` : ""].filter(Boolean);
   const who = !marketHasNames(market)
     ? `No. The public filings in ${place} do not name the companies involved, so the list gives you the address, the work, the size and the status of each project, and you find the company from there.`
@@ -25,7 +28,7 @@ export function marketFaq(market: string, c: MarketCounts): Faq[] {
   return [
     {
       q: `How many private construction projects are on the ${place} list?`,
-      a: `${n(c.total)} right now${stages ? `: ${stages}` : ""}.${c.month ? ` ${n(c.month)} were filed in the last 30 days.` : ""} Projects come off once they are more than four months old, so the count moves every day.`,
+      a: `${n(c.total)} right now${stages}.${c.month ? ` ${n(c.month)} were filed in the last 30 days.` : ""} Projects come off once they are more than four months old, so the count moves every day.`,
     },
     {
       q: `Where does the ${place} project information come from?`,

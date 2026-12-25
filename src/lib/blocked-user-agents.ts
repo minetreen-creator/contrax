@@ -182,19 +182,32 @@ export const OLD_BID_REPLAY_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
  * same page, arriving directly and never signed in, on at least two different days. A visitor who
  * opens a second page, arrives from a link, or signs in counts as before. Never blocked: it only
  * stops being counted and listed in Mission Control. For page_views queries.
+ *
+ * Later the same day ("Still coming through"): the next trail showed the checker changes its browser
+ * string (Chrome 160 on Windows, then Chrome 158 on a Mac) and its address (142.86.97.54, then
+ * 142.86.97.183) between visits, so the city-and-browser key missed it. The addresses share their
+ * first three numbers, so the same pattern is now also matched by network: three or more one-page,
+ * direct, signed-out visitors to the same page from one /24 network on two or more days. A visit
+ * that carries a source (Facebook, Google, an email link) is never counted out by either key.
  */
 export const ONE_PAGE_REPEAT_MIN_VISITORS = 3;
 export const ONE_PAGE_REPEAT_MIN_DAYS = 2;
 export const ONE_PAGE_REPEAT_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
   WITH one AS (
     SELECT COALESCE(visitor_id, ip) AS v, COALESCE(MIN(city), '') AS c, COALESCE(MIN(region), '') AS r, COALESCE(MIN(user_agent), '') AS ua,
+           MIN(substring(ip from '^[0-9]+\\.[0-9]+\\.[0-9]+')) AS net,
            MIN(split_part(path, '?', 1)) AS p, MIN(created_at)::date AS d
     FROM page_views
     WHERE created_at >= NOW() - INTERVAL '14 days' AND COALESCE(visitor_id, ip) IS NOT NULL
     GROUP BY 1
     HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '') AND bool_and(user_id IS NULL)
+       AND bool_and(lower(COALESCE(source, '')) IN ('', 'direct'))
   )
-  SELECT v FROM one WHERE c <> '' AND ua <> '' AND (c, r, ua, p) IN (
-    SELECT c, r, ua, p FROM one GROUP BY 1, 2, 3, 4 HAVING COUNT(*) >= ${ONE_PAGE_REPEAT_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_REPEAT_MIN_DAYS}
-  )
+  SELECT v FROM one WHERE
+    (c <> '' AND ua <> '' AND (c, r, ua, p) IN (
+      SELECT c, r, ua, p FROM one GROUP BY 1, 2, 3, 4 HAVING COUNT(*) >= ${ONE_PAGE_REPEAT_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_REPEAT_MIN_DAYS}
+    ))
+    OR (net IS NOT NULL AND (net, p) IN (
+      SELECT net, p FROM one WHERE net IS NOT NULL GROUP BY 1, 2 HAVING COUNT(*) >= ${ONE_PAGE_REPEAT_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_REPEAT_MIN_DAYS}
+    ))
 )), false)`;

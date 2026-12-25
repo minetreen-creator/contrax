@@ -89,7 +89,25 @@ async function builderPages(): Promise<void> {
   if (!ok) process.exit(1);
 }
 
+/**
+ * REPORT=permit-months (2026-12-25): permits per source and month on two date bases, to check the
+ * monthly permit report's method (permit-report.ts). Counts only, printed to the log; nothing is emailed.
+ */
+async function permitMonths(): Promise<void> {
+  const rows = (await sql()`
+    SELECT source,
+           to_char(date_trunc('month', COALESCE(applied_at, issued_at)), 'YYYY-MM') AS by_filed,
+           to_char(date_trunc('month', COALESCE(issued_at, applied_at)), 'YYYY-MM') AS by_issued,
+           COUNT(*)::int AS n, COUNT(applied_at)::int AS has_applied, COUNT(issued_at)::int AS has_issued,
+           COUNT(*) FILTER (WHERE first_seen::date >= CURRENT_DATE - 7)::int AS seen_this_week
+    FROM private_leads WHERE kind IS DISTINCT FROM 'plan' AND COALESCE(applied_at, issued_at) >= CURRENT_DATE - 130
+    GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`) as { source: string; by_filed: string; by_issued: string; n: number; has_applied: number; has_issued: number; seen_this_week: number }[];
+  console.log("source | filed month | issued-or-filed month | rows | with filed date | with issued date | first seen in last 7 days");
+  for (const r of rows) console.log([r.source, r.by_filed, r.by_issued, r.n, r.has_applied, r.has_issued, r.seen_this_week].join(" | "));
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "builder-pages") return builderPages();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "names") {
     return names(Math.min(Math.max(Number(process.env.LIMIT) || 15, 1), 50));

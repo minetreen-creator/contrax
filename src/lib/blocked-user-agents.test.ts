@@ -198,6 +198,11 @@ test("a checker that opens one page from the same place day after day is counted
   expect(m.ONE_PAGE_REPEAT_SQL).toContain("HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '') AND bool_and(user_id IS NULL)");
   expect(m.ONE_PAGE_REPEAT_SQL).toContain("HAVING COUNT(*) >= 3 AND COUNT(DISTINCT d) >= 2");
   expect(m.ONE_PAGE_REPEAT_SQL).toContain("INTERVAL '14 days'");
+  // The checker rotates its browser string and its address inside one network, so the network is a key too.
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("substring(ip from '^[0-9]+\\.[0-9]+\\.[0-9]+')");
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("(net, p) IN (");
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("lower(COALESCE(source, '')) IN ('', 'direct')");
+  expect(m.ONE_PAGE_REPEAT_SQL.match(/HAVING COUNT\(\*\) >= 3 AND COUNT\(DISTINCT d\) >= 2/g)?.length).toBe(2);
   expect(m.ONE_PAGE_REPEAT_SQL.startsWith("COALESCE((")).toBe(true);
   for (const f of ["private-board", "live-console", "overview-board"]) expect(readFileSync(`src/routes/api/admin/${f}.ts`, "utf8")).toContain("ONE_PAGE_REPEAT_SQL");
 });

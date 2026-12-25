@@ -79,24 +79,35 @@ describe("city questions, trade pages and guides (owner 2026-12-25: 'do the 3 we
     expect(box).toContain("PASS_QUICK_TRADE");
     for (const t of TRADE_PAGES) expect(t.tradeId === "" || PRIVATE_TRADES.some((x) => x.id === t.tradeId)).toBe(true);
   });
-  test("the permit report compares the last two full months and leaves out what cannot be compared", () => {
+  test("the permit report waits for a month to settle, and compares only sources whose dates mean the same thing in both months", () => {
     const today = new Date("2026-12-25T12:00:00Z");
-    expect(reportMonths(today)).toEqual({ now: "2026-11", before: "2026-10", start: "2026-10-01", end: "2026-12-01" });
-    expect(reportMonths(new Date("2027-01-03T00:00:00Z")).now).toBe("2026-12");
-    const m = (market: string, s: string) => ({ market, slug: market.toLowerCase(), sources: [s] });
+    expect(reportMonths(today)).toEqual({ now: "2026-11", before: "2026-10", start: "2026-10-01", end: "2026-12-01", fresh: "2026-12-11" });
+    // Five days into January, December has not settled: the page still shows November.
+    expect(reportMonths(new Date("2027-01-05T00:00:00Z")).now).toBe("2026-11");
+    expect(reportMonths(new Date("2027-01-22T00:00:00Z")).now).toBe("2026-12");
+    const m = (market: string, ...s: string[]) => ({ market, slug: market.toLowerCase(), sources: s });
+    const c = (source: string, basis: "issued" | "filed" | "mixed", oct: number, nov: number, latest = "2026-12-20") => [
+      { source, basis, month: "2026-11", n: nov, latest }, { source, basis, month: "2026-10", n: oct, latest },
+    ];
     const r = buildPermitReport([
-      { source: "a", month: "2026-11", n: 120 }, { source: "a", month: "2026-10", n: 100 },
-      { source: "b", month: "2026-11", n: 8 }, { source: "b", month: "2026-10", n: 40 },
-      { source: "c", month: "2026-11", n: 300 }, { source: "c", month: "2026-10", n: 100 },
-      { source: "k", month: "2026-11", n: 20 }, { source: "k", month: "2026-10", n: 30 },
-      { source: "d", month: "2026-11", n: 45 }, { source: "d", month: "2026-10", n: 50 },
-    ], [m("Alpha", "a"), m("Beta", "b"), m("Gamma", "c"), m("Knoxville", "k"), m("Delta", "d"), m("Empty", "z")], today);
+      ...c("a", "issued", 100, 120), ...c("b", "filed", 40, 8), ...c("c", "issued", 100, 300), ...c("k", "issued", 30, 20),
+      ...c("d", "filed", 50, 45), ...c("mix", "mixed", 140, 86), ...c("late", "issued", 1012, 668, "2026-12-02"),
+      ...c("big", "issued", 200, 190), ...c("small", "mixed", 30, 10),
+    ], [m("Alpha", "a"), m("Beta", "b"), m("Gamma", "c"), m("Knoxville", "k"), m("Delta", "d"), m("Mixed", "mix"), m("Late", "late"), m("Two", "big", "small"), m("Empty", "z")], today);
     expect(r.label).toBe("November 2026");
-    expect(r.rows.map((x) => [x.market, x.change])).toEqual([["Alpha", 20], ["Delta", -10]]);
-    expect(r.leftOut.map((x) => x.market)).toEqual(["Beta", "Gamma", "Knoxville"]);
-    expect(r.total).toEqual({ now: 165, before: 150, change: 10 });
-    expect(reportSummary(r)).toContain("165 private commercial permits were filed in November 2026, up 10% from 150 in October 2026");
-    expect(REPORT_METHOD.join(" ")).toContain("should not be compared with a city's own totals");
+    // "Two" is counted from its comparable source only: the small mixed one holds under 15% of its permits.
+    expect(r.rows.map((x) => [x.market, x.now, x.before, x.change])).toEqual([["Two", 190, 200, -5], ["Alpha", 120, 100, 20], ["Delta", 45, 50, -10]]);
+    expect(Object.fromEntries(r.leftOut.map((x) => [x.market, x.why.split(",")[0].split(" ").slice(0, 4).join(" ")]))).toEqual({
+      Beta: "too few filings in", Gamma: "the two months are", Knoxville: "its public permit feed", Mixed: "its records show a", Late: "its public permit feed",
+    });
+    expect(r.total).toEqual({ now: 355, before: 350, change: 1 });
+    expect(reportSummary(r)).toContain("355 private commercial permits were filed in November 2026, up 1% from 350 in October 2026");
+    expect(r.weekdays).toEqual({ now: 21, before: 22 });
+    expect(reportSummary(r)).toContain("November 2026 had 21 weekdays and October 2026 had 22, before holidays.");
+    const method = REPORT_METHOD.join(" ");
+    expect(method).toContain("should not be compared with a city's own totals");
+    expect(method).toContain("would show a fall that is not real");
+    expect(method).toContain("fewer than October because of the holidays");
   });
   test("the Spanish pages cover every market, quote the same prices and never promise names the records lack", () => {
     const map = readFileSync(new URL("../../scripts/generate-sitemap.mjs", import.meta.url), "utf8");

@@ -17,7 +17,10 @@ test("llms.txt gives today's offer: private projects, the three plans, no govern
   for (const line of ["Single Market: $49 a month", "Multi-Market: $129 a month", "All-Access: $249 a month", "There is no trial", "stopped selling government bid search"]) {
     expect({ line, there: llms.includes(line) }).toEqual({ line, there: true });
   }
-  expect(llms).not.toMatch(/\$79|7-day|free trial|Starter: \$|\$199 a month|\$29 one time|Contract Radar/i);
+  // Owner 2026-12-25 ("do them now"): the $19 7-Day Pass and the $149 report are sold, so the file names them. A paid pass is not a trial.
+  expect(llms).not.toMatch(/\$79|free trial|Starter: \$|\$199 a month|\$29 one time|Contract Radar/i);
+  for (const line of ["7-Day Pass: $19, one payment", "All-Markets Report: $149, one payment", "Colonial Heights, Virginia", "https://www.contrax.company/reports/commercial-permits", "https://www.contrax.company/for", "https://www.contrax.company/es"]) expect({ line, there: llms.includes(line) }).toEqual({ line, there: true });
+  expect(llms).not.toContain("does not yet sell the City of Atlanta");
   for (const m of PRIVATE_MARKETS) expect({ m, there: llms.includes(m) }).toEqual({ m, there: true });
 });
 

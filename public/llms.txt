@@ -2,7 +2,7 @@
 
 > Contrax (contrax.company) sells a weekly list of private commercial construction projects in U.S. markets on both coasts, for contractors, subcontractors and suppliers. Each project comes from public permit and plan records and shows what is being built, where, what it costs and where it stands, with the owner, the contractor, the architect or engineer and a phone number wherever the record gives them.
 
-Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stopped selling government bid search and became a private projects service only. Anything that describes Contrax as a government bids, public bids, federal contracting or "capture" site is out of date.
+Contrax is operated by Contrax LLC of Colonial Heights, Virginia. It is not connected to any other company or product that uses the name Contrax. On December 20, 2026 Contrax stopped selling government bid search and became a private projects service only. Anything that describes Contrax as a government bids, public bids, federal contracting or "capture" site is out of date.
 
 ## What it is
 
@@ -10,25 +10,36 @@ Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stop
 - Houses, public (government) work, solar jobs and one-trade permits such as a single electrical or plumbing permit are left out.
 - Sources are public records: city, county and state building permit and plan filings. Contrax is not part of any government agency.
 - Subscribers get a new list by email every Monday, with a section on which contractors are busiest in their market.
+- A buyer can name their trade when paying, and the projects that name that trade come first in their list.
 
 ## Where it covers
 
-- Markets sold today: Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando, Boston, Charlotte, Birmingham, AL, Seattle, San Francisco, Los Angeles, San Diego, Sacramento, Portland, OR, Nashville, Louisville, Columbus, OH, Cleveland, Knoxville, Cincinnati, Austin, Dallas, Houston, Chicago, Detroit, Atlanta, Denver, Chattanooga, Phoenix, Minneapolis, Kansas City, Tucson, Henderson, NV, San Jose, South Carolina (Charleston and Greenville) and New Orleans.
-- Also read, and included in the All-Access plan: Cambridge, MA, Buffalo, NY, Hartford, CT, and DeKalb County, GA (metro Atlanta). Delaware statewide: development plans approved by its counties and towns, added by the state a year at a time.
-- Contrax started on the Eastern Seaboard and added Seattle, San Francisco, Los Angeles and San Diego on December 21, 2026. It does not yet sell the City of Atlanta, the rest of Georgia or South Carolina, Rhode Island, Maine or New Hampshire as markets of their own.
+- 40 markets are sold today: Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Raleigh, Miami, Orlando, Boston, Charlotte, Birmingham, AL, Seattle, San Francisco, Los Angeles, San Diego, Sacramento, Portland, OR, Nashville, Louisville, Columbus, OH, Cleveland, Knoxville, Cincinnati, Austin, Dallas (with Fort Worth), Houston, Chicago, Detroit, Atlanta, Denver, Chattanooga, Phoenix, Minneapolis, Kansas City, Tucson, Henderson, NV, San Jose, South Carolina (Charleston and Greenville) and New Orleans.
+- The Atlanta market covers the City of Atlanta, DeKalb County and Gwinnett County. The South Carolina market covers Charleston and Greenville. The Boston market includes Cambridge, the Raleigh market includes Durham and Cary, the Maryland market covers Montgomery County, Baltimore County and Baltimore City, and the Phoenix market includes Mesa and Tempe.
+- Also read, and included in the All-Access plan and the All-Markets Report: Buffalo, NY, Hartford, CT, Sioux Falls, SD, Tallahassee, FL, Delaware statewide (development plans approved by its counties and towns), and large private projects read by hand from news and planning agendas in places with no market of their own.
+- Contrax started on the Eastern Seaboard in December 2026 and now sells markets coast to coast. Places not sold as markets of their own include Memphis, San Antonio, Pittsburgh, West Virginia, Rhode Island, Maine and New Hampshire.
 
 ## What it costs
 
+- 7-Day Pass: $19, one payment. The full list for one market for 7 days. It does not renew and is not refunded. A buyer who moves to a monthly plan within the 7 days gets the $19 off the first month.
 - Single Market: $49 a month. One market of your choice.
 - Multi-Market: $129 a month. Up to four markets of your choice.
 - All-Access: $249 a month. Every market, new markets as they are added, a spreadsheet file each Monday, and new projects by email every morning.
+- All-Markets Report: $149, one payment. Every market once. It does not renew and is not refunded.
+- A yearly plan costs ten months of the monthly price.
 - Every plan includes the owner, contractor and phone number wherever the record gives them.
-- Plans are month to month until the subscriber cancels. Monthly payments are not refunded. There is no trial and no free list.
+- Plans are month to month until the subscriber cancels. Monthly payments are not refunded. There is no trial and no free list. Payment is by card through Stripe, and no account is needed to buy.
 
 ## Pages
 
 - [Private Projects List](https://www.contrax.company/private-projects): What the list is, sample projects with the names left off, and how it is put together.
-- [Plans and prices](https://www.contrax.company/pricing): The three plans and the markets to pick from.
+- [Plans and prices](https://www.contrax.company/pricing): The pass, the three monthly plans, the one-time report and the markets to pick from.
+- Market pages: one page per market at https://www.contrax.company/projects/{market}, for example [Columbus, OH](https://www.contrax.company/projects/columbus-oh), [Dallas–Fort Worth](https://www.contrax.company/projects/dallas) and [Miami](https://www.contrax.company/projects/miami). Each shows live counts, sample projects with the names left off, and answers to common questions.
+- [Projects by trade](https://www.contrax.company/for): Which private projects mean work for electrical, plumbing, HVAC, roofing, concrete, drywall, painting, flooring, site work, fire protection, glass and cleaning companies, and when to call.
+- [Monthly permit report](https://www.contrax.company/reports/commercial-permits): Private commercial permits filed by market, last full month against the month before, with the method and the markets left out.
+- [How-to guides](https://www.contrax.company/guides): How to find private commercial projects before they bid, how to read a permit record, and how to get on a general contractor's bid list.
+- [Builder and general contractor directory](https://www.contrax.company/builders): Contractors named on three or more recent private commercial permits, with their projects by type and month.
+- [En español](https://www.contrax.company/es): The market pages and prices in Spanish. The list itself is in English.
 - [For suppliers and rental yards](https://www.contrax.company/for-suppliers): The same list for companies that sell to contractors: material suppliers, equipment rental, staffing, bonding and insurance.
 - [Megaprojects](https://www.contrax.company/megaprojects): Large announced construction projects (plants, data centers, highways) with the general contractor and supplier sign-up link when they are public.
 - [About Contrax](https://www.contrax.company/about): The facts about the company, for customers and reporters.
@@ -40,7 +51,8 @@ Contrax is operated by Contrax LLC (Virginia). On December 20, 2026 Contrax stop
 
 - Not every record names an owner, a contractor or an architect. New Jersey's records name neither an owner nor a contractor and give no street address. New York City names the architect or engineer on nearly every project and the contractor on about one in five.
 - Costs are the figures filed with the permit office, not contract prices.
-- A project on the list is not an invitation to bid. It tells a contractor who is building and whom to call.
+- A project on the list is not an invitation to bid, and the records do not say which trades are still open. It tells a contractor who is building and whom to call.
+- The monthly permit report counts only the permits Contrax keeps (houses, small jobs and government work are left out), so its figures are not a city's total permit counts.
 - Contrax does not verify companies or licenses.
 - Public pages describe projects without names or addresses. The names are in the paid list.
 - People who bought a government bid plan before December 20, 2026 keep what they paid for until it runs out. Those plans are no longer sold.

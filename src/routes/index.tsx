@@ -152,7 +152,7 @@ const getSupplierSamples = createServerFn({ method: "GET" }).handler(async (): P
 // a month of contractor traffic searched and did not pay. Contractors keep their search, lower down.
 // Owner 2026-11-25 ("do that"): the name with the full address, so a search for Contrax finds this site and not a namesake.
 // Owner 2026-12-20: no government bids from this day forward; the name and description say private projects.
-const PAGE_TITLE = "Contrax Private Projects (contrax.company) for Contractors";
+const PAGE_TITLE = "Contrax Private Projects (contrax.company): Permit Leads";
 const PAGE_DESCRIPTION =
   "Private building projects found early in public records, from the first plan to the permit, coast to coast. A new list for contractors every Monday.";
 
@@ -262,6 +262,11 @@ function Home() {
     url: "https://www.contrax.company",
     logo: "https://www.contrax.company/logo-square.png",
     email: "contrax.companyllc@gmail.com",
+    // Owner 2026-12-25: say where the company is and what it covers, so it is not mixed up with other
+    // businesses that use the name. City and state only; no street address is published.
+    address: { "@type": "PostalAddress", addressLocality: "Colonial Heights", addressRegion: "VA", addressCountry: "US" },
+    areaServed: { "@type": "Country", name: "United States" },
+    knowsAbout: ["Commercial building permits", "Private commercial construction projects", "Construction leads for subcontractors and suppliers"],
   };
 
   return (

@@ -1222,5 +1222,30 @@
     "owner": "Kensington Development Partners and IM Properties",
     "designer": null,
     "sourceName": "Denver Business Journal, read December 2026"
+  },
+  {
+    "ref": "tn-memphis-espaces-crescent-center-6075-poplar",
+    "locality": "Memphis, TN",
+    "title": "Coworking build-out on the top floor of an East Memphis office tower: about 70 offices, $1.2 million of work on the permit",
+    "address": "6075 Poplar Ave, top floor, Memphis, TN",
+    "sqft": 21000,
+    "status": "Permit on file with a contractor named; opening set for April 2027, so interior trades are being lined up or under way now",
+    "seen": "2026-12-25",
+    "owner": "e|spaces",
+    "designer": null,
+    "contractor": "Grinder, Taber & Grinder",
+    "sourceName": "Memphis Business Journal, read December 2026"
+  },
+  {
+    "ref": "oh-columbus-2001-courtright-rd-industrial-park-redevelopment",
+    "locality": "Columbus, OH",
+    "title": "Industrial park redevelopment: 225,000 sq ft building to be converted to flexible manufacturing and distribution suites on 55 acres, with 30 acres held for future development",
+    "address": "2001 Courtright Rd, Columbus, OH",
+    "sqft": 225000,
+    "status": "Property acquired and redevelopment announced December 2026; no contractor announced",
+    "seen": "2026-12-25",
+    "owner": "Industrial Realty Group and PREP Funds",
+    "designer": null,
+    "sourceName": "Columbus Business First, December 23, 2026"
   }
 ]

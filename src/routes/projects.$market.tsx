@@ -8,6 +8,9 @@ import { marketListPath } from "~/lib/project-pages";
 import { marketLabel } from "~/lib/private-list";
 import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketContractorOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
+import { marketFaq, faqJsonLd } from "~/lib/market-faq";
+import { TRADE_PAGES, tradePath } from "~/lib/trade-pages";
+import { GUIDES, guidePath } from "~/lib/guides";
 
 /**
  * /projects/{market}: one public, indexable page per market on the Private Projects List (owner
@@ -55,6 +58,8 @@ function MarketPage() {
     );
   }
   const { market, counts, cards, list } = data;
+  // The first page only: page 2 and on are link lists, and the same questions on each would be repeated text.
+  const faq = list.page === 1 ? marketFaq(market, counts) : [];
   const named = [
     counts.contractor ? `${num(counts.contractor)} name the contractor` : "",
     counts.designer ? `${num(counts.designer)} name the architect or engineer` : "",
@@ -156,6 +161,36 @@ function MarketPage() {
       {/* Owner 2026-12-23: the Monday Market Watch, for the visitor who read to the bottom and did not buy. */}
       <section className="mx-auto max-w-4xl px-4 pt-10">
         <MarketWatchBar market={market} where="market_page" />
+      </section>
+
+      {faq.length ? (
+        <section className="mx-auto max-w-4xl px-4 pt-10" aria-labelledby="market-faq">
+          <h2 id="market-faq" className="text-xl font-bold text-slate-900">Questions contractors ask about the {marketLabel(market)} list</h2>
+          <dl className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200">
+            {faq.map((f) => (
+              <div key={f.q} className="px-5 py-4">
+                <dt className="font-bold text-slate-900">{f.q}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-slate-700">{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faq)) }} />
+        </section>
+      ) : null}
+
+      <section className="mx-auto max-w-4xl px-4 pt-10">
+        <h2 className="text-lg font-bold text-slate-900">By trade</h2>
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          {TRADE_PAGES.map((t) => (
+            <li key={t.slug}><a href={tradePath(t)} className="font-semibold text-blue-700 hover:text-blue-600">{t.who}</a></li>
+          ))}
+        </ul>
+        <h2 className="mt-6 text-lg font-bold text-slate-900">How-to guides</h2>
+        <ul className="mt-3 space-y-1 text-sm">
+          {GUIDES.map((g) => (
+            <li key={g.slug}><a href={guidePath(g)} className="font-semibold text-blue-700 hover:text-blue-600">{g.title}</a></li>
+          ))}
+        </ul>
       </section>
 
       <section className="mx-auto max-w-4xl px-4 py-10">

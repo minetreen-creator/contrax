@@ -1582,7 +1582,7 @@ function LivePage() {
                   (bid posts, the bid money trail, the bid emails, Radar searches and their map) are
                   off this page. The overview board stays for where people came from. */}
               <PrivateBoard />
-              <OverviewBoard />
+              <OverviewBoard onOpen={(vid, label) => setTrack({ vid, label })} />
 
               <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                 <div className="mc-panel">

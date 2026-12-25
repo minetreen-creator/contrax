@@ -21,7 +21,7 @@ const GREEN = "#4ade80";
  * trend lines and rings, a two-line chart of people and list readers, a sales bar card, where people
  * came from, and the newest list readers (owner 2026-12-20: the board counts the private list pages, not bid pages). Real numbers only; refreshes every minute.
  */
-export function OverviewBoard() {
+export function OverviewBoard({ onOpen }: { onOpen?: (vid: string, label: string) => void } = {}) {
   const [data, setData] = useState<BoardData | null>(null);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -128,6 +128,7 @@ export function BoardView({ data, now }: { data: BoardData; now: number }) {
         </div>
         <div className="mc-panel">
           <h2 className="mc-title">Newest list readers</h2>
+          <p className="-mt-1 mb-2 text-xs text-slate-500">Tap a place to see that visitor&rsquo;s trail.</p>
           {data.readers.length === 0 ? (
             <p className="text-sm text-slate-400">Nobody has opened the list or the pricing page in the last two days.</p>
           ) : (
@@ -135,7 +136,13 @@ export function BoardView({ data, now }: { data: BoardData; now: number }) {
               {data.readers.map((r) => (
                 <li key={r.at + r.path} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-slate-100">{r.place ?? "Unknown place"}</span>
+                    {r.vid && onOpen ? (
+                      <button type="button" onClick={() => onOpen(r.vid as string, `${r.place ?? "Unknown place"} · ${r.path}`)} className="block max-w-full truncate text-left text-slate-100 underline decoration-dotted underline-offset-4 hover:text-teal-200" title="See this visitor's trail">
+                        {r.place ?? "Unknown place"}
+                      </button>
+                    ) : (
+                      <span className="block truncate text-slate-100">{r.place ?? "Unknown place"}</span>
+                    )}
                     <a href={r.path} target="_blank" rel="noreferrer" className="block truncate text-xs text-teal-300 hover:underline">{r.path}</a>
                   </span>
                   <span className="shrink-0 text-right text-xs text-slate-400">

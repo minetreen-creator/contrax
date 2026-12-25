@@ -25,6 +25,8 @@ export interface BoardReader {
   at: string;
   place: string | null;
   path: string;
+  /** The visitor id, so the row can open that visitor's trail (owner 2026-12-25: "It doesn't give me the trail"). Null when the visit carried none. */
+  vid?: string | null;
   source: string;
 }
 export interface BoardData {

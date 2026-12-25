@@ -171,3 +171,30 @@ export const OLD_BID_REPLAY_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
      AND bool_and(user_id IS NULL)
 )), false)`;
 // The outer COALESCE matters: a row with no visitor id and no address would otherwise compare as unknown, and NOT unknown drops the row.
+
+/**
+ * Owner 2026-12-25 ("Still showing up", with a Santa Clara, CA trail): a checker opens one page of the
+ * site directly, takes a new visitor id every time, and comes back day after day from the same place
+ * with the same browser string. Each call looks like a person (a current desktop Chrome, one page, no
+ * bot signal), so it filled "Newest list readers" and the people counts. No single visit can tell it
+ * from someone; the pattern can. Counted out when, in the last 14 days, three or more different
+ * visitors from the same city with the same browser string each made exactly one page view, of the
+ * same page, arriving directly and never signed in, on at least two different days. A visitor who
+ * opens a second page, arrives from a link, or signs in counts as before. Never blocked: it only
+ * stops being counted and listed in Mission Control. For page_views queries.
+ */
+export const ONE_PAGE_REPEAT_MIN_VISITORS = 3;
+export const ONE_PAGE_REPEAT_MIN_DAYS = 2;
+export const ONE_PAGE_REPEAT_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
+  WITH one AS (
+    SELECT COALESCE(visitor_id, ip) AS v, COALESCE(MIN(city), '') AS c, COALESCE(MIN(region), '') AS r, COALESCE(MIN(user_agent), '') AS ua,
+           MIN(split_part(path, '?', 1)) AS p, MIN(created_at)::date AS d
+    FROM page_views
+    WHERE created_at >= NOW() - INTERVAL '14 days' AND COALESCE(visitor_id, ip) IS NOT NULL
+    GROUP BY 1
+    HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '') AND bool_and(user_id IS NULL)
+  )
+  SELECT v FROM one WHERE c <> '' AND ua <> '' AND (c, r, ua, p) IN (
+    SELECT c, r, ua, p FROM one GROUP BY 1, 2, 3, 4 HAVING COUNT(*) >= ${ONE_PAGE_REPEAT_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_REPEAT_MIN_DAYS}
+  )
+)), false)`;

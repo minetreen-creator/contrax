@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sql } from "~/db";
 import { getUserFromRequest } from "~/lib/api-auth";
-import { OLD_BID_REPLAY_SQL } from "~/lib/blocked-user-agents";
+import { OLD_BID_REPLAY_SQL, ONE_PAGE_REPEAT_SQL } from "~/lib/blocked-user-agents";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
 import { etDayStartMs } from "~/lib/live-console";
 import { adminFunnelExclusionSQL, qaFunnelExclusionSQL } from "~/lib/qa-exclusion";
@@ -40,7 +40,7 @@ async function handler({ request }: { request: Request }) {
     for (const r of runs) r.goodAt = goodAt.get(r.source) ?? null;
     const clean = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
     const people = async (since: string, where: string): Promise<number> => {
-      const r = await safe<{ n: number }>(db`SELECT COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS n FROM page_views WHERE created_at >= ${since} AND ${db.unsafe(where)} AND ${clean} AND NOT ${db.unsafe(OLD_BID_REPLAY_SQL)}`);
+      const r = await safe<{ n: number }>(db`SELECT COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS n FROM page_views WHERE created_at >= ${since} AND ${db.unsafe(where)} AND ${clean} AND NOT ${db.unsafe(OLD_BID_REPLAY_SQL)} AND NOT ${db.unsafe(ONE_PAGE_REPEAT_SQL)}`);
       return r[0]?.n ?? 0;
     };
     const starts = async (since: string): Promise<number> => {

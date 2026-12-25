@@ -4,7 +4,7 @@ import { getUserFromRequest } from "~/lib/api-auth";
 import { sql } from "~/db";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
 // Owner 2026-12-23 ("I thought we blocked this"): the old-bid link checkers are also kept off the live visitor list, today's people count and the 14-day chart.
-import { OLD_BID_REPLAY_SQL } from "~/lib/blocked-user-agents";
+import { OLD_BID_REPLAY_SQL, ONE_PAGE_REPEAT_SQL } from "~/lib/blocked-user-agents";
 import { adminFunnelExclusionSQL, qaExternalUserSQL, qaFunnelExclusionSQL } from "~/lib/qa-exclusion";
 import { TRIAL_DAYS } from "~/lib/trial";
 import { dataCenterLocation, emailLinkSweep, sameMinuteClusters } from "~/lib/visitor-intel";
@@ -268,7 +268,7 @@ async function handler({ request }: { request: Request }) {
           AND visitor_id IS NOT NULL
           AND path NOT LIKE '/admin%'
           AND NOT ${db.unsafe(BOT_EXCLUSION_SQL)}
-          AND NOT ${db.unsafe(OLD_BID_REPLAY_SQL)}
+          AND NOT ${db.unsafe(OLD_BID_REPLAY_SQL)} AND NOT ${db.unsafe(ONE_PAGE_REPEAT_SQL)}
           AND ${db.unsafe(qaFunnelExclusionSQL())}
           AND ${db.unsafe(adminFunnelExclusionSQL())}
         ORDER BY visitor_id, created_at DESC
@@ -643,7 +643,7 @@ async function loadTrend(db: ReturnType<typeof sql>): Promise<TrendDay[]> {
               (ARRAY_AGG(city ORDER BY created_at DESC))[1] AS city,
               (ARRAY_AGG(region ORDER BY created_at DESC))[1] AS region
        FROM page_views
-       WHERE created_at >= ${since} AND visitor_id IS NOT NULL AND path NOT LIKE '/admin%' AND ${human} AND NOT ${OLD_BID_REPLAY_SQL}
+       WHERE created_at >= ${since} AND visitor_id IS NOT NULL AND path NOT LIKE '/admin%' AND ${human} AND NOT ${OLD_BID_REPLAY_SQL} AND NOT ${ONE_PAGE_REPEAT_SQL}
        GROUP BY visitor_id, 2`,
     )) as { day: string; views: number; first_at: string; last_at: string; signed_in: boolean; city: string | null; region: string | null }[];
     for (const r of rows) {
@@ -704,7 +704,7 @@ async function loadToday(db: ReturnType<typeof sql>, stripe: { day: ReturnType<t
               (ARRAY_AGG(city ORDER BY created_at DESC))[1] AS city,
               (ARRAY_AGG(region ORDER BY created_at DESC))[1] AS region
        FROM page_views
-       WHERE created_at >= ${since} AND visitor_id IS NOT NULL AND path NOT LIKE '/admin%' AND ${human} AND NOT ${OLD_BID_REPLAY_SQL}
+       WHERE created_at >= ${since} AND visitor_id IS NOT NULL AND path NOT LIKE '/admin%' AND ${human} AND NOT ${OLD_BID_REPLAY_SQL} AND NOT ${ONE_PAGE_REPEAT_SQL}
        GROUP BY visitor_id, 2`,
     )) as { visitor_id: string; is_today: boolean; views: number; first_at: string; last_at: string; signed_in: boolean; opened_bid: boolean; bid_at: string | null; city: string | null; region: string | null }[];
     for (const r of rows) {

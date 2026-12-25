@@ -11,7 +11,7 @@ test("every market sold has a page, a slug and sources", () => {
   expect(marketFromSlug("boston")?.sources).toContain("boston_ma_permits");
   expect(marketFromSlug("atlantis")).toBeNull();
   for (const p of MARKET_PAGES) expect(p.sources.length).toBeGreaterThan(0);
-  expect(marketTitle("Miami")).toBe("Miami Commercial Building Permits & Private Construction Projects | Contrax");
+  expect(marketTitle("Miami")).toBe("Construction Projects in Miami: Commercial Permits & Private Jobs | Contrax");
   expect(marketCta("Miami", 515)).toBe("Get all 515 Miami projects every Monday: $49 a month, month to month");
 });
 

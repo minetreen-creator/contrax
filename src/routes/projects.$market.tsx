@@ -9,6 +9,7 @@ import { marketLabel } from "~/lib/private-list";
 import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketContractorOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 import { marketFaq, faqJsonLd } from "~/lib/market-faq";
+import { esMarketPath } from "~/lib/es-pages";
 import { TRADE_PAGES, tradePath } from "~/lib/trade-pages";
 import { GUIDES, guidePath } from "~/lib/guides";
 
@@ -37,7 +38,10 @@ export const Route = createFileRoute("/projects/$market")({
       canonical: market ? `https://www.contrax.company${marketListPath(market, loaderData?.list.page ?? 1)}` : "https://www.contrax.company/private-projects",
     });
     if (!market) head.meta = head.meta.map((m) => ("name" in m && m.name === "robots" ? { name: "robots", content: "noindex, follow" } : m));
-    return head;
+    // The Spanish version of the same market (es-pages.ts), so a search in Spanish is sent there.
+    const links: { rel: string; href: string; hrefLang?: string }[] = [...head.links];
+    if (market && (loaderData?.list.page ?? 1) === 1) links.push({ rel: "alternate", hrefLang: "en", href: `https://www.contrax.company${marketPath(market)}` }, { rel: "alternate", hrefLang: "es", href: `https://www.contrax.company${esMarketPath(market)}` });
+    return { ...head, links };
   },
   component: MarketPage,
 });
@@ -86,6 +90,7 @@ function MarketPage() {
           <div className="mt-6 max-w-2xl"><PassQuick where="city" market={market} monthly dark /></div>
           <p className="mt-2 max-w-xl text-xs text-slate-400">{MARKET_PASS_NOTE}</p>
           <a href="/private-projects?source=market_page" className="mt-3 inline-block text-sm font-bold text-amber-300 underline hover:text-amber-200">See what is on the list →</a>
+          <a href={esMarketPath(market)} lang="es" className="ml-4 mt-3 inline-block text-sm font-bold text-slate-300 underline hover:text-white">En español →</a>
         </div>
       </section>
 

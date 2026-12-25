@@ -56,7 +56,7 @@ function TradePageView() {
           <p className="mt-3 max-w-2xl text-slate-300">
             {privateNumber(shown.total)} private projects in {MARKET_PAGES.length} markets, read every day from public permit and planning records. Not government work.
           </p>
-          <div className="mt-6 max-w-2xl"><PassQuick where={`trade_${t.slug}`} dark /></div>
+          <div className="mt-6 max-w-2xl"><PassQuick where={`trade_${t.slug}`} trade={t.tradeId} dark /></div>
         </div>
       </section>
 

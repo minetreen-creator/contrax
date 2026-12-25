@@ -1,11 +1,26 @@
 import { useState } from "react";
-import { PRIVATE_MARKETS, marketLabel, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
+import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, privateTrade, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /** The button's words, here so a test can hold them. */
 export const PASS_QUICK_BUTTON = `See your city for ${PRIVATE_PASS_DAYS} days: $19 →`;
 export const PASS_QUICK_HEAD = "Pick your city and see its full list today";
 export const PASS_QUICK_MONTHLY = "Or get this city's list every Monday: $49 a month, month to month →";
+/** Owner 2026-12-25 ("1,2,3"): the buyer's trade, asked where they pay, so their first email opens with the projects that name it. Optional. */
+export const PASS_QUICK_TRADE = "Your trade (optional). Projects that name it come first in your list.";
+/** The same box in Spanish, for the /es pages. The list itself is in English, as the public records are; the page says so. */
+export const PASS_QUICK_ES = {
+  head: "Elija su ciudad y vea la lista completa hoy",
+  city: "Su ciudad o estado",
+  choose: "Elija una…",
+  button: `Vea su ciudad por ${PRIVATE_PASS_DAYS} días: $19 →`,
+  monthly: "O reciba la lista de esta ciudad cada lunes: $49 al mes →",
+  trade: "Su oficio (opcional). Los proyectos que lo mencionan aparecen primero en su lista.",
+  anyTrade: "Cualquier oficio",
+  pickFirst: "Primero elija su ciudad.",
+  opening: "Abriendo el pago seguro…",
+  terms: `Un solo pago de $19 por un mercado. No se renueva y no se reembolsa. Su lista llega por correo electrónico a los pocos minutos de pagar, y lo nuevo de los siguientes ${PRIVATE_PASS_DAYS} días llega el lunes. Pago seguro con Stripe. No necesita cuenta.`,
+} as const;
 
 /**
  * Owner 2026-12-22 ("Yes"): the $19 pass on the pages visitors land on. Of 15 people who saw the
@@ -19,13 +34,15 @@ export const PASS_QUICK_MONTHLY = "Or get this city's list every Monday: $49 a m
  * that city without a trip through the pricing page. Picking a city and a checkout that fails are
  * both counted, so the board shows where a buyer stopped.
  */
-export function PassQuick({ where, dark = false, market: given = "", monthly = false }: { where: string; dark?: boolean; market?: string; monthly?: boolean }) {
+export function PassQuick({ where, dark = false, market: given = "", monthly = false, trade: givenTrade = "", lang }: { where: string; dark?: boolean; market?: string; monthly?: boolean; trade?: string; lang?: "es" }) {
+  const es = lang === "es" ? PASS_QUICK_ES : null;
+  const [trade, setTrade] = useState(privateTrade(givenTrade));
   const [market, setMarket] = useState((PRIVATE_MARKETS as readonly string[]).includes(given) ? given : "");
   const [pending, setPending] = useState<"" | "pass" | "month">("");
   const [error, setError] = useState<string | null>(null);
   const pay = async (kind: "pass" | "month" = "pass") => {
     if (!market) {
-      setError("Pick your city first.");
+      setError(es ? es.pickFirst : "Pick your city first.");
       return;
     }
     trackEvent("private_projects_pay_click", kind === "pass" ? `${where}_pass` : `${where}_one`);
@@ -35,7 +52,7 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
       const res = await fetch("/api/private-list/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kind === "pass" ? { pass: true, markets: [market], trade: "" } : { plan: "one", markets: [market], yearly: false, trade: "" }),
+        body: JSON.stringify(kind === "pass" ? { pass: true, markets: [market], trade } : { plan: "one", markets: [market], yearly: false, trade }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
@@ -48,16 +65,16 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
   };
   return (
     <div className={`rounded-2xl border-2 border-amber-400 p-4 sm:p-5 ${dark ? "bg-[#061230]/85 text-white" : "bg-white text-[#0f1f38] dark:bg-[#111c30] dark:text-slate-100"}`}>
-      <p className="text-base font-extrabold sm:text-lg">{PASS_QUICK_HEAD}</p>
+      <p className="text-base font-extrabold sm:text-lg">{es ? es.head : PASS_QUICK_HEAD}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <label className={`block text-sm font-semibold ${dark ? "text-slate-200" : "text-slate-700 dark:text-slate-300"}`}>
-          Your city or state
+          {es ? es.city : "Your city or state"}
           <select
             value={market}
             onChange={(e) => { setMarket(e.target.value); setError(null); if (e.target.value) trackEvent("private_projects_city_pick", where); }}
             className="mt-1 block w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-3 text-base text-[#0f1f38]"
           >
-            <option value="">Choose one…</option>
+            <option value="">{es ? es.choose : "Choose one…"}</option>
             {PRIVATE_MARKETS.map((m) => (
               <option key={m} value={m}>{marketLabel(m)}</option>
             ))}
@@ -69,9 +86,22 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
           onClick={() => void pay("pass")}
           className="rounded-xl bg-amber-400 px-6 py-3.5 text-center text-base font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
         >
-          {pending === "pass" ? "Opening secure checkout…" : PASS_QUICK_BUTTON}
+          {pending === "pass" ? (es ? es.opening : "Opening secure checkout…") : es ? es.button : PASS_QUICK_BUTTON}
         </button>
       </div>
+      <label className={`mt-3 block text-xs font-semibold ${dark ? "text-slate-300" : "text-slate-600 dark:text-slate-300"}`}>
+        {es ? es.trade : PASS_QUICK_TRADE}
+        <select
+          value={trade}
+          onChange={(e) => { setTrade(privateTrade(e.target.value)); if (e.target.value) trackEvent("private_projects_trade_pick", where); }}
+          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0f1f38] sm:max-w-xs"
+        >
+          <option value="">{es ? es.anyTrade : "Any trade"}</option>
+          {PRIVATE_TRADES.map((t) => (
+            <option key={t.id} value={t.id}>{t.name}</option>
+          ))}
+        </select>
+      </label>
       {monthly ? (
         <button
           type="button"
@@ -79,11 +109,11 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
           onClick={() => void pay("month")}
           className={`mt-3 text-left text-sm font-extrabold underline disabled:opacity-60 ${dark ? "text-amber-300 hover:text-amber-200" : "text-[#0a1f44] hover:text-blue-700 dark:text-amber-300"}`}
         >
-          {pending === "month" ? "Opening secure checkout…" : PASS_QUICK_MONTHLY}
+          {pending === "month" ? (es ? es.opening : "Opening secure checkout…") : es ? es.monthly : PASS_QUICK_MONTHLY}
         </button>
       ) : null}
       {error ? <p role="alert" className="mt-2 text-sm font-semibold text-red-500">{error}</p> : null}
-      <p className={`mt-2 text-xs ${dark ? "text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>{PRIVATE_PASS_TERMS} Secure checkout by Stripe. No account needed.</p>
+      <p className={`mt-2 text-xs ${dark ? "text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>{es ? es.terms : `${PRIVATE_PASS_TERMS} Secure checkout by Stripe. No account needed.`}</p>
     </div>
   );
 }

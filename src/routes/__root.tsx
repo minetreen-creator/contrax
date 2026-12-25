@@ -30,7 +30,7 @@ const PROD_URL = "https://www.contrax.company";
 // (title under 60 characters, description under 160).
 // Owner 2026-11-25: a search for the name returned other companies called Contrax and none of our pages.
 // The title carries the full address so the name and what we do read together.
-const SITE_TITLE = "Contrax Private Projects (contrax.company) for Contractors";
+const SITE_TITLE = "Contrax Private Projects (contrax.company): Permit Leads";
 const SITE_DESCRIPTION =
   "Private building projects found early in public records, from the first plan to the permit, coast to coast. A new list for contractors every Monday.";
 

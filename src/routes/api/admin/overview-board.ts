@@ -49,9 +49,9 @@ async function handler({ request }: { request: Request }) {
       SELECT ${day} AS d, COALESCE(source, '') AS source, COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS people
       FROM page_views WHERE created_at >= ${since} AND ${day} >= ${since7[0]} AND ${cleanViews} GROUP BY 1, 2`) as { d: string; source: string; people: number }[];
     const latest = (await db`
-      SELECT DISTINCT ON (COALESCE(visitor_id, ip)) created_at AS at, city, region, path, source
+      SELECT DISTINCT ON (COALESCE(visitor_id, ip)) created_at AS at, city, region, path, source, visitor_id
       FROM page_views WHERE created_at >= ${new Date(now - 2 * 86_400_000).toISOString()} AND ${db.unsafe(LIST_PAGE_SQL)} AND ${cleanViews}
-      ORDER BY COALESCE(visitor_id, ip), created_at DESC`) as { at: string | Date; city: string | null; region: string | null; path: string | null; source: string | null }[];
+      ORDER BY COALESCE(visitor_id, ip), created_at DESC`) as { at: string | Date; city: string | null; region: string | null; path: string | null; source: string | null; visitor_id: string | null }[];
 
     const v = new Map(views.map((r) => [r.d, r]));
     const e = new Map(events.map((r) => [r.d, r]));
@@ -77,7 +77,7 @@ async function handler({ request }: { request: Request }) {
     const data: BoardData = {
       days,
       sources: [...src.values()].sort((a, b) => b.people - a.people).slice(0, 6),
-      readers: latest.slice(0, 6).map((r) => ({ at: new Date(r.at).toISOString(), place: placeLabel(r.city, r.region), path: (r.path ?? "").split("?")[0], source: trailSource(r.source) })),
+      readers: latest.slice(0, 6).map((r) => ({ at: new Date(r.at).toISOString(), place: placeLabel(r.city, r.region), path: (r.path ?? "").split("?")[0], source: trailSource(r.source), vid: r.visitor_id ?? null })),
     };
     return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {

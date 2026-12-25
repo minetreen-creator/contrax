@@ -1222,5 +1222,18 @@
     "owner": "Kensington Development Partners and IM Properties",
     "designer": null,
     "sourceName": "Denver Business Journal, read December 2026"
+  },
+  {
+    "ref": "tn-memphis-espaces-crescent-center-6075-poplar",
+    "locality": "Memphis, TN",
+    "title": "Coworking build-out on the top floor of an East Memphis office tower: about 70 offices, $1.2 million of work on the permit",
+    "address": "6075 Poplar Ave, top floor, Memphis, TN",
+    "sqft": 21000,
+    "status": "Permit on file with a contractor named; opening set for April 2027, so interior trades are being lined up or under way now",
+    "seen": "2026-12-25",
+    "owner": "e|spaces",
+    "designer": null,
+    "contractor": "Grinder, Taber & Grinder",
+    "sourceName": "Memphis Business Journal, read December 2026"
   }
 ]

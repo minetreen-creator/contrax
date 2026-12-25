@@ -1207,6 +1207,8 @@ export type HandReadRow = {
   seen: string;
   owner: string | null;
   designer: string | null;
+  /** The company named as contractor on the permit, when the source gives one. Shown on the paid list only. */
+  contractor?: string | null;
   sourceName: string;
 };
 export const HAND_READ_SOURCE = "hand_read_plans";
@@ -1232,6 +1234,7 @@ export function mapHandRead(r: HandReadRow): PrivateLead | null {
     issuedAt: null,
     owner: plain(r.owner) || null,
     designer: plain(r.designer) || null,
+    contractor: plain(r.contractor ?? "") || null,
   };
 }
 

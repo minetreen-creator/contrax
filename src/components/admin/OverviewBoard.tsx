@@ -49,11 +49,11 @@ export function OverviewBoard({ onOpen }: { onOpen?: (vid: string, label: string
   if (!data) {
     return <div className="mc-panel mt-4 text-sm text-slate-400">{failed ? "The overview could not load. It will try again in a minute." : "Loading the overview…"}</div>;
   }
-  return <BoardView data={data} now={now} />;
+  return <BoardView data={data} now={now} onOpen={onOpen} />;
 }
 
 /** The board itself, given its numbers. Exported for the render test. */
-export function BoardView({ data, now }: { data: BoardData; now: number }) {
+export function BoardView({ data, now, onOpen }: { data: BoardData; now: number; onOpen?: (vid: string, label: string) => void }) {
   const days = data.days;
   const today = days[days.length - 1];
   const yesterday = days[days.length - 2];

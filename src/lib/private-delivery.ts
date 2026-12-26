@@ -77,10 +77,12 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   "South Carolina": ["charleston_sc_plans", "greenville_sc_permits"],
   // Owner 2026-12-23 (pasted list, "yes"): New Orleans 137 on its first real read, 109 naming the contractor.
   "New Orleans": ["new_orleans_la_permits"],
+  // Owner 2026-12-26 ("yes"): Little Rock 47 on its first real read (of 70 permits), 37 naming the contractor.
+  "Little Rock": ["little_rock_ar_permits"],
 };
 
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
-export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "delaware_dev_plans", "hand_read_plans", "tallahassee_fl_permits", "sioux_falls_sd_permits", "little_rock_ar_permits"];
+export const ALL_ACCESS_EXTRA: readonly string[] = ["hartford_permits", "buffalo_ny_permits", "delaware_dev_plans", "hand_read_plans", "tallahassee_fl_permits", "sioux_falls_sd_permits"];
 
 /** The stored sources for a subscriber's markets; every market's sources, and the extra places, when the plan covers all of them. */
 export function sourcesFor(markets: readonly string[], all: boolean): string[] {
@@ -140,7 +142,7 @@ export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT
  * the public facts. PURE.
  */
 /** The state each market sits in, so a subscriber gets the megaprojects in the states they bought. */
-export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC", Birmingham: "AL", Seattle: "WA", "San Francisco": "CA", "Los Angeles": "CA", "San Diego": "CA", Sacramento: "CA", "Portland, OR": "OR", Nashville: "TN", Louisville: "KY", "Columbus, OH": "OH", Cleveland: "OH", Knoxville: "TN", Cincinnati: "OH", Austin: "TX", Dallas: "TX", Houston: "TX", Chicago: "IL", Detroit: "MI", Atlanta: "GA", Denver: "CO", Chattanooga: "TN", Phoenix: "AZ", Minneapolis: "MN", "Kansas City": "MO", Tucson: "AZ", "Henderson, NV": "NV", "San Jose": "CA", "South Carolina": "SC", "New Orleans": "LA" };
+export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC", Birmingham: "AL", Seattle: "WA", "San Francisco": "CA", "Los Angeles": "CA", "San Diego": "CA", Sacramento: "CA", "Portland, OR": "OR", Nashville: "TN", Louisville: "KY", "Columbus, OH": "OH", Cleveland: "OH", Knoxville: "TN", Cincinnati: "OH", Austin: "TX", Dallas: "TX", Houston: "TX", Chicago: "IL", Detroit: "MI", Atlanta: "GA", Denver: "CO", Chattanooga: "TN", Phoenix: "AZ", Minneapolis: "MN", "Kansas City": "MO", Tucson: "AZ", "Henderson, NV": "NV", "San Jose": "CA", "South Carolina": "SC", "New Orleans": "LA", "Little Rock": "AR" };
 
 type BigJob = { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string; generalContractor?: { name: string; url: string | null } | null; supplierUrl?: { label: string; url: string } | null };
 

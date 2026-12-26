@@ -253,7 +253,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.contrax.company/projects/henderson-nv</loc>
+    <loc>https://www.contrax.company/projects/las-vegas</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -267,6 +267,12 @@
   <url>
     <loc>https://www.contrax.company/projects/south-carolina</loc>
     <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.contrax.company/projects/little-rock</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

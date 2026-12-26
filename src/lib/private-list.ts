@@ -256,7 +256,7 @@ export const PRIVATE_PRICING_LIVE = true;
 export const PRIVATE_PLAN_DEFAULT: PrivatePlanId = "one";
 export const PRIVATE_PLAN_FROM = "From $49 a month";
 /** The places the list is read today. Add one only after its first read has come back with projects. */
-export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando", "Boston", "Charlotte", "Birmingham", "Seattle", "San Francisco", "Los Angeles", "San Diego", "Sacramento", "Portland, OR", "Nashville", "Louisville", "Columbus, OH", "Cleveland", "Knoxville", "Cincinnati", "Austin", "Dallas", "Houston", "Chicago", "Detroit", "Atlanta", "Denver", "Chattanooga", "Phoenix", "Minneapolis", "Kansas City", "Tucson", "Henderson, NV", "San Jose", "South Carolina", "New Orleans"] as const;
+export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New Jersey", "New York City", "Philadelphia", "Raleigh", "Miami", "Orlando", "Boston", "Charlotte", "Birmingham", "Seattle", "San Francisco", "Los Angeles", "San Diego", "Sacramento", "Portland, OR", "Nashville", "Louisville", "Columbus, OH", "Cleveland", "Knoxville", "Cincinnati", "Austin", "Dallas", "Houston", "Chicago", "Detroit", "Atlanta", "Denver", "Chattanooga", "Phoenix", "Minneapolis", "Kansas City", "Tucson", "Henderson, NV", "San Jose", "South Carolina", "New Orleans", "Little Rock"] as const;
 /**
  * Owner 2026-12-23 ("yes"): the Dallas market also carries Fort Worth, so visitors see it as
  * "Dallas–Fort Worth". The stored market name, the checkout value and the page address stay
@@ -323,7 +323,7 @@ export function privatePlanLine(planId: unknown, markets: unknown): string {
 // single glance"): the live places are grouped by region so the line can be scanned.
 export const PRIVATE_LIVE_REGIONS: readonly { region: string; places: string }[] = [
   { region: "East Coast", places: "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Boston, Raleigh, Charlotte, South Carolina, Miami, Orlando" },
-  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga, New Orleans" },
+  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga, New Orleans, Little Rock" },
   { region: "Texas", places: "Austin, Dallas–Fort Worth, Houston" },
   { region: "Mountain West", places: "Denver, Phoenix, Tucson, Las Vegas" },
   { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, San Jose, Sacramento, Los Angeles, San Diego" },

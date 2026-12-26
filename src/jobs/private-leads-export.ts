@@ -106,7 +106,33 @@ async function permitMonths(): Promise<void> {
   for (const r of rows) console.log([r.source, r.by_filed, r.by_issued, r.n, r.has_applied, r.has_issued, r.seen_this_week].join(" | "));
 }
 
+/**
+ * REPORT=city-visits LOCALITY=<city> (2026-12-26): why a repeat one-page checker from one city still
+ * shows on the console. One line per visitor from that city in 14 days: day, hour, views, pages,
+ * the browser family and version only, the network as a short hash (never an address), and whether
+ * each of the rule's tests holds. Nothing is emailed.
+ */
+async function cityVisits(city: string): Promise<void> {
+  const rows = (await sql()`
+    SELECT to_char(MIN(created_at) AT TIME ZONE 'America/New_York', 'MM-DD HH24:MI') AS first_seen, COUNT(*)::int AS views,
+           COUNT(DISTINCT split_part(path, '?', 1))::int AS pages, MIN(split_part(path, '?', 1)) AS path,
+           (visitor_id IS NOT NULL) AS has_vid,
+           COALESCE(substring(MIN(user_agent) from '(Chrome/[0-9]+|Firefox/[0-9]+|Version/[0-9]+)'), '?') || ' ' || COALESCE(substring(MIN(user_agent) from '(Windows|Macintosh|Linux|Android|iPhone)'), '?') AS browser,
+           left(md5(COALESCE(MIN(substring(ip from '^[0-9]+\.[0-9]+\.[0-9]+')), 'none')), 6) AS net24,
+           left(md5(COALESCE(MIN(substring(ip from '^[0-9]+\.[0-9]+')), 'none')), 6) AS net16,
+           bool_and(COALESCE(referrer, '') = '') AS no_referrer, bool_and(user_id IS NULL) AS signed_out,
+           string_agg(DISTINCT lower(COALESCE(source, '')), ',') AS sources, MIN(COALESCE(region, '')) AS region,
+           (position('?' in MIN(path)) > 0) AS has_query
+    FROM page_views
+    WHERE created_at >= NOW() - INTERVAL '14 days' AND lower(city) = lower(${city})
+    GROUP BY COALESCE(visitor_id, ip), (visitor_id IS NOT NULL)
+    ORDER BY MIN(created_at) DESC LIMIT 80`) as Record<string, string | number | boolean | null>[];
+  console.log("first seen (ET) | views | pages | path | has visitor id | browser | net/24 hash | net/16 hash | no referrer | signed out | sources | region | query string");
+  for (const r of rows) console.log([r.first_seen, r.views, r.pages, r.path, r.has_vid, r.browser, r.net24, r.net16, r.no_referrer, r.signed_out, r.sources || "(none)", r.region, r.has_query].join(" | "));
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "city-visits") return cityVisits(clean(process.env.LOCALITY, 80));
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "builder-pages") return builderPages();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "names") {

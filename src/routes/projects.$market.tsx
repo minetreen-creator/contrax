@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PassQuick } from "~/components/PassQuick";
 import { MarketWatchBar } from "~/components/MarketWatchBar";
+import { JobSample } from "~/components/JobSample";
 import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
@@ -92,6 +93,11 @@ function MarketPage() {
           <a href="/private-projects?source=market_page" className="mt-3 inline-block text-sm font-bold text-amber-300 underline hover:text-amber-200">See what is on the list →</a>
           <a href={esMarketPath(market)} lang="es" className="ml-4 mt-3 inline-block text-sm font-bold text-slate-300 underline hover:text-white">En español →</a>
         </div>
+      </section>
+
+      {/* Owner 2026-12-26 ("3 job sample"): three current projects by email, once per address, for the visitor who will not pay on trust. */}
+      <section className="mx-auto max-w-4xl px-4 pt-10">
+        <JobSample market={market} where="market_page" />
       </section>
 
       {stats.length ? (

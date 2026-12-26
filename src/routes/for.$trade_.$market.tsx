@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PassQuick } from "~/components/PassQuick";
+import { JobSample } from "~/components/JobSample";
 import { getTradeCity } from "~/lib/trade-city-data";
 import { marketPath } from "~/lib/market-pages";
 import { marketLabel } from "~/lib/private-list";
@@ -64,6 +65,7 @@ function TradeCityPage() {
       </section>
 
       <div className="mx-auto max-w-4xl px-4 py-10">
+        <div className="mb-10"><JobSample market={data.market} trade={t.tradeId} where={`trade_city_${t.slug}`} /></div>
         {data.cards.length ? (
           <>
             <h2 className="text-xl font-bold text-slate-900">The newest {t.work} projects in {marketLabel(data.market)}</h2>

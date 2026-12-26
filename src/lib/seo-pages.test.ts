@@ -75,7 +75,7 @@ describe("city questions, trade pages and guides (owner 2026-12-25: 'do the 3 we
 
   test("the buy box asks for the trade and sends it, and each trade page preselects a real choice", () => {
     const box = readFileSync(new URL("../components/PassQuick.tsx", import.meta.url), "utf8");
-    expect(box).toContain("{ pass: true, markets: [market], trade }");
+    expect(box).toContain("{ pass: true, markets: [market], trade, email }");
     expect(box).toContain("PASS_QUICK_TRADE");
     for (const t of TRADE_PAGES) expect(t.tradeId === "" || PRIVATE_TRADES.some((x) => x.id === t.tradeId)).toBe(true);
   });
@@ -167,5 +167,20 @@ describe("city questions, trade pages and guides (owner 2026-12-25: 'do the 3 we
     expect(header).toContain('pricing: "Precios"');
     const box = readFileSync(new URL("../components/PassQuick.tsx", import.meta.url), "utf8");
     for (const t of PRIVATE_TRADES) expect(box).toContain(`${t.id}: "`);
+  });
+
+  test("the buy box asks where to send the list before the payment page, and a reminder goes only to someone told it would (owner 2026-12-26)", () => {
+    const pl = require("./private-list") as typeof import("./private-list");
+    expect(pl.privateBuyerEmail("  Bob@Example.COM ")).toBe("bob@example.com");
+    for (const bad of ["", "bob", "bob@", "bob@x", "a b@x.com", 7, null]) expect(pl.privateBuyerEmail(bad)).toBe("");
+    expect(pl.PRIVATE_EMAIL_NOTE).toContain("one reminder and nothing else");
+    const box = readFileSync(new URL("../components/PassQuick.tsx", import.meta.url), "utf8");
+    expect(box).toContain("if (!privateBuyerEmail(email))");
+    expect(box).toContain("PRIVATE_EMAIL_NOTE");
+    const server = readFileSync(new URL("./private-list.server.ts", import.meta.url), "utf8");
+    expect(server).toContain('const agreed = meta.asked_email === "1" || session.consent?.promotions === "opt_in";');
+    expect(server).toContain("if (PRIVATE_RECOVERY_ON && email && link && agreed) {");
+    expect(server).toContain("!(await boughtRecently(email))");
+    expect(server.match(/askedEmail\(choice\.email\)\.params/g)?.length).toBe(3);
   });
 });

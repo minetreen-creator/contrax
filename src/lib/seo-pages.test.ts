@@ -128,6 +128,13 @@ describe("city questions, trade pages and guides (owner 2026-12-25: 'do the 3 we
     expect(tc.TRADE_CITY_TRADES.length).toBe(8);
     expect(tc.TRADE_CITY_TRADES.every((t) => t.tradeId !== "" && t.tradeId !== "cleaning" && t.tradeId !== "supplier")).toBe(true);
     expect(tc.tradeMatches(["Re-roof existing warehouse", "Tenant fit-out", "New roof and RTU replacement", ""], "roofing")).toBe(2);
+    // Rooftop units are air conditioning, tile is not painting, sprinklers are not plumbing, brick is not concrete.
+    expect(tc.tradeMatches(["Replace rooftop unit", "Roof top HVAC replacement", "Roof-top unit swap", "Reroofing", "Roof repair"], "roofing")).toBe(2);
+    expect(tc.tradeMatches(["Replace rooftop unit"], "hvac")).toBe(1);
+    expect(tc.tradeMatches(["New tile and carpet", "Interior painting", "Paint booth"], "painting")).toBe(2);
+    expect(tc.tradeMatches(["Fire sprinkler modification", "Plumbing for new restrooms"], "plumbing")).toBe(1);
+    expect(tc.tradeMatches(["Brick veneer repair", "Concrete slab on grade"], "concrete")).toBe(1);
+    expect(tc.tradeCityLead(tc.tradeCityTrade("drywall-and-framing-contractors")!, "Miami", 9, 100)).toContain("are interior build-outs or name framing or drywall work");
     expect(tc.tradeMatches(["Re-roof existing warehouse"], "nope")).toBe(0);
     const pairs = [{ market: "Columbus, OH", trade: "roofing-contractors", n: 5 }, { market: "Miami", trade: "roofing-contractors", n: 4 }, { market: "Miami", trade: "post-construction-cleaning", n: 90 }];
     expect(tc.tradeCityPairs(pairs).map((p) => p.market)).toEqual(["Columbus, OH"]);

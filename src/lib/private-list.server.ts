@@ -185,9 +185,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
     if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
-    const email = session.customer_details?.email ?? session.customer_email ?? null;
-    // Told in the buy box that one reminder follows (asked_email), or ticked the payment page's own box.
-    const agreed = meta.asked_email === "1" || session.consent?.promotions === "opt_in";
+    const email = session.customer_details?.email ?? null;
     const meta = session.metadata ?? {};
     const pass = meta.billing === "pass";
     // The all-markets report is a single payment like the pass: no credit applies to it and its list is sent at once.
@@ -244,7 +242,9 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
     const meta = session.metadata ?? {};
     const what = meta.billing === "report" ? PRIVATE_REPORT_NAME : meta.billing === "pass" ? `${meta.markets ?? ""} ${PRIVATE_PASS_NAME}`.trim() : `${privatePlan(meta.plan).name} plan`;
-    const email = session.customer_details?.email ?? null;
+    const email = session.customer_details?.email ?? session.customer_email ?? null;
+    // Told in the buy box that one reminder follows (asked_email), or ticked the payment page's own box.
+    const agreed = meta.asked_email === "1" || session.consent?.promotions === "opt_in";
     const link = session.after_expiration?.recovery?.url ?? null;
     let followUp = false;
     // One note, and only to someone who gave an email, was told or agreed that a reminder follows, and has not bought since.

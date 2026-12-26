@@ -50,7 +50,8 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
   const featured = PRIVATE_SAMPLE[0];
   // One from each region in turn, so a visitor outside Richmond sees their own area too.
   // Real stored projects from the other markets first, then Virginia to fill the six (owner 2026-12-20: "not all should be in VA").
-  const more: SampleCard[] = [...live.slice(0, 4), ...privateSampleSpread(6, 1)].slice(0, 6);
+  // Owner 2026-12-26 (a review he passed along: two of six cards were Virginia): five live cards from five regions, one from Virginia.
+  const more: SampleCard[] = [...live.slice(0, 5), ...privateSampleSpread(6, 1)].slice(0, 6);
   const preview = useMarketPreview();
   const fresh = freshnessLine(preview);
   return (
@@ -230,7 +231,7 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
             <p className="text-xs font-bold uppercase tracking-wider text-amber-400">The Private Projects List</p>
             <h2 id="home-private-offer" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Hear about the job while it is still on paper</h2>
             <p className="mt-4 text-lg text-slate-200">
-              Each project comes with what it is, where it is, where it stands and the next date that matters. {shown.live ? "Counts are read from the list today." : `Counts are as of ${PRIVATE_COUNTS_AS_OF}.`}
+              Each project comes with what it is, where it is, where it stands and the next date that matters. {shown.live ? "Counts are read from the list today." : `Counts are as of ${PRIVATE_COUNTS_AS_OF}.`}{" "}
               These come from public records and published reports, and plans can change.
             </p>
             <a href={listHref("home_private_offer")} onClick={() => trackEvent("home_private_click", "offer")} className={`mt-7 ${BUTTON}`}>
@@ -241,7 +242,8 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
               <a href="/pricing?source=home_private" onClick={() => trackEvent("home_private_click", "plans")} className="font-bold text-white underline">See the three plans</a>
             </p>
           </div>
-          <img src={HOME_V3_PHOTOS.street.src} alt={HOME_V3_PHOTOS.street.alt} loading="lazy" className="h-64 w-full object-cover lg:h-full" />
+          {/* Decorative: with a description, page readers placed its words right above the founder's name like a heading (review, 2026-12-26). */}
+          <img src={HOME_V3_PHOTOS.street.src} alt="" loading="lazy" className="h-64 w-full object-cover lg:h-full" />
         </div>
       </section>
 

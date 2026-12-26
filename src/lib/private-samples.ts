@@ -47,9 +47,10 @@ export const SAMPLE_SOURCES: readonly { source: string; market: string; parts: n
   { source: "austin_tx_permits", market: "Austin", parts: 1 },
   { source: "seattle_wa_permits", market: "Seattle", parts: 1 },
   { source: "chicago_il_permits", market: "Chicago", parts: 1 },
+  // Owner 2026-12-26 (a review he passed along): the fifth card is the Southeast, in place of a second Virginia card.
+  { source: "miami_permits", market: "Miami", parts: 1 },
   { source: "columbus_oh_permits", market: "Columbus, OH", parts: 1 },
   { source: "philly_permits", market: "Philadelphia", parts: 1 },
-  { source: "miami_permits", market: "Miami", parts: 1 },
   { source: "nj_dca_permits", market: "New Jersey", parts: 2 },
   { source: "moco_permits", market: "Maryland", parts: 1 },
   { source: "dc_permits", market: "Washington, DC", parts: 1 },

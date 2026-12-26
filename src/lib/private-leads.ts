@@ -2862,6 +2862,49 @@ export function mapLasVegasPermit(r: LasVegasPermitRow): PrivateLead | null {
 }
 
 /**
+ * Little Rock, Arkansas (owner 2026-12-26: "yes" to adding Little Rock). The city's "Open Permits"
+ * layer: building permits with the project description, filing and issue dates, declared
+ * valuation, square feet, building use and the contractor. One row per fee line, so the reader
+ * keeps one row per permit number. Commercial and multifamily work of the minimum value or more;
+ * one- and two-family houses stay out. A person's name is never stored: only contractor names
+ * that read as a company. The licence number column is not read.
+ */
+export type LittleRockPermitRow = { PermitNumber?: string | null; ProjectDesc?: string | null; AppDate?: number | string | null; PermitIssueDate?: number | string | null; PermitStatus?: string | null; PropertyAddress?: string | null; BldUseCode?: string | null; BldUseDesc?: string | null; WorkClassMapped?: string | null; PermitType?: string | null; SquareFeet?: number | string | null; LandUseDesc?: string | null; DECLVLTN?: number | string | null; Contractor?: string | null };
+export const LITTLE_ROCK_SOURCE = "little_rock_ar_permits";
+export const LITTLE_ROCK_FIELDS = "PermitNumber,ProjectDesc,AppDate,PermitIssueDate,PermitStatus,PropertyAddress,BldUseCode,BldUseDesc,WorkClassMapped,PermitType,SquareFeet,LandUseDesc,DECLVLTN,Contractor";
+export function mapLittleRockPermit(r: LittleRockPermitRow): PrivateLead | null {
+  const ref = plain(r.PermitNumber);
+  if (!ref || !/^bld$/i.test(plain(r.PermitType))) return null;
+  const use = plain(r.BldUseDesc);
+  const land = plain(r.LandUseDesc);
+  if (/^res1/i.test(plain(r.BldUseCode)) || /single family|duplex|one family|two family|residential/i.test(`${use} ${land}`)) return null;
+  const value = Math.round(Number(r.DECLVLTN) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.PermitStatus);
+  if (/\b(void|cancel|withdraw|denied|expired|revoked)/i.test(status)) return null;
+  const desc = plain(r.ProjectDesc).replace(/^(project )?description\s*[-:—]*\s*/i, "").trim();
+  const co = plain(r.Contractor);
+  if (isPublicProject(desc) || /\b(city of little rock|pulaski county|school district|\blrsd\b|state of arkansas|university of arkansas|\bualr\b|\buams\b|housing authority|central arkansas water|rock region metro|united states|airport commission)\b/i.test(desc)) return null;
+  const work = plain(r.WorkClassMapped);
+  if (isTradeOnlyPermit(desc) || /\b(sign|solar|antenna|tower|re-?roof|demolition|fence|pool)\b/i.test(`${work} ${desc.slice(0, 60)}`)) return null;
+  const day = (v: number | string | null | undefined): string | null => {
+    if (v == null || v === "") return null;
+    const d = typeof v === "number" || /^\d+$/.test(String(v)) ? new Date(Number(v)) : new Date(String(v));
+    return Number.isNaN(d.getTime()) || d.getTime() <= 0 ? null : d.toISOString().slice(0, 10);
+  };
+  const street = plain(r.PropertyAddress).replace(/,\s*Little Rock.*$/i, "").trim();
+  const sqft = Math.round(Number(r.SquareFeet) || 0);
+  return {
+    source: LITTLE_ROCK_SOURCE, ref, kind: "permit", locality: "Little Rock, AR",
+    title: [...new Set([`Commercial ${titleCase(work) || "building permit"}`.trim(), land && !/^\s*$/.test(land) ? land : "", titleCase(desc).slice(0, 160)].filter(Boolean))].join(" · "),
+    address: street ? `${titleCase(street)}, Little Rock, AR` : null,
+    value, sqft: sqft >= 100 ? sqft : null, status: status.slice(0, 30) || null,
+    appliedAt: day(r.AppDate), issuedAt: day(r.PermitIssueDate),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
  * Fort Worth, Texas (owner 2026-12-23: "Look at fort worth too", "we could combine Forth Worth
  * with Dallas"): the city's open-data "Development Permits" layer, refreshed hourly in business
  * hours. Commercial building permits (new, addition, remodel) with the project name, work

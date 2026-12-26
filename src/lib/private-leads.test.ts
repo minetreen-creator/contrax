@@ -847,3 +847,17 @@ test("LA County: commercial and multifamily building cases with address and valu
   expect(m.mapLaCountyPermit({ ...base, DESCRIPTION: "MODIFICATIONS TO AN EXISTING VERIZON WIRELESS UNMANNED FACILITY" })).toBeNull();
   expect(m.LA_COUNTY_FIELDS).not.toMatch(/owner|applicant|contractor/i);
 });
+
+test("Las Vegas: commercial permits of $50,000 or more with value, contractor and company owner; walls, small jobs, public owners and people's names stay out (owner 2026-12-26)", async () => {
+  const m = await import("./private-leads");
+  const row = { APNO: "C26-02032", APTYPE: "Com", WORKTYPE: "TI", APPLICANT: "ACME BUILDERS INC", BLDGAPPLSTATUS: "Issued", ISSDTTM: 1796169600000, DECLVLTN: 550000, STNO: 750, PREDIR: "S", STNAME: "RAMPART", SUFFIX: "BLVD", LEGALOWNER: "RAMPART CENTER LLC", CODE_ANALYSIS: "OCCDESC Small Assembly (&lt;50 occ.) - TI" };
+  const t = m.mapLasVegasPermit(row);
+  expect([t?.source, t?.locality, t?.value, t?.address, t?.appliedAt, t?.issuedAt, t?.owner, t?.contractor, t?.title]).toEqual(["las_vegas_nv_permits", "Las Vegas, NV", 550000, "750 S Rampart Blvd, Las Vegas, NV", null, "2026-12-02", "RAMPART CENTER LLC", "ACME BUILDERS INC", "Commercial Tenant improvement · Small Assembly (under 50 occ.)"]);
+  expect(m.mapLasVegasPermit({ ...row, WORKTYPE: "WallFence" })).toBeNull();
+  expect(m.mapLasVegasPermit({ ...row, DECLVLTN: 20000 })).toBeNull();
+  expect(m.mapLasVegasPermit({ ...row, APNO: "R26-08651", APTYPE: "Res" })).toBeNull();
+  expect(m.mapLasVegasPermit({ ...row, LEGALOWNER: "CITY OF LAS VEGAS" })).toBeNull();
+  expect(m.mapLasVegasPermit({ ...row, BLDGAPPLSTATUS: "Cancelled" })).toBeNull();
+  const person = m.mapLasVegasPermit({ ...row, LEGALOWNER: "JANE Q PUBLIC", APPLICANT: "JOHN DOE" });
+  expect([person?.owner, person?.contractor]).toEqual([undefined, undefined]);
+});

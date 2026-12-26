@@ -69,7 +69,8 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   "Kansas City": ["kansas_city_mo_permits"],
   // Owner 2026-12-22 (pasted list): Tucson 140 on its first real read (value and size, no names); Henderson 109 (no valuation; owner when a company).
   Tucson: ["tucson_az_permits"],
-  "Henderson, NV": ["henderson_nv_permits"],
+  // Owner 2026-12-26 ("yes"): the City of Las Vegas joins this market, shown as "Las Vegas" at /projects/las-vegas; the stored market name stays "Henderson, NV".
+  "Henderson, NV": ["las_vegas_nv_permits", "henderson_nv_permits"],
   // Owner 2026-12-22 (pasted list, "yes"): San Jose 265 on its first real read, 175 naming the contractor.
   "San Jose": ["san_jose_ca_permits"],
   // Owner 2026-12-22 ("we have nothing for SC", "yes"): Charleston site plans 54 plus Greenville permits 25 (20 name the contractor).

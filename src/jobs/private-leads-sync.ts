@@ -31,7 +31,7 @@ import {
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
   BOSTON_SOURCE, mapBostonPermit, csvRowReader,
-  CHARLOTTE_SOURCE, CHARLOTTE_FIELDS, mapCharlottePlan, type CharlottePlanRow,
+  CHARLOTTE_SOURCE, CHARLOTTE_FIELDS, mapCharlottePlan, type CharlottePlanRow, LAS_VEGAS_SOURCE, LAS_VEGAS_FIELDS, mapLasVegasPermit, type LasVegasPermitRow,
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
@@ -690,6 +690,17 @@ async function readNewOrleans(): Promise<{ rows: PrivateLead[]; fetched: number;
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/** City of Las Vegas: commercial permits of the minimum value or more issued in the lookback window (the table gives no filing date), one row per permit number. Logs the work types it saw. */
+async function readLasVegas(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const all = await readLayer<LasVegasPermitRow>("Las Vegas", "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/OpenData_Building_Permits_/FeatureServer/0", `APNO LIKE 'C%' AND ISSDTTM >= DATE '${since}' AND DECLVLTN >= ${PRIVATE_LEAD_MIN_VALUE}`, LAS_VEGAS_FIELDS, "ObjectId");
+  const rows = all.map(mapLasVegasPermit).filter((x): x is PrivateLead => x != null);
+  const kinds = new Map<string, number>();
+  for (const r of all) { const k = `${r.WORKTYPE ?? ""} / ${r.BLDGAPPLSTATUS ?? ""}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+  console.log(`[private-leads] las vegas kinds (of ${all.length}): ${[...kinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 /** Fort Worth: commercial building permits of the minimum value or more filed in the lookback window. Logs the kinds and statuses it saw. The layer's row id is CAPID, so rows are paged in that order. */
 async function readFortWorth(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1279,6 +1290,7 @@ async function main() {
     { source: KANSAS_CITY_SOURCE, label: "kansas city mo", read: readKansasCity, what: "commercial building permits issued" },
     { source: TUCSON_SOURCE, label: "tucson az", read: readTucson, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: HENDERSON_SOURCE, label: "henderson nv", read: readHenderson, what: "commercial building cases filed" },
+    { source: LAS_VEGAS_SOURCE, label: "las vegas nv", read: readLasVegas, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: TALLAHASSEE_SOURCE, label: "tallahassee fl", read: readTallahassee, what: "commercial building permits applied for" },
     { source: SAN_JOSE_SOURCE, label: "san jose ca", read: readSanJose, what: `building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

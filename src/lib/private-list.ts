@@ -262,7 +262,7 @@ export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New J
  * "Dallas–Fort Worth". The stored market name, the checkout value and the page address stay
  * "Dallas", so existing links and subscriptions are untouched.
  */
-export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Worth" };
+export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Worth", "Henderson, NV": "Las Vegas" };
 export const marketLabel = (market: string): string => MARKET_LABELS[market] ?? market;
 /** Owner 2026-12-23 ("yes" to tightening the pricing page): the one line that stands in for the full market list until it is opened, and the Multi-Market picker's closed label. */
 export const PRICING_MARKETS_SUMMARY = `${PRIVATE_MARKETS.length} markets coast to coast. See them all`;
@@ -325,7 +325,7 @@ export const PRIVATE_LIVE_REGIONS: readonly { region: string; places: string }[]
   { region: "East Coast", places: "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Boston, Raleigh, Charlotte, South Carolina, Miami, Orlando" },
   { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga, New Orleans" },
   { region: "Texas", places: "Austin, Dallas–Fort Worth, Houston" },
-  { region: "Mountain West", places: "Denver, Phoenix, Tucson, Henderson, NV" },
+  { region: "Mountain West", places: "Denver, Phoenix, Tucson, Las Vegas" },
   { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, San Jose, Sacramento, Los Angeles, San Diego" },
 ];
 export const PRIVATE_LIVE_STATES = PRIVATE_LIVE_REGIONS.map((g) => `${g.region}: ${g.places}`).join(" | ");

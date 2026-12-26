@@ -2820,6 +2820,48 @@ export function mapNewOrleansPermit(r: NewOrleansPermitRow): PrivateLead | null 
 }
 
 /**
+ * City of Las Vegas, Nevada (owner 2026-12-26: "yes" to a Las Vegas reader with Henderson folded
+ * into one Las Vegas market). The city's open-data "Building Permits" table, which on 2026-12-26
+ * carried permits issued that month (it returned nothing current when Henderson was added). It
+ * gives the issue date only, the declared valuation, the work type, the occupancy line, the
+ * applicant (the contractor's company on the rows checked) and the legal owner. Commercial permits
+ * (numbers starting with C) of the minimum value or more; walls, fences, signs, pools and
+ * trade-only permits stay out. A person's name is never stored: only names that read as a
+ * company. The mailing address and contact columns are not read.
+ */
+export type LasVegasPermitRow = { APNO?: string | null; APTYPE?: string | null; WORKTYPE?: string | null; APPLICANT?: string | null; BLDGAPPLSTATUS?: string | null; ISSDTTM?: number | string | null; DECLVLTN?: number | string | null; STNO?: number | string | null; PREDIR?: string | null; STNAME?: string | null; SUFFIX?: string | null; POSTDIR?: string | null; LEGALOWNER?: string | null; CODE_ANALYSIS?: string | null };
+export const LAS_VEGAS_SOURCE = "las_vegas_nv_permits";
+export const LAS_VEGAS_FIELDS = "APNO,APTYPE,WORKTYPE,APPLICANT,BLDGAPPLSTATUS,ISSDTTM,DECLVLTN,STNO,PREDIR,STNAME,SUFFIX,POSTDIR,LEGALOWNER,CODE_ANALYSIS";
+const LAS_VEGAS_WORK: Record<string, string> = { ti: "Tenant improvement", building: "Building" };
+export function mapLasVegasPermit(r: LasVegasPermitRow): PrivateLead | null {
+  const ref = plain(r.APNO);
+  if (!/^C\d/i.test(ref) || !/^com/i.test(plain(r.APTYPE))) return null;
+  const value = Math.round(Number(r.DECLVLTN) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const status = plain(r.BLDGAPPLSTATUS);
+  if (/\b(cancel|void|withdraw|denied|expired|revoked)/i.test(status)) return null;
+  const work = plain(r.WORKTYPE);
+  if (/wall|fence|sign|pool|spa|demo|solar|photovolt|roof|antenna|cell|tower|temp|grading|mech|elec|plumb|fire|sprinkler|alarm|awning|canopy|trailer|racking|generator|tank/i.test(work)) return null;
+  const use = plain(String(r.CODE_ANALYSIS ?? "").replace(/&lt;\s*/g, "under ").replace(/&gt;\s*/g, "over ").replace(/&amp;/g, "and")).replace(/^OCCDESC\s*/i, "").replace(/\s+-\s+TI$/i, "").trim();
+  const owner = plain(r.LEGALOWNER);
+  if (isPublicProject(`${use} ${owner}`) || /\b(city of las vegas|clark county|school district|\bccsd\b|state of nevada|nevada state|university|college of southern nevada|water (district|authority)|housing authority|redevelopment agency|united states|regional transportation|convention and visitors)\b/i.test(owner)) return null;
+  const no = Math.round(Number(r.STNO) || 0);
+  const name = plain(r.STNAME);
+  const street = no > 0 && name ? [String(no), plain(r.PREDIR), name, plain(r.SUFFIX), plain(r.POSTDIR)].filter(Boolean).join(" ") : "";
+  const co = plain(r.APPLICANT);
+  const day = Number(r.ISSDTTM) > 0 ? new Date(Number(r.ISSDTTM)).toISOString().slice(0, 10) : null;
+  return {
+    source: LAS_VEGAS_SOURCE, ref, kind: "permit", locality: "Las Vegas, NV",
+    title: [`Commercial ${(LAS_VEGAS_WORK[work.toLowerCase()] ?? work) || "building permit"}`.trim(), use.slice(0, 140)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Las Vegas, NV` : null,
+    value, sqft: null, status: status.slice(0, 30) || null,
+    appliedAt: null, issuedAt: day,
+    ...(owner && WEST_COMPANY.test(owner) && !/\b(trustee|estate of|living trust|family trust|revocable)\b/i.test(owner) ? { owner } : {}),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
  * Fort Worth, Texas (owner 2026-12-23: "Look at fort worth too", "we could combine Forth Worth
  * with Dallas"): the city's open-data "Development Permits" layer, refreshed hourly in business
  * hours. Commercial building permits (new, addition, remodel) with the project name, work

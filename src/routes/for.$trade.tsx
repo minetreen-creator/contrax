@@ -60,11 +60,11 @@ function TradePageView() {
             {privateNumber(shown.total)} private projects in {MARKET_PAGES.length} markets, read every day from public permit and planning records. Not government work.
           </p>
           <div className="mt-6 max-w-2xl"><PassQuick where={`trade_${t.slug}`} trade={t.tradeId} dark /></div>
-          <div className="mt-4 max-w-2xl"><JobSample trade={t.tradeId} where={`trade_${t.slug}`} /></div>
         </div>
       </section>
 
       <div className="mx-auto max-w-4xl px-4 py-10">
+        <div className="mb-10"><JobSample trade={t.tradeId} where={`trade_${t.slug}`} /></div>
         <h2 className="text-xl font-bold text-slate-900">The projects that mean {t.work} work</h2>
         <ul className="mt-4 list-disc space-y-2 pl-6 text-slate-700">
           {t.jobs.map((j) => <li key={j}>{j}</li>)}

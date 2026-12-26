@@ -312,8 +312,8 @@ function PricingPage() {
             <p className="mt-2"><SeaboardLine /></p>
           </details>
           <div className="mt-10">
-            <div className="mb-6"><JobSample where="pricing" /></div>
             <PrivatePlans where="pricing" />
+            <div className="mx-auto mt-8 max-w-3xl"><JobSample where="pricing" /></div>
             <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-slate-600 dark:text-slate-300">
               {SUPPLIER_LINK_LINE}. <a href="/for-suppliers" className="font-extrabold underline">{SUPPLIER_LINK_BUTTON}</a>
             </p>

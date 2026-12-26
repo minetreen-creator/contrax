@@ -5,7 +5,7 @@ import { SAMPLE_HOUSE_PATTERN, SAMPLE_SOURCES, sampleCards, type LiveCounts, typ
 export async function loadLiveSamples(count = 4): Promise<SampleCard[]> {
   const sources = SAMPLE_SOURCES.map((s) => s.source);
   const rows = (await sql()`
-    SELECT DISTINCT ON (source) source, locality, title, value::text AS value, sqft::text AS sqft, status,
+    SELECT DISTINCT ON (source) source, kind, locality, title, value::text AS value, sqft::text AS sqft, status,
            applied_at::text AS applied, issued_at::text AS issued,
            (contractor IS NOT NULL AND contractor <> '') AS has_contractor, (owner IS NOT NULL AND owner <> '') AS has_owner,
            (designer IS NOT NULL AND designer <> '') AS has_designer

@@ -41,3 +41,21 @@ test("with no city chosen the box says your city and asks for one (homepage, pri
   expect(jobSampleLine("")).toContain("3 current projects from your city's list");
   for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx", "src/routes/for.$trade.tsx", "src/routes/projects.$market.tsx", "src/routes/for.$trade_.$market.tsx"]) expect([f, readFileSync(f, "utf8").includes("<JobSample ")]).toEqual([f, true]);
 });
+
+// Owner 2026-12-26 (a homepage review he passed along): the $19 box stands alone at the top, its button
+// names the city's live count, the hero quotes $19 only, and the sample cards carry a stage badge.
+test("homepage review fixes: sample below the look at the list, live count in the button, stage badges", async () => {
+  const home = readFileSync("src/components/HomePrivate.tsx", "utf8");
+  expect(home.indexOf("<JobSample ")).toBeGreaterThan(home.indexOf('id="home-private-sample"'));
+  expect(home.slice(0, home.indexOf('id="home-private-sample"'))).not.toContain("PRIVATE_PLAN_FROM}. A new list every Monday");
+  const { passButtonWithCount } = await import("./private-list");
+  expect(passButtonWithCount("Dallas", 863)).toBe("See 863 Dallas–Fort Worth jobs for 7 days: $19 →");
+  expect(passButtonWithCount("Dallas", null)).toBeNull();
+  expect(passButtonWithCount("", 863)).toBeNull();
+  expect(readFileSync("src/components/PassQuick.tsx", "utf8")).toContain("passButtonWithCount(market, total) ?? PASS_QUICK_BUTTON");
+  const { sampleStage } = await import("./private-samples");
+  expect(sampleStage("Issued, permit issued December 8").label).toBe("Permit issued");
+  expect(sampleStage("Under review, filed December 3").label).toBe("Permit filed");
+  expect(sampleStage("Rezoning approved in November, opening planned for 2028")).toEqual({ label: "Early stage · still on paper", early: true });
+  expect(sampleStage("Filed December 3", true).early).toBe(true);
+});

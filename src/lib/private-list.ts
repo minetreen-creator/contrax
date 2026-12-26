@@ -264,6 +264,9 @@ export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New J
  */
 export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Worth", "Henderson, NV": "Las Vegas" };
 export const marketLabel = (market: string): string => MARKET_LABELS[market] ?? market;
+/** With the city chosen and its live count in hand, the $19 button says how many jobs it opens (owner 2026-12-26, a review he passed along). Null until both are known. */
+export const passButtonWithCount = (market: string, total: number | null | undefined): string | null =>
+  market && total && total > 0 ? `See ${total.toLocaleString("en-US")} ${marketLabel(market)} jobs for ${PRIVATE_PASS_DAYS} days: $19 →` : null;
 /** Owner 2026-12-23 ("yes" to tightening the pricing page): the one line that stands in for the full market list until it is opened, and the Multi-Market picker's closed label. */
 export const PRICING_MARKETS_SUMMARY = `${PRIVATE_MARKETS.length} markets coast to coast. See them all`;
 export function fourPickerLabel(picked: readonly string[]): string {

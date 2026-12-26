@@ -12,6 +12,7 @@ import {
 import { HOME_NAMED_LABEL, shownCounts, type LiveCounts, type SampleCard } from "~/lib/private-samples";
 import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
 import { JobSample } from "~/components/JobSample";
+import { sampleStage } from "~/lib/private-samples";
 import { PassQuick } from "~/components/PassQuick";
 import { CITY_HALL_LINE, CONTRACTOR_COMMENT } from "~/lib/market-pages";
 import { freshnessLine } from "~/lib/market-preview";
@@ -89,11 +90,9 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
               <a href={listHref("home_private_hero")} onClick={() => trackEvent("home_private_click", "button")} className={BUTTON}>
                 {HOME_PRIVATE_BUTTON} →
               </a>
-              <p className="text-sm text-slate-200 sm:text-base">{PRIVATE_PLAN_FROM}. A new list every Monday.</p>
+              <p className="text-sm text-slate-200 sm:text-base">Read every day from public permit and planning records.</p>
             </div>
             <div className="mt-6 max-w-2xl"><PassQuick where="home_hero" dark /></div>
-            {/* Owner 2026-12-26 ("is the 3 job on pricing or homepage?"): the three-job sample sits under the buy box here too. */}
-            <div className="mt-4 max-w-2xl"><JobSample where="home_hero" /></div>
             <p className="mt-4 max-w-2xl text-sm text-slate-200 sm:text-base">
               {SUPPLIER_LINK_LINE}.{" "}
               <a href="/for-suppliers" onClick={() => trackEvent("home_private_click", "suppliers")} className="font-extrabold text-amber-400 underline">{SUPPLIER_LINK_BUTTON}</a>
@@ -174,7 +173,10 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
         <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {more.map((p) => (
             <li key={`${p.what}-${p.where}`} className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-extrabold uppercase tracking-wide text-amber-600">{p.region}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-extrabold uppercase tracking-wide text-amber-600">{p.region}</p>
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ring-1 ${sampleStage(p.stage, p.plan).early ? "bg-violet-50 text-violet-800 ring-violet-200" : "bg-sky-50 text-sky-800 ring-sky-200"}`}>{sampleStage(p.stage, p.plan).label}</span>
+              </div>
               <p className="mt-2 text-lg font-bold leading-snug text-[#0a1f44]">{p.what}</p>
               <p className="mt-1 text-sm font-medium text-slate-600">{p.where}</p>
               <p className="mt-3 border-t border-slate-200 pt-3 text-sm text-slate-700">{p.stage}</p>
@@ -187,6 +189,8 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
         <a href={listHref("home_private_sample")} onClick={() => trackEvent("home_private_click", "sample")} className="mt-6 inline-block text-base font-bold text-blue-700 hover:text-blue-800">
           See more of the list →
         </a>
+        {/* Owner 2026-12-26 (a review he passed along): the three-job sample sits here, below the look at the list, so the $19 box stands alone at the top and the sample catches the visitor who scrolled past it. */}
+        <div className="mt-8 max-w-3xl"><JobSample where="home_sample" /></div>
       </section>
 
       <section aria-labelledby="home-private-how" className="bg-[#f3f6fb]">

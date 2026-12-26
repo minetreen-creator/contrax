@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
+import { JobSample } from "~/components/JobSample";
 import { PassQuick } from "~/components/PassQuick";
 import { getPrivateLiveCounts } from "~/lib/live-counts";
 import { shownCounts } from "~/lib/private-samples";
@@ -59,6 +60,7 @@ function TradePageView() {
             {privateNumber(shown.total)} private projects in {MARKET_PAGES.length} markets, read every day from public permit and planning records. Not government work.
           </p>
           <div className="mt-6 max-w-2xl"><PassQuick where={`trade_${t.slug}`} trade={t.tradeId} dark /></div>
+          <div className="mt-4 max-w-2xl"><JobSample trade={t.tradeId} where={`trade_${t.slug}`} /></div>
         </div>
       </section>
 

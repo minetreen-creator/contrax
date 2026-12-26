@@ -6,6 +6,7 @@ import { SiteHeader } from "~/components/SiteHeader";
 import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM } from "~/lib/private-list";
 import { SeaboardLine } from "~/components/SeaboardLine";
 import { MarketPreviewLive } from "~/components/MarketPreview";
+import { JobSample } from "~/components/JobSample";
 import { PassQuick } from "~/components/PassQuick";
 import {
   PRIVATE_COUNTS_AS_OF, PRIVATE_DC_COUNT, PRIVATE_MD_COUNT, PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_REGIONS, PRIVATE_SAMPLE, PRIVATE_STARTING_COUNT, PRIVATE_STARTING_SAMPLE, PRIVATE_TOTAL_COUNT, privateKind, privateNumber,
@@ -88,6 +89,7 @@ function PrivateProjectsPage() {
           {privateNumber(shown.total)} private building projects coast to coast, from the plan to the permit.
         </h1>
         <div className="mt-5"><PassQuick where="list_top" /></div>
+        <div className="mt-4"><JobSample where="list_top" /></div>
         <div className="mt-5"><MarketPreviewLive /></div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">

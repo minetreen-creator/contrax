@@ -27,7 +27,7 @@ test("the homepage sample is spread across regions, not one area (2026-12-20)", 
   expect(six.length).toBe(6);
   expect(new Set(six.map((p) => p.region)).size).toBe(Math.min(6, PRIVATE_REGIONS.length));
   expect(read("../components/HomePrivate.tsx")).toContain("privateSampleSpread(6, 1)");
-  expect(read("../components/HomePrivate.tsx")).toContain("...live.slice(0, 4)");
+  expect(read("../components/HomePrivate.tsx")).toContain("...live.slice(0, 5)");
 });
 
 import { aboutCost, sampleCard, sampleCards } from "./private-samples";

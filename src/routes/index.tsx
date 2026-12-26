@@ -178,7 +178,7 @@ const getHomeSubsBoard = createServerFn({ method: "GET" }).handler(async (): Pro
 const getPrivateLiveSamples = createServerFn({ method: "GET" }).handler(async (): Promise<SampleCard[]> => {
   try {
     const { loadLiveSamples } = await import("~/lib/private-samples.server");
-    return await loadLiveSamples(4);
+    return await loadLiveSamples(5);
   } catch {
     return [];
   }

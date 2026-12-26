@@ -23,6 +23,20 @@ const OWNER = "contrax.companyllc@gmail.com";
  * exactly as it was before, because a buyer who cannot reach the payment page is the worse outcome.
  */
 async function openCheckout(stripe: Stripe, params: Stripe.Checkout.SessionCreateParams): Promise<Stripe.Checkout.Session> {
+  try {
+    return await openCheckoutOnce(stripe, params);
+  } catch (e) {
+    // An address Stripe will not take (ours is checked more loosely than theirs) must not cost the sale:
+    // the page opens without it and the buyer types the address there, as before 2026-12-26.
+    if (!params.customer_email) throw e;
+    console.error("[private-list] payment page opened without the typed address:", (e as Error).message);
+    const { customer_email: _dropped, ...rest } = params;
+    void _dropped;
+    return openCheckoutOnce(stripe, rest);
+  }
+}
+
+async function openCheckoutOnce(stripe: Stripe, params: Stripe.Checkout.SessionCreateParams): Promise<Stripe.Checkout.Session> {
   if (!PRIVATE_RECOVERY_ON) return stripe.checkout.sessions.create(params);
   try {
     return await stripe.checkout.sessions.create({

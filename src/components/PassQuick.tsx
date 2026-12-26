@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, privateTrade, privateBuyerEmail, PRIVATE_EMAIL_LABEL, PRIVATE_EMAIL_NOTE, PRIVATE_EMAIL_MISSING, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
@@ -42,6 +42,7 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
   const es = lang === "es" ? PASS_QUICK_ES : null;
   const [trade, setTrade] = useState(privateTrade(givenTrade));
   const [email, setEmail] = useState("");
+  const emailBox = useRef<HTMLInputElement>(null);
   const [market, setMarket] = useState((PRIVATE_MARKETS as readonly string[]).includes(given) ? given : "");
   const [pending, setPending] = useState<"" | "pass" | "month">("");
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +54,7 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
     // The address is asked for here, before the payment page, so someone who leaves can get one reminder (PRIVATE_EMAIL_NOTE).
     if (!privateBuyerEmail(email)) {
       setError(es ? es.emailMissing : PRIVATE_EMAIL_MISSING);
+      emailBox.current?.focus();
       return;
     }
     trackEvent("private_projects_pay_click", kind === "pass" ? `${where}_pass` : `${where}_one`);
@@ -76,7 +78,7 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
   return (
     <div className={`rounded-2xl border-2 border-amber-400 p-4 sm:p-5 ${dark ? "bg-[#061230]/85 text-white" : "bg-white text-[#0f1f38] dark:bg-[#111c30] dark:text-slate-100"}`}>
       <p className="text-base font-extrabold sm:text-lg">{es ? es.head : PASS_QUICK_HEAD}</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div className="mt-3">
         <label className={`block text-sm font-semibold ${dark ? "text-slate-200" : "text-slate-700 dark:text-slate-300"}`}>
           {es ? es.city : "Your city or state"}
           <select
@@ -90,18 +92,11 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
             ))}
           </select>
         </label>
-        <button
-          type="button"
-          disabled={pending !== ""}
-          onClick={() => void pay("pass")}
-          className="rounded-xl bg-amber-400 px-6 py-3.5 text-center text-base font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
-        >
-          {pending === "pass" ? (es ? es.opening : "Opening secure checkout…") : es ? es.button : PASS_QUICK_BUTTON}
-        </button>
       </div>
       <label className={`mt-3 block text-sm font-semibold ${dark ? "text-slate-200" : "text-slate-700 dark:text-slate-300"}`}>
         {es ? es.email : PRIVATE_EMAIL_LABEL}
         <input
+          ref={emailBox}
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -126,6 +121,17 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
           ))}
         </select>
       </label>
+      {/* The button comes last, under the fields it needs, and the error sits right under it (2026-12-26: with the button beside the city,
+          a tap with no email showed its message far below, out of sight, and looked like nothing happened). */}
+      <button
+        type="button"
+        disabled={pending !== ""}
+        onClick={() => void pay("pass")}
+        className="mt-4 block w-full rounded-xl bg-amber-400 px-6 py-3.5 text-center text-base font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
+        >
+        {pending === "pass" ? (es ? es.opening : "Opening secure checkout…") : es ? es.button : PASS_QUICK_BUTTON}
+      </button>
+      {error ? <p role="alert" className="mt-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">{error}</p> : null}
       {monthly ? (
         <button
           type="button"
@@ -136,7 +142,6 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
           {pending === "month" ? (es ? es.opening : "Opening secure checkout…") : es ? es.monthly : PASS_QUICK_MONTHLY}
         </button>
       ) : null}
-      {error ? <p role="alert" className="mt-2 text-sm font-semibold text-red-500">{error}</p> : null}
       <p className={`mt-2 text-xs ${dark ? "text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>{es ? es.terms : `${PRIVATE_PASS_TERMS} Secure checkout by Stripe. No account needed.`}</p>
     </div>
   );

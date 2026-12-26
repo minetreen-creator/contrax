@@ -20,9 +20,10 @@ export const marketHeading = (market: string): string => `Private Construction P
 /**
  * Markets whose public filings name no contractor, owner or architect at all (owner 2026-12-22:
  * "Update the Kansas City page copy immediately so it doesn't promise contractor or owner names it
- * doesn't have"). Their pages say what the buyer gets and say plainly that names are not in the record.
+ * doesn't have"). Charlotte joined 2026-12-26: its land development plans carry a project name, an
+ * address and a status and no company, and the page promised owner, contractor and architect. Their pages say what the buyer gets and say plainly that names are not in the record.
  */
-export const MARKETS_WITHOUT_NAMES: readonly string[] = ["Kansas City", "Tucson"];
+export const MARKETS_WITHOUT_NAMES: readonly string[] = ["Kansas City", "Tucson", "Charlotte"];
 export const marketHasNames = (market: string): boolean => !MARKETS_WITHOUT_NAMES.includes(market);
 export const marketNoNamesNote = (market: string): string =>
   `${market} city filings do not publish contractor or owner names. The paid list gives each project's street address, project name, work description and filing status.`;

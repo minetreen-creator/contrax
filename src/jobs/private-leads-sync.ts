@@ -31,7 +31,7 @@ import {
   HARTFORD_SOURCE, HARTFORD_FIELDS, mapHartfordPermit, type HartfordPermitRow,
   CAMBRIDGE_SOURCE, mapCambridgePermit, type CambridgePermitRow,
   BOSTON_SOURCE, mapBostonPermit, csvRowReader,
-  CHARLOTTE_SOURCE, CHARLOTTE_FIELDS, mapCharlottePlan, type CharlottePlanRow, LAS_VEGAS_SOURCE, LAS_VEGAS_FIELDS, mapLasVegasPermit, type LasVegasPermitRow,
+  CHARLOTTE_SOURCE, CHARLOTTE_FIELDS, mapCharlottePlan, type CharlottePlanRow, LAS_VEGAS_SOURCE, LAS_VEGAS_FIELDS, mapLasVegasPermit, type LasVegasPermitRow, LITTLE_ROCK_SOURCE, LITTLE_ROCK_FIELDS, mapLittleRockPermit, type LittleRockPermitRow,
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
@@ -701,6 +701,18 @@ async function readLasVegas(): Promise<{ rows: PrivateLead[]; fetched: number; d
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/** Little Rock: building permits of the minimum value or more applied for in the lookback window, not one- or two-family houses, one row per permit number (the layer repeats a permit for each fee line). Logs the uses and statuses it saw. */
+async function readLittleRock(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const all = await readLayer<LittleRockPermitRow>("Little Rock", "https://maps.littlerock.gov/server/rest/services/Permits/MapServer/0", `PermitType = 'BLD' AND BldUseCode <> 'RES1' AND AppDate >= DATE '${since}' AND DECLVLTN >= ${PRIVATE_LEAD_MIN_VALUE}`, LITTLE_ROCK_FIELDS);
+  const one = [...new Map(all.map((x) => [String(x.PermitNumber ?? ""), x])).values()];
+  const rows = one.map(mapLittleRockPermit).filter((x): x is PrivateLead => x != null);
+  const kinds = new Map<string, number>();
+  for (const r of one) { const k = `${r.BldUseDesc ?? ""} / ${r.WorkClassMapped ?? ""} / ${r.PermitStatus ?? ""}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+  console.log(`[private-leads] little rock kinds (of ${one.length} permits, ${all.length} rows): ${[...kinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
+  return { rows, fetched: one.length };
+}
+
 /** Fort Worth: commercial building permits of the minimum value or more filed in the lookback window. Logs the kinds and statuses it saw. The layer's row id is CAPID, so rows are paged in that order. */
 async function readFortWorth(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1290,6 +1302,7 @@ async function main() {
     { source: KANSAS_CITY_SOURCE, label: "kansas city mo", read: readKansasCity, what: "commercial building permits issued" },
     { source: TUCSON_SOURCE, label: "tucson az", read: readTucson, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: HENDERSON_SOURCE, label: "henderson nv", read: readHenderson, what: "commercial building cases filed" },
+    { source: LITTLE_ROCK_SOURCE, label: "little rock ar", read: readLittleRock, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: LAS_VEGAS_SOURCE, label: "las vegas nv", read: readLasVegas, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: TALLAHASSEE_SOURCE, label: "tallahassee fl", read: readTallahassee, what: "commercial building permits applied for" },
     { source: SAN_JOSE_SOURCE, label: "san jose ca", read: readSanJose, what: `building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

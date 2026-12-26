@@ -861,3 +861,16 @@ test("Las Vegas: commercial permits of $50,000 or more with value, contractor an
   const person = m.mapLasVegasPermit({ ...row, LEGALOWNER: "JANE Q PUBLIC", APPLICANT: "JOHN DOE" });
   expect([person?.owner, person?.contractor]).toEqual([undefined, undefined]);
 });
+
+test("Little Rock: commercial building permits with value, size, dates and a company contractor; houses, small jobs and people's names stay out (owner 2026-12-26)", async () => {
+  const m = await import("./private-leads");
+  const row = { PermitNumber: "202618180", ProjectDesc: "Tenant Finish Out Farmers Merchant Bank", AppDate: "2026-10-02T11:38:03", PermitIssueDate: 1794472514000, PermitStatus: "Open", PropertyAddress: "17410 Chenal Pkwy, Little Rock, AR 72223", BldUseCode: "COMM", BldUseDesc: "COMMERCIAL", WorkClassMapped: "ALTERATION", PermitType: "BLD", SquareFeet: 5650, LandUseDesc: null, DECLVLTN: 500000, Contractor: "REES CONST,LLC" };
+  const t = m.mapLittleRockPermit(row);
+  expect([t?.source, t?.locality, t?.value, t?.sqft, t?.address, t?.appliedAt, t?.issuedAt, t?.contractor, t?.title]).toEqual(["little_rock_ar_permits", "Little Rock, AR", 500000, 5650, "17410 Chenal Pkwy, Little Rock, AR", "2026-10-02", "2026-11-12", "REES CONST,LLC", "Commercial Alteration · Tenant Finish Out Farmers Merchant Bank"]);
+  expect(m.mapLittleRockPermit({ ...row, BldUseCode: "RES1", BldUseDesc: "SINGLE FAMILY/DUPLEX" })).toBeNull();
+  expect(m.mapLittleRockPermit({ ...row, DECLVLTN: 20000 })).toBeNull();
+  expect(m.mapLittleRockPermit({ ...row, PermitType: "ELE" })).toBeNull();
+  expect(m.mapLittleRockPermit({ ...row, PermitStatus: "Void" })).toBeNull();
+  expect(m.mapLittleRockPermit({ ...row, Contractor: "JOHN DOE" })?.contractor).toBeUndefined();
+  expect(m.mapLittleRockPermit({ ...row, PermitIssueDate: null })?.issuedAt).toBeNull();
+});

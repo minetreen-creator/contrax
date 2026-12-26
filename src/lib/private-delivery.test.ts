@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { PRIVATE_MARKETS } from "./private-list";
-import { LIST_CSV_HEAD, MARKET_SOURCES, listCsv, listEmail, sourcesFor, type ListRow, ALL_ACCESS_EXTRA } from "./private-delivery";
+import { LIST_CSV_HEAD, MARKET_SOURCES, listCsv, listEmail, sourcesFor, type ListRow, ALL_ACCESS_EXTRA, BEST_MATCHES, bestMatches } from "./private-delivery";
 
 const row: ListRow = { locality: "Philadelphia, PA", title: "New Construction · Five-story mixed-use", address: "1200 MARKET ST, 19107", value: "2400000", sqft: "12000", status: "Issued", applied: null, issued: "2026-12-01", owner: "MARKET ST PARTNERS LP", contractor: "Acme Builders, Inc", phone: "215-555-0100" };
 
@@ -118,4 +118,22 @@ test("the list says the subscriber's trade and how many projects name it (owner 
   expect(withTrade.text).toContain("Your trade is Roofing: the 1 project that name it come first");
   expect(withTrade.text).not.toContain("Reply to this email with your trade");
   expect(listEmail({ first: false, planName: "Single Market", markets: "Raleigh", rows: [r1], shown: 40, builders: [] }).text).toContain("Reply to this email with your trade");
+});
+
+// Owner 2026-12-26 ("2,3,4"): a new buyer's first email opens with the five jobs to call about first.
+test("the first email opens with the buyer's five best matches; later emails do not", () => {
+  const mk = (i: number, extra: Partial<ListRow> = {}): ListRow => ({ ...row, title: `Job ${i}`, contractor: null, phone: null, owner: null, value: "60000", ...extra });
+  const rows = [mk(1), mk(2, { contractor: "ACME BUILDERS INC" }), mk(3, { contractor: "BETA CONSTRUCTION LLC", phone: "555-0100" }), mk(4), mk(5, { owner: "GAMMA HOLDINGS LLC" }), mk(6, { contractor: "DELTA CONTRACTORS INC", value: "9000000" }), mk(7)];
+  const best = bestMatches(rows);
+  expect(best.length).toBe(BEST_MATCHES);
+  expect(best.slice(0, 3).map((r) => r.title)).toEqual(["Job 3", "Job 6", "Job 2"]);
+  // With a trade, only the rows that name it are candidates (they are first in the list).
+  expect(bestMatches(rows, 2).map((r) => r.title)).toEqual(["Job 2", "Job 1"]);
+  const first = listEmail({ first: true, planName: "7-Day Pass", markets: "Atlanta", rows, shown: 40, builders: [], trade: "Electrical", tradeMatched: 2, best: bestMatches(rows, 2) });
+  expect(first.subject).toBe("Your 2 best electrical jobs to call first, and your full Private Projects List");
+  expect(first.text.startsWith("START HERE: YOUR 2 BEST ELECTRICAL JOBS TO CALL ABOUT FIRST")).toBe(true);
+  expect(first.text).toContain("The full list follows.");
+  const monday = listEmail({ first: false, planName: "Single Market", markets: "Atlanta", rows, shown: 40, builders: [], best });
+  expect(monday.text).not.toContain("START HERE");
+  expect(listEmail({ first: true, planName: "Single Market", markets: "Atlanta", rows, shown: 40, builders: [] }).subject).toBe("Your first Private Projects List from Contrax");
 });

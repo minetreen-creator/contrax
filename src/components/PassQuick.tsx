@@ -17,6 +17,7 @@ export const PASS_QUICK_ES = {
   monthly: "O reciba la lista de esta ciudad cada lunes: $49 al mes →",
   trade: "Su oficio (opcional). Los proyectos que lo mencionan aparecen primero en su lista.",
   anyTrade: "Cualquier oficio",
+  trades: { electrical: "Electricidad", plumbing: "Plomería", hvac: "Aire acondicionado y mecánica", roofing: "Techos", concrete: "Concreto y albañilería", framing: "Estructura, tablaroca e interiores", painting: "Pintura y acabados", sitework: "Movimiento de tierra y pavimentación", supplier: "Proveedor o renta de equipo", cleaning: "Limpieza" } as Record<string, string>,
   pickFirst: "Primero elija su ciudad.",
   opening: "Abriendo el pago seguro…",
   terms: `Un solo pago de $19 por un mercado. No se renueva y no se reembolsa. Su lista llega por correo electrónico a los pocos minutos de pagar, y lo nuevo de los siguientes ${PRIVATE_PASS_DAYS} días llega el lunes. Pago seguro con Stripe. No necesita cuenta.`,
@@ -98,7 +99,7 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
         >
           <option value="">{es ? es.anyTrade : "Any trade"}</option>
           {PRIVATE_TRADES.map((t) => (
-            <option key={t.id} value={t.id}>{t.name}</option>
+            <option key={t.id} value={t.id}>{es ? es.trades[t.id] ?? t.name : t.name}</option>
           ))}
         </select>
       </label>

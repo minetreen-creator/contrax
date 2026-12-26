@@ -122,4 +122,43 @@ describe("city questions, trade pages and guides (owner 2026-12-25: 'do the 3 we
     const all = JSON.stringify([ES_PLANS, PRIVATE_MARKETS.map((x) => esMarketFaq(x, counts))]).toLowerCase();
     expect(all).not.toMatch(/gratis|\bfree\b|cancele cuando/);
   });
+
+  test("a trade-and-city page exists only where the records name the work at least five times, and shows masked rows only", () => {
+    const tc = require("./trade-city") as typeof import("./trade-city");
+    expect(tc.TRADE_CITY_TRADES.length).toBe(8);
+    expect(tc.TRADE_CITY_TRADES.every((t) => t.tradeId !== "" && t.tradeId !== "cleaning" && t.tradeId !== "supplier")).toBe(true);
+    expect(tc.tradeMatches(["Re-roof existing warehouse", "Tenant fit-out", "New roof and RTU replacement", ""], "roofing")).toBe(2);
+    expect(tc.tradeMatches(["Re-roof existing warehouse"], "nope")).toBe(0);
+    const pairs = [{ market: "Columbus, OH", trade: "roofing-contractors", n: 5 }, { market: "Miami", trade: "roofing-contractors", n: 4 }, { market: "Miami", trade: "post-construction-cleaning", n: 90 }];
+    expect(tc.tradeCityPairs(pairs).map((p) => p.market)).toEqual(["Columbus, OH"]);
+    const xml = tc.tradeCitySitemapXml(pairs);
+    expect(xml).toContain("https://www.contrax.company/for/roofing-contractors/columbus-oh");
+    expect(xml).not.toContain("miami");
+    const t = tc.tradeCityTrade("roofing-contractors")!;
+    expect(tc.tradeCityTitle(t, "Columbus, OH")).toBe("Roofing Projects in Columbus, OH: Commercial Permits | Contrax");
+    expect(tc.tradeCityLead(t, "Columbus, OH", 12, 303)).toBe("12 of the 303 private commercial projects on the Columbus, OH list right now name roofing work in their permit record.");
+    const route = readFileSync(new URL("../routes/for.$trade_.$market.tsx", import.meta.url), "utf8");
+    expect(route).not.toMatch(/\.(title|address|owner|contractor|designer|phone)\b/);
+    expect(route).toContain("c.what");
+    const data = readFileSync(new URL("./trade-city-data.ts", import.meta.url), "utf8");
+    expect(data).toContain("matched < TRADE_CITY_MIN) return null");
+    expect(data).toContain("marketCard(r)");
+    expect(readFileSync(new URL("../../public/robots.txt", import.meta.url), "utf8")).toContain("sitemap-trades.xml");
+  });
+  test("a project page says where the project stands and how busy its market is, and the Spanish pages have a Spanish menu", () => {
+    const pp = require("./project-pages") as typeof import("./project-pages");
+    expect(pp.PROJECT_STEPS.length).toBe(3);
+    expect(pp.projectStep({ kind: "plan", issued: null })).toBe(0);
+    expect(pp.projectStep({ kind: "permit", issued: null })).toBe(1);
+    expect(pp.projectStep({ kind: "permit", issued: "2026-12-01" })).toBe(2);
+    expect(JSON.stringify(pp.PROJECT_STEPS).toLowerCase()).not.toMatch(/hearing|will be|guarantee/);
+    const page = readFileSync(new URL("../routes/projects.$market_.$project.tsx", import.meta.url), "utf8");
+    expect(page).toContain("Where this project stands");
+    expect(page).toContain("in the last 30 days");
+    for (const f of ["es.index.tsx", "es.precios.tsx", "es.proyectos.$market.tsx"]) expect(readFileSync(new URL(`../routes/${f}`, import.meta.url), "utf8")).toContain('<SiteHeader lang="es" />');
+    const header = readFileSync(new URL("../components/SiteHeader.tsx", import.meta.url), "utf8");
+    expect(header).toContain('pricing: "Precios"');
+    const box = readFileSync(new URL("../components/PassQuick.tsx", import.meta.url), "utf8");
+    for (const t of PRIVATE_TRADES) expect(box).toContain(`${t.id}: "`);
+  });
 });

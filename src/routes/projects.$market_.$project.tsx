@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { MarketWatchBar } from "~/components/MarketWatchBar";
 import { getProjectPage } from "~/lib/project-pages-data";
-import { projectLocked, projectLockedHeading, projectLockedNote, projectCta, projectDescription, projectTitle } from "~/lib/project-pages";
+import { projectLocked, projectLockedHeading, projectLockedNote, projectCta, projectDescription, projectTitle, PROJECT_STEPS } from "~/lib/project-pages";
 import { marketPassHref, MARKET_LOCKED, marketPath } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 
@@ -80,6 +80,23 @@ function ProjectPage() {
               </div>
             ))}
           </dl>
+
+          <h2 className="mt-8 text-xl font-bold text-slate-900">Where this project stands</h2>
+          <ol className="mt-4 space-y-2">
+            {PROJECT_STEPS.map((st, i) => (
+              <li key={st.name} className={`rounded-xl border px-4 py-3 ${i === data.step ? "border-amber-400 bg-amber-50" : "border-slate-200"}`} aria-current={i === data.step ? "step" : undefined}>
+                <p className={`text-sm font-bold ${i === data.step ? "text-[#0a1f44]" : i < data.step ? "text-slate-500" : "text-slate-700"}`}>
+                  {i + 1}. {st.name}{i === data.step ? " · this project is here" : i < data.step ? " · done" : ""}
+                </p>
+                {i === data.step ? <p className="mt-1 text-sm text-slate-700">{st.buys}</p> : null}
+              </li>
+            ))}
+          </ol>
+          {data.month > 0 ? (
+            <p className="mt-4 text-sm text-slate-700">
+              {data.month.toLocaleString("en-US")} private projects were filed in {data.market} in the last 30 days, out of {data.total.toLocaleString("en-US")} on the list.
+            </p>
+          ) : null}
         </section>
 
         <section aria-labelledby="project-locked" className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 md:col-span-2">

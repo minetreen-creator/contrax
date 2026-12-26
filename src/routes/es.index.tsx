@@ -21,7 +21,7 @@ export const Route = createFileRoute("/es/")({
 function EsHome() {
   return (
     <div className="min-h-screen bg-white" lang="es">
-      <SiteHeader />
+      <SiteHeader lang="es" />
       <section className="bg-slate-950 px-4 py-14 text-white">
         <div className="mx-auto max-w-4xl">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">Contrax · Proyectos privados</p>

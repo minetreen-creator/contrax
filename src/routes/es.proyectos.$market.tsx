@@ -34,7 +34,7 @@ function EsMarketPage() {
   if (!data) {
     return (
       <div className="min-h-screen bg-slate-50" lang="es">
-        <SiteHeader />
+        <SiteHeader lang="es" />
         <main className="mx-auto max-w-3xl px-4 py-16 text-center">
           <h1 className="text-2xl font-extrabold text-slate-900">Todavía no tenemos una página para ese mercado</h1>
           <a href={ES_HOME} className="mt-6 inline-block rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-amber-400">Ver todos los mercados →</a>
@@ -47,7 +47,7 @@ function EsMarketPage() {
   const faq = esMarketFaq(market, counts);
   return (
     <div className="min-h-screen bg-white" lang="es">
-      <SiteHeader />
+      <SiteHeader lang="es" />
       <section className="bg-slate-950 px-4 py-14 text-white">
         <div className="mx-auto max-w-4xl">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-400"><a href={ES_HOME} className="hover:text-amber-300">Contrax · Proyectos privados</a> · {marketLabel(market)}</p>

@@ -22,7 +22,7 @@ export const getProjectPage = createServerFn({ method: "GET" })
         WHERE source = ANY(${sources}::text[]) AND substr(md5(source || ':' || ref), 1, 10) = ${key}
         LIMIT 1`) as ProjectRow[];
       if (one.length === 0) return null;
-      const total = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads WHERE source = ANY(${sources}::text[])`) as { n: number }[];
+      const total = (await sql()`SELECT COUNT(*)::int AS n, COUNT(*) FILTER (WHERE COALESCE(applied_at, issued_at, first_seen::date) >= CURRENT_DATE - 30)::int AS month FROM private_leads WHERE source = ANY(${sources}::text[])`) as { n: number; month: number }[];
       const others = (await sql()`
         SELECT source, kind, locality, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
                substr(md5(source || ':' || ref), 1, 10) AS key
@@ -31,7 +31,7 @@ export const getProjectPage = createServerFn({ method: "GET" })
           AND COALESCE(applied_at, issued_at) <= NOW() + INTERVAL '1 day'
         ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
         LIMIT 60`) as ProjectRow[];
-      return projectPage(page.market, page.slug, total[0]?.n ?? 0, one[0], others);
+      return projectPage(page.market, page.slug, total[0]?.n ?? 0, one[0], others, total[0]?.month ?? 0);
     } catch (e) {
       console.error("[project-page] unavailable:", (e as Error).message);
       return null;

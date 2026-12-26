@@ -20,7 +20,7 @@ export const Route = createFileRoute("/es/precios")({
 function EsPricing() {
   return (
     <div className="min-h-screen bg-white" lang="es">
-      <SiteHeader />
+      <SiteHeader lang="es" />
       <main className="mx-auto max-w-4xl px-4 py-12">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600"><a href={ES_HOME} className="hover:text-amber-500">Contrax · Proyectos privados</a></p>
         <h1 className="mt-3 text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">Precios</h1>

@@ -130,6 +130,19 @@ function rowText(r: ListRow): string {
   ].filter(Boolean).join("\n");
 }
 
+/**
+ * Owner 2026-12-26 ("2,3,4"): the first thing a new buyer opens is the five jobs to call about, not
+ * a long list. Taken from the projects that name their trade when any do, otherwise from the
+ * newest 400. A project that names its contractor ranks first (there is someone to call), then one
+ * with a phone number, an owner and a larger value; ties keep the list's newest-first order.
+ */
+export const BEST_MATCHES = 5;
+export function bestMatches(rows: ListRow[], tradeMatched = 0, n = BEST_MATCHES): ListRow[] {
+  const pool = tradeMatched > 0 ? rows.slice(0, tradeMatched) : rows.slice(0, 400);
+  const score = (r: ListRow): number => (r.contractor ? 3 : 0) + (r.phone ? 1 : 0) + (r.owner ? 1 : 0) + Math.min(2, Math.log10(Math.max(1, Number(r.value) || 0)) / 4);
+  return pool.map((r, i) => ({ r, i, s: score(r) })).sort((x, y) => y.s - x.s || x.i - y.i).slice(0, n).map((x) => x.r);
+}
+
 /** The email for one subscriber: the newest projects in the body, the whole list in the attached file. */
 /** `daily` is the morning email the all-markets plan gets between Mondays (owner 2026-12-20: daily alerts as the higher tier). */
 /** The states the list sells (owner 2026-12-20: "the entire eastern seaboard"). */
@@ -168,9 +181,13 @@ export function bigJobLines(list: readonly BigJob[], states: readonly string[] |
     });
 }
 
-export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number }): { subject: string; text: string } {
+export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number; /** The first email's opening section: the handful of projects to call about first (bestMatches). */ best?: ListRow[] }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
+  const best = o.first && o.best && o.best.length ? o.best : [];
   const lines = [
+    ...(best.length
+      ? [`START HERE: YOUR ${best.length} BEST ${o.trade && o.tradeMatched ? `${o.trade.toUpperCase()} ` : ""}${best.length === 1 ? "JOB" : "JOBS"} TO CALL ABOUT FIRST`, "", ...best.flatMap((r) => [rowText(r), ""]), "The full list follows.", ""]
+      : []),
     o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
     `Your plan: ${o.planName}${o.markets ? ` (${o.markets})` : ""}.`,
     "",
@@ -196,7 +213,7 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
     "Contrax",
   ];
   return {
-    subject: o.first ? "Your first Private Projects List from Contrax" : `Private Projects List: ${o.rows.length.toLocaleString("en-US")} new ${o.daily ? "today" : "this week"}`,
+    subject: best.length ? `Your ${best.length} best ${o.trade && o.tradeMatched ? `${o.trade.toLowerCase()} ` : ""}${best.length === 1 ? "job" : "jobs"} to call first, and your full Private Projects List` : o.first ? "Your first Private Projects List from Contrax" : `Private Projects List: ${o.rows.length.toLocaleString("en-US")} new ${o.daily ? "today" : "this week"}`,
     text: lines.join("\n"),
   };
 }

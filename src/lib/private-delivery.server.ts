@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { sql } from "~/db";
 import { PRIVATE_RENEWAL_NOTICE_DAYS, passActive, privatePlan, privatePlanMarkets, privateRenewalNotice, privateTrade, privateTradeName, tradeFirst } from "./private-list";
 import { ensurePrivateLeadsTable } from "./private-leads.server";
-import { MARKET_STATE, bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
+import { MARKET_STATE, bestMatches, bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
 
 const OWNER = "contrax.companyllc@gmail.com";
 
@@ -152,7 +152,7 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
         bigJobs = [];
       }
     }
-    const mail = listEmail({ first, daily, bigJobs, moved, trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    const mail = listEmail({ first, daily, bigJobs, moved, best: first ? bestMatches(rows, ordered.matched) : [], trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",

@@ -46,6 +46,22 @@ export const passCreditLink = (ref: string): string => `https://www.contrax.comp
 export const PRIVATE_RECOVERY_ON = true;
 /** Minutes a payment page stays open before it counts as left unfinished. Stripe's floor is 30. */
 export const PRIVATE_CHECKOUT_MINUTES = 60;
+/**
+ * Owner 2026-12-26 ("we need real revenue starting now", then "just 3"): four people reached the card
+ * form in a week and left, and none could be reached, because the email was only asked for on the
+ * payment page. The buy box now asks where to send the list before it opens the payment page, and
+ * says plainly that one reminder follows if the payment is not finished. That sentence is what lets
+ * the reminder go out; an address that arrives any other way still needs the buyer's own yes.
+ */
+export const PRIVATE_EMAIL_LABEL = "Where should we send your list?";
+export const PRIVATE_EMAIL_NOTE = "Your list goes to this address. If you leave before paying, we send one reminder and nothing else.";
+export const PRIVATE_EMAIL_MISSING = "Type the email address your list should go to.";
+/** A usable address in lower case, or "" for anything else. */
+export function privateBuyerEmail(v: unknown): string {
+  const s = typeof v === "string" ? v.trim().toLowerCase() : "";
+  return s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : "";
+}
+
 export function privateRecoveryNote(what: string, url: string): { subject: string; text: string } {
   return {
     subject: `Your ${what} is still here`,

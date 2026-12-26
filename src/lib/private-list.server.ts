@@ -11,7 +11,7 @@ import { getStripe } from "./stripe";
 import {
   PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_REPORT_CENTS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_PAY_NOTE, PRIVATE_PASS_PAY_NOTE, privatePlanPayNote, passRefOk,
   passCreditLaterNote, privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privateYearlyCents, type PrivateListMoment,
- privateTrade, PRIVATE_CHECKOUT_MINUTES, PRIVATE_RECOVERY_ON, privateRecoveryNote } from "./private-list";
+ privateTrade, PRIVATE_CHECKOUT_MINUTES, PRIVATE_RECOVERY_ON, privateRecoveryNote, privateBuyerEmail } from "./private-list";
 
 import { boughtRecently, endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
 
@@ -37,11 +37,22 @@ async function openCheckout(stripe: Stripe, params: Stripe.Checkout.SessionCreat
   }
 }
 
+/**
+ * The address typed into the buy box before the payment page opened (PRIVATE_EMAIL_NOTE). It fills
+ * the payment page's email line, and the mark on the session says the buyer was told one reminder
+ * follows an unfinished payment. Nothing is stored on the site: the address lives on the Stripe session.
+ */
+function askedEmail(v: unknown): { params: { customer_email?: string }; meta: { asked_email?: string } } {
+  const email = privateBuyerEmail(v);
+  return email ? { params: { customer_email: email }, meta: { asked_email: "1" } } : { params: {}, meta: {} };
+}
+
 /** The all-markets report: every market, one payment of $149, sent once (owner 2026-12-22). */
-export async function createPrivateReportCheckout(choice: { trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: "all", billing: "report", ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
+export async function createPrivateReportCheckout(choice: { trade?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: "all", billing: "report", ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}), ...askedEmail(choice.email).meta };
   const session = await openCheckout(stripe, {
     mode: "payment",
+    ...askedEmail(choice.email).params,
     metadata,
     payment_intent_data: { metadata },
     line_items: [{
@@ -65,13 +76,14 @@ export async function createPrivateReportCheckout(choice: { trade?: unknown } = 
 }
 
 /** The 7-day pass: one market, one payment of $19, nothing recurring (owner 2026-12-21). */
-export async function createPrivatePassCheckout(choice: { markets?: unknown; trade?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivatePassCheckout(choice: { markets?: unknown; trade?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const plan = privatePlan("one");
   const markets = privatePlanMarkets(plan, choice.markets);
   if (markets == null || markets.length !== 1) throw new Error("Pick your market");
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: "pass", markets: markets[0], ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: "pass", markets: markets[0], ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}), ...askedEmail(choice.email).meta };
   const session = await openCheckout(stripe, {
     mode: "payment",
+    ...askedEmail(choice.email).params,
     metadata,
     payment_intent_data: { metadata },
     line_items: [{
@@ -94,7 +106,7 @@ export async function createPrivatePassCheckout(choice: { markets?: unknown; tra
   return session.url;
 }
 
-export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown; passRef?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown; passRef?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const yearly = choice.yearly === true;
   // The 7-day pass credit (owner 2026-12-21): $19 off the first month, once, for a pass still inside its days.
   // Monthly plans only. A reference that is unknown, used or past its days simply earns nothing.
@@ -114,8 +126,10 @@ export async function createPrivateListCheckout(choice: { plan?: unknown; market
   if (markets == null) throw new Error("Pick your markets");
   // Stripe metadata values are text, so the markets travel as "A; B".
   const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, ...(credit && passRefOk(choice.passRef) ? { pass_credit: choice.passRef } : {}), plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}), ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
+  if (askedEmail(choice.email).meta.asked_email) metadata.asked_email = "1";
   const session = await openCheckout(stripe, {
     mode: "subscription",
+    ...askedEmail(choice.email).params,
     metadata,
     subscription_data: { metadata },
     ...(credit ? { discounts: [{ coupon: credit }] } : {}),
@@ -171,7 +185,9 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
   if (event.type === "checkout.session.completed") {
     const session = event.data.object as Stripe.Checkout.Session;
     if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
-    const email = session.customer_details?.email ?? null;
+    const email = session.customer_details?.email ?? session.customer_email ?? null;
+    // Told in the buy box that one reminder follows (asked_email), or ticked the payment page's own box.
+    const agreed = meta.asked_email === "1" || session.consent?.promotions === "opt_in";
     const meta = session.metadata ?? {};
     const pass = meta.billing === "pass";
     // The all-markets report is a single payment like the pass: no credit applies to it and its list is sent at once.
@@ -231,8 +247,8 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     const email = session.customer_details?.email ?? null;
     const link = session.after_expiration?.recovery?.url ?? null;
     let followUp = false;
-    // One note, and only to someone who typed an email, agreed to hear from us, and has not bought since.
-    if (PRIVATE_RECOVERY_ON && email && link && session.consent?.promotions === "opt_in") {
+    // One note, and only to someone who gave an email, was told or agreed that a reminder follows, and has not bought since.
+    if (PRIVATE_RECOVERY_ON && email && link && agreed) {
       try {
         if (!(await boughtRecently(email))) {
           await send({ to: email, ...privateRecoveryNote(what, link), key: `private-list-recovery-${session.id}` });

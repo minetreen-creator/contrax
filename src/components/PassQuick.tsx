@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, privateTrade, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
+import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, privateTrade, privateBuyerEmail, PRIVATE_EMAIL_LABEL, PRIVATE_EMAIL_NOTE, PRIVATE_EMAIL_MISSING, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 
 /** The button's words, here so a test can hold them. */
@@ -19,6 +19,9 @@ export const PASS_QUICK_ES = {
   anyTrade: "Cualquier oficio",
   trades: { electrical: "Electricidad", plumbing: "Plomería", hvac: "Aire acondicionado y mecánica", roofing: "Techos", concrete: "Concreto y albañilería", framing: "Estructura, tablaroca e interiores", painting: "Pintura y acabados", sitework: "Movimiento de tierra y pavimentación", supplier: "Proveedor o renta de equipo", cleaning: "Limpieza" } as Record<string, string>,
   pickFirst: "Primero elija su ciudad.",
+  email: "¿A dónde enviamos su lista?",
+  emailNote: "Su lista llega a esta dirección. Si sale antes de pagar, le enviamos un solo recordatorio y nada más.",
+  emailMissing: "Escriba el correo electrónico al que debe llegar su lista.",
   opening: "Abriendo el pago seguro…",
   terms: `Un solo pago de $19 por un mercado. No se renueva y no se reembolsa. Su lista llega por correo electrónico a los pocos minutos de pagar, y lo nuevo de los siguientes ${PRIVATE_PASS_DAYS} días llega el lunes. Pago seguro con Stripe. No necesita cuenta.`,
 } as const;
@@ -38,12 +41,18 @@ export const PASS_QUICK_ES = {
 export function PassQuick({ where, dark = false, market: given = "", monthly = false, trade: givenTrade = "", lang }: { where: string; dark?: boolean; market?: string; monthly?: boolean; trade?: string; lang?: "es" }) {
   const es = lang === "es" ? PASS_QUICK_ES : null;
   const [trade, setTrade] = useState(privateTrade(givenTrade));
+  const [email, setEmail] = useState("");
   const [market, setMarket] = useState((PRIVATE_MARKETS as readonly string[]).includes(given) ? given : "");
   const [pending, setPending] = useState<"" | "pass" | "month">("");
   const [error, setError] = useState<string | null>(null);
   const pay = async (kind: "pass" | "month" = "pass") => {
     if (!market) {
       setError(es ? es.pickFirst : "Pick your city first.");
+      return;
+    }
+    // The address is asked for here, before the payment page, so someone who leaves can get one reminder (PRIVATE_EMAIL_NOTE).
+    if (!privateBuyerEmail(email)) {
+      setError(es ? es.emailMissing : PRIVATE_EMAIL_MISSING);
       return;
     }
     trackEvent("private_projects_pay_click", kind === "pass" ? `${where}_pass` : `${where}_one`);
@@ -53,7 +62,7 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
       const res = await fetch("/api/private-list/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kind === "pass" ? { pass: true, markets: [market], trade } : { plan: "one", markets: [market], yearly: false, trade }),
+        body: JSON.stringify(kind === "pass" ? { pass: true, markets: [market], trade, email } : { plan: "one", markets: [market], yearly: false, trade, email }),
       });
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || "Checkout is unavailable right now.");
@@ -90,6 +99,20 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
           {pending === "pass" ? (es ? es.opening : "Opening secure checkout…") : es ? es.button : PASS_QUICK_BUTTON}
         </button>
       </div>
+      <label className={`mt-3 block text-sm font-semibold ${dark ? "text-slate-200" : "text-slate-700 dark:text-slate-300"}`}>
+        {es ? es.email : PRIVATE_EMAIL_LABEL}
+        <input
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => { setEmail(e.target.value); setError(null); }}
+          onBlur={() => { if (privateBuyerEmail(email)) trackEvent("private_projects_email_typed", where); }}
+          placeholder="you@company.com"
+          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-[#0f1f38]"
+        />
+        <span className={`mt-1 block text-xs font-normal ${dark ? "text-slate-300" : "text-slate-500 dark:text-slate-400"}`}>{es ? es.emailNote : PRIVATE_EMAIL_NOTE}</span>
+      </label>
       <label className={`mt-3 block text-xs font-semibold ${dark ? "text-slate-300" : "text-slate-600 dark:text-slate-300"}`}>
         {es ? es.trade : PASS_QUICK_TRADE}
         <select

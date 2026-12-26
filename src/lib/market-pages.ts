@@ -9,9 +9,12 @@ import { PRIVATE_MARKETS, marketLabel } from "./private-list";
 import { MARKET_SOURCES } from "./private-delivery";
 import { SAMPLE_SOURCES, aboutCost, sampleCard, type LiveSampleRow } from "./private-samples";
 
-export const marketSlug = (market: string): string => market.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** Owner 2026-12-26: the Henderson market became the Las Vegas market. Its page moved to /projects/las-vegas; the old address still opens it. */
+const MARKET_SLUGS: Record<string, string> = { "Henderson, NV": "las-vegas" };
+const MARKET_OLD_SLUGS: Record<string, string> = { "henderson-nv": "las-vegas" };
+export const marketSlug = (market: string): string => MARKET_SLUGS[market] ?? market.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const MARKET_PAGES: readonly { market: string; slug: string; sources: readonly string[] }[] = PRIVATE_MARKETS.map((m) => ({ market: m, slug: marketSlug(m), sources: MARKET_SOURCES[m] ?? [] }));
-export const marketFromSlug = (slug: string) => MARKET_PAGES.find((p) => p.slug === String(slug || "").toLowerCase()) ?? null;
+export const marketFromSlug = (slug: string) => { const want = String(slug || "").toLowerCase(); return MARKET_PAGES.find((p) => p.slug === (MARKET_OLD_SLUGS[want] ?? want)) ?? null; };
 export const marketPath = (market: string): string => `/projects/${marketSlug(market)}`;
 
 /** Worded the way people search ("construction projects in Dallas"), place right after the phrase (2026-12-25). */
@@ -32,7 +35,7 @@ export const MARKET_LOCKED_FIELDS = "Address, owner, contractor, architect and p
  * Markets whose record names the owner but never a contractor, architect or phone (owner 2026-12-22,
  * "fix henderson wording"). Their pages promise the address and the owner, nothing more.
  */
-export const MARKETS_OWNER_ONLY: readonly string[] = ["Henderson, NV"];
+export const MARKETS_OWNER_ONLY: readonly string[] = [];
 export const marketOwnerOnly = (market: string): boolean => MARKETS_OWNER_ONLY.includes(market);
 export const MARKET_LOCKED_FIELDS_OWNER_ONLY = "Address and owner";
 /** Owner 2026-12-22: San Jose's record names the contractor and nothing else (no owner, architect or phone), so its pages promise only that. */

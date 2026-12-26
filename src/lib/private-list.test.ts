@@ -67,7 +67,7 @@ test("plans by market: Single Market $49, Multi-Market $129 (up to four), All-Ac
   expect(PRIVATE_PLANS.map((p) => [p.name, p.cents, p.markets])).toEqual([["Single Market", 4900, 1], ["Multi-Market", 12900, 4], ["All-Access", 24900, 0]]);
   expect(privatePlan("nonsense").id).toBe("one");
   expect(PRIVATE_MARKETS.length).toBe(40);
-  expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando · Boston · Charlotte · Birmingham · Seattle · San Francisco · Los Angeles · San Diego · Sacramento · Portland, OR · Nashville · Louisville · Columbus, OH · Cleveland · Knoxville · Cincinnati · Austin · Dallas–Fort Worth · Houston · Chicago · Detroit · Atlanta · Denver · Chattanooga · Phoenix · Minneapolis · Kansas City · Tucson · Henderson, NV · San Jose · South Carolina · New Orleans");
+  expect(PRIVATE_MARKETS_LINE).toBe("Pick from: Virginia · Maryland · Washington, DC · New Jersey · New York City · Philadelphia · Raleigh · Miami · Orlando · Boston · Charlotte · Birmingham · Seattle · San Francisco · Los Angeles · San Diego · Sacramento · Portland, OR · Nashville · Louisville · Columbus, OH · Cleveland · Knoxville · Cincinnati · Austin · Dallas–Fort Worth · Houston · Chicago · Detroit · Atlanta · Denver · Chattanooga · Phoenix · Minneapolis · Kansas City · Tucson · Las Vegas · San Jose · South Carolina · New Orleans");
   expect(privateMarkets(["Miami", "Atlantis", "Virginia", "Miami"])).toEqual(["Virginia", "Miami"]);
   expect(privateMarkets("New York City; New Jersey; Philadelphia")).toEqual(["New Jersey", "New York City", "Philadelphia"]);
   expect(privatePlanMarkets(privatePlan("one"), ["Orlando"])).toEqual(["Orlando"]);
@@ -118,7 +118,7 @@ test("the coast-to-coast line (owner 2026-12-21: West Coast added) says where th
   expect(readFileSync("src/routes/upgrade.tsx", "utf8")).toContain("if (!base.signedIn) throw redirect({ href: PRIVATE_LIST_PATH, statusCode: 302 });");
   expect(PRIVATE_SEABOARD_LINE).toContain(`${PRIVATE_MARKETS.length} markets`);
   for (const region of ["East Coast: ", " | South and Midwest: ", " | Texas: ", " | West Coast: "]) expect(PRIVATE_LIVE_STATES).toContain(region);
-  for (const market of PRIVATE_MARKETS) expect(PRIVATE_LIVE_STATES).toContain(market === "Birmingham" ? "Birmingham, AL" : market);
+  for (const market of PRIVATE_MARKETS) expect(PRIVATE_LIVE_STATES).toContain(market === "Birmingham" ? "Birmingham, AL" : market === "Henderson, NV" ? "Las Vegas" : market);
   expect(PRIVATE_SEABOARD_LINE).toContain(`Live today: ${PRIVATE_LIVE_STATES}.`);
   for (const place of ["New Jersey", "New York City", "Philadelphia", "Miami", "Orlando", "Boston", "Seattle", "San Francisco", "Los Angeles", "San Diego"]) expect(PRIVATE_LIVE_STATES).toContain(place);
   for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx"]) expect(readFileSync(f, "utf8")).toContain("<SeaboardLine />");

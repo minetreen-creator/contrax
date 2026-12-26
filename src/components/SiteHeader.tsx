@@ -60,7 +60,11 @@ export function WinWorkMenu({ linkClass }: { linkClass: string }) {
   );
 }
 
-export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
+/** The menu words in Spanish, for the /es pages (owner 2026-12-25). Admin and Dashboard stay as they are: only signed-in members see them. */
+export const HEADER_ES = { jobs: "Proyectos privados", mega: "Megaproyectos", pricing: "Precios", signIn: "Iniciar sesión", slogan: "Primero en la obra", home: "/es", jobsHref: "/es", pricingHref: "/es/precios" } as const;
+
+export function SiteHeader({ user: userProp, lang }: { user?: HeaderUser; lang?: "es" }) {
+  const es = lang === "es" ? HEADER_ES : null;
   const [resolved, setResolved] = useState<HeaderUser>(null);
   useEffect(() => {
     if (userProp !== undefined) return;
@@ -78,7 +82,7 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
       <div className="mx-auto flex h-[68px] max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
         {/* Owner 2026-10-26: the stacked logo (mark, name, tagline, URL) shrank to
             an unreadable 44px; the header shows the mark beside the name instead. */}
-        <a href="/" className="flex shrink-0 items-center gap-2 no-underline" aria-label="Contrax home">
+        <a href={es ? es.home : "/"} className="flex shrink-0 items-center gap-2 no-underline" aria-label="Contrax home">
           <img src="/logo-mark.png" alt="" height={32} width={51} className="block h-8 w-auto" />
           <span className="hidden min-[420px]:block">
             <span className="block text-xl font-extrabold leading-none tracking-[0.12em] text-[#0f1f38]">
@@ -87,7 +91,7 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
               <sup className="ml-0.5 align-super text-[10px] font-semibold tracking-normal text-[#56647a]">™</sup>
             </span>
             {/* Owner 2026-12-20 ("first to the job"): the slogan sits under the name, top left. */}
-            <span className="mt-1 block text-[10px] font-bold uppercase leading-none tracking-[0.2em] text-[#56647a]">First to the job</span>
+            <span className="mt-1 block text-[10px] font-bold uppercase leading-none tracking-[0.2em] text-[#56647a]">{es ? es.slogan : "First to the job"}</span>
           </span>
         </a>
         <nav className="flex items-center gap-4 text-sm sm:gap-[26px] sm:text-[15px]">
@@ -99,9 +103,9 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
           {/* Owner 2026-12-20: "we will no longer do government bids"; "get rid of any sitelinks or
               information regarding government bids"; "but keep megaprojects". The bar is the private
               jobs list, megaprojects and pricing. Members who already paid still sign in at the right. */}
-          <a href="/private-projects" className={link}>Private jobs</a>
-          <a href="/megaprojects" className={`${link} hidden sm:inline`}>Megaprojects</a>
-          <a href="/pricing" className={user?.is_admin ? `${link} hidden sm:inline` : link}>Pricing</a>
+          <a href={es ? es.jobsHref : "/private-projects"} className={link}>{es ? es.jobs : "Private jobs"}</a>
+          <a href="/megaprojects" className={`${link} hidden sm:inline`}>{es ? es.mega : "Megaprojects"}</a>
+          <a href={es ? es.pricingHref : "/pricing"} className={user?.is_admin ? `${link} hidden sm:inline` : link}>{es ? es.pricing : "Pricing"}</a>
           {user?.is_admin && (
             <a href="/admin/command" className="rounded-md bg-amber-50 px-2.5 py-1 font-semibold text-amber-600 no-underline hover:text-amber-500">
               Admin
@@ -113,7 +117,7 @@ export function SiteHeader({ user: userProp }: { user?: HeaderUser }) {
             </a>
           ) : (
             <a href="/login" className="rounded-md border border-[#dde3ec] px-4 py-2 text-[#0f1f38] no-underline">
-              Sign in
+              {es ? es.signIn : "Sign in"}
             </a>
           )}
         </nav>

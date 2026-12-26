@@ -7,6 +7,8 @@ import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVA
 import { MARKET_PAGES, marketPath } from "~/lib/market-pages";
 import { TRADE_PAGES, tradeFromSlug, tradePath, tradeTitle, tradeDescription, tradeFaq } from "~/lib/trade-pages";
 import { faqJsonLd } from "~/lib/market-faq";
+import { getTradeCityPairs } from "~/lib/trade-city-data";
+import { tradeCityPath } from "~/lib/trade-city";
 import { GUIDES, guidePath } from "~/lib/guides";
 import { seoHead } from "~/lib/seo-landing";
 
@@ -15,7 +17,7 @@ import { seoHead } from "~/lib/seo-landing";
  * prices as everywhere else. No names, addresses or phone numbers. An unknown trade is noindex.
  */
 export const Route = createFileRoute("/for/$trade")({
-  loader: async ({ params }) => ({ trade: tradeFromSlug(params.trade), counts: await getPrivateLiveCounts() }),
+  loader: async ({ params }) => ({ trade: tradeFromSlug(params.trade), counts: await getPrivateLiveCounts(), pairs: (await getTradeCityPairs()).filter((p) => p.trade === String(params.trade).toLowerCase()).sort((a, b) => b.n - a.n) }),
   headers: () => ({ "cache-control": "public, max-age=0, s-maxage=21600, stale-while-revalidate=86400" }),
   head: ({ loaderData }) => {
     const t = loaderData?.trade ?? null;
@@ -31,7 +33,7 @@ export const Route = createFileRoute("/for/$trade")({
 });
 
 function TradePageView() {
-  const { trade: t, counts } = Route.useLoaderData();
+  const { trade: t, counts, pairs } = Route.useLoaderData();
   if (!t) {
     return (
       <div className="min-h-screen bg-slate-50">
@@ -75,6 +77,18 @@ function TradePageView() {
           Every entry on the paid list carries the address, the type of work, the size and cost where the filing gives them, the status and the date.
           Where the public record names the contractor, owner, architect or engineer, the list does too, with a phone number where the record lists one.
         </p>
+
+        {pairs.length ? (
+          <>
+            <h2 className="mt-10 text-xl font-bold text-slate-900">Where the permit records name {t.work} work</h2>
+            <p className="mt-2 text-sm text-slate-600">The number is how many projects on that market's list name it right now.</p>
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              {pairs.map((p) => (
+                <li key={p.market}><a href={tradeCityPath(t, p.market)} className="font-semibold text-blue-700 hover:text-blue-600">{p.market} ({p.n.toLocaleString("en-US")})</a></li>
+              ))}
+            </ul>
+          </>
+        ) : null}
 
         <h2 className="mt-10 text-xl font-bold text-slate-900">Pick your market</h2>
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">

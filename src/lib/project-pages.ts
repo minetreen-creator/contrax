@@ -14,6 +14,8 @@ export type ProjectLink = { what: string; when: string; path: string };
 export type ProjectPageData = {
   market: string; marketSlug: string; total: number; path: string;
   what: string; where: string; when: string; stage: string; status: string; cost: string; size: string;
+  /** Where the project sits in PROJECT_STEPS (0 early plan, 1 permit filed, 2 permit issued), and how many projects its market saw in the last 30 days. */
+  step: number; month: number;
   more: ProjectLink[];
 } | null;
 
@@ -39,7 +41,20 @@ export function projectLink(market: string, r: ProjectRow): ProjectLink | null {
   return card ? { what: card.what, when: card.when, path: projectPath(market, projectSlug(card.what, r.key)) } : null;
 }
 
-export function projectPage(market: string, marketSlug: string, total: number, r: ProjectRow, others: ProjectRow[]): ProjectPageData {
+/**
+ * The life of a private project as the public record shows it, and when each kind of trade is usually
+ * bought (owner 2026-12-25, from a review: a single permit record looks thin on its own, so the page
+ * says where the project sits and what its market is doing). No dates are promised: the record shows
+ * what has happened, never what will.
+ */
+export const PROJECT_STEPS: readonly { name: string; buys: string }[] = [
+  { name: "Early plan or rezoning", buys: "No builder is usually picked yet. Site work, concrete and steel are priced first." },
+  { name: "Permit filed", buys: "A contractor is often named. Mechanical, electrical and plumbing are usually bought around now." },
+  { name: "Permit issued", buys: "The job is cleared to start. Finish trades such as drywall, paint, flooring and cleaning are still ahead." },
+];
+export const projectStep = (r: { kind?: string | null; issued: string | null }): number => (r.kind === "plan" ? 0 : r.issued ? 2 : 1);
+
+export function projectPage(market: string, marketSlug: string, total: number, r: ProjectRow, others: ProjectRow[], month = 0): ProjectPageData {
   const card = projectKeyOk(r.key) ? marketCard(r) : null;
   if (!card) return null;
   const links = others.filter((o) => o.key !== r.key).map((o) => projectLink(market, o)).filter((x): x is ProjectLink => x != null)
@@ -52,7 +67,7 @@ export function projectPage(market: string, marketSlug: string, total: number, r
   const status = (r.status ?? "").trim();
   return {
     market, marketSlug, total, path: projectPath(market, projectSlug(card.what, r.key)),
-    what: card.what, where: card.where, when: card.when, stage: projectStage(r),
+    what: card.what, where: card.where, when: card.when, stage: projectStage(r), step: projectStep(r), month,
     status: status && status.length <= 30 && !/\d{3,}/.test(status) ? status : "",
     cost: aboutCost(r.value) || "Not listed on the filing",
     size: Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "Not listed on the filing",

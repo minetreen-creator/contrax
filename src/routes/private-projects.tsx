@@ -89,7 +89,6 @@ function PrivateProjectsPage() {
           {privateNumber(shown.total)} private building projects coast to coast, from the plan to the permit.
         </h1>
         <div className="mt-5"><PassQuick where="list_top" /></div>
-        <div className="mt-4"><JobSample where="list_top" /></div>
         <div className="mt-5"><MarketPreviewLive /></div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-[#111c30]">
@@ -114,6 +113,8 @@ function PrivateProjectsPage() {
           The contractor who calls first gets on the bid list. The one who waits for the permit is asking for leftovers.
         </p>
         {button("top")}
+
+        <div className="mt-10"><JobSample where="list_mid" /></div>
 
         <div className="mt-10 rounded-2xl border-2 border-amber-400 bg-white p-6 dark:bg-[#111c30]">
           <h2 className="text-xl font-bold">What you are missing without the full list</h2>

@@ -5,8 +5,19 @@
  * carries an address, an owner, a contractor or the free-text description, which can name a business.
  * Pure and client-safe.
  */
-export type LiveSampleRow = { source: string; locality: string; title: string; value: string | null; sqft: string | null; status: string | null; applied: string | null; issued: string | null; has_contractor?: boolean | null; has_owner?: boolean | null; has_designer?: boolean | null };
-export type SampleCard = { region: string; what: string; where: string; stage: string; named?: string };
+export type LiveSampleRow = { source: string; kind?: string | null; locality: string; title: string; value: string | null; sqft: string | null; status: string | null; applied: string | null; issued: string | null; has_contractor?: boolean | null; has_owner?: boolean | null; has_designer?: boolean | null };
+export type SampleCard = { region: string; what: string; where: string; stage: string; named?: string; /** True when the stored record is a plan or rezoning, not a permit. */ plan?: boolean };
+
+/**
+ * The badge on a homepage sample card (owner 2026-12-26, a review he passed along): a contractor
+ * should see at a glance whether a card is a job still on paper or a permit already in motion.
+ */
+export function sampleStage(stage: string, plan?: boolean): { label: string; early: boolean } {
+  if (plan) return { label: "Early stage · still on paper", early: true };
+  if (/permit issued|issued/i.test(stage)) return { label: "Permit issued", early: false };
+  if (/permit|filed [A-Z][a-z]+ \d|^filed\b/i.test(stage) && !/site plan|rezon|zoning|plan filed|preliminary/i.test(stage)) return { label: "Permit filed", early: false };
+  return { label: "Early stage · still on paper", early: true };
+}
 
 /**
  * Owner 2026-12-21 (a review he passed along: the New York card read "Alteration CO, 2 Family" under a
@@ -75,6 +86,7 @@ export function sampleCard(r: LiveSampleRow): SampleCard | null {
     where: r.locality,
     stage: stage ? stage.charAt(0).toUpperCase() + stage.slice(1) : "On this week's list",
     ...(sampleNamed(r) ? { named: sampleNamed(r) } : {}),
+    ...(r.kind === "plan" ? { plan: true } : {}),
   };
 }
 

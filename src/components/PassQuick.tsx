@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, privateTrade, privateBuyerEmail, PRIVATE_EMAIL_LABEL, PRIVATE_EMAIL_NOTE, PRIVATE_EMAIL_MISSING, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
+import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, passButtonWithCount, privateTrade, privateBuyerEmail, PRIVATE_EMAIL_LABEL, PRIVATE_EMAIL_NOTE, PRIVATE_EMAIL_MISSING, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
+import { useMarketPreview } from "~/components/MarketPreview";
 
 /** The button's words, here so a test can hold them. */
 export const PASS_QUICK_BUTTON = `See your city for ${PRIVATE_PASS_DAYS} days: $19 →`;
@@ -45,6 +46,8 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
   const emailBox = useRef<HTMLInputElement>(null);
   const [market, setMarket] = useState((PRIVATE_MARKETS as readonly string[]).includes(given) ? given : "");
   const [pending, setPending] = useState<"" | "pass" | "month">("");
+  const live = useMarketPreview();
+  const total = live?.markets.find((m) => m.market === market)?.total ?? null;
   const [error, setError] = useState<string | null>(null);
   const pay = async (kind: "pass" | "month" = "pass") => {
     if (!market) {
@@ -129,7 +132,7 @@ export function PassQuick({ where, dark = false, market: given = "", monthly = f
         onClick={() => void pay("pass")}
         className="mt-4 block w-full rounded-xl bg-amber-400 px-6 py-3.5 text-center text-base font-extrabold text-slate-950 hover:bg-amber-300 disabled:opacity-60"
         >
-        {pending === "pass" ? (es ? es.opening : "Opening secure checkout…") : es ? es.button : PASS_QUICK_BUTTON}
+        {pending === "pass" ? (es ? es.opening : "Opening secure checkout…") : es ? es.button : passButtonWithCount(market, total) ?? PASS_QUICK_BUTTON}
       </button>
       {error ? <p role="alert" className="mt-2 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">{error}</p> : null}
       {monthly ? (

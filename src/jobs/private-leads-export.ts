@@ -106,8 +106,19 @@ async function permitMonths(): Promise<void> {
   for (const r of rows) console.log([r.source, r.by_filed, r.by_issued, r.n, r.has_applied, r.has_issued, r.seen_this_week].join(" | "));
 }
 
+/** REPORT=checkout-events (2026-12-26): how many of each private checkout event the site recorded per day, to confirm the abandoned-checkout signal arrives. Counts only, printed to the log. */
+async function checkoutEvents(): Promise<void> {
+  const rows = (await sql()`
+    SELECT (created_at AT TIME ZONE 'America/New_York')::date::text AS d, event_name, COUNT(*)::int AS n
+    FROM funnel_events WHERE created_at >= NOW() - INTERVAL '5 days' AND event_name LIKE 'private_%'
+    GROUP BY 1, 2 ORDER BY 1, 2`) as { d: string; event_name: string; n: number }[];
+  console.log("day | event | count");
+  for (const r of rows) console.log([r.d, r.event_name, r.n].join(" | "));
+}
+
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "checkout-events") return checkoutEvents();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "builder-pages") return builderPages();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "names") {
     return names(Math.min(Math.max(Number(process.env.LIMIT) || 15, 1), 50));

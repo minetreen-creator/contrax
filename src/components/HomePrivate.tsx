@@ -11,6 +11,7 @@ import {
 } from "~/lib/private-list-sample";
 import { HOME_NAMED_LABEL, shownCounts, type LiveCounts, type SampleCard } from "~/lib/private-samples";
 import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
+import { JobSample } from "~/components/JobSample";
 import { PassQuick } from "~/components/PassQuick";
 import { CITY_HALL_LINE, CONTRACTOR_COMMENT } from "~/lib/market-pages";
 import { freshnessLine } from "~/lib/market-preview";
@@ -91,6 +92,8 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
               <p className="text-sm text-slate-200 sm:text-base">{PRIVATE_PLAN_FROM}. A new list every Monday.</p>
             </div>
             <div className="mt-6 max-w-2xl"><PassQuick where="home_hero" dark /></div>
+            {/* Owner 2026-12-26 ("is the 3 job on pricing or homepage?"): the three-job sample sits under the buy box here too. */}
+            <div className="mt-4 max-w-2xl"><JobSample where="home_hero" /></div>
             <p className="mt-4 max-w-2xl text-sm text-slate-200 sm:text-base">
               {SUPPLIER_LINK_LINE}.{" "}
               <a href="/for-suppliers" onClick={() => trackEvent("home_private_click", "suppliers")} className="font-extrabold text-amber-400 underline">{SUPPLIER_LINK_BUTTON}</a>

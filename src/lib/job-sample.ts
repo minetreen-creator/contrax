@@ -16,9 +16,12 @@ export const JOB_SAMPLE_BUTTON = "Send me 3 real jobs";
 export const JOB_SAMPLE_SMALL = "One time per email address. No card. We also send Monday's top 3 new projects for your city; every email has a one-click unsubscribe.";
 export const JOB_SAMPLE_USED = "This email address already got its 3 jobs. The full list for your city is $19 for 7 days.";
 export const JOB_SAMPLE_NONE = "Nothing new enough in that city to send as a sample today. Try another city, or see the full list for $19.";
-export const jobSampleHead = (market: string): string => `See 3 real jobs in ${marketLabel(market)} before you pay`;
+/** With no city chosen yet (homepage, pricing page) the wording says "your city" and the form shows a city picker. */
+const place = (market: string): string => (market ? marketLabel(market) : "your city");
+export const jobSampleHead = (market: string): string => `See 3 real jobs in ${place(market)} before you pay`;
+export const JOB_SAMPLE_PICK_CITY = "Pick your city first.";
 export const jobSampleLine = (market: string): string =>
-  `Tell us your trade and we will email you 3 current ${marketLabel(market)} projects from the list, with the street address and the owner and contractor where the public record names them.`;
+  `Tell us your trade and we will email you 3 current ${market ? `${marketLabel(market)} ` : ""}projects from ${market ? "the list" : "your city's list"}, with the street address and the owner and contractor where the public record names them.`;
 export const jobSampleDone = (market: string): string => `Sent. Check your inbox for 3 ${marketLabel(market)} jobs from Contrax.`;
 
 export type JobSampleRow = { locality: string; title: string; address: string | null; value: string | null; status: string | null; applied: string | null; issued: string | null; owner: string | null; contractor: string | null; phone: string | null; designer: string | null };

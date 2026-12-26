@@ -35,3 +35,9 @@ test("nothing in the sample says free or cancel anytime, and it is one per addre
   expect(server).toContain("ON CONFLICT (email) DO NOTHING RETURNING id");
   expect(readFileSync("src/routes/api/job-sample.ts", "utf8")).toContain('checkIpLimit(request, "job_sample_ip", 3, 86400)');
 });
+
+test("with no city chosen the box says your city and asks for one (homepage, pricing page)", () => {
+  expect(jobSampleHead("")).toBe("See 3 real jobs in your city before you pay");
+  expect(jobSampleLine("")).toContain("3 current projects from your city's list");
+  for (const f of ["src/components/HomePrivate.tsx", "src/routes/private-projects.tsx", "src/routes/pricing/index.tsx", "src/routes/for.$trade.tsx", "src/routes/projects.$market.tsx", "src/routes/for.$trade_.$market.tsx"]) expect([f, readFileSync(f, "utf8").includes("<JobSample ")]).toEqual([f, true]);
+});

@@ -31,6 +31,7 @@ import { SERVICES, SERVICES_PATH, servicePath } from "~/lib/services";
 import { PRIVATE_LIST_PATH, PRIVATE_LIST_TERMS, PRIVATE_PRICING_LIVE, PRICING_MARKETS_SUMMARY } from "~/lib/private-list";
 import { SeaboardLine } from "~/components/SeaboardLine";
 import { PrivatePlans } from "~/components/PrivatePlans";
+import { JobSample } from "~/components/JobSample";
 import { SUPPLIER_LINK_BUTTON, SUPPLIER_LINK_LINE } from "~/lib/home-private";
 import { PRIVATE_EARLY_COUNT, PRIVATE_NAMED_COUNT, PRIVATE_STARTING_COUNT, PRIVATE_TOTAL_COUNT, privateNumber } from "~/lib/private-list-sample";
 import { getPrivateLiveCounts } from "~/lib/live-counts";
@@ -311,6 +312,7 @@ function PricingPage() {
             <p className="mt-2"><SeaboardLine /></p>
           </details>
           <div className="mt-10">
+            <div className="mb-6"><JobSample where="pricing" /></div>
             <PrivatePlans where="pricing" />
             <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-slate-600 dark:text-slate-300">
               {SUPPLIER_LINK_LINE}. <a href="/for-suppliers" className="font-extrabold underline">{SUPPLIER_LINK_BUTTON}</a>

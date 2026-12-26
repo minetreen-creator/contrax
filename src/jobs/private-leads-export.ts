@@ -122,7 +122,7 @@ async function cityVisits(city: string): Promise<void> {
            left(md5(COALESCE(MIN(substring(ip from '^[0-9]+\.[0-9]+')), 'none')), 6) AS net16,
            bool_and(COALESCE(referrer, '') = '') AS no_referrer, bool_and(user_id IS NULL) AS signed_out,
            string_agg(DISTINCT lower(COALESCE(source, '')), ',') AS sources, MIN(COALESCE(region, '')) AS region,
-           (position('?' in MIN(path)) > 0) AS has_query
+           COALESCE(substring(MIN(referrer) from '^https?://([^/]+)'), left(COALESCE(MIN(referrer), ''), 30)) AS has_query
     FROM page_views
     WHERE created_at >= NOW() - INTERVAL '14 days' AND lower(city) = lower(${city})
     GROUP BY COALESCE(visitor_id, ip), (visitor_id IS NOT NULL)

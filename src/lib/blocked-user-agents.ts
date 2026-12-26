@@ -192,15 +192,31 @@ export const OLD_BID_REPLAY_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
  */
 export const ONE_PAGE_REPEAT_MIN_VISITORS = 3;
 export const ONE_PAGE_REPEAT_MIN_DAYS = 2;
+/**
+ * 2026-12-26 (owner: "Santa Clara just showed up again"): the read of its visits showed two things
+ * the first two keys missed. Every one of its single views names this site as the page it came
+ * from, so "no referrer" never held; and it opens a different old page each time, so "the same
+ * page" never held either. What does hold: 35 of its 62 one-view visitors in 14 days came from one
+ * /16 network in one city. Third key: six or more one-view, signed-out, source-less visitors from
+ * the same city and /16 network on three or more days, whatever page each opened. A referrer that
+ * is this site itself counts as none. Fourth key, for its other networks: a visitor whose only
+ * view says it came from this site (a first visit cannot), when six or more such visitors came from
+ * the same city on three or more days. Still counted out only, never blocked.
+ */
+export const ONE_PAGE_NETWORK_MIN_VISITORS = 6;
+export const ONE_PAGE_NETWORK_MIN_DAYS = 3;
+const OWN_SITE_REFERRER = "'^https?://(www\\.)?contrax\\.company(/|$)'";
 export const ONE_PAGE_REPEAT_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
   WITH one AS (
     SELECT COALESCE(visitor_id, ip) AS v, COALESCE(MIN(city), '') AS c, COALESCE(MIN(region), '') AS r, COALESCE(MIN(user_agent), '') AS ua,
            MIN(substring(ip from '^[0-9]+\\.[0-9]+\\.[0-9]+')) AS net,
+           MIN(substring(ip from '^[0-9]+\\.[0-9]+')) AS net16,
+           bool_and(referrer ~* ${OWN_SITE_REFERRER}) AS own,
            MIN(split_part(path, '?', 1)) AS p, MIN(created_at)::date AS d
     FROM page_views
     WHERE created_at >= NOW() - INTERVAL '14 days' AND COALESCE(visitor_id, ip) IS NOT NULL
     GROUP BY 1
-    HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '') AND bool_and(user_id IS NULL)
+    HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '' OR referrer ~* ${OWN_SITE_REFERRER}) AND bool_and(user_id IS NULL)
        AND bool_and(lower(COALESCE(source, '')) IN ('', 'direct'))
   )
   SELECT v FROM one WHERE
@@ -209,5 +225,11 @@ export const ONE_PAGE_REPEAT_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
     ))
     OR (net IS NOT NULL AND (net, p) IN (
       SELECT net, p FROM one WHERE net IS NOT NULL GROUP BY 1, 2 HAVING COUNT(*) >= ${ONE_PAGE_REPEAT_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_REPEAT_MIN_DAYS}
+    ))
+    OR (net16 IS NOT NULL AND c <> '' AND (c, r, net16) IN (
+      SELECT c, r, net16 FROM one WHERE net16 IS NOT NULL AND c <> '' GROUP BY 1, 2, 3 HAVING COUNT(*) >= ${ONE_PAGE_NETWORK_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_NETWORK_MIN_DAYS}
+    ))
+    OR (own AND c <> '' AND (c, r) IN (
+      SELECT c, r FROM one WHERE own AND c <> '' GROUP BY 1, 2 HAVING COUNT(*) >= ${ONE_PAGE_NETWORK_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_NETWORK_MIN_DAYS}
     ))
 )), false)`;

@@ -195,7 +195,13 @@ test("old bid link checkers stay off the live visitor list, today's count and th
 
 test("a checker that opens one page from the same place day after day is counted out by its pattern (owner 2026-12-25)", () => {
   const m = require("./blocked-user-agents") as typeof import("./blocked-user-agents");
-  expect(m.ONE_PAGE_REPEAT_SQL).toContain("HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '') AND bool_and(user_id IS NULL)");
+  // 2026-12-26: a referrer that is this site itself counts as none (the Santa Clara checker sends it on every view).
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("HAVING COUNT(*) = 1 AND bool_and(COALESCE(referrer, '') = '' OR referrer ~* '^https?://(www\\.)?contrax\\.company(/|$)') AND bool_and(user_id IS NULL)");
+  // 2026-12-26: same city and /16 network on any page, and same city with only-view-from-this-site, six visitors on three days.
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("(c, r, net16) IN (");
+  expect(m.ONE_PAGE_REPEAT_SQL).toContain("OR (own AND c <> '' AND (c, r) IN (");
+  expect(m.ONE_PAGE_REPEAT_SQL.match(/HAVING COUNT\(\*\) >= 6 AND COUNT\(DISTINCT d\) >= 3/g)?.length).toBe(2);
+  expect([m.ONE_PAGE_NETWORK_MIN_VISITORS, m.ONE_PAGE_NETWORK_MIN_DAYS]).toEqual([6, 3]);
   expect(m.ONE_PAGE_REPEAT_SQL).toContain("HAVING COUNT(*) >= 3 AND COUNT(DISTINCT d) >= 2");
   expect(m.ONE_PAGE_REPEAT_SQL).toContain("INTERVAL '14 days'");
   // The checker rotates its browser string and its address inside one network, so the network is a key too.

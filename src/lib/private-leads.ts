@@ -3205,3 +3205,34 @@ export function mapTabsProject(p: TabsPage, today = new Date().toISOString().sli
     ...(firm && !NOT_A_FIRM.test(firm) && !/^not assigned$/i.test(firm) ? { designer: firm } : {}),
   };
 }
+
+/**
+ * Boise, Idaho (owner 2026-12-27: "yes" to adding it as the first Idaho coverage): the city's
+ * "Development Tracker - Open Data" layer of planning applications, updated daily. Only the
+ * "Project" records are kept: the planning projects themselves, not the variances, historic
+ * reviews, zoning certificates and subdivisions filed under them. Homes, accessory units, fences
+ * and signs stay out. The layer names no applicant or owner and gives no value, so these are
+ * early-stage rows with the address, what is planned and where it stands. All-Access only.
+ */
+export type BoisePlanRow = { RecordID?: string | null; RecordName?: string | null; Status?: string | null; AddToTrackerDate?: number | string | null; RecordType?: string | null; PropertyAddress?: string | null; Description?: string | null };
+export const BOISE_SOURCE = "boise_id_plans";
+export const BOISE_FIELDS = "RecordID,RecordName,Status,AddToTrackerDate,RecordType,PropertyAddress,Description";
+const BOISE_SKIP = /\b(adu|accessory dwelling|new home|single[- ]family|house|duplex|residence|residential addition|garage|fence|sign|shed|pool|deck|patio|home occupation|short[- ]term rental|tree|lot line|property line|record of survey)\b/i;
+export function mapBoisePlan(r: BoisePlanRow): PrivateLead | null {
+  const ref = plain(r.RecordID);
+  if (!ref || plain(r.RecordType).toLowerCase() !== "project") return null;
+  const what = plain(r.Description);
+  if (what.length < 8 || BOISE_SKIP.test(`${what} ${plain(r.RecordName)}`) || isPublicProject(what)) return null;
+  const status = plain(r.Status);
+  if (/withdrawn|denied|void|expired|closed|complete/i.test(status)) return null;
+  const street = plain(r.PropertyAddress);
+  const ms = Number(r.AddToTrackerDate);
+  const day = Number.isFinite(ms) && ms > 0 ? new Date(ms).toISOString().slice(0, 10) : null;
+  return {
+    source: BOISE_SOURCE, ref, kind: "plan", locality: "Boise, ID",
+    title: what.slice(0, 160),
+    address: street ? `${titleCase(street)}, Boise, ID` : null,
+    value: null, sqft: null, status: status || "Planning application",
+    appliedAt: day, issuedAt: null,
+  };
+}

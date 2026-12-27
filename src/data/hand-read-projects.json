@@ -1343,5 +1343,17 @@
     "owner": null,
     "designer": null,
     "sourceName": "City of Richmond public hearing notice, Ordinance 2026-321"
+  },
+  {
+    "ref": "va-colonial-heights-PD-26-01",
+    "locality": "Colonial Heights, VA",
+    "title": "Preliminary plan of development · New 1,618 sq ft convenience store with fuel station, a 5,700 sq ft canopy with 7 gas pumps and a drive-through ATM",
+    "address": "671 Southpark Boulevard, Colonial Heights, VA",
+    "sqft": 1618,
+    "status": "Planning Commission review November 4, 2026; staff recommended approval",
+    "seen": "2026-11-04",
+    "owner": null,
+    "designer": "Bohler Engineering",
+    "sourceName": "Colonial Heights Planning Commission minutes, PD 26-01"
   }
 ]

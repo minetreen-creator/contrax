@@ -7,13 +7,13 @@
  */
 import { marketLabel, privateTradeName } from "./private-list";
 import { marketPath } from "./market-pages";
-import { MARKET_WATCH_ADDRESS } from "./market-watch";
+import { MARKET_WATCH_ADDRESS, marketWatchUnsubscribeUrl } from "./market-watch";
 
 export const JOB_SAMPLE_COUNT = 3;
 /** Projects older than this are not sent as a sample: the point is to show the list is current. */
 export const JOB_SAMPLE_DAYS = 45;
 export const JOB_SAMPLE_BUTTON = "Send me 3 real jobs";
-export const JOB_SAMPLE_SMALL = "One time per email address. No card. We also send Monday's top 3 new projects for your city; every email has a one-click unsubscribe.";
+export const JOB_SAMPLE_SMALL = "One time per email address. No card. We also send one follow-up and Monday's top 3 new projects for your city; every email has a one-click unsubscribe.";
 export const JOB_SAMPLE_USED = "This email address already got its 3 jobs. The full list for your city is $19 for 7 days.";
 export const JOB_SAMPLE_NONE = "Nothing new enough in that city to send as a sample today. Try another city, or see the full list for $19.";
 /** With no city chosen yet (homepage, pricing page) the wording says "your city" and the form shows a city picker. */
@@ -65,4 +65,46 @@ export function jobSampleEmail(v: { market: string; trade: string; matched: numb
 export function pickJobSample<T extends JobSampleRow>(rows: readonly T[], n = JOB_SAMPLE_COUNT): T[] {
   const score = (r: T): number => (r.contractor ? 3 : 0) + (r.phone ? 1 : 0) + (r.owner ? 1 : 0) + (r.address ? 1 : 0) + Math.min(2, Math.log10(Math.max(1, Number(r.value) || 0)) / 4);
   return rows.map((r, i) => ({ r, i, s: score(r) })).sort((x, y) => y.s - x.s || x.i - y.i).slice(0, n).map((x) => x.r);
+}
+
+/** Days after the sample before the one follow-up goes out (owner 2026-12-26: "yes"). */
+export const JOB_FOLLOWUP_AFTER_DAYS = 2;
+/** A sample older than this never gets a follow-up: it would read as out of nowhere. */
+export const JOB_FOLLOWUP_MAX_DAYS = 14;
+
+/**
+ * The one follow-up, two days after the sample. Counts only: it names no project, owner, contractor
+ * or address, so nothing more is given away than the three jobs already sent. One buy link, the
+ * one-click unsubscribe the Monday email uses, and the postal address.
+ */
+export function jobFollowupEmail(v: { market: string; trade: string; fresh: number; freshTrade: number; month: number; total: number; token: string }): { subject: string; text: string; unsubscribe: string } {
+  const label = marketLabel(v.market);
+  const trade = privateTradeName(v.trade);
+  const link = `https://www.contrax.company${marketPath(v.market)}?source=job_sample_followup`;
+  const unsubscribe = marketWatchUnsubscribeUrl(v.token);
+  const n = (x: number) => x.toLocaleString("en-US");
+  const news = v.fresh > 0
+    ? `Since we sent your 3 ${label} jobs, ${n(v.fresh)} more project${v.fresh === 1 ? " has" : "s have"} been added to the ${label} list${trade && v.freshTrade > 0 ? `, and ${n(v.freshTrade)} of them name${v.freshTrade === 1 ? "s" : ""} ${trade} in the scope` : ""}.`
+    : `The ${label} list holds ${n(v.total)} projects right now, ${n(v.month)} of them from the last 30 days.`;
+  const text = [
+    "A quick follow-up on the 3 jobs we sent you.",
+    "",
+    news,
+    "",
+    "The three you got are a small slice. The full list has the street address on every project, and the owner and the contractor wherever the public record names them, so you know who to call before the job is common knowledge.",
+    "",
+    `See the full ${label} list for 7 days: $19, one payment. If you move to a monthly plan, the $19 comes off your first month.`,
+    link,
+    "",
+    "Reply to this email if you have a question. I read every one.",
+    "",
+    "Nathaniel",
+    "Contrax Private Projects. First to the job.",
+    "",
+    "This is the only follow-up to your sample. These come from public permit and planning records; plans change, and the list is not a promise of work.",
+    `Stop these emails: ${unsubscribe}`,
+    MARKET_WATCH_ADDRESS,
+  ].join("\n");
+  const subject = v.fresh > 0 ? `${n(v.fresh)} new ${label} project${v.fresh === 1 ? "" : "s"} since your 3 jobs` : `The rest of the ${label} list`;
+  return { subject, text, unsubscribe };
 }

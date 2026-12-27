@@ -4,6 +4,7 @@
  * week's new projects. On other days the all-markets plan gets that morning's new projects. THE LOG IS PUBLIC: counts only, never an address or a project.
  */
 import { sendDueLists, sendRenewalNotices } from "~/lib/private-delivery.server";
+import { sendJobFollowups } from "~/lib/job-sample.server";
 
 async function main() {
   const now = new Date();
@@ -14,7 +15,10 @@ async function main() {
   // Yearly subscribers hear two weeks before a renewal (owner 2026-12-20).
   const n = await sendRenewalNotices(now);
   console.log(`private list: ${n.sent} renewal notices sent; ${n.failed} not sent`);
-  if (r.failed > 0 || n.failed > 0) process.exit(1);
+  // The one follow-up to a 3-job sample, two days later (owner 2026-12-26). DRY_FOLLOWUP=1 counts who is due and sends nothing.
+  const f = await sendJobFollowups({ dry: (process.env.DRY_FOLLOWUP ?? "") === "1" });
+  console.log(`job sample follow-ups: ${f.due} due, ${f.sent} sent; ${f.failed} not sent`);
+  if (r.failed > 0 || n.failed > 0 || f.failed > 0) process.exit(1);
 }
 
 main().then(() => process.exit(0)).catch((e) => {

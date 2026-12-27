@@ -229,3 +229,15 @@ describe("money panel counts purchases made from a bid page (owner 2026-11-24)",
     expect(wasStarterPass(null)).toBe(false);
   });
 });
+
+import { FEED_SERVER_EVENT, feedPick } from "./live-console";
+describe("private list events on the feed (owner 2026-12-26)", () => {
+  test("shows private checkouts and sample requests", () => {
+    expect(FEED_EVENTS[FEED_SERVER_EVENT].kind).toBe("checkout");
+    expect(FEED_EVENTS.job_sample_sent.title).toContain("3-job sample");
+  });
+  test("names the plan picked", () => {
+    expect(feedPick("pass")).toBe("7-Day Pass $19");
+    expect(feedPick("")).toBeNull();
+  });
+});

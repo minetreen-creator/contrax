@@ -29,9 +29,25 @@ export const FEED_EVENTS: Record<string, { kind: FeedKind; title: string }> = {
   // Plan buy buttons (tracked from 2026-10-19, src/lib/checkout.ts).
   plan_checkout_started: { kind: "checkout", title: "Clicked a plan" },
   plan_checkout_redirected: { kind: "checkout", title: "Opened plan checkout" },
+  // Private list (owner 2026-12-26: the panel said nothing happened on a day with a checkout and two sample requests).
+  private_checkout_start: { kind: "checkout", title: "Went to checkout" },
+  job_sample_sent: { kind: "signup", title: "Asked for the 3-job sample" },
 };
 
 export const FEED_EVENT_NAMES = Object.keys(FEED_EVENTS);
+/** Written by the server with no visitor fields, so the crawler filter must not be applied to it. */
+export const FEED_SERVER_EVENT = "private_checkout_start";
+/** The plan picked, in plain words, for the feed line. */
+export function feedPick(label: string | null | undefined): string | null {
+  const l = String(label ?? "").trim().toLowerCase();
+  if (!l) return null;
+  if (l.startsWith("pass")) return "7-Day Pass $19";
+  if (l.startsWith("report")) return "All-Markets Report $149";
+  if (l.includes("multi")) return "Multi-Market";
+  if (l.includes("all")) return "All-Access";
+  if (l.includes("single")) return "Single Market";
+  return l.slice(0, 40);
+}
 
 /** "Denver, CO" / "Texas" / null from the tracked city and region. */
 export function placeLabel(city: string | null | undefined, region: string | null | undefined): string | null {

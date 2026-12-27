@@ -169,7 +169,7 @@ test("San Jose's search description promises no phone numbers; Fort Worth rides 
   const d = await import("./private-delivery");
   expect(m.marketDescription("San Jose", 265)).not.toMatch(/phone/i);
   expect(m.marketDescription("San Jose", 265)).toContain("contractor");
-  expect(d.MARKET_SOURCES["Dallas"]).toEqual(["dallas_tx_permits", "fort_worth_tx_permits", "collin_county_tx_permits", "arlington_tx_permits"]);
+  expect(d.MARKET_SOURCES["Dallas"]).toEqual(["dallas_tx_permits", "fort_worth_tx_permits", "collin_county_tx_permits", "arlington_tx_permits", "tx_tabs_dfw"]);
 });
 
 test("LA County rides in the Los Angeles market (owner 2026-12-23)", async () => {

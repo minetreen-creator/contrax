@@ -45,12 +45,13 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   // Owner 2026-12-21 ("and cincinnati"): 205 on its first full read.
   Cincinnati: ["cincinnati_oh_permits"],
   // Owner 2026-12-21 ("Texas would be a big addition"): Austin read 197, Dallas 508 (Dallas names no cost or contractor).
-  Austin: ["austin_tx_permits"],
+  // Owner 2026-12-27 ("Yes"): the Texas project registry (state pages, early stage, owner and design firm) joins each Texas market by county.
+  Austin: ["austin_tx_permits", "tx_tabs_austin"],
   // Owner 2026-12-23 ("we could combine Forth Worth with Dallas"): Fort Worth 340 kept on its first real read (of 577 fetched; void, withdrawn and public work out); no contractor column.
   // Owner 2026-12-26 ("do those 3"): Collin County (Plano, Frisco, McKinney, Allen) and Arlington join Dallas-Fort Worth.
-  Dallas: ["dallas_tx_permits", "fort_worth_tx_permits", "collin_county_tx_permits", "arlington_tx_permits"],
+  Dallas: ["dallas_tx_permits", "fort_worth_tx_permits", "collin_county_tx_permits", "arlington_tx_permits", "tx_tabs_dfw"],
   // Owner 2026-12-21: Houston read 513 from the weekly reports; Chicago ("add chicago") read 962, 946 naming the contractor.
-  Houston: ["houston_tx_permits"],
+  Houston: ["houston_tx_permits", "tx_tabs_houston"],
   Chicago: ["chicago_il_permits"],
   // Owner 2026-12-21 ("Let's add Detroit"): 209 on its first read; the city names no contractor.
   Detroit: ["detroit_mi_permits"],

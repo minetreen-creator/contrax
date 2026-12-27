@@ -107,6 +107,26 @@ async function permitMonths(): Promise<void> {
   for (const r of rows) console.log([r.source, r.by_filed, r.by_issued, r.n, r.has_applied, r.has_issued, r.seen_this_week].join(" | "));
 }
 
+/** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
+async function tabsProbe(): Promise<void> {
+  const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
+  for (const n of nums) {
+    const url = `https://www.tdlr.texas.gov/TABS/Projects/TABS2027${n.padStart(6, "0")}`;
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.company)" } });
+      const html = await res.text();
+      const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, "\n").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").split("\n").map((x) => x.trim()).filter(Boolean);
+      const at = text.findIndex((x) => /Project Details|Project #/i.test(x));
+      const found = !text.some((x) => /Project Not Found/i.test(x));
+      console.log(`TABSPROBE ${n} status=${res.status} bytes=${html.length} found=${found}`);
+      if (found && n === nums[0]) for (const line of text.slice(Math.max(0, at), at + 120)) console.log(`TABSPROBE | ${line.slice(0, 160)}`);
+      else if (found) console.log(`TABSPROBE ${n} ${text.slice(Math.max(0, at), at + 12).join(" / ").slice(0, 300)}`);
+      if (n === nums[0]) { const i = html.indexOf("Estimated Cost"); console.log(`TABSPROBE html ${html.slice(Math.max(0, i - 300), i + 400).replace(/\s+/g, " ")}`); }
+    } catch (e) { console.log(`TABSPROBE ${n} error ${(e as Error).message}`); }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+}
+
 /**
  * REPORT=sales-desk (2026-12-26): the morning sales desk's counts for the last 24 hours and 7 days.
  * Counts only, printed to the log: no email address or name is ever printed, and nothing is emailed.
@@ -144,6 +164,7 @@ async function salesDesk(): Promise<void> {
 }
 
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "tabs-probe") return tabsProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "builder-pages") return builderPages();

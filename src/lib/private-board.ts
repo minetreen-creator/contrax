@@ -56,7 +56,7 @@ export function boardSources(counts: BoardSourceCount[], runs: BoardSourceRun[],
   for (const r of runs) if (!last.has(r.source) || r.at > last.get(r.source)!.at) last.set(r.source, r);
   return known.map((source) => {
     // Birmingham rows are stored by the hand-read job, so that job's run is Birmingham's run.
-    const run = last.get(source) ?? (source === "birmingham_al_plans" ? last.get("hand_read_plans") ?? null : null);
+    const run = last.get(source) ?? (source === "birmingham_al_plans" || source === "va_hand_plans" ? last.get("hand_read_plans") ?? null : null);
     const ranAt = run ? Date.parse(run.at) : NaN;
     // The job stores an error count as text, so "0" and blank mean a clean run.
     const failed = Boolean(run?.errors && run.errors.trim() !== "0");

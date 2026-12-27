@@ -1596,7 +1596,7 @@ function LivePage() {
                       {data.feed.filter((f) => f.kind !== "search").slice(0, 5).map((f) => <FeedRow key={f.id} item={f} now={now} fresh={fresh.has(f.id)} />)}
                     </ul>
                   ) : (
-                    <p className="text-sm text-slate-400">No signups, checkouts or payments in the last 48 hours.</p>
+                    <p className="text-sm text-slate-400">No signups, sample requests, checkouts or payments in the last 48 hours.</p>
                   )}
                 </div>
               </div>

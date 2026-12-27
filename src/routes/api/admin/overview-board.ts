@@ -33,6 +33,9 @@ async function handler({ request }: { request: Request }) {
   const cleanViews = db.unsafe(`NOT ${BOT_EXCLUSION_SQL} AND NOT ${OLD_BID_REPLAY_SQL} AND NOT ${ONE_PAGE_REPEAT_SQL} AND ${qaFunnelExclusionSQL()} AND ${adminFunnelExclusionSQL()}`);
   const day = db.unsafe(ET_DAY);
   const tapSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_CLICKED_SQL} OR event_name IN (${PREP_TAP_EVENTS.map((e) => `'${e}'`).join(", ")}))`);
+  // Owner 2026-12-26 (console showed "0 of 47" beside 7 checkouts): the private checkout event is written by the
+  // server with no visitor fields, so the crawler filter came out NULL and dropped every one. It is counted as is.
+  const privateTap = db.unsafe(`event_name = '${PRIVATE_CHECKOUT_EVENT}'`);
   const checkoutSql = db.unsafe(`(event_name = '${PRIVATE_CHECKOUT_EVENT}' OR ${MONEY_OPENED_SQL} OR event_name = '${PREP_CHECKOUT_EVENT}')`);
   try {
     const views = (await db`
@@ -41,8 +44,8 @@ async function handler({ request }: { request: Request }) {
       FROM page_views WHERE created_at >= ${since} AND ${cleanViews} GROUP BY 1`) as { d: string; people: number; readers: number }[];
     const events = (await db`
       SELECT ${day} AS d,
-             COUNT(DISTINCT COALESCE(visitor_id, ip, id::text)) FILTER (WHERE ${tapSql} AND ${clean})::int AS taps,
-             COUNT(DISTINCT COALESCE(visitor_id, ip, id::text)) FILTER (WHERE ${checkoutSql} AND ${clean})::int AS checkouts,
+             COUNT(DISTINCT COALESCE(visitor_id, ip, id::text)) FILTER (WHERE ${tapSql} AND (${privateTap} OR (${clean})))::int AS taps,
+             COUNT(DISTINCT COALESCE(visitor_id, ip, id::text)) FILTER (WHERE ${checkoutSql} AND (${privateTap} OR (${clean})))::int AS checkouts,
              COUNT(*) FILTER (WHERE event_name = ${PAID_EVENT})::int AS sales
       FROM funnel_events WHERE created_at >= ${since} GROUP BY 1`) as { d: string; taps: number; checkouts: number; sales: number }[];
     const bySource = (await db`

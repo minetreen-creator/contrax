@@ -22,6 +22,8 @@ import {
   mapPoint,
   FEED_EVENTS,
   FEED_EVENT_NAMES,
+  FEED_SERVER_EVENT,
+  feedPick,
   placeLabel,
   searchFeedText,
   sortFeed,
@@ -80,16 +82,16 @@ async function handler({ request }: { request: Request }) {
   const feed: FeedItem[] = [];
   try {
     const events = (await db`
-      SELECT id, event_name, created_at, city, region
+      SELECT id, event_name, created_at, city, region, label
       FROM funnel_events
       WHERE created_at > NOW() - INTERVAL '48 hours'
         AND event_name = ANY(${FEED_EVENT_NAMES})
-        AND NOT ${db.unsafe(BOT_EXCLUSION_SQL)}
+        AND (event_name = ${FEED_SERVER_EVENT} OR (NOT ${db.unsafe(BOT_EXCLUSION_SQL)}
         AND ${db.unsafe(qaFunnelExclusionSQL())}
-        AND ${db.unsafe(adminFunnelExclusionSQL())}
+        AND ${db.unsafe(adminFunnelExclusionSQL())}))
       ORDER BY created_at DESC
       LIMIT 60
-    `) as { id: number; event_name: string; created_at: string; city: string | null; region: string | null }[];
+    `) as { id: number; event_name: string; created_at: string; city: string | null; region: string | null; label: string | null }[];
     for (const e of events) {
       const meta = FEED_EVENTS[e.event_name];
       if (!meta) continue;
@@ -99,7 +101,7 @@ async function handler({ request }: { request: Request }) {
         at: new Date(e.created_at).toISOString(),
         place: placeLabel(e.city, e.region),
         title: meta.title,
-        detail: null,
+        detail: e.event_name === FEED_SERVER_EVENT ? feedPick(e.label) : null,
         money: meta.kind === "checkout" || meta.kind === "purchase",
       });
     }

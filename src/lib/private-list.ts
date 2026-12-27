@@ -326,8 +326,8 @@ export function privatePlanLine(planId: unknown, markets: unknown): string {
 // single glance"): the live places are grouped by region so the line can be scanned.
 export const PRIVATE_LIVE_REGIONS: readonly { region: string; places: string }[] = [
   { region: "East Coast", places: "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Boston, Raleigh, Charlotte, South Carolina, Miami, Orlando" },
-  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga, Louisiana, Little Rock" },
-  { region: "Texas", places: "Austin, Dallas–Fort Worth, Houston" },
+  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga, Louisiana (New Orleans and Baton Rouge), Little Rock" },
+  { region: "Texas", places: "Austin, Dallas–Fort Worth (with Plano, Frisco, McKinney and Arlington), Houston" },
   { region: "Mountain West", places: "Denver, Phoenix, Tucson, Las Vegas" },
   { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, San Jose, Sacramento, Los Angeles, San Diego" },
 ];

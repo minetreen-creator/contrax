@@ -107,6 +107,22 @@ async function permitMonths(): Promise<void> {
   for (const r of rows) console.log([r.source, r.by_filed, r.by_issued, r.n, r.has_applied, r.has_issued, r.seen_this_week].join(" | "));
 }
 
+/** REPORT=find (2026-12-27): stored projects whose title or address contains any of the comma-separated words in LOCALITY, within SOURCE if given. Prints the record, never an owner or contractor. Writes nothing. */
+async function findProjects(): Promise<void> {
+  const words = (process.env.LOCALITY ?? "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => x.length >= 4).slice(0, 6);
+  const source = (process.env.SOURCE ?? "").trim();
+  if (!words.length) { console.log("FIND needs words in LOCALITY"); return; }
+  const like = words.map((w) => `%${w}%`);
+  const rows = (await sql()`
+    SELECT source, ref, kind, title, address, value::text AS value, status, COALESCE(applied_at, issued_at)::date::text AS day
+    FROM private_leads
+    WHERE (LOWER(COALESCE(title, '')) LIKE ANY(${like}::text[]) OR LOWER(COALESCE(address, '')) LIKE ANY(${like}::text[]))
+      AND (${source} = '' OR source = ${source})
+    ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST LIMIT 40`) as { source: string; ref: string; kind: string; title: string | null; address: string | null; value: string | null; status: string | null; day: string | null }[];
+  console.log(`FIND ${rows.length} rows for ${words.join(" | ")}${source ? ` in ${source}` : ""}`);
+  for (const r of rows) console.log(`FIND ${r.source} | ${r.ref} | ${r.kind} | ${r.day ?? ""} | ${r.value ?? ""} | ${(r.status ?? "").slice(0, 40)} | ${(r.address ?? "").slice(0, 60)} | ${(r.title ?? "").slice(0, 110)}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -164,6 +180,7 @@ async function salesDesk(): Promise<void> {
 }
 
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "tabs-probe") return tabsProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();

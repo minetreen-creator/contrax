@@ -233,11 +233,24 @@ async function readLayer<T>(label: string, base: string, where: string, fields: 
   const all: T[] = [];
   for (let offset = 0; offset < 12000; offset += 1000) {
     const url = `${base}/query?where=${encodeURIComponent(where)}&outFields=${fields}&orderByFields=${order}&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
-    const r = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!r.ok) throw new Error(`${label} answered ${r.status}`);
-    const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: T }[] };
-    if (j.error) throw new Error(`${label} answered ${j.error.code} ${j.error.message}`);
-    const page = (j.features ?? []).map((f) => f.attributes);
+    // Owner 2026-12-26 ("LV is yellow now"): a map service can fail one request and answer the next, so each page
+    // gets three tries, 5 and 15 seconds apart. A refusal (401, 403, or a token demand) is never retried.
+    let j: { error?: { code: number; message: string }; features?: { attributes: T }[] } | null = null;
+    for (let attempt = 1; attempt <= 3 && !j; attempt++) {
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": UA } });
+        if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`${label} answered ${r.status}`), { refused: true });
+        if (!r.ok) throw new Error(`${label} answered ${r.status}`);
+        const body = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: T }[] };
+        if (body.error) throw Object.assign(new Error(`${label} answered ${body.error.code} ${body.error.message}`), { refused: body.error.code === 499 || body.error.code === 403 || body.error.code === 401 });
+        j = body;
+      } catch (e) {
+        if ((e as { refused?: boolean }).refused || attempt === 3) throw e;
+        console.log(`[private-leads] ${label}: try ${attempt} failed (${(e as Error).message}); trying again`);
+        await new Promise((res) => setTimeout(res, attempt === 1 ? 5000 : 15000));
+      }
+    }
+    const page = (j?.features ?? []).map((f) => f.attributes);
     all.push(...page);
     if (page.length < 1000) break;
     await new Promise((res) => setTimeout(res, 2000));

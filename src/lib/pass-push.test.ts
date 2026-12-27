@@ -12,7 +12,7 @@ describe("the $19 pass box replaces the three-job sample (owner 2026-12-26)", ()
   test("the box has no form and points at the pass", () => {
     const box = readFileSync("src/components/JobSample.tsx", "utf8");
     expect(box).not.toContain("<form");
-    expect(box).not.toContain("/api/job-sample");
+    expect(box).not.toContain("fetch(");
     expect(box).toContain('href="/pricing#pass"');
     expect(PASS_PUSH_BUTTON).toContain("$19");
     expect(passPushHead("Dallas–Fort Worth")).toContain("Dallas–Fort Worth");

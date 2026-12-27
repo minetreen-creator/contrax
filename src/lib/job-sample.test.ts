@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { JOB_SAMPLE_BUTTON, JOB_SAMPLE_COUNT, JOB_SAMPLE_SMALL, JOB_SAMPLE_USED, jobSampleEmail, jobSampleHead, jobSampleLine, pickJobSample, type JobSampleRow } from "./job-sample";
 
@@ -58,4 +58,29 @@ test("homepage review fixes: sample below the look at the list, live count in th
   expect(sampleStage("Under review, filed December 3").label).toBe("Permit filed");
   expect(sampleStage("Rezoning approved in November, opening planned for 2028")).toEqual({ label: "Early stage · still on paper", early: true });
   expect(sampleStage("Filed December 3", true).early).toBe(true);
+});
+
+import { JOB_FOLLOWUP_AFTER_DAYS, jobFollowupEmail } from "./job-sample";
+describe("the one follow-up to a sample (owner 2026-12-26)", () => {
+  const base = { market: "Dallas", trade: "painting", month: 120, total: 878, token: "a".repeat(48) };
+  test("goes out two days later, with counts, one buy link, an unsubscribe and the address", () => {
+    expect(JOB_FOLLOWUP_AFTER_DAYS).toBe(2);
+    const m = jobFollowupEmail({ ...base, fresh: 41, freshTrade: 6 });
+    expect(m.subject).toBe("41 new Dallas–Fort Worth projects since your 3 jobs");
+    expect(m.text).toContain("41 more projects have been added");
+    expect(m.text).toContain("$19");
+    expect(m.text).toContain("/projects/dallas?source=job_sample_followup");
+    expect(m.text).toContain(m.unsubscribe);
+    expect(m.text).toContain("Colonial Heights, VA 23834");
+  });
+  test("with nothing new it gives the list size instead of a made-up number", () => {
+    const m = jobFollowupEmail({ ...base, fresh: 0, freshTrade: 0 });
+    expect(m.subject).toBe("The rest of the Dallas–Fort Worth list");
+    expect(m.text).toContain("878 projects right now");
+  });
+  test("never says free or cancel anytime", () => {
+    const t = jobFollowupEmail({ ...base, fresh: 3, freshTrade: 1 }).text.toLowerCase();
+    expect(t).not.toContain("free");
+    expect(t).not.toContain("cancel anytime");
+  });
 });

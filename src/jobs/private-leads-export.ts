@@ -143,7 +143,30 @@ async function salesDesk(): Promise<void> {
   }
 }
 
+async function whoCheckout(): Promise<void> {
+  const c = (await sql()`
+    SELECT id, label, to_char(created_at AT TIME ZONE 'America/New_York', 'MM-DD HH24:MI:SS') AS at, created_at
+    FROM funnel_events WHERE event_name = 'private_checkout_start' AND created_at >= NOW() - INTERVAL '48 hours' ORDER BY created_at DESC LIMIT 6`) as { id: number; label: string; at: string; created_at: string }[];
+  for (const r of c) {
+    console.log(`WHO checkout | ${r.at} ET | ${r.label}`);
+    const v = (await sql()`
+      SELECT COALESCE(visitor_id, ip) AS k, MIN(city) AS city, MIN(region) AS region
+      FROM page_views WHERE created_at BETWEEN ${r.created_at}::timestamptz - INTERVAL '10 minutes' AND ${r.created_at}::timestamptz + INTERVAL '1 minute'
+      GROUP BY 1`) as { k: string; city: string | null; region: string | null }[];
+    for (const p of v) {
+      const t = (await sql()`
+        SELECT to_char(created_at AT TIME ZONE 'America/New_York', 'MM-DD HH24:MI') AS at, split_part(path, '?', 1) AS path, COALESCE(source, '') AS source,
+               COALESCE(substring(referrer from '^https?://([^/]+)'), '') AS ref,
+               COALESCE(substring(user_agent from '(Android|iPhone|Windows|Macintosh|Linux)'), '?') AS device
+        FROM page_views WHERE COALESCE(visitor_id, ip) = ${p.k} AND created_at >= NOW() - INTERVAL '7 days' ORDER BY created_at LIMIT 25`) as Record<string, string>[];
+      console.log(`WHO   visitor near it | ${p.city ?? "?"}, ${p.region ?? "?"} | ${t[0]?.device} | ${t.length} views in 7 days`);
+      for (const x of t) console.log(`WHO     ${x.at} | ${x.path} | ${x.source || x.ref || "direct"}`);
+    }
+  }
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "who-checkout") return whoCheckout();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "builder-pages") return builderPages();

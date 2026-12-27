@@ -35,6 +35,7 @@ import {
   CHARLESTON_SOURCE, parseCharlestonAgenda, charlestonAgendaLinks,
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
+  BATON_ROUGE_SOURCE, BATON_ROUGE_FIELDS, mapBatonRougePermit, type BatonRougePermitRow,
   VA_EARLY_SOURCE, mapVaEarly,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
@@ -690,6 +691,18 @@ async function readNewOrleans(): Promise<{ rows: PrivateLead[]; fetched: number;
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/** Baton Rouge (East Baton Rouge Parish): commercial building permits of the minimum value or more issued in the lookback window. */
+async function readBatonRouge(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = encodeURIComponent(`designation = 'Commercial' AND issueddate >= '${since}T00:00:00' AND projectvalue >= ${PRIVATE_LEAD_MIN_VALUE}`);
+  const all = await readSocrata<BatonRougePermitRow>("Baton Rouge", "https://data.brla.gov/resource/7fq7-8j7r.json", `$select=${BATON_ROUGE_FIELDS}&$where=${where}`, "permitnumber");
+  const rows = all.map(mapBatonRougePermit).filter((x): x is PrivateLead => x != null);
+  const kinds = new Map<string, number>();
+  for (const r of all) { const k = r.permittype ?? ""; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+  console.log(`[private-leads] baton rouge kinds (of ${all.length}): ${[...kinds.entries()].sort((x, y) => y[1] - x[1]).slice(0, 30).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 /** City of Las Vegas: commercial permits of the minimum value or more issued in the lookback window (the table gives no filing date), one row per permit number. Logs the work types it saw. */
 async function readLasVegas(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1309,6 +1322,7 @@ async function main() {
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: FORT_WORTH_SOURCE, label: "fort worth tx", read: readFortWorth, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ filed` },
     { source: LA_COUNTY_SOURCE, label: "la county ca", read: readLaCounty, what: `commercial and multifamily building cases of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
+    { source: BATON_ROUGE_SOURCE, label: "baton rouge la", read: readBatonRouge, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: NEW_ORLEANS_SOURCE, label: "new orleans la", read: readNewOrleans, what: `new construction and renovation permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: GREENVILLE_SOURCE, label: "greenville sc", read: readGreenville, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: PHOENIX_PLANS_SOURCE, label: "phoenix az plans", read: readPhoenixPlans, what: "planning applications created" },

@@ -10,8 +10,8 @@ import { MARKET_SOURCES } from "./private-delivery";
 import { SAMPLE_SOURCES, aboutCost, sampleCard, type LiveSampleRow } from "./private-samples";
 
 /** Owner 2026-12-26: the Henderson market became the Las Vegas market. Its page moved to /projects/las-vegas; the old address still opens it. */
-const MARKET_SLUGS: Record<string, string> = { "Henderson, NV": "las-vegas" };
-const MARKET_OLD_SLUGS: Record<string, string> = { "henderson-nv": "las-vegas" };
+const MARKET_SLUGS: Record<string, string> = { "Henderson, NV": "las-vegas", "New Orleans": "louisiana" };
+const MARKET_OLD_SLUGS: Record<string, string> = { "henderson-nv": "las-vegas", "new-orleans": "louisiana" };
 export const marketSlug = (market: string): string => MARKET_SLUGS[market] ?? market.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const MARKET_PAGES: readonly { market: string; slug: string; sources: readonly string[] }[] = PRIVATE_MARKETS.map((m) => ({ market: m, slug: marketSlug(m), sources: MARKET_SOURCES[m] ?? [] }));
 export const marketFromSlug = (slug: string) => { const want = String(slug || "").toLowerCase(); return MARKET_PAGES.find((p) => p.slug === (MARKET_OLD_SLUGS[want] ?? want)) ?? null; };

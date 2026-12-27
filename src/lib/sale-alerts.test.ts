@@ -5,7 +5,7 @@ import { checkoutAlert, pricingAlert, pricingMarket, saleAlert } from "./sale-al
 test("pricing alert says where they are, the device, where they came from and the city they picked (owner 2026-12-23)", () => {
   const a = pricingAlert({ city: "New Orleans", region: "LA", device: "mobile", path: "/pricing?market=New%20Orleans#pass", source: "facebook", visitId: "v1" });
   expect(a.title).toBe("💰 Someone is on your pricing page");
-  expect(a.body).toBe("New Orleans, LA · on a phone · from Facebook · looking at New Orleans");
+  expect(a.body).toBe("New Orleans, LA · on a phone · from Facebook · looking at Louisiana");
   expect(pricingAlert({ city: null, region: null, device: null, path: "/pricing", source: null, visitId: "v2" }).body).toBe("Unknown location · from Direct");
   expect(pricingAlert({ city: "Dallas", region: "TX", device: "desktop", path: "/pricing?order=cancelled&market=Dallas", source: "google", visitId: "v3" }).title).toContain("Backed out");
   expect(pricingMarket("/pricing?market=Nowhere")).toBeNull();

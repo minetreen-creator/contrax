@@ -877,3 +877,18 @@ test("Little Rock: commercial building permits with value, size, dates and a com
   expect(m.mapLittleRockPermit({ ...row, Contractor: "JOHN DOE" })?.contractor).toBeUndefined();
   expect(m.mapLittleRockPermit({ ...row, PermitIssueDate: null })?.issuedAt).toBeNull();
 });
+
+import { mapBatonRougePermit } from "./private-leads";
+test("Baton Rouge: commercial building permits of $50,000 or more with value, company owner and contractor; signs, occupancy, small jobs, public owners and people stay out (owner 2026-12-26)", () => {
+  const base = { permitnumber: "186125", permittype: "Existing Bldg - Remodel Only (C)", designation: "Commercial", projectdescription: "Remodel of an existing retail space", squarefootage: "4200", projectvalue: "80000", creationdate: "2026-11-02T00:00:00.000", issueddate: "2026-12-22T00:00:00.000", streetaddress: "7300 PERKINS RD", city1: "BATON ROUGE", ownername: "Perkins Rowe Associates LLC", contractorname: "Retail Fixture Installation, LLC" };
+  const t = mapBatonRougePermit(base);
+  expect([t?.source, t?.locality, t?.value, t?.sqft, t?.address, t?.appliedAt, t?.issuedAt, t?.owner, t?.contractor]).toEqual(["baton_rouge_la_permits", "Baton Rouge, LA", 80000, 4200, "7300 Perkins Rd, Baton Rouge, LA", "2026-11-02", "2026-12-22", "Perkins Rowe Associates LLC", "Retail Fixture Installation, LLC"]);
+  expect(t?.title).toBe("Existing building: Remodel Only · Remodel of an existing retail space");
+  expect(mapBatonRougePermit({ ...base, permittype: "Sign Permit (C)" })).toBeNull();
+  expect(mapBatonRougePermit({ ...base, permittype: "Occupancy Permit (C)" })).toBeNull();
+  expect(mapBatonRougePermit({ ...base, projectvalue: "20000" })).toBeNull();
+  expect(mapBatonRougePermit({ ...base, designation: "Residential" })).toBeNull();
+  expect(mapBatonRougePermit({ ...base, ownername: "City of Baton Rouge" })).toBeNull();
+  const person = mapBatonRougePermit({ ...base, ownername: "John Smith", contractorname: "John Smith" });
+  expect([person?.owner, person?.contractor]).toEqual([undefined, undefined]);
+});

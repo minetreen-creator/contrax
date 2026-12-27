@@ -76,7 +76,8 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   // Owner 2026-12-22 ("we have nothing for SC", "yes"): Charleston site plans 54 plus Greenville permits 25 (20 name the contractor).
   "South Carolina": ["charleston_sc_plans", "greenville_sc_permits"],
   // Owner 2026-12-23 (pasted list, "yes"): New Orleans 137 on its first real read, 109 naming the contractor.
-  "New Orleans": ["new_orleans_la_permits"],
+  // Owner 2026-12-26 ("yes"): Baton Rouge joins this market, shown as "Louisiana" at /projects/louisiana; the stored market name stays "New Orleans".
+  "New Orleans": ["new_orleans_la_permits", "baton_rouge_la_permits"],
   // Owner 2026-12-26 ("yes"): Little Rock 47 on its first real read (of 70 permits), 37 naming the contractor.
   "Little Rock": ["little_rock_ar_permits"],
 };

@@ -1259,5 +1259,89 @@
     "owner": "QuikTrip Corporation",
     "designer": null,
     "sourceName": "St. Louis Business Journal, December 2026"
+  },
+  {
+    "ref": "va-chesterfield-25SN1222",
+    "locality": "Chesterfield, VA",
+    "title": "Nunnally Village · Mixed-use rezoning of 204.3 acres: 134.9 acres commercial and 69.4 acres residential, up to 1,000 homes including townhouses",
+    "address": "16300 Hull Street Road, Chesterfield County, VA",
+    "sqft": null,
+    "status": "Rezoning before the Board of Supervisors November 18, 2026",
+    "seen": "2026-11-18",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Chesterfield County zoning notice, case 25SN1222"
+  },
+  {
+    "ref": "va-chesterfield-26SN2174",
+    "locality": "Midlothian, VA",
+    "title": "Munster Battery Energy Storage Facility · Rezoning and conditional use for a battery energy storage facility on 38.74 acres",
+    "address": "730 Watkins Centre Parkway, Midlothian, VA",
+    "sqft": null,
+    "status": "Rezoning and conditional use before the Board of Supervisors November 18, 2026",
+    "seen": "2026-11-18",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Chesterfield County zoning notice, case 26SN2174"
+  },
+  {
+    "ref": "va-chesterfield-26SN2159",
+    "locality": "Chesterfield, VA",
+    "title": "Genito Crossing Condominiums · Rezoning of 14.16 acres from business to residential for up to 110 condominium homes",
+    "address": "11000 Hull Street Road, Chesterfield County, VA",
+    "sqft": null,
+    "status": "Rezoning before the Board of Supervisors December 16, 2026; outcome not confirmed",
+    "seen": "2026-12-16",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Chesterfield County zoning notice, case 26SN2159"
+  },
+  {
+    "ref": "va-chesterfield-26SN2256",
+    "locality": "Chesterfield, VA",
+    "title": "Automotive Concepts · Rezoning of 3.75 acres to commercial with conditional use for an automobile repair shop",
+    "address": "18619 Hull Street Road, Chesterfield County, VA",
+    "sqft": null,
+    "status": "Rezoning before the Board of Supervisors December 16, 2026; outcome not confirmed",
+    "seen": "2026-12-16",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Chesterfield County zoning notice, case 26SN2256"
+  },
+  {
+    "ref": "va-chesterfield-26SN2078",
+    "locality": "Chester, VA",
+    "title": "Harrowgate Road Gas Station · Zoning amendment and conditional use for a gas station on a 5.57-acre neighborhood business site",
+    "address": "Harrowgate Road, Chesterfield County, VA",
+    "sqft": null,
+    "status": "On the Planning Commission agenda December 15, 2026; listed for deferral",
+    "seen": "2026-12-15",
+    "owner": null,
+    "designer": null,
+    "sourceName": "Chesterfield County Planning Commission agenda, case 26SN2078"
+  },
+  {
+    "ref": "va-richmond-ORD-2026-187",
+    "locality": "Richmond, VA",
+    "title": "Special use permit · New multifamily building with up to 100 apartments",
+    "address": "1209 Overbrook Road, Richmond, VA",
+    "sqft": null,
+    "status": "Special use ordinance before City Council December 14, 2026 (as amended)",
+    "seen": "2026-12-14",
+    "owner": null,
+    "designer": null,
+    "sourceName": "City of Richmond public hearing notice, Ordinance 2026-187"
+  },
+  {
+    "ref": "va-richmond-ORD-2026-321",
+    "locality": "Richmond, VA",
+    "title": "Special use permit · Dance studio, theater and assembly hall",
+    "address": "900 Catherine Street, Richmond, VA",
+    "sqft": null,
+    "status": "Planning Commission hearing December 1, 2026; City Council December 14, 2026",
+    "seen": "2026-12-01",
+    "owner": null,
+    "designer": null,
+    "sourceName": "City of Richmond public hearing notice, Ordinance 2026-321"
   }
 ]

@@ -47,7 +47,7 @@ export function marketWatchEmail(v: { market: string; cards: readonly MarketCard
     ...cards.flatMap((c, i) => [`${i + 1}. ${c.what}`, `   ${[c.where, c.when.replace(/^Filed /, "filed ").replace(/^Permit issued /, "permit issued ")].filter(Boolean).join(" · ")}`, `   ${marketLockedFields(v.market)}: on the full list`, ""]),
     `${v.counts.total.toLocaleString("en-US")} private projects are on the ${label} list right now.${named ? ` ${named}` : ""}`,
     "",
-    `See all ${v.counts.total.toLocaleString("en-US")} for 7 days, $19, one payment:`,
+    `See all ${v.counts.total.toLocaleString("en-US")} for 14 days, $19, one payment:`,
     `${SITE}${marketPath(v.market)}?source=market_watch`,
     "",
     "Nathaniel",

@@ -18,17 +18,20 @@ export const PRIVATE_LIST_TERMS = "$99 a month until you cancel. Monthly payment
 export type PrivateListMoment = "started" | "cancelled" | "payment_failed";
 
 /**
- * The 7-day pass (owner 2026-12-21: asked about a 7-day trial with the real information gated, was
+ * The 14-day pass (owner 2026-12-27, "do 1 now": 14 days in place of 7, still $19; owner 2026-12-21: asked about a 7-day trial with the real information gated, was
  * advised a paid pass with the real information instead, and set the price: "how does $19 sound?",
  * "yes"). One market, the full list with names and addresses, $19 one time, no renewal. It keeps
  * "no free ones" and it cannot turn into a refund request, because nothing recurs. PURE.
  */
 export const PRIVATE_PASS_CENTS = 1900;
-export const PRIVATE_PASS_DAYS = 7;
-export const PRIVATE_PASS_NAME = "7-Day Pass";
+export const PRIVATE_PASS_DAYS = 14;
+export const PRIVATE_PASS_NAME = "14-Day Pass";
 export const PRIVATE_PASS_PRICE = "$19 one time";
+/** Owner 2026-12-27 ("yes"): every pass button says the $19 is a credit, in words that stay true: it comes off only for a buyer who moves to a monthly plan inside the pass. Never "risk-free"; the pass is not refunded. */
+export const PASS_CREDIT_TAIL = "comes off your first month if you stay";
+export const PASS_CREDIT_TAIL_ES = "se descuenta de su primer mes si continúa";
 export const PRIVATE_PASS_TERMS = `$19 one time for one market. It does not renew, and it is not refunded. Your list is emailed within minutes of paying, and anything new in the next ${PRIVATE_PASS_DAYS} days follows on Monday.`;
-/** Owner 2026-12-21 ("Build it"): a pass buyer who moves to a monthly plan inside the 7 days gets the $19 off the first month. */
+/** Owner 2026-12-21 ("Build it"): a pass buyer who moves to a monthly plan inside the 14 days gets the $19 off the first month. */
 export const PRIVATE_PASS_CREDIT_LINE = `Move to a monthly plan within the ${PRIVATE_PASS_DAYS} days and the $19 comes off your first month.`;
 /** The link in the pass welcome email; the pass's own payment reference is what earns the credit, once. */
 export const passCreditLink = (ref: string): string => `https://www.contrax.company/pricing?pass=${encodeURIComponent(ref)}`;
@@ -86,7 +89,7 @@ export function passCreditLaterNote(): { subject: string; text: string } {
     text: [
       "Thank you for moving to a monthly plan.",
       "",
-      "You bought a 7-Day Pass with this email in the last week, so the $19 you paid for it is now a credit on your account. It comes off your next monthly charge automatically. There is nothing you need to do.",
+      "You bought a 14-Day Pass with this email in the last two weeks, so the $19 you paid for it is now a credit on your account. It comes off your next monthly charge automatically. There is nothing you need to do.",
       "",
       "Nathaniel",
       "Contrax",
@@ -98,7 +101,7 @@ export const passRefOk = (v: unknown): v is string => typeof v === "string" && /
 /**
  * The all-markets report (owner 2026-12-22, "2" then "agreed"): every project in every market, once,
  * for one payment of $149. For the buyer who works across cities and will not subscribe. It is a
- * different thing from the $19 pass (one market, seven days): one spreadsheet, sent once, nothing after.
+ * different thing from the $19 pass (one market, fourteen days): one spreadsheet, sent once, nothing after.
  */
 export const PRIVATE_REPORT_CENTS = 14900;
 export const PRIVATE_REPORT_NAME = "All-Markets Report";
@@ -156,7 +159,7 @@ export function privateListWelcome(planId?: unknown, markets?: unknown, billing?
   if (billing === "pass") {
     const picked = privatePlanMarkets(privatePlan("one"), markets);
     return {
-      subject: "Your Contrax 7-Day Pass",
+      subject: "Your Contrax 14-Day Pass",
       text: [
         "Thank you. Your pass is active.",
         "",
@@ -266,14 +269,14 @@ export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Wo
 export const marketLabel = (market: string): string => MARKET_LABELS[market] ?? market;
 /** With the city chosen and its live count in hand, the $19 button says how many jobs it opens (owner 2026-12-26, a review he passed along). Null until both are known. */
 export const passButtonWithCount = (market: string, total: number | null | undefined): string | null =>
-  market && total && total > 0 ? `See ${total.toLocaleString("en-US")} ${marketLabel(market)} jobs for ${PRIVATE_PASS_DAYS} days: $19 →` : null;
+  market && total && total > 0 ? `See ${total.toLocaleString("en-US")} ${marketLabel(market)} jobs for ${PRIVATE_PASS_DAYS} days: $19 (${PASS_CREDIT_TAIL}) →` : null;
 /** Owner 2026-12-23 ("yes" to tightening the pricing page): the one line that stands in for the full market list until it is opened, and the Multi-Market picker's closed label. */
 export const PRICING_MARKETS_SUMMARY = `${PRIVATE_MARKETS.length} markets coast to coast. See them all`;
 export function fourPickerLabel(picked: readonly string[]): string {
   return picked.length === 0 ? "Pick up to four markets" : `${picked.length} of 4 picked: ${picked.map(marketLabel).join(", ")}`;
 }
 /** Owner 2026-12-23 ("yes" to the $19 box on the sign-in page): the line above the $19 pass on the sign-in page, for buyers who think they must sign in before they can pay. */
-export const LOGIN_NO_ACCOUNT_LINE = "You do not need an account to buy. Pick your city, pay $19, and see its full list for 7 days.";
+export const LOGIN_NO_ACCOUNT_LINE = "You do not need an account to buy. Pick your city, pay $19, and see its full list for 14 days.";
 export const PRIVATE_MARKETS_LINE = `Pick from: ${PRIVATE_MARKETS.map(marketLabel).join(" · ")}`;
 /** Places read but too small to sell alone yet (owner 2026-12-20: keep them as All-Access extras). Must match ALL_ACCESS_EXTRA in private-delivery. */
 export const PRIVATE_ALL_ACCESS_EXTRA_LINE = "Also includes Buffalo, NY, Hartford, CT, DeKalb County, GA (metro Atlanta), state-registered projects across the rest of Texas (San Antonio, El Paso and beyond), planning projects in Boise, ID, approved development plans across Delaware, and planning and review board projects read weekly in Portland, ME, Manchester, NH, Providence, RI, Long Island, NY, Atlanta, GA, Charlotte, NC, and Tampa, Jacksonville and Fort Lauderdale, FL.";

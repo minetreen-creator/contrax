@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
-import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, passButtonWithCount, privateTrade, privateBuyerEmail, PRIVATE_EMAIL_LABEL, PRIVATE_EMAIL_NOTE, PRIVATE_EMAIL_MISSING, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
+import { PRIVATE_MARKETS, PRIVATE_TRADES, marketLabel, passButtonWithCount, PASS_CREDIT_TAIL, PASS_CREDIT_TAIL_ES, privateTrade, privateBuyerEmail, PRIVATE_EMAIL_LABEL, PRIVATE_EMAIL_NOTE, PRIVATE_EMAIL_MISSING, PRIVATE_PASS_DAYS, PRIVATE_PASS_TERMS } from "~/lib/private-list";
 import { trackEvent } from "~/lib/track";
 import { useMarketPreview } from "~/components/MarketPreview";
 
 /** The button's words, here so a test can hold them. */
-export const PASS_QUICK_BUTTON = `See your city for ${PRIVATE_PASS_DAYS} days: $19 →`;
+export const PASS_QUICK_BUTTON = `See your city for ${PRIVATE_PASS_DAYS} days: $19 (${PASS_CREDIT_TAIL}) →`;
 export const PASS_QUICK_HEAD = "Pick your city and see its full list today";
 export const PASS_QUICK_MONTHLY = "Or get this city's list every Monday: $49 a month, month to month →";
 /** Owner 2026-12-25 ("1,2,3"): the buyer's trade, asked where they pay, so their first email opens with the projects that name it. Optional. */
@@ -14,7 +14,7 @@ export const PASS_QUICK_ES = {
   head: "Elija su ciudad y vea la lista completa hoy",
   city: "Su ciudad o estado",
   choose: "Elija una…",
-  button: `Vea su ciudad por ${PRIVATE_PASS_DAYS} días: $19 →`,
+  button: `Vea su ciudad por ${PRIVATE_PASS_DAYS} días: $19 (${PASS_CREDIT_TAIL_ES}) →`,
   monthly: "O reciba la lista de esta ciudad cada lunes: $49 al mes →",
   trade: "Su oficio (opcional). Los proyectos que lo mencionan aparecen primero en su lista.",
   anyTrade: "Cualquier oficio",

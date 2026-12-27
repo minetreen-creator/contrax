@@ -129,7 +129,7 @@ test("the first email opens with the buyer's five best matches; later emails do 
   expect(best.slice(0, 3).map((r) => r.title)).toEqual(["Job 3", "Job 6", "Job 2"]);
   // With a trade, only the rows that name it are candidates (they are first in the list).
   expect(bestMatches(rows, 2).map((r) => r.title)).toEqual(["Job 2", "Job 1"]);
-  const first = listEmail({ first: true, planName: "7-Day Pass", markets: "Atlanta", rows, shown: 40, builders: [], trade: "Electrical", tradeMatched: 2, best: bestMatches(rows, 2) });
+  const first = listEmail({ first: true, planName: "14-Day Pass", markets: "Atlanta", rows, shown: 40, builders: [], trade: "Electrical", tradeMatched: 2, best: bestMatches(rows, 2) });
   expect(first.subject).toBe("Your 2 best electrical jobs to call first, and your full Private Projects List");
   expect(first.text.startsWith("START HERE: YOUR 2 BEST ELECTRICAL JOBS TO CALL ABOUT FIRST")).toBe(true);
   expect(first.text).toContain("The full list follows.");

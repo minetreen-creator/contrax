@@ -19,3 +19,19 @@ describe("the $19 pass box replaces the three-job sample (owner 2026-12-26)", ()
     expect(`${PASS_PUSH_BUTTON} ${passPushHead("")}`.toLowerCase()).not.toContain("free");
   });
 });
+
+describe("the pass buttons say the $19 is a credit, honestly (owner 2026-12-27)", () => {
+  test("the credit is in the buttons and no page calls the pass risk-free or promises bid documents", async () => {
+    const { PASS_CREDIT_TAIL } = await import("./private-list");
+    const { projectPassCta } = await import("./project-pages");
+    expect(PASS_PUSH_BUTTON).toContain(PASS_CREDIT_TAIL);
+    expect(projectPassCta("Raleigh")).toBe("Unlock this project: the full Raleigh list for 14 days, $19 (comes off your first month if you stay)");
+    const page = readFileSync("src/routes/projects.$market_.$project.tsx", "utf8");
+    expect(page).toContain("{projectPassCta(data.market)}");
+    for (const f of ["src/lib/private-list.ts", "src/lib/project-pages.ts", "src/lib/job-sample.ts", "src/lib/market-pages.ts", "src/components/PrivatePlans.tsx"]) {
+      const text = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "").toLowerCase();
+      expect(text).not.toContain("risk-free");
+      expect(text).not.toContain("bid documents");
+    }
+  });
+});

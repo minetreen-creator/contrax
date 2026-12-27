@@ -94,9 +94,9 @@ test("Henderson became the Las Vegas market: one page at /projects/las-vegas, th
   expect(m.marketOwnerOnly("Henderson, NV")).toBe(false);
 });
 
-test("every city page offers the $19 7-Day Pass with its market picked (owner 2026-12-22)", async () => {
+test("every city page offers the $19 14-Day Pass with its market picked (owner 2026-12-22)", async () => {
   const m = await import("./market-pages");
-  expect(m.marketPassCta("Dallas")).toBe("Or see the full Dallas–Fort Worth list for 7 days: $19");
+  expect(m.marketPassCta("Dallas")).toBe("Or see the full Dallas–Fort Worth list for 14 days: $19 (comes off your first month if you stay)");
   expect(m.marketPassHref("Washington, DC")).toBe("/pricing?market=Washington%2C%20DC&source=market_page_pass#pass");
   const page = readFileSync("src/routes/projects.$market.tsx", "utf8");
   // Owner 2026-12-23: the top of the page now takes the payment itself, city already chosen; the lower button still points at pricing.

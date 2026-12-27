@@ -10,7 +10,7 @@ export const Route = createFileRoute("/es/")({
   head: () => {
     const head = seoHead({
       title: "Proyectos de construcción privados para contratistas y subcontratistas | Contrax",
-      description: `Proyectos de construcción comerciales privados, tomados de los registros públicos de permisos y planificación en ${MARKET_PAGES.length} mercados de Estados Unidos. La lista completa de su ciudad por $19 durante 7 días.`,
+      description: `Proyectos de construcción comerciales privados, tomados de los registros públicos de permisos y planificación en ${MARKET_PAGES.length} mercados de Estados Unidos. La lista completa de su ciudad por $19 durante 14 días.`,
       canonical: `https://www.contrax.company${ES_HOME}`,
     });
     return { ...head, links: [...head.links, { rel: "alternate", hrefLang: "es", href: `https://www.contrax.company${ES_HOME}` }, { rel: "alternate", hrefLang: "en", href: "https://www.contrax.company/" }] };

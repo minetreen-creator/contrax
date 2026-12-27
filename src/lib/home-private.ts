@@ -32,12 +32,12 @@ export const HOME_PRIVATE_CREDITS = `Video: ${HOME_V3_VIDEO.credit}. Photo: ${HO
 /** Owner 2026-12-23: the Contrax commercial on the homepage, under the hero. Re-render the file when the market count in it goes stale. */
 export const HOME_VIDEO = { src: "/media/contrax-commercial.mp4", poster: "/media/contrax-commercial-poster.jpg" } as const;
 export const HOME_VIDEO_HEAD = "See how it works in 37 seconds";
-export const HOME_VIDEO_BUTTON = "See your city for 7 days: $19 →";
+export const HOME_VIDEO_BUTTON = "See your city for 14 days: $19 (comes off your first month if you stay) →";
 
 /** Owner 2026-12-23 ("Only do 4"): the supplier page was reachable from the footer only. These put it where a visitor sees it, and put a buy button on the page. */
 export const SUPPLIER_LINK_LINE = "Sell to contractors? Suppliers, rental yards and staffing firms use the same list";
 export const SUPPLIER_LINK_BUTTON = "See how suppliers use it →";
-export const SUPPLIER_PASS_LINE = "Try one city first: 7 days of its full list, contractors named where the record names them.";
+export const SUPPLIER_PASS_LINE = "Try one city first: 14 days of its full list, contractors named where the record names them.";
 export const SUPPLIER_PLAN_STEER = "Most suppliers sell in more than one city. Multi-Market covers up to four for $129 a month, and All-Access covers every market for $249 with a spreadsheet your sales team can sort.";
 
 /** Owner 2026-12-23 ("yes"): a follow link where it costs no sale: after a payment, after a Monday email signup, and in the footer. Never above the buy box. */

@@ -152,15 +152,15 @@ test("the renewal note names the date and the price, says how to stop it, and ne
   expect(n.text.toLowerCase()).not.toContain("cancel anytime");
 });
 
-test("the 7-day pass: $19 one time, one market, real names, no renewal (owner 2026-12-21)", async () => {
+test("the 14-day pass: $19 one time, one market, real names, no renewal (owner 2026-12-21)", async () => {
   const m = await import("./private-list");
-  expect([m.PRIVATE_PASS_CENTS, m.PRIVATE_PASS_DAYS]).toEqual([1900, 7]);
+  expect([m.PRIVATE_PASS_CENTS, m.PRIVATE_PASS_DAYS]).toEqual([1900, 14]); // owner 2026-12-27 ("do 1 now"): 14 days, still $19
   expect(m.PRIVATE_PASS_TERMS).toContain("does not renew");
   expect(m.PRIVATE_PASS_TERMS).not.toMatch(/cancel anytime|free/i);
-  expect(m.passActive("2026-12-21T12:00:00Z", new Date("2026-12-28T11:00:00Z"))).toBe(true);
-  expect(m.passActive("2026-12-21T12:00:00Z", new Date("2026-12-28T13:00:00Z"))).toBe(false);
+  expect(m.passActive("2026-12-21T12:00:00Z", new Date("2027-01-04T11:00:00Z"))).toBe(true);
+  expect(m.passActive("2026-12-21T12:00:00Z", new Date("2027-01-04T13:00:00Z"))).toBe(false);
   const w = m.privateListWelcome("one", "Chicago", "pass");
-  expect(w.subject).toBe("Your Contrax 7-Day Pass");
+  expect(w.subject).toBe("Your Contrax 14-Day Pass");
   expect(w.text).toContain("Your market: Chicago.");
   expect(w.text).toContain("does not renew");
   expect(m.privateListWelcome("one", "Chicago").text).toContain("Your plan: Single Market: Chicago.");
@@ -174,9 +174,9 @@ test("the 7-day pass: $19 one time, one market, real names, no renewal (owner 20
   expect(readFileSync("src/routes/api/admin/private-board.ts", "utf8")).toContain("CASE WHEN billing = 'pass' THEN 'pass' ELSE plan END AS plan");
 });
 
-test("the pass credit: $19 off the first month of a monthly plan, once, inside the 7 days (owner 2026-12-21, \"Build it\")", async () => {
+test("the pass credit: $19 off the first month of a monthly plan, once, inside the 14 days (owner 2026-12-21, \"Build it\")", async () => {
   const m = await import("./private-list");
-  expect(m.PRIVATE_PASS_CREDIT_LINE).toBe("Move to a monthly plan within the 7 days and the $19 comes off your first month.");
+  expect(m.PRIVATE_PASS_CREDIT_LINE).toBe("Move to a monthly plan within the 14 days and the $19 comes off your first month.");
   expect(m.passRefOk("cs_live_a1B2c3D4e5F6")).toBe(true);
   for (const bad of ["", "cs_", "x", "cs_live_a b", "cs_live_<script>", null, 7]) expect(m.passRefOk(bad)).toBe(false);
   expect(m.privateListWelcome("one", "Chicago", "pass", "cs_live_a1B2c3D4e5F6").text).toContain("https://www.contrax.company/pricing?pass=cs_live_a1B2c3D4e5F6");
@@ -197,7 +197,7 @@ test("the pass credit also finds the buyer by email and goes on the account; no 
   expect(note.text).not.toMatch(/refund/i);
   expect(m.privateListWelcome("one", "Chicago", "pass", "cs_live_a1B2c3D4e5F6").text).toContain("comes off your second month");
   const server = readFileSync("src/lib/private-list.server.ts", "utf8");
-  expect(server).toContain('createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "7-Day Pass credit" })');
+  expect(server).toContain('createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "14-Day Pass credit" })');
   expect(server.indexOf("await markPassCreditUsed(ref);")).toBeLessThan(server.indexOf("createBalanceTransaction(customer"));
   expect(server).not.toMatch(/refunds\.create/);
   expect(readFileSync("src/lib/private-delivery.server.ts", "utf8")).toContain("export async function openPassForEmail(email: string, now: Date)");
@@ -211,7 +211,7 @@ test("the all-markets report: $149 once, every market, sent once, no credit and 
   const w = m.privateListWelcome("all", "", "report", "cs_test_1");
   expect(w.subject).toBe("Your Contrax All-Markets Report");
   expect(w.text).toContain("sent once and does not renew");
-  expect(w.text).not.toContain("7-Day Pass");
+  expect(w.text).not.toContain("14-Day Pass");
   const fs = await import("node:fs");
   const server = fs.readFileSync("src/lib/private-list.server.ts", "utf8");
   expect(server).toContain("unit_amount: PRIVATE_REPORT_CENTS");
@@ -238,7 +238,7 @@ test("the payment page no longer carries the no-refund sentence; the pricing pag
 });
 test("the console names the plan each trip to checkout picked (owner 2026-12-22)", async () => {
   const b = await import("./private-board");
-  expect(b.checkoutPicks([{ label: "one", n: 1 }, { label: "pass", n: 2 }, { label: null, n: 1 }])).toBe("2 × 7-Day Pass $19 · 1 × Single Market $49 · 1 × plan not recorded");
+  expect(b.checkoutPicks([{ label: "one", n: 1 }, { label: "pass", n: 2 }, { label: null, n: 1 }])).toBe("2 × 14-Day Pass $19 · 1 × Single Market $49 · 1 × plan not recorded");
   expect(b.checkoutPicks([])).toBe("");
 });
 

@@ -12,10 +12,10 @@ test("pricing alert says where they are, the device, where they came from and th
 });
 
 test("checkout and sale alerts carry the plan, price and city", () => {
-  expect(checkoutAlert({ what: "7-Day Pass", price: "$19 one time", markets: ["Dallas"], at: 5 })).toEqual({ title: "🛒 Someone is on the payment page", body: "7-Day Pass ($19 one time) · Dallas–Fort Worth · not paid yet", tag: "checkout-5", url: "/admin/live" });
+  expect(checkoutAlert({ what: "14-Day Pass", price: "$19 one time", markets: ["Dallas"], at: 5 })).toEqual({ title: "🛒 Someone is on the payment page", body: "14-Day Pass ($19 one time) · Dallas–Fort Worth · not paid yet", tag: "checkout-5", url: "/admin/live" });
   expect(checkoutAlert({ what: "All-Markets Report", price: "$149 one time", markets: [], at: 6 }).body).toContain("every market");
-  const s = saleAlert({ planLine: "7-Day Pass ($19 one time): New Orleans", email: "buyer@example.com", ref: "cs_1" });
-  expect([s.title, s.body]).toEqual(["💵 SALE on Contrax", "7-Day Pass ($19 one time): New Orleans · buyer@example.com"]);
+  const s = saleAlert({ planLine: "14-Day Pass ($19 one time): New Orleans", email: "buyer@example.com", ref: "cs_1" });
+  expect([s.title, s.body]).toEqual(["💵 SALE on Contrax", "14-Day Pass ($19 one time): New Orleans · buyer@example.com"]);
   expect(readFileSync("src/lib/private-list.server.ts", "utf8")).toContain("await alertOwner(saleAlert({ planLine: planLine ?? null, email, ref }));");
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("await alertOwner(checkoutAlert({");
 });
@@ -25,8 +25,8 @@ test("an unfinished payment page: one honest note, only with an email and a yes,
   const { readFileSync } = await import("node:fs");
   const { privateRecoveryNote, PRIVATE_CHECKOUT_MINUTES } = await import("./private-list");
   const { abandonAlert } = await import("./sale-alerts");
-  const note = privateRecoveryNote("New Orleans 7-Day Pass", "https://buy.stripe.com/c/x");
-  expect(note.subject).toBe("Your New Orleans 7-Day Pass is still here");
+  const note = privateRecoveryNote("New Orleans 14-Day Pass", "https://buy.stripe.com/c/x");
+  expect(note.subject).toBe("Your New Orleans 14-Day Pass is still here");
   expect(note.text).toContain("https://buy.stripe.com/c/x");
   expect(note.text).toContain("It is the only one we send about it.");
   expect(note.text).not.toMatch(/cancel anytime|\bfree\b|last chance|hurry/i);

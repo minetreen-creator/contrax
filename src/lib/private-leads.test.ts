@@ -892,3 +892,24 @@ test("Baton Rouge: commercial building permits of $50,000 or more with value, co
   const person = mapBatonRougePermit({ ...base, ownername: "John Smith", contractorname: "John Smith" });
   expect([person?.owner, person?.contractor]).toEqual([undefined, undefined]);
 });
+
+import { mapCollinPermit, mapArlingtonPermit } from "./private-leads";
+test("Collin County (Plano, Frisco, McKinney, Allen): commercial permits of $50,000 or more with company owner and builder; houses, small jobs and public owners stay out (owner 2026-12-26)", () => {
+  const base = { permitid: "991", permitnum: "B26-1", permittypedescr: "New Construction", permitissueddate: "2026-12-10T00:00:00.000", permitissuedby: "FRISCO CITY", permitvalue: "8000000", permitbldgarea: "30542", permitbuildername: "Lone Star Construction LLC", proprescom: "Commercial", propownername: "FM423 25-ACRE PARTNERS LLC", situsconcat: "13810 FM 423, FRISCO, TX 75033", situscity: "FRISCO" };
+  const t = mapCollinPermit(base);
+  expect([t?.source, t?.locality, t?.title, t?.value, t?.sqft, t?.address, t?.issuedAt, t?.owner, t?.contractor]).toEqual(["collin_county_tx_permits", "Frisco, TX", "Commercial new construction", 8000000, 30542, "13810 Fm 423, Frisco, TX", "2026-12-10", "FM423 25-ACRE PARTNERS LLC", "Lone Star Construction LLC"]);
+  expect(mapCollinPermit({ ...base, proprescom: "Residential" })).toBeNull();
+  expect(mapCollinPermit({ ...base, permittypedescr: "Miscellaneous" })).toBeNull();
+  expect(mapCollinPermit({ ...base, permitvalue: "10000" })).toBeNull();
+  expect(mapCollinPermit({ ...base, propownername: "FRISCO ISD" })).toBeNull();
+  const person = mapCollinPermit({ ...base, propownername: "John Smith", permitbuildername: "MERITAGE #L335-E" });
+  expect([person?.owner, person?.contractor]).toEqual([undefined, undefined]);
+});
+test("Arlington, TX: commercial permits of $50,000 or more; carports, houses and small jobs stay out (owner 2026-12-26)", () => {
+  const base = { FOLDERYEAR: "26", FOLDERSEQUENCE: "023792", FOLDERTYPE: "CP", STATUSDESC: "Issued", ISSUEDATE: Date.UTC(2026, 11, 21, 15), InDate: Date.UTC(2026, 2, 3, 15), SUBDESC: "Business", WORKDESC: "New Construction", FOLDERNAME: "5101 S COLLINS STREET", ConstructionValuationDeclared: 42000000, MainUse: "Business Office" };
+  const t = mapArlingtonPermit(base);
+  expect([t?.source, t?.ref, t?.locality, t?.title, t?.value, t?.address, t?.appliedAt, t?.issuedAt, t?.owner, t?.contractor]).toEqual(["arlington_tx_permits", "26-023792", "Arlington, TX", "Commercial new construction · Business Office", 42000000, "5101 S Collins Street, Arlington, TX", "2026-03-03", "2026-12-21", undefined, undefined]);
+  expect(mapArlingtonPermit({ ...base, SUBDESC: "Utility & Misc.", MainUse: "Carports" })).toBeNull();
+  expect(mapArlingtonPermit({ ...base, FOLDERTYPE: "RP" })).toBeNull();
+  expect(mapArlingtonPermit({ ...base, ConstructionValuationDeclared: 20000 })).toBeNull();
+});

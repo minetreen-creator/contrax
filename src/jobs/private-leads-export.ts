@@ -107,6 +107,20 @@ async function permitMonths(): Promise<void> {
   for (const r of rows) console.log([r.source, r.by_filed, r.by_issued, r.n, r.has_applied, r.has_issued, r.seen_this_week].join(" | "));
 }
 
+/** REPORT=houston-weeks (2026-12-27): the weekly report files Houston's page lists now, and the newest Houston permit date stored. Writes nothing. */
+async function houstonWeeks(): Promise<void> {
+  const { houstonReportLinks } = await import("../lib/private-leads");
+  const page = await fetch("https://www.houstonpermittingcenter.org/sold-permits-search", { headers: { "User-Agent": "Mozilla/5.0 (compatible; ContraxBot/1.0; +https://www.contrax.company)" } });
+  console.log(`HOUWEEKS page status=${page.status}`);
+  const html = await page.text();
+  const links = houstonReportLinks(html, "2026-11");
+  for (const l of links) console.log(`HOUWEEKS link ${decodeURIComponent(l.split("/").pop() ?? l)}`);
+  const all = [...html.matchAll(/href="([^"]+\.xlsx?)"/gi)].map((m) => decodeURIComponent(m[1].split("/").pop() ?? m[1]));
+  console.log(`HOUWEEKS all spreadsheets on page: ${all.length}; first 6: ${all.slice(0, 6).join(" ; ")}; last 3: ${all.slice(-3).join(" ; ")}`);
+  const rows = (await sql()`SELECT COALESCE(issued_at, applied_at)::date::text AS d, COUNT(*)::int AS n FROM private_leads WHERE source = 'houston_tx_permits' GROUP BY 1 ORDER BY 1 DESC LIMIT 8`) as { d: string; n: number }[];
+  console.log(`HOUWEEKS newest stored permit dates: ${rows.map((r) => `${r.d} x${r.n}`).join(" ; ")}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -164,6 +178,7 @@ async function salesDesk(): Promise<void> {
 }
 
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "houston-weeks") return houstonWeeks();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "tabs-probe") return tabsProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();

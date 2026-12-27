@@ -5,6 +5,7 @@
  * The rows go ONLY into the email. The log prints the count.
  */
 import { sql } from "~/db";
+import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
 import { sendBasicEmail } from "~/lib/email";
 
 const OWNER_INBOX = "contrax.companyllc@gmail.com";
@@ -106,7 +107,44 @@ async function permitMonths(): Promise<void> {
   for (const r of rows) console.log([r.source, r.by_filed, r.by_issued, r.n, r.has_applied, r.has_issued, r.seen_this_week].join(" | "));
 }
 
+/**
+ * REPORT=sales-desk (2026-12-26): the morning sales desk's counts for the last 24 hours and 7 days.
+ * Counts only, printed to the log: no email address or name is ever printed, and nothing is emailed.
+ */
+async function salesDesk(): Promise<void> {
+  const samples = (await sql()`
+    SELECT market, trade, COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '24 hours')::int AS day, COUNT(*)::int AS week
+    FROM job_samples WHERE created_at >= NOW() - INTERVAL '7 days' GROUP BY 1, 2 ORDER BY 4 DESC`.catch(() => [])) as { market: string; trade: string; day: number; week: number }[];
+  console.log(`SALESDESK samples asked for: ${samples.reduce((a, r) => a + r.day, 0)} in 24 hours, ${samples.reduce((a, r) => a + r.week, 0)} in 7 days`);
+  for (const r of samples) console.log(`SALESDESK sample | ${r.market} | ${r.trade || "(no trade)"} | 24h ${r.day} | 7d ${r.week}`);
+  const bought = (await sql()`
+    SELECT COUNT(*)::int AS n FROM job_samples j
+    WHERE EXISTS (SELECT 1 FROM private_subscribers p WHERE lower(p.email) = lower(j.email) AND p.started_at >= j.created_at)`.catch(() => [{ n: 0 }])) as { n: number }[];
+  console.log(`SALESDESK sample askers who later bought (all time): ${bought[0]?.n ?? 0}`);
+  const subs = (await sql()`
+    SELECT plan, billing, markets, trade, status, to_char(started_at AT TIME ZONE 'America/New_York', 'MM-DD HH24:MI') AS at,
+           (started_at >= NOW() - INTERVAL '24 hours') AS today
+    FROM private_subscribers WHERE started_at >= NOW() - INTERVAL '7 days' ORDER BY started_at DESC`) as Record<string, string | boolean>[];
+  console.log(`SALESDESK new buyers: ${subs.filter((r) => r.today).length} in 24 hours, ${subs.length} in 7 days`);
+  for (const r of subs) console.log(`SALESDESK buyer | ${r.at} ET | ${r.plan} | ${r.billing} | ${r.markets} | ${r.trade || "(no trade)"} | ${r.status}`);
+  const active = (await sql()`SELECT plan, COUNT(*)::int AS n FROM private_subscribers WHERE status = 'active' GROUP BY 1 ORDER BY 2 DESC`) as { plan: string; n: number }[];
+  console.log(`SALESDESK active now: ${active.map((r) => `${r.plan} ${r.n}`).join(", ") || "none"}`);
+  try {
+    const human = `NOT COALESCE((${BOT_EXCLUSION_SQL}), false)`;
+    const v = (await sql()`
+      SELECT COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS visitors,
+             COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE path LIKE '/private-projects%')::int AS list_page,
+             COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE lower(COALESCE(referrer, '')) LIKE '%facebook%' OR lower(COALESCE(source, '')) LIKE '%facebook%' OR lower(COALESCE(source, '')) = 'fb')::int AS facebook,
+             COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE lower(COALESCE(referrer, '')) LIKE '%google%' OR lower(COALESCE(source, '')) LIKE '%google%')::int AS google
+      FROM page_views WHERE created_at >= NOW() - INTERVAL '24 hours' AND ${sql().unsafe(human)}`) as Record<string, number>[];
+    console.log(`SALESDESK visitors in 24 hours (crawlers left out): ${v[0].visitors}; saw the list page ${v[0].list_page}; from Facebook ${v[0].facebook}; from Google ${v[0].google}`);
+  } catch (e) {
+    console.log(`SALESDESK visitors: could not be counted (${String(e).slice(0, 120)})`);
+  }
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "builder-pages") return builderPages();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "names") {

@@ -37,6 +37,7 @@ import {
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
   BATON_ROUGE_SOURCE, BATON_ROUGE_FIELDS, mapBatonRougePermit, type BatonRougePermitRow,
   COLLIN_SOURCE, COLLIN_FIELDS, mapCollinPermit, type CollinPermitRow, ARLINGTON_SOURCE, ARLINGTON_FIELDS, mapArlingtonPermit, type ArlingtonPermitRow,
+  TABS_HOUSTON_SOURCE, TABS_DFW_SOURCE, TABS_AUSTIN_SOURCE, TABS_OTHER_SOURCE, TABS_SOURCES, parseTabsPage, mapTabsProject,
   VA_EARLY_SOURCE, mapVaEarly,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
@@ -717,6 +718,64 @@ async function readCollin(): Promise<{ rows: PrivateLead[]; fetched: number; dro
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/**
+ * Texas project registry (owner 2026-12-27). Opens the state's public project pages by number, from
+ * the newest one already stored, and stops at the first long run of numbers that do not exist yet.
+ * One walk per run, shared by the four Texas registry sources. At most TABS_MAX_PAGES pages a run,
+ * three at a time with a short wait, so the first runs catch up over a couple of days and later
+ * runs open only the day's new registrations. A refusal (401, 403, 429) stops the walk at once.
+ */
+const TABS_MAX_PAGES = 2500;
+const TABS_FIRST_2027 = 5000;
+const TABS_MISSES_TO_STOP = 60;
+let tabsWalk: Promise<{ rows: PrivateLead[]; opened: number }> | null = null;
+async function walkTabs(): Promise<{ rows: PrivateLead[]; opened: number }> {
+  const now = new Date();
+  const fy = now.getUTCFullYear() + (now.getUTCMonth() >= 8 ? 1 : 0);
+  const prefix = `TABS${fy}`;
+  const [top] = (await sql()`SELECT MAX(ref) AS ref FROM private_leads WHERE source = ANY(${[...TABS_SOURCES]}::text[]) AND ref LIKE ${`${prefix}%`}`) as { ref: string | null }[];
+  let next = top?.ref ? Number(top.ref.slice(prefix.length)) + 1 : fy === 2027 ? TABS_FIRST_2027 : 1;
+  const first = next;
+  const rows: PrivateLead[] = [];
+  let opened = 0;
+  let misses = 0;
+  let last = 0;
+  const open = async (n: number): Promise<{ n: number; found: boolean; lead: PrivateLead | null }> => {
+    const url = `https://www.tdlr.texas.gov/TABS/Projects/${prefix}${String(n).padStart(6, "0")}`;
+    for (let attempt = 1; ; attempt++) {
+      const r = await fetch(url, { headers: { "User-Agent": UA } });
+      if ([401, 403, 429].includes(r.status)) throw new Error(`Texas registry answered ${r.status}`);
+      if (r.ok) { const page = parseTabsPage(await r.text()); return { n, found: page.found, lead: mapTabsProject(page) }; }
+      if (attempt >= 3) throw new Error(`Texas registry page ${n} answered ${r.status} three times`);
+      await new Promise((res) => setTimeout(res, 5000 * attempt));
+    }
+  };
+  walk: while (opened < TABS_MAX_PAGES && misses < TABS_MISSES_TO_STOP) {
+    const batch = [next, next + 1, next + 2];
+    next += 3;
+    let got: Awaited<ReturnType<typeof open>>[];
+    try {
+      got = await Promise.all(batch.map(open));
+    } catch (e) {
+      if (/answered (401|403|429)/.test(String(e))) throw e;
+      console.log(`[private-leads] texas registry: stopped early at ${batch[0]} (${(e as Error).message}); the next run picks up from the newest stored project`);
+      break walk;
+    }
+    for (const g of got) {
+      opened++;
+      if (g.found) { misses = 0; last = g.n; if (g.lead) rows.push(g.lead); } else misses++;
+    }
+    await new Promise((res) => setTimeout(res, 250));
+  }
+  console.log(`[private-leads] texas registry: opened ${opened} pages from ${prefix}${String(first).padStart(6, "0")}; newest found ${last || "none"}; ${rows.length} kept; ${misses >= TABS_MISSES_TO_STOP ? "caught up" : "more to read next run"}`);
+  return { rows, opened };
+}
+const readTabs = (source: string) => async (): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> => {
+  tabsWalk ??= walkTabs();
+  const w = await tabsWalk;
+  return { rows: w.rows.filter((x) => x.source === source), fetched: w.opened };
+};
+
 /** Arlington, Texas: commercial permits of the minimum value or more issued in the lookback window. */
 async function readArlington(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1356,6 +1415,10 @@ async function main() {
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: COLLIN_SOURCE, label: "collin county tx", read: readCollin, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued (Plano, Frisco, McKinney, Allen)` },
     { source: ARLINGTON_SOURCE, label: "arlington tx", read: readArlington, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: TABS_HOUSTON_SOURCE, label: "texas registry houston area", read: readTabs(TABS_HOUSTON_SOURCE), what: "state project pages opened (all of Texas)" },
+    { source: TABS_DFW_SOURCE, label: "texas registry dallas-fort worth area", read: readTabs(TABS_DFW_SOURCE), what: "state project pages opened (all of Texas)" },
+    { source: TABS_AUSTIN_SOURCE, label: "texas registry austin area", read: readTabs(TABS_AUSTIN_SOURCE), what: "state project pages opened (all of Texas)" },
+    { source: TABS_OTHER_SOURCE, label: "texas registry rest of texas", read: readTabs(TABS_OTHER_SOURCE), what: "state project pages opened (all of Texas)" },
     { source: FORT_WORTH_SOURCE, label: "fort worth tx", read: readFortWorth, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ filed` },
     { source: LA_COUNTY_SOURCE, label: "la county ca", read: readLaCounty, what: `commercial and multifamily building cases of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: BATON_ROUGE_SOURCE, label: "baton rouge la", read: readBatonRouge, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

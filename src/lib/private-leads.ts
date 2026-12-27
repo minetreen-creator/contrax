@@ -3119,3 +3119,89 @@ export function mapSiouxFallsPermit(r: SiouxFallsPermitRow): PrivateLead | null 
     ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }
+
+/**
+ * Texas project registry (owner 2026-12-27: "Yes" to testing it after the IKEA story). State law has
+ * the owner register every commercial project of $50,000 or more with the Texas Department of
+ * Licensing and Regulation before work starts, statewide. Each project has its own public page with
+ * the address, county, cost, start and finish dates, size, scope, owner and design firm, and a line
+ * saying whether the money and land are private. There is no contractor. The reader opens the
+ * project pages by number as new ones are registered; the site's file downloads are off limits to
+ * automated readers and are not used. People's names and phone numbers on the page (the filer, the
+ * accessibility specialist, contacts) are not read into a lead.
+ *
+ * A project is filed under its county: the Houston, Dallas-Fort Worth and Austin areas join those
+ * markets; the rest of Texas is stored under its own source.
+ */
+export const TABS_HOUSTON_SOURCE = "tx_tabs_houston";
+export const TABS_DFW_SOURCE = "tx_tabs_dfw";
+export const TABS_AUSTIN_SOURCE = "tx_tabs_austin";
+export const TABS_OTHER_SOURCE = "tx_tabs_other";
+export const TABS_SOURCES = [TABS_HOUSTON_SOURCE, TABS_DFW_SOURCE, TABS_AUSTIN_SOURCE, TABS_OTHER_SOURCE] as const;
+const TABS_COUNTY_SOURCE: Record<string, string> = {
+  ...Object.fromEntries(["harris", "montgomery", "fort bend", "brazoria", "galveston", "waller", "liberty", "chambers"].map((c) => [c, TABS_HOUSTON_SOURCE])),
+  ...Object.fromEntries(["dallas", "tarrant", "collin", "denton", "rockwall", "ellis", "kaufman", "johnson", "parker"].map((c) => [c, TABS_DFW_SOURCE])),
+  ...Object.fromEntries(["travis", "williamson", "hays", "bastrop", "caldwell"].map((c) => [c, TABS_AUSTIN_SOURCE])),
+};
+const TABS_LABELS = ["Project #:", "Registration Date:", "Project Name:", "Project Number:", "Facility Name:", "Location Address:", "Location County:", "Start Date:", "Completion Date:", "Estimated Cost:", "Type of Work:", "Type of Funds:", "Scope of Work:", "Square Footage:", "Are the private funds provided by the tenant?", "Current Status:", "Contact Name:", "RAS Name:", "RAS #:", "RAS Address:", "RAS Phone:", "Owner Name:", "Owner Address:", "Owner Phone:", "Tenant Name:", "Tenant Phone:", "Design Firm Name:", "Design Firm Address:", "Design Firm Phone:"];
+const TABS_SECTIONS = /^(PROJECT|PERSON FILING FORM|RAS|OWNER|TENANT|DESIGN FIRM)$/;
+export type TabsPage = { found: boolean; fields: Record<string, string[]> };
+
+/** Reads one registry project page into label -> lines. A page that says the project was not found comes back as found: false. */
+export function parseTabsPage(html: string): TabsPage {
+  const lines = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, "\n")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .split("\n").map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (lines.some((x) => /^Project Not Found/i.test(x))) return { found: false, fields: {} };
+  const fields: Record<string, string[]> = {};
+  let at: string | null = null;
+  for (const line of lines) {
+    if (TABS_LABELS.includes(line)) { at = line in fields ? null : line; if (at) fields[at] = []; continue; }
+    if (TABS_SECTIONS.test(line) || /^Registered accessibility specialists/i.test(line) || /^https?:\/\//i.test(line)) { at = null; continue; }
+    if (at) fields[at].push(line);
+  }
+  return { found: Boolean(fields["Project #:"]?.[0]), fields };
+}
+
+const tabsDay = (v: string | undefined): string | null => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((v ?? "").trim());
+  return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null;
+};
+const TABS_WORK: Record<string, string> = { "new construction": "New construction", "renovation/alteration": "Renovation", "addition": "Addition" };
+
+/** One registry page as a lead, or null when it is public money or land, under the minimum, already finished, or missing its place. */
+export function mapTabsProject(p: TabsPage, today = new Date().toISOString().slice(0, 10)): PrivateLead | null {
+  if (!p.found) return null;
+  const f = (k: string): string[] => p.fields[k] ?? [];
+  const ref = plain(f("Project #:")[0]);
+  if (!/^TABS\d{10}$/.test(ref)) return null;
+  if (!/privately funded/i.test(f("Type of Funds:").join(" "))) return null;
+  const status = plain(f("Current Status:")[0]);
+  if (!/^(project registered|review complete)$/i.test(status)) return null;
+  const value = Math.round(Number(plain(f("Estimated Cost:")[0]).replace(/[$,]/g, "")) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const place = f("Location Address:");
+  const cityLine = place.find((x) => /,\s*TX\b/i.test(x)) ?? "";
+  const city = titleCase(plain(cityLine.replace(/,\s*TX\b.*$/i, "")));
+  const street = plain(place.filter((x) => x !== cityLine).join(" "));
+  const county = plain(f("Location County:")[0]).toLowerCase();
+  if (!city || !county) return null;
+  const owner = plain(f("Owner Name:")[0]);
+  const names = `${owner} ${f("Project Name:").join(" ")} ${f("Facility Name:").join(" ")}`;
+  if (isPublicProject(owner) || /\b(city of|town of|county of|\bisd\b|independent school|school district|community college|university|state of texas|texas department|txdot|housing authority|municipal utility|\bmud\b|united states|u\.s\. |federal|army|air force|navy|veterans affairs)\b/i.test(names)) return null;
+  const work = TABS_WORK[plain(f("Type of Work:")[0]).toLowerCase()] ?? "Commercial work";
+  const scope = plain(f("Scope of Work:").join(" "));
+  const sqft = Math.round(Number(plain(f("Square Footage:")[0]).replace(/[^\d.]/g, "")) || 0);
+  const start = tabsDay(f("Start Date:")[0]);
+  const firm = plain(f("Design Firm Name:")[0]);
+  return {
+    source: TABS_COUNTY_SOURCE[county] ?? TABS_OTHER_SOURCE, ref, kind: "plan", locality: `${city}, TX`,
+    title: [work, /@|\(\d{3}\)\s*\d{3}/.test(scope) ? "" : scope.slice(0, 160)].filter(Boolean).join(" · "),
+    address: street ? `${street}, ${city}, TX` : null,
+    value, sqft: sqft >= 100 ? sqft : null,
+    status: start && start > today ? `Registered with the state; work starts ${f("Start Date:")[0]}` : "Registered with the state",
+    appliedAt: tabsDay(f("Registration Date:")[0]), issuedAt: null,
+    ...(owner && WEST_COMPANY.test(owner) && !/\b(trustee|estate of|living trust|family trust|revocable)\b/i.test(owner) ? { owner } : {}),
+    ...(firm && !NOT_A_FIRM.test(firm) && !/^not assigned$/i.test(firm) ? { designer: firm } : {}),
+  };
+}

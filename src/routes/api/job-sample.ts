@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { checkEmailLimit, checkIpLimit, rateLimitedResponse } from "~/lib/rate-limit";
 import { isBlockedIp } from "~/lib/request-ip";
-import { JOB_SAMPLE_NONE, JOB_SAMPLE_USED } from "~/lib/job-sample";
+import { JOB_SAMPLE_CLOSED, JOB_SAMPLE_NONE, JOB_SAMPLE_OFF, JOB_SAMPLE_USED } from "~/lib/job-sample";
 
 /**
  * POST /api/job-sample { email, market, trade } — the three-job sample (owner 2026-12-26). Sends
@@ -10,6 +10,8 @@ import { JOB_SAMPLE_NONE, JOB_SAMPLE_USED } from "~/lib/job-sample";
  */
 async function handler({ request }: { request: Request }) {
   if (isBlockedIp(request)) return Response.json({ error: "Forbidden" }, { status: 403 });
+  // Owner 2026-12-26: the sample is off. Nothing is sent; the caller is pointed at the $19 pass.
+  if (JOB_SAMPLE_OFF) return Response.json({ error: JOB_SAMPLE_CLOSED }, { status: 410 });
   try {
     const body = ((await request.json().catch(() => null)) ?? {}) as { email?: unknown; market?: unknown; trade?: unknown };
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";

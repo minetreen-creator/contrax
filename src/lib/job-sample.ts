@@ -9,6 +9,13 @@ import { marketLabel, privateTradeName } from "./private-list";
 import { marketPath } from "./market-pages";
 import { MARKET_WATCH_ADDRESS, marketWatchUnsubscribeUrl } from "./market-watch";
 
+/** Owner 2026-12-26: the three-job sample is off; the box that held its form now sells the $19 pass. */
+export const JOB_SAMPLE_OFF = true;
+export const JOB_SAMPLE_CLOSED = "The 3-job sample has ended. The full list for your city is $19 for 7 days.";
+export const PASS_PUSH_BUTTON = "Get the 7-Day Pass: $19";
+export const PASS_PUSH_SMALL = "One city, 7 days, $19 one time. Stay on after that and the $19 comes off your first month.";
+export const passPushHead = (label: string): string => (label ? `Every ${label} project, open for 7 days: $19` : "Your city's full list, open for 7 days: $19");
+export const passPushLine = "The address, size and stage of every project, plus the owner and contractor wherever the record names them. New projects are added every day. One job pays for it many times over.";
 export const JOB_SAMPLE_COUNT = 3;
 /** Projects older than this are not sent as a sample: the point is to show the list is current. */
 export const JOB_SAMPLE_DAYS = 45;

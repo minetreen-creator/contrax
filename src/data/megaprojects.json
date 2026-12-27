@@ -2248,5 +2248,50 @@
       "url": "https://www.bizjournals.com/southflorida"
     },
     "checked": "2026-12-23"
+  },
+  {
+    "slug": "terawulf-justified-data-campus-hawesville-ky",
+    "company": "TeraWulf",
+    "project": "Justified Data Campus (data center campus leased to Anthropic)",
+    "city": "Hawesville",
+    "state": "KY",
+    "sector": "tech",
+    "amount": 4000000000,
+    "amountNote": "about $4 billion, per Construction Dive and ENR (2026)",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Under construction: first structural steel went up in late 2026; phased completions expected from late 2027 through the second quarter of 2028, per TeraWulf",
+    "summary": "A 480-megawatt data center campus on the former Century Aluminum smelter site in Hancock County, about 75 miles southwest of Louisville. TeraWulf owns the campus and Anthropic has signed to lease it. Fluor holds the engineering, procurement and construction contract for three data center buildings, signed November 4, 2026.",
+    "generalContractor": {
+      "name": "Fluor",
+      "url": null
+    },
+    "supplierUrl": null,
+    "source": {
+      "name": "Construction Dive (Nov 2026)",
+      "url": "https://www.constructiondive.com/news/fluor-epc-contract-kentucky-data-center-terawulf/874097/"
+    },
+    "checked": "2026-12-26"
+  },
+  {
+    "slug": "tpac-east-bank-performing-arts-center-nashville-tn",
+    "company": "Tennessee Performing Arts Center (TPAC)",
+    "project": "New performing arts center on the East Bank",
+    "city": "Nashville",
+    "state": "TN",
+    "sector": "entertainment",
+    "amount": 600000000,
+    "amountNote": "about $600 million as reported in December 2026; Axios put it at $624 million in December 2025",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Lease with Metro Nashville executed December 23, 2026; groundbreaking expected February 2027, per the mayor's office",
+    "summary": "A new home for the nonprofit Tennessee Performing Arts Center on Metro-owned land on the East Bank of the Cumberland River, near the pedestrian bridge. The state has granted money toward it on condition of a private match, and Metro is ground-leasing the site. Nashville Ballet, Nashville Opera and Nashville Repertory Theatre are to use it. No builder has been announced in the sources read.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "Metro Nashville, Office of the Mayor (Dec 2026)",
+      "url": "https://www.nashville.gov/departments/mayor/news/tpac-and-metro-nashville-execute-lease-new-east-bank-performing-arts-center"
+    },
+    "checked": "2026-12-26"
   }
 ]

@@ -36,6 +36,7 @@ import {
   DELAWARE_SOURCE, mapDelawareDevApp, type DelawareDevRow,
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
   BATON_ROUGE_SOURCE, BATON_ROUGE_FIELDS, mapBatonRougePermit, type BatonRougePermitRow,
+  COLLIN_SOURCE, COLLIN_FIELDS, mapCollinPermit, type CollinPermitRow, ARLINGTON_SOURCE, ARLINGTON_FIELDS, mapArlingtonPermit, type ArlingtonPermitRow,
   VA_EARLY_SOURCE, mapVaEarly,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
   MIAMI_DADE_SOURCE, MIAMI_DADE_FIELDS, mapMiamiDadePermit, type MiamiDadePermitRow,
@@ -691,6 +692,26 @@ async function readNewOrleans(): Promise<{ rows: PrivateLead[]; fetched: number;
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
 
+/** Collin County, Texas (Plano, Frisco, McKinney, Allen): commercial permits of the minimum value or more issued in the lookback window. */
+async function readCollin(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const where = encodeURIComponent(`proprescom = 'Commercial' AND permitissueddate >= '${since}T00:00:00' AND permitvalue >= ${PRIVATE_LEAD_MIN_VALUE}`);
+  const all = await readSocrata<CollinPermitRow>("Collin County", "https://data.texas.gov/resource/82ee-gbj5.json", `$select=${COLLIN_FIELDS}&$where=${where}`, "permitid");
+  const rows = all.map(mapCollinPermit).filter((x): x is PrivateLead => x != null);
+  const places = new Map<string, number>();
+  for (const x of rows) places.set(x.locality, (places.get(x.locality) ?? 0) + 1);
+  console.log(`[private-leads] collin county kept by city (of ${all.length} read): ${[...places.entries()].sort((x, y) => y[1] - x[1]).slice(0, 20).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
+/** Arlington, Texas: commercial permits of the minimum value or more issued in the lookback window. */
+async function readArlington(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const all = await readLayer<ArlingtonPermitRow>("Arlington", "https://gis2.arlingtontx.gov/agsext2/rest/services/OpenData/OD_Property/MapServer/1", `FOLDERTYPE = 'CP' AND ISSUEDATE >= DATE '${since}' AND ConstructionValuationDeclared >= ${PRIVATE_LEAD_MIN_VALUE}`, ARLINGTON_FIELDS);
+  const rows = all.map(mapArlingtonPermit).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 /** Baton Rouge (East Baton Rouge Parish): commercial building permits of the minimum value or more issued in the lookback window. */
 async function readBatonRouge(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1320,6 +1341,8 @@ async function main() {
     { source: TALLAHASSEE_SOURCE, label: "tallahassee fl", read: readTallahassee, what: "commercial building permits applied for" },
     { source: SAN_JOSE_SOURCE, label: "san jose ca", read: readSanJose, what: `building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: COLLIN_SOURCE, label: "collin county tx", read: readCollin, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued (Plano, Frisco, McKinney, Allen)` },
+    { source: ARLINGTON_SOURCE, label: "arlington tx", read: readArlington, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: FORT_WORTH_SOURCE, label: "fort worth tx", read: readFortWorth, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ filed` },
     { source: LA_COUNTY_SOURCE, label: "la county ca", read: readLaCounty, what: `commercial and multifamily building cases of $${PRIVATE_LEAD_MIN_VALUE}+ applied for` },
     { source: BATON_ROUGE_SOURCE, label: "baton rouge la", read: readBatonRouge, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

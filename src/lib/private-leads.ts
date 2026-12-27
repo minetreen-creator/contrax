@@ -2822,6 +2822,75 @@ export function mapNewOrleansPermit(r: NewOrleansPermitRow): PrivateLead | null 
 }
 
 /**
+ * Collin County, Texas (owner 2026-12-26: "do those 3"): Plano, Frisco, McKinney, Allen and the
+ * county's other cities, from the Collin Central Appraisal District's open "Building Permits" table
+ * on data.texas.gov, refreshed 2026-12-25. Commercial new construction, remodels, finish-outs and
+ * additions of the minimum value or more. The table carries no work description, so the title is
+ * the permit type. The owner and the builder are stored only when the name reads as a company.
+ * These rows join the Dallas market (shown as Dallas-Fort Worth).
+ */
+export type CollinPermitRow = { permitid?: string | number | null; permitnum?: string | null; permittypedescr?: string | null; permitissueddate?: string | null; permitissuedby?: string | null; permitvalue?: string | number | null; permitbldgarea?: string | number | null; permitbuildername?: string | null; proprescom?: string | null; propownername?: string | null; situsconcat?: string | null; situscity?: string | null };
+export const COLLIN_SOURCE = "collin_county_tx_permits";
+export const COLLIN_FIELDS = "permitid,permitnum,permittypedescr,permitissueddate,permitissuedby,permitvalue,permitbldgarea,permitbuildername,proprescom,propownername,situsconcat,situscity";
+const COLLIN_KEEP: Record<string, string> = { "new construction": "Commercial new construction", "remodeling of existing structure": "Commercial remodel", "finish out": "Commercial finish-out", "addition to existing structure": "Commercial addition" };
+export function mapCollinPermit(r: CollinPermitRow): PrivateLead | null {
+  const ref = plain(String(r.permitid ?? ""));
+  const kind = COLLIN_KEEP[plain(r.permittypedescr).toLowerCase()];
+  if (!ref || !kind || !/^commercial$/i.test(plain(r.proprescom))) return null;
+  const value = Math.round(Number(r.permitvalue) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const owner = plain(r.propownername);
+  if (isPublicProject(owner) || /\b(city of|town of|county of|collin county|independent school|\bisd\b|school district|collin college|community college|state of texas|housing authority|municipal utility|united states)\b/i.test(owner)) return null;
+  const co = plain(r.permitbuildername);
+  const city = titleCase(plain(r.situscity)) || titleCase(plain(r.permitissuedby).replace(/\s+city$/i, "")) || "Collin County";
+  const street = plain(r.situsconcat).replace(/\s+/g, " ").trim();
+  const sqft = Math.round(Number(r.permitbldgarea) || 0);
+  const day = /^\d{4}-\d{2}-\d{2}/.test(r.permitissueddate ?? "") ? (r.permitissueddate as string).slice(0, 10) : null;
+  return {
+    source: COLLIN_SOURCE, ref, kind: "permit", locality: `${city}, TX`,
+    title: kind,
+    address: street ? `${titleCase(street.replace(new RegExp(`,?\\s*${city}.*$`, "i"), ""))}, ${city}, TX` : null,
+    value, sqft: sqft >= 100 ? sqft : null, status: "Issued",
+    appliedAt: null, issuedAt: day,
+    ...(owner && WEST_COMPANY.test(owner) && !/\b(trustee|estate of|living trust|family trust|revocable)\b/i.test(owner) ? { owner } : {}),
+    ...(co && WEST_COMPANY.test(co) && !/#/.test(co) && !/\b(owner|homeowner|self)\b/i.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
+ * Arlington, Texas (owner 2026-12-26: "do those 3"): the city's open "Issued Permits" layer, a
+ * three-year view updated every weekday. Commercial permits (folder type CP) of the minimum value
+ * or more; carports, fences and other utility structures stay out. It gives the work, the main
+ * use, the declared valuation and the address, and names no owner or contractor. These rows join
+ * the Dallas market (shown as Dallas-Fort Worth).
+ */
+export type ArlingtonPermitRow = { FOLDERYEAR?: string | number | null; FOLDERSEQUENCE?: string | number | null; FOLDERTYPE?: string | null; STATUSDESC?: string | null; ISSUEDATE?: number | string | null; InDate?: number | string | null; SUBDESC?: string | null; WORKDESC?: string | null; FOLDERNAME?: string | null; ConstructionValuationDeclared?: number | string | null; MainUse?: string | null };
+export const ARLINGTON_SOURCE = "arlington_tx_permits";
+export const ARLINGTON_FIELDS = "FOLDERYEAR,FOLDERSEQUENCE,FOLDERTYPE,STATUSDESC,ISSUEDATE,InDate,SUBDESC,WORKDESC,FOLDERNAME,ConstructionValuationDeclared,MainUse";
+export function mapArlingtonPermit(r: ArlingtonPermitRow): PrivateLead | null {
+  const year = plain(String(r.FOLDERYEAR ?? ""));
+  const seq = plain(String(r.FOLDERSEQUENCE ?? ""));
+  if (!year || !seq || plain(r.FOLDERTYPE).toUpperCase() !== "CP") return null;
+  const value = Math.round(Number(r.ConstructionValuationDeclared) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const sub = plain(r.SUBDESC);
+  const work = plain(r.WORKDESC);
+  const use = plain(r.MainUse);
+  if (/utility|misc/i.test(sub) || /carport|fence|sign|pool|demo|roof|solar|antenna|tower|tent|temporary/i.test(`${work} ${use}`)) return null;
+  if (/\b(cancel|void|withdraw|denied|expired|revoked)/i.test(plain(r.STATUSDESC))) return null;
+  const street = plain(r.FOLDERNAME).replace(/\s+/g, " ").trim();
+  if (isPublicProject(`${use} ${street}`) || /\b(school|government|municipal|fire station|police|library|city hall)\b/i.test(use)) return null;
+  const day = (v: number | string | null | undefined): string | null => (Number(v) > 0 ? new Date(Number(v)).toISOString().slice(0, 10) : null);
+  return {
+    source: ARLINGTON_SOURCE, ref: `${year}-${seq}`, kind: "permit", locality: "Arlington, TX",
+    title: [`Commercial ${work.toLowerCase() || "building permit"}`.replace(/\/alterations\/repairs/i, "").trim(), use || sub].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Arlington, TX` : null,
+    value, sqft: null, status: plain(r.STATUSDESC).slice(0, 30) || null,
+    appliedAt: day(r.InDate), issuedAt: day(r.ISSUEDATE),
+  };
+}
+
+/**
  * Baton Rouge, Louisiana (owner 2026-12-26: "yes" to a Baton Rouge reader, with the New Orleans
  * market shown as "Louisiana"). East Baton Rouge Parish's open-data "EBR Building Permits" table,
  * which on 2026-12-26 carried permits issued two days earlier. Commercial new buildings, remodels,

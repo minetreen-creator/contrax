@@ -2293,5 +2293,26 @@
       "url": "https://www.nashville.gov/departments/mayor/news/tpac-and-metro-nashville-execute-lease-new-east-bank-performing-arts-center"
     },
     "checked": "2026-12-26"
+  },
+  {
+    "slug": "downtown-south-raleigh-nc",
+    "company": "Kane Realty",
+    "project": "Downtown South mixed-use district",
+    "city": "Raleigh",
+    "state": "NC",
+    "sector": "housing",
+    "amount": 2000000000,
+    "amountNote": "reported at about $2 billion for the full 140-acre build-out",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "First-phase plans filed in June 2026; the developer says construction starts in early 2027, after earlier start dates slipped",
+    "summary": "A 140-acre district planned near Interstate 40 and South Saunders Street, south of downtown Raleigh. The first phase filed with the city calls for eight buildings with about 1,000 homes, plus retail, office and hotel space; the stadium once planned as its centerpiece is not part of it. No builder has been announced in the sources read.",
+    "generalContractor": null,
+    "supplierUrl": null,
+    "source": {
+      "name": "ABC11 on the first-phase filings (June 2026)",
+      "url": "https://abc11.com/post/new-raleigh-look-plans-filed-downtown-south-project-nc-developer-kane-realty-40-saunders/19214382/"
+    },
+    "checked": "2026-12-27"
   }
 ]

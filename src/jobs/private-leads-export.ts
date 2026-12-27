@@ -165,7 +165,21 @@ async function whoCheckout(): Promise<void> {
   }
 }
 
+async function whoSample(): Promise<void> {
+  const e = (await sql()`
+    SELECT to_char(created_at AT TIME ZONE 'America/New_York', 'MM-DD HH24:MI') AS at, COALESCE(city, '?') AS city, COALESCE(region, '?') AS region, COALESCE(label, '') AS label, COALESCE(path, '') AS path
+    FROM funnel_events WHERE event_name = 'job_sample_sent' AND created_at >= NOW() - INTERVAL '3 days' ORDER BY created_at`) as Record<string, string>[];
+  for (const r of e) console.log(`WHO sample event | ${r.at} ET | ${r.city}, ${r.region} | ${r.label} | ${r.path}`);
+  const j = (await sql()`SELECT to_char(created_at AT TIME ZONE 'America/New_York', 'MM-DD HH24:MI') AS at, market, trade, sent FROM job_samples ORDER BY created_at`) as Record<string, string>[];
+  for (const r of j) console.log(`WHO sample row | ${r.at} ET | ${r.market} | ${r.trade} | sent ${r.sent}`);
+  const d = (await sql()`
+    SELECT to_char(created_at AT TIME ZONE 'America/New_York', 'MM-DD HH24:MI') AS at, split_part(path, '?', 1) AS path
+    FROM page_views WHERE lower(city) = 'danville' AND region ILIKE 'V%' AND created_at >= NOW() - INTERVAL '5 days' ORDER BY created_at`) as Record<string, string>[];
+  for (const r of d) console.log(`WHO danville | ${r.at} | ${r.path}`);
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "who-sample") return whoSample();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "who-checkout") return whoCheckout();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();

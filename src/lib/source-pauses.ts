@@ -6,7 +6,8 @@
  */
 export const SOURCE_PAUSES: Record<string, { until: string; why: string }> = {
   // Houston's weekly permit reports answered 403 on the 2026-12-23 morning read.
-  houston_tx_permits: { until: "2026-12-30", why: "answered 403 on Dec 23" },
+  // Owner 2026-12-27 ("Can we try Houston now?"): the one try moves up from Dec 30 to today. If it is refused, Houston stays paused until he says otherwise.
+  houston_tx_permits: { until: "2026-12-27", why: "answered 403 on Dec 23" },
 };
 
 /** The date (YYYY-MM-DD, Eastern) a source is paused until, or null when it is not paused on that day. The pause ends at the start of its `until` day. */

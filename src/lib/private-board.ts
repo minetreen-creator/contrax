@@ -80,10 +80,10 @@ export const BOARD_STEPS: { key: BoardStep["key"]; label: string; note: string }
 ];
 /** Owner 2026-12-22 ("add the plan picked"): the checkout route's stored label, in the words the pricing page uses. */
 export const CHECKOUT_PLAN_NAMES: Record<string, string> = {
-  pass: "7-Day Pass $19", report: "All-Markets Report $149", one: "Single Market $49", four: "Multi-Market $129", all: "All-Access $249",
+  pass: "14-Day Pass $19", report: "All-Markets Report $149", one: "Single Market $49", four: "Multi-Market $129", all: "All-Access $249",
   one_year: "Single Market yearly $490", four_year: "Multi-Market yearly $1,290", all_year: "All-Access yearly $2,490",
 };
-/** "2 × 7-Day Pass $19 · 1 × Single Market $49", most picked first; empty when nobody went to pay. */
+/** "2 × 14-Day Pass $19 · 1 × Single Market $49", most picked first; empty when nobody went to pay. */
 export function checkoutPicks(rows: readonly { label: string | null; n: number }[]): string {
   return [...rows].filter((r) => r.n > 0).sort((a, b) => b.n - a.n)
     .map((r) => `${r.n} × ${CHECKOUT_PLAN_NAMES[r.label ?? ""] ?? "plan not recorded"}`).join(" · ");

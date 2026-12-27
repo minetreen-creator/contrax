@@ -25,7 +25,7 @@ export async function ensureSubscribersTable(): Promise<void> {
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS trade TEXT NOT NULL DEFAULT ''`;
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS billing TEXT NOT NULL DEFAULT 'month'`;
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS renewal_notice_for DATE`;
-  // Added 2026-12-21: when a 7-day pass's $19 credit was used on a monthly plan.
+  // Added 2026-12-21: when a 14-day pass's $19 credit was used on a monthly plan.
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS credit_used_at TIMESTAMPTZ`;
 }
 
@@ -40,14 +40,14 @@ export async function recordSubscriber(s: { email: string; ref: string; subscrip
     ON CONFLICT (stripe_ref) DO NOTHING`;
 }
 
-/** True when this payment reference is a 7-day pass still inside its days whose credit has not been used. */
+/** True when this payment reference is a 14-day pass still inside its days whose credit has not been used. */
 export async function passCreditOpen(ref: string, now: Date): Promise<boolean> {
   await ensureSubscribersTable();
   const rows = (await sql()`SELECT started_at::text AS started_at FROM private_subscribers WHERE stripe_ref = ${ref} AND billing = 'pass' AND credit_used_at IS NULL LIMIT 1`) as { started_at: string }[];
   return rows.length === 1 && passActive(rows[0].started_at, now);
 }
 
-/** The payment reference of this email's 7-day pass, when it is still inside its days and its credit is unused. */
+/** The payment reference of this email's 14-day pass, when it is still inside its days and its credit is unused. */
 /** True when this email bought anything from the list in the last 7 days, so a buyer is never chased for a page they left before buying elsewhere on the site. */
 export async function boughtRecently(email: string): Promise<boolean> {
   const rows = (await sql()`SELECT 1 FROM private_subscribers WHERE email = ${email.trim().toLowerCase()} AND started_at >= NOW() - INTERVAL '7 days' LIMIT 1`) as unknown[];
@@ -83,11 +83,11 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
   if (!process.env.RESEND_API_KEY) throw new Error("Email service unavailable");
   const resend = new Resend(process.env.RESEND_API_KEY);
   const every = (await sql()`SELECT email, stripe_ref, plan, markets, trade, last_sent_at::text AS last_sent_at, billing, started_at::text AS started_at FROM private_subscribers WHERE status = 'active'`) as Subscriber[];
-  // onlyRef: one buyer's list, sent the moment a 7-day pass is paid for (2026-12-21).
+  // onlyRef: one buyer's list, sent the moment a 14-day pass is paid for (2026-12-21).
   const subs = onlyRef ? every.filter((s) => s.stripe_ref === onlyRef) : every;
   const out = { first: 0, weekly: 0, daily: 0, failed: 0 };
   for (const s of subs) {
-    // A 7-day pass ends on its own: once its days are up it gets no more lists.
+    // A 14-day pass ends on its own: once its days are up it gets no more lists.
     if (s.billing === "pass" && s.last_sent_at != null && !passActive(s.started_at, now)) {
       await sql()`UPDATE private_subscribers SET status = 'ended' WHERE stripe_ref = ${s.stripe_ref}`;
       continue;

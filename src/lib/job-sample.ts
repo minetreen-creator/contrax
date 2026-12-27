@@ -11,17 +11,17 @@ import { MARKET_WATCH_ADDRESS, marketWatchUnsubscribeUrl } from "./market-watch"
 
 /** Owner 2026-12-26: the three-job sample is off; the box that held its form now sells the $19 pass. */
 export const JOB_SAMPLE_OFF = true;
-export const JOB_SAMPLE_CLOSED = "The 3-job sample has ended. The full list for your city is $19 for 7 days.";
-export const PASS_PUSH_BUTTON = "Get the 7-Day Pass: $19";
-export const PASS_PUSH_SMALL = "One city, 7 days, $19 one time. Stay on after that and the $19 comes off your first month.";
-export const passPushHead = (label: string): string => (label ? `Every ${label} project, open for 7 days: $19` : "Your city's full list, open for 7 days: $19");
+export const JOB_SAMPLE_CLOSED = "The 3-job sample has ended. The full list for your city is $19 for 14 days.";
+export const PASS_PUSH_BUTTON = "Get the 14-Day Pass: $19";
+export const PASS_PUSH_SMALL = "One city, 14 days, $19 one time. Stay on after that and the $19 comes off your first month.";
+export const passPushHead = (label: string): string => (label ? `Every ${label} project, open for 14 days: $19` : "Your city's full list, open for 14 days: $19");
 export const passPushLine = "The address, size and stage of every project, plus the owner and contractor wherever the record names them. New projects are added every day. One job pays for it many times over.";
 export const JOB_SAMPLE_COUNT = 3;
 /** Projects older than this are not sent as a sample: the point is to show the list is current. */
 export const JOB_SAMPLE_DAYS = 45;
 export const JOB_SAMPLE_BUTTON = "Send me 3 real jobs";
 export const JOB_SAMPLE_SMALL = "One time per email address. No card. We also send one follow-up and Monday's top 3 new projects for your city; every email has a one-click unsubscribe.";
-export const JOB_SAMPLE_USED = "This email address already got its 3 jobs. The full list for your city is $19 for 7 days.";
+export const JOB_SAMPLE_USED = "This email address already got its 3 jobs. The full list for your city is $19 for 14 days.";
 export const JOB_SAMPLE_NONE = "Nothing new enough in that city to send as a sample today. Try another city, or see the full list for $19.";
 /** With no city chosen yet (homepage, pricing page) the wording says "your city" and the form shows a city picker. */
 const place = (market: string): string => (market ? marketLabel(market) : "your city");
@@ -55,7 +55,7 @@ export function jobSampleEmail(v: { market: string; trade: string; matched: numb
     "",
     ...v.rows.flatMap((r, i) => [rowText(r, i), ""]),
     v.more > 0 ? `There are ${v.more.toLocaleString("en-US")} more ${label} projects from the last 30 days on the list, and ${v.total.toLocaleString("en-US")} in all.` : `The ${label} list holds ${v.total.toLocaleString("en-US")} projects in all.`,
-    `See the full ${label} list for 7 days: $19, one payment. ${link}`,
+    `See the full ${label} list for 14 days: $19, one payment. ${link}`,
     "",
     "These come from public permit and planning records. Plans change, get delayed or get cancelled, and the list is not a promise of work.",
     "",
@@ -100,7 +100,7 @@ export function jobFollowupEmail(v: { market: string; trade: string; fresh: numb
     "",
     "The three you got are a small slice. The full list has the street address on every project, and the owner and the contractor wherever the public record names them, so you know who to call before the job is common knowledge.",
     "",
-    `See the full ${label} list for 7 days: $19, one payment. If you move to a monthly plan, the $19 comes off your first month.`,
+    `See the full ${label} list for 14 days: $19, one payment. If you move to a monthly plan, the $19 comes off your first month.`,
     link,
     "",
     "Reply to this email if you have a question. I read every one.",

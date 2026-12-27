@@ -89,7 +89,7 @@ export async function createPrivateReportCheckout(choice: { trade?: unknown; ema
   return session.url;
 }
 
-/** The 7-day pass: one market, one payment of $19, nothing recurring (owner 2026-12-21). */
+/** The 14-day pass: one market, one payment of $19, nothing recurring (owner 2026-12-21). */
 export async function createPrivatePassCheckout(choice: { markets?: unknown; trade?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const plan = privatePlan("one");
   const markets = privatePlanMarkets(plan, choice.markets);
@@ -122,13 +122,13 @@ export async function createPrivatePassCheckout(choice: { markets?: unknown; tra
 
 export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown; passRef?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const yearly = choice.yearly === true;
-  // The 7-day pass credit (owner 2026-12-21): $19 off the first month, once, for a pass still inside its days.
+  // The 14-day pass credit (owner 2026-12-21): $19 off the first month, once, for a pass still inside its days.
   // Monthly plans only. A reference that is unknown, used or past its days simply earns nothing.
   let credit: string | null = null;
   if (!yearly && passRefOk(choice.passRef)) {
     try {
       if (await passCreditOpen(choice.passRef, new Date())) {
-        const coupon = await stripe.coupons.create({ amount_off: PRIVATE_PASS_CENTS, currency: "usd", duration: "once", max_redemptions: 1, name: "7-Day Pass credit" });
+        const coupon = await stripe.coupons.create({ amount_off: PRIVATE_PASS_CENTS, currency: "usd", duration: "once", max_redemptions: 1, name: "14-Day Pass credit" });
         credit = coupon.id;
       }
     } catch (e) {
@@ -220,7 +220,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
         const ref = customer ? await openPassForEmail(email, new Date()) : null;
         if (ref && customer) {
           await markPassCreditUsed(ref);
-          await getStripe().customers.createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "7-Day Pass credit" });
+          await getStripe().customers.createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "14-Day Pass credit" });
           await send({ to: email, ...passCreditLaterNote(), key: `private-list-pass-credit-${ref}` });
         }
       } catch (e) {

@@ -48,7 +48,7 @@ export function PrivatePlans({ where }: { where: string }) {
       setPending(null);
     }
   };
-  // Owner 2026-12-21: the $19 7-day pass, for the buyer who wants to see the real list before a monthly plan.
+  // Owner 2026-12-21: the $19 14-day pass, for the buyer who wants to see the real list before a monthly plan.
   const [passMarket, setPassMarket] = useState("");
   // A pass buyer arriving from the link in their welcome email: the reference rides along so the $19 comes off month one.
   const [passRef, setPassRef] = useState<string | null>(null);
@@ -175,7 +175,7 @@ export function PrivatePlans({ where }: { where: string }) {
       </div>
       {passRef ? (
         <p role="status" className="mx-auto mb-6 max-w-3xl rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-5 py-4 text-center text-base font-bold text-emerald-900">
-          Your 7-Day Pass credit is ready: pick a monthly plan below and $19 comes off your first month.
+          Your 14-Day Pass credit is ready: pick a monthly plan below and $19 comes off your first month.
         </p>
       ) : null}
       <h2 className="mb-1 text-center text-2xl font-extrabold tracking-tight text-[#0a1f44] sm:text-3xl">Monthly plans: a new list every Monday</h2>

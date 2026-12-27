@@ -9,7 +9,7 @@ export const Route = createFileRoute("/es/precios")({
   head: () => {
     const head = seoHead({
       title: "Precios de la lista de proyectos privados | Contrax",
-      description: "Pase de 7 días por $19, un mercado por $49 al mes, hasta cuatro mercados por $129, todos los mercados por $249, o un informe único por $149.",
+      description: "Pase de 14 días por $19, un mercado por $49 al mes, hasta cuatro mercados por $129, todos los mercados por $249, o un informe único por $149.",
       canonical: `https://www.contrax.company${ES_PRICING}`,
     });
     return { ...head, links: [...head.links, { rel: "alternate", hrefLang: "es", href: `https://www.contrax.company${ES_PRICING}` }, { rel: "alternate", hrefLang: "en", href: "https://www.contrax.company/pricing" }] };

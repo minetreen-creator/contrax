@@ -31,7 +31,7 @@ describe("new accounts start on free Basic with no trial", () => {
       "src/components/IncumbentCard.tsx",
     ]) {
       const src = readFileSync(f, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
-      expect({ f, hit: /7-day (professional |free )?trial|free for 7 days|start(?: your)? free trial/i.test(src) }).toEqual({ f, hit: false });
+      expect({ f, hit: /7-day (professional |free )?trial|free for 14 days|start(?: your)? free trial/i.test(src) }).toEqual({ f, hit: false });
     }
   });
 });

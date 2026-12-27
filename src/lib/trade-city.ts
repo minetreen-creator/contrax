@@ -31,7 +31,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const tradeCityHeading = (t: TradePage, market: string): string => `Commercial ${t.work} projects in ${marketLabel(market)}`;
 export const tradeCityTitle = (t: TradePage, market: string): string => `${cap(t.work)} Projects in ${marketLabel(market)}: Commercial Permits | Contrax`;
 export const tradeCityDescription = (t: TradePage, market: string, matched: number, total: number): string =>
-  `${matched.toLocaleString("en-US")} of the ${total.toLocaleString("en-US")} private commercial projects on the ${marketLabel(market)} list ${tradeCityNames(t)} in their permit record. See what is filed, how big it is and when; the full list is $19 for 7 days.`;
+  `${matched.toLocaleString("en-US")} of the ${total.toLocaleString("en-US")} private commercial projects on the ${marketLabel(market)} list ${tradeCityNames(t)} in their permit record. See what is filed, how big it is and when; the full list is $19 for 14 days.`;
 export const tradeCityLead = (t: TradePage, market: string, matched: number, total: number): string =>
   `${matched.toLocaleString("en-US")} of the ${total.toLocaleString("en-US")} private commercial projects on the ${marketLabel(market)} list right now ${tradeCityNames(t)} in their permit record.`;
 export const TRADE_CITY_ROWS_NOTE = "The newest of them are below. Each permit's own description, the address and the companies named are on the paid list.";
@@ -72,7 +72,7 @@ export function tradeCityFaq(t: TradePage, market: string, matched: number, tota
     { q: "How is that counted?", a: `From the public permit and planning records for ${place}, read every day. A project is counted when the words of its own record say so. Houses, small repairs and government work are not on the list at all.` },
     { q: "When should I call?", a: t.when },
     { q: "Which of these are still taking bids?", a: "The record does not say. Each entry gives the filing date, the stage and the size, so start with the newest and call." },
-    { q: `What does the ${place} list cost?`, a: `$19 for the full ${place} list for 7 days, one payment, and it does not renew. $49 a month sends it every Monday, with the projects that name your trade first.` },
+    { q: `What does the ${place} list cost?`, a: `$19 for the full ${place} list for 14 days, one payment, and it does not renew. $49 a month sends it every Monday, with the projects that name your trade first.` },
   ];
 }
 

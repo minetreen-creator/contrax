@@ -41,7 +41,7 @@ export const FEED_SERVER_EVENT = "private_checkout_start";
 export function feedPick(label: string | null | undefined): string | null {
   const l = String(label ?? "").trim().toLowerCase();
   if (!l) return null;
-  if (l.startsWith("pass")) return "7-Day Pass $19";
+  if (l.startsWith("pass")) return "14-Day Pass $19";
   if (l.startsWith("report")) return "All-Markets Report $149";
   if (l.includes("multi")) return "Multi-Market";
   if (l.includes("all")) return "All-Access";

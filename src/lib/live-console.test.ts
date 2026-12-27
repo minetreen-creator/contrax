@@ -237,7 +237,7 @@ describe("private list events on the feed (owner 2026-12-26)", () => {
     expect(FEED_EVENTS.job_sample_sent.title).toContain("3-job sample");
   });
   test("names the plan picked", () => {
-    expect(feedPick("pass")).toBe("7-Day Pass $19");
+    expect(feedPick("pass")).toBe("14-Day Pass $19");
     expect(feedPick("")).toBeNull();
   });
 });

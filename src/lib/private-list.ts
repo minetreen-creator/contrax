@@ -27,6 +27,9 @@ export const PRIVATE_PASS_CENTS = 1900;
 export const PRIVATE_PASS_DAYS = 14;
 export const PRIVATE_PASS_NAME = "14-Day Pass";
 export const PRIVATE_PASS_PRICE = "$19 one time";
+/** Owner 2026-12-27 ("yes"): every pass button says the $19 is a credit, in words that stay true: it comes off only for a buyer who moves to a monthly plan inside the pass. Never "risk-free"; the pass is not refunded. */
+export const PASS_CREDIT_TAIL = "comes off your first month if you stay";
+export const PASS_CREDIT_TAIL_ES = "se descuenta de su primer mes si continúa";
 export const PRIVATE_PASS_TERMS = `$19 one time for one market. It does not renew, and it is not refunded. Your list is emailed within minutes of paying, and anything new in the next ${PRIVATE_PASS_DAYS} days follows on Monday.`;
 /** Owner 2026-12-21 ("Build it"): a pass buyer who moves to a monthly plan inside the 14 days gets the $19 off the first month. */
 export const PRIVATE_PASS_CREDIT_LINE = `Move to a monthly plan within the ${PRIVATE_PASS_DAYS} days and the $19 comes off your first month.`;
@@ -266,7 +269,7 @@ export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Wo
 export const marketLabel = (market: string): string => MARKET_LABELS[market] ?? market;
 /** With the city chosen and its live count in hand, the $19 button says how many jobs it opens (owner 2026-12-26, a review he passed along). Null until both are known. */
 export const passButtonWithCount = (market: string, total: number | null | undefined): string | null =>
-  market && total && total > 0 ? `See ${total.toLocaleString("en-US")} ${marketLabel(market)} jobs for ${PRIVATE_PASS_DAYS} days: $19 →` : null;
+  market && total && total > 0 ? `See ${total.toLocaleString("en-US")} ${marketLabel(market)} jobs for ${PRIVATE_PASS_DAYS} days: $19 (${PASS_CREDIT_TAIL}) →` : null;
 /** Owner 2026-12-23 ("yes" to tightening the pricing page): the one line that stands in for the full market list until it is opened, and the Multi-Market picker's closed label. */
 export const PRICING_MARKETS_SUMMARY = `${PRIVATE_MARKETS.length} markets coast to coast. See them all`;
 export function fourPickerLabel(picked: readonly string[]): string {

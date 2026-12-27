@@ -32,7 +32,7 @@ export const HOME_PRIVATE_CREDITS = `Video: ${HOME_V3_VIDEO.credit}. Photo: ${HO
 /** Owner 2026-12-23: the Contrax commercial on the homepage, under the hero. Re-render the file when the market count in it goes stale. */
 export const HOME_VIDEO = { src: "/media/contrax-commercial.mp4", poster: "/media/contrax-commercial-poster.jpg" } as const;
 export const HOME_VIDEO_HEAD = "See how it works in 37 seconds";
-export const HOME_VIDEO_BUTTON = "See your city for 14 days: $19 →";
+export const HOME_VIDEO_BUTTON = "See your city for 14 days: $19 (comes off your first month if you stay) →";
 
 /** Owner 2026-12-23 ("Only do 4"): the supplier page was reachable from the footer only. These put it where a visitor sees it, and put a buy button on the page. */
 export const SUPPLIER_LINK_LINE = "Sell to contractors? Suppliers, rental yards and staffing firms use the same list";

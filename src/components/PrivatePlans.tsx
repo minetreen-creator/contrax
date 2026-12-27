@@ -125,7 +125,7 @@ export function PrivatePlans({ where }: { where: string }) {
         <p className="text-sm font-extrabold uppercase tracking-wide text-amber-600">Not ready for a monthly plan? See the real list first.</p>
         <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">
           {PRIVATE_PASS_DAYS}-Day Pass: $19
-          <span className="ml-2 text-base font-semibold text-slate-500">one time, no renewal</span>
+          <span className="ml-2 text-base font-semibold text-slate-500">one time, no renewal, and it comes off your first month if you stay</span>
         </p>
         <figure className="mt-4 border-l-4 border-amber-400 pl-4">
           <blockquote className="text-lg font-extrabold text-[#0a1f44]">“{CONTRACTOR_COMMENT.text}”</blockquote>

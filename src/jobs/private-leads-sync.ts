@@ -37,6 +37,7 @@ import {
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
   BATON_ROUGE_SOURCE, BATON_ROUGE_FIELDS, mapBatonRougePermit, type BatonRougePermitRow,
   COLLIN_SOURCE, COLLIN_FIELDS, mapCollinPermit, type CollinPermitRow, ARLINGTON_SOURCE, ARLINGTON_FIELDS, mapArlingtonPermit, type ArlingtonPermitRow,
+  BOISE_SOURCE, BOISE_FIELDS, mapBoisePlan, type BoisePlanRow,
   TABS_HOUSTON_SOURCE, TABS_DFW_SOURCE, TABS_AUSTIN_SOURCE, TABS_OTHER_SOURCE, TABS_SOURCES, parseTabsPage, mapTabsProject,
   VA_EARLY_SOURCE, mapVaEarly,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
@@ -776,6 +777,14 @@ const readTabs = (source: string) => async (): Promise<{ rows: PrivateLead[]; fe
   return { rows: w.rows.filter((x) => x.source === source), fetched: w.opened };
 };
 
+/** Boise, Idaho: planning projects added to the city's development tracker in the lookback window. */
+async function readBoise(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const all = await readLayer<BoisePlanRow>("Boise", "https://services1.arcgis.com/WHM6qC35aMtyAAlN/ArcGIS/rest/services/Development_Tracker_Open_Data/FeatureServer/0", `RecordType = 'Project' AND AddToTrackerDate >= DATE '${since}'`, BOISE_FIELDS);
+  const rows = all.map(mapBoisePlan).filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
+}
+
 /** Arlington, Texas: commercial permits of the minimum value or more issued in the lookback window. */
 async function readArlington(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1415,6 +1424,7 @@ async function main() {
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: COLLIN_SOURCE, label: "collin county tx", read: readCollin, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued (Plano, Frisco, McKinney, Allen)` },
     { source: ARLINGTON_SOURCE, label: "arlington tx", read: readArlington, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: BOISE_SOURCE, label: "boise id", read: readBoise, what: "planning projects added to the tracker" },
     { source: TABS_HOUSTON_SOURCE, label: "texas registry houston area", read: readTabs(TABS_HOUSTON_SOURCE), what: "state project pages opened (all of Texas)" },
     { source: TABS_DFW_SOURCE, label: "texas registry dallas-fort worth area", read: readTabs(TABS_DFW_SOURCE), what: "state project pages opened (all of Texas)" },
     { source: TABS_AUSTIN_SOURCE, label: "texas registry austin area", read: readTabs(TABS_AUSTIN_SOURCE), what: "state project pages opened (all of Texas)" },

@@ -103,11 +103,13 @@ describe("homepage highlight and the 2026-11-07 additions", () => {
     // Owner 2026-12-22 (GE Aerospace post): the Washington Court House engine plant is the newest entry, so it leads.
     // Owner 2026-12-23 (Triangle Business Journal post): the Raleigh Convention Center expansion is the newest entry, so it leads.
     // Owner 2026-12-26 (American Trades Index post): the Hawesville, KY data campus is the newest entry, so it leads.
-    expect(slugs[0]).toBe("terawulf-justified-data-campus-hawesville-ky");
+    // Owner 2026-12-26 (Nashville To Do post): the Nashville East Bank arts center was added the same day; both lead.
+    expect(slugs.slice(0, 2).sort()).toEqual(["terawulf-justified-data-campus-hawesville-ky", "tpac-east-bank-performing-arts-center-nashville-tn"]);
     // Owner 2026-12-23 (South Florida Business Journal post): Sunset Place, checked the same day with no dollar figure, is second.
-    expect(slugs[1]).toBe("raleigh-convention-center-expansion-nc");
-    expect(slugs[2]).toBe("sunset-place-redevelopment-south-miami-fl");
-    expect(slugs[3]).toBe("ge-aerospace-edison-works-washington-court-house-oh");
+    expect(slugs[2]).toBe("raleigh-convention-center-expansion-nc");
+    expect(slugs[3]).toBe("sunset-place-redevelopment-south-miami-fl");
+    // GE Aerospace left the top four when the Nashville arts center was added (2026-12-26).
+    expect(slugs).not.toContain("ge-aerospace-edison-works-washington-court-house-oh");
     // Union Pacific's Rosenberg park left the top four when the Hawesville campus was added (2026-12-26).
     expect(slugs).not.toContain("union-pacific-mainline-texas-industrial-park-rosenberg-tx");
     // Project RA left the top four when Sunset Place was added.

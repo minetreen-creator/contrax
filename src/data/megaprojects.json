@@ -2248,5 +2248,26 @@
       "url": "https://www.bizjournals.com/southflorida"
     },
     "checked": "2026-12-23"
+  },
+  {
+    "slug": "terawulf-justified-data-campus-hawesville-ky",
+    "company": "TeraWulf",
+    "project": "Justified Data Campus (data center campus leased to Anthropic)",
+    "city": "Hawesville",
+    "state": "KY",
+    "sector": "tech",
+    "amount": 4000000000,
+    "amountNote": "about $4 billion, per Construction Dive and ENR (2026)",
+    "jobs": null,
+    "jobsNote": null,
+    "status": "Under construction: first structural steel went up in late 2026; phased completions expected from late 2027 through the second quarter of 2028, per TeraWulf",
+    "summary": "A 480-megawatt data center campus on the former Century Aluminum smelter site in Hancock County, about 75 miles southwest of Louisville. TeraWulf owns the campus and Anthropic has signed to lease it. Fluor holds the engineering, procurement and construction contract for three data center buildings, signed November 4, 2026.",
+    "generalContractor": "Fluor",
+    "supplierUrl": null,
+    "source": {
+      "name": "Construction Dive (Nov 2026)",
+      "url": "https://www.constructiondive.com/news/fluor-epc-contract-kentucky-data-center-terawulf/874097/"
+    },
+    "checked": "2026-12-26"
   }
 ]

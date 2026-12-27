@@ -439,11 +439,14 @@ describe("projects read by hand from planning agendas (owner 2026-12-20)", () =>
     expect(leads.every((x) => x != null)).toBe(true);
     expect(new Set(all.map((x) => x.ref)).size).toBe(all.length);
     for (const x of leads) {
-      expect(x!.source).toBe(x!.locality.endsWith(", AL") ? "birmingham_al_plans" : HAND_READ_SOURCE);
+      expect(x!.source).toBe(x!.locality.endsWith(", AL") ? "birmingham_al_plans" : x!.locality.endsWith(", VA") ? "va_hand_plans" : HAND_READ_SOURCE);
       expect(x!.kind).toBe("plan");
       expect(x!.value).toBeNull();
-      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE|NY|AL|OH|TX|CO|TN|MO)$/);
+      expect(x!.locality).toMatch(/, (ME|NH|RI|SC|GA|CT|MA|PA|FL|NC|DE|NY|AL|OH|TX|CO|TN|MO|VA)$/);
     }
+  });
+  test("a Virginia entry goes to the Virginia list (owner 2026-12-26)", () => {
+    expect(mapHandRead({ ...all[0], ref: "va-richmond-test", locality: "Richmond, VA" })!.source).toBe("va_hand_plans");
   });
   test("an entry without a day or a state is refused", () => {
     expect(mapHandRead({ ...all[0], seen: "December 3" })).toBeNull();

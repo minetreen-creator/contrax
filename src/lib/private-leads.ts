@@ -1214,6 +1214,8 @@ export type HandReadRow = {
 export const HAND_READ_SOURCE = "hand_read_plans";
 /** Owner 2026-12-20 (a Birmingham cleaning contractor asked to subscribe): Alabama hand-read entries are stored under their own source so Birmingham can be sold as a market. */
 export const BIRMINGHAM_SOURCE = "birmingham_al_plans";
+/** Owner 2026-12-26 (Richmond, Chesterfield County and Colonial Heights have no current feed): Virginia hand-read entries get their own source so they land on the Virginia list. */
+export const VA_HAND_SOURCE = "va_hand_plans";
 
 export function mapHandRead(r: HandReadRow): PrivateLead | null {
   const ref = plain(r.ref);
@@ -1221,7 +1223,7 @@ export function mapHandRead(r: HandReadRow): PrivateLead | null {
   const locality = plain(r.locality);
   if (!ref || !title || !/, [A-Z]{2}$/.test(locality) || !/^\d{4}-\d{2}-\d{2}$/.test(plain(r.seen))) return null;
   return {
-    source: /, AL$/.test(locality) ? BIRMINGHAM_SOURCE : HAND_READ_SOURCE,
+    source: /, AL$/.test(locality) ? BIRMINGHAM_SOURCE : /, VA$/.test(locality) ? VA_HAND_SOURCE : HAND_READ_SOURCE,
     ref,
     kind: "plan",
     locality,

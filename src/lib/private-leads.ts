@@ -2822,6 +2822,43 @@ export function mapNewOrleansPermit(r: NewOrleansPermitRow): PrivateLead | null 
 }
 
 /**
+ * Baton Rouge, Louisiana (owner 2026-12-26: "yes" to a Baton Rouge reader, with the New Orleans
+ * market shown as "Louisiana"). East Baton Rouge Parish's open-data "EBR Building Permits" table,
+ * which on 2026-12-26 carried permits issued two days earlier. Commercial new buildings, remodels,
+ * additions, shell buildouts and parking lots of the minimum value or more; occupancy, sign, fence,
+ * pool and trade-only permits stay out. The owner and the contractor are stored only when the name
+ * reads as a company; the applicant column (people) is not read.
+ */
+export type BatonRougePermitRow = { permitnumber?: string | null; permittype?: string | null; designation?: string | null; projectdescription?: string | null; squarefootage?: string | number | null; projectvalue?: string | number | null; creationdate?: string | null; issueddate?: string | null; streetaddress?: string | null; city1?: string | null; ownername?: string | null; contractorname?: string | null };
+export const BATON_ROUGE_SOURCE = "baton_rouge_la_permits";
+export const BATON_ROUGE_FIELDS = "permitnumber,permittype,designation,projectdescription,squarefootage,projectvalue,creationdate,issueddate,streetaddress,city1,ownername,contractorname";
+const BATON_ROUGE_KEEP = /^(new building permit|existing bldg|interior shell buildout|parking lot permit)/i;
+export function mapBatonRougePermit(r: BatonRougePermitRow): PrivateLead | null {
+  const ref = plain(r.permitnumber);
+  const type = plain(r.permittype);
+  if (!ref || !/^commercial$/i.test(plain(r.designation)) || !BATON_ROUGE_KEEP.test(type)) return null;
+  const value = Math.round(Number(r.projectvalue) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const desc = plain(r.projectdescription);
+  const rawOwner = plain(r.ownername);
+  if (isPublicProject(`${desc} ${rawOwner}`) || /\b(city of baton rouge|east baton rouge|ebr parish|city[- ]parish|state of louisiana|louisiana state university|\blsu\b|southern university|school (board|system)|housing authority|recreation and park|\bbrec\b|united states)\b/i.test(`${desc} ${rawOwner}`)) return null;
+  const co = plain(r.contractorname);
+  const street = plain(r.streetaddress).replace(/\s+/g, " ").trim();
+  const city = titleCase(plain(r.city1)) || "Baton Rouge";
+  const sqft = Math.round(Number(r.squarefootage) || 0);
+  const day = (v: string | null | undefined): string | null => (/^\d{4}-\d{2}-\d{2}/.test(v ?? "") ? (v as string).slice(0, 10) : null);
+  return {
+    source: BATON_ROUGE_SOURCE, ref, kind: "permit", locality: `${city}, LA`,
+    title: [type.replace(/\s*\(C\)\s*$/i, "").replace(/^Existing Bldg - /i, "Existing building: "), desc.slice(0, 160)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, ${city}, LA` : null,
+    value, sqft: sqft >= 100 ? sqft : null, status: "Issued",
+    appliedAt: day(r.creationdate), issuedAt: day(r.issueddate),
+    ...(rawOwner && WEST_COMPANY.test(rawOwner) ? { owner: rawOwner } : {}),
+    ...(co && WEST_COMPANY.test(co) && !/\b(owner|homeowner|self)\b/i.test(co) ? { contractor: co } : {}),
+  };
+}
+
+/**
  * City of Las Vegas, Nevada (owner 2026-12-26: "yes" to a Las Vegas reader with Henderson folded
  * into one Las Vegas market). The city's open-data "Building Permits" table, which on 2026-12-26
  * carried permits issued that month (it returned nothing current when Henderson was added). It

@@ -262,7 +262,7 @@ export const PRIVATE_MARKETS = ["Virginia", "Maryland", "Washington, DC", "New J
  * "Dallas–Fort Worth". The stored market name, the checkout value and the page address stay
  * "Dallas", so existing links and subscriptions are untouched.
  */
-export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Worth", "Henderson, NV": "Las Vegas" };
+export const MARKET_LABELS: Record<string, string> = { Dallas: "Dallas–Fort Worth", "Henderson, NV": "Las Vegas", "New Orleans": "Louisiana" };
 export const marketLabel = (market: string): string => MARKET_LABELS[market] ?? market;
 /** With the city chosen and its live count in hand, the $19 button says how many jobs it opens (owner 2026-12-26, a review he passed along). Null until both are known. */
 export const passButtonWithCount = (market: string, total: number | null | undefined): string | null =>
@@ -326,7 +326,7 @@ export function privatePlanLine(planId: unknown, markets: unknown): string {
 // single glance"): the live places are grouped by region so the line can be scanned.
 export const PRIVATE_LIVE_REGIONS: readonly { region: string; places: string }[] = [
   { region: "East Coast", places: "Virginia, Maryland, Washington, DC, New Jersey, New York City, Philadelphia, Boston, Raleigh, Charlotte, South Carolina, Miami, Orlando" },
-  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga, New Orleans, Little Rock" },
+  { region: "South and Midwest", places: "Birmingham, AL, Nashville, Knoxville, Louisville, Columbus, OH, Cleveland, Cincinnati, Chicago, Detroit, Minneapolis, Kansas City, Atlanta, Chattanooga, Louisiana, Little Rock" },
   { region: "Texas", places: "Austin, Dallas–Fort Worth, Houston" },
   { region: "Mountain West", places: "Denver, Phoenix, Tucson, Las Vegas" },
   { region: "West Coast", places: "Seattle, Portland, OR, San Francisco, San Jose, Sacramento, Los Angeles, San Diego" },

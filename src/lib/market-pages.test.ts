@@ -177,3 +177,13 @@ test("LA County rides in the Los Angeles market (owner 2026-12-23)", async () =>
   expect(d.MARKET_SOURCES["Los Angeles"]).toEqual(["la_ca_permits", "la_county_ca_permits"]);
   expect(d.ALL_ACCESS_EXTRA).not.toContain("la_county_ca_permits");
 });
+
+test("New Orleans became the Louisiana market with Baton Rouge: one page at /projects/louisiana, and the old address still opens it (owner 2026-12-26)", async () => {
+  const m = await import("./market-pages");
+  const l = await import("./private-list");
+  expect(l.marketLabel("New Orleans")).toBe("Louisiana");
+  expect(m.marketPath("New Orleans")).toBe("/projects/louisiana");
+  expect(m.marketFromSlug("louisiana")?.market).toBe("New Orleans");
+  expect(m.marketFromSlug("new-orleans")?.market).toBe("New Orleans");
+  expect(m.marketFromSlug("louisiana")?.sources).toEqual(["new_orleans_la_permits", "baton_rouge_la_permits"]);
+});

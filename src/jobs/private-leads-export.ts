@@ -117,6 +117,8 @@ async function houstonWeeks(): Promise<void> {
   for (const l of links) console.log(`HOUWEEKS link ${decodeURIComponent(l.split("/").pop() ?? l)}`);
   const all = [...html.matchAll(/href="([^"]+\.xlsx?)"/gi)].map((m) => decodeURIComponent(m[1].split("/").pop() ?? m[1]));
   console.log(`HOUWEEKS all spreadsheets on page: ${all.length}; first 6: ${all.slice(0, 6).join(" ; ")}; last 3: ${all.slice(-3).join(" ; ")}`);
+  const dec = [...html.matchAll(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]{0,120}?)<\/a>/gi)].filter((m) => /dec|nov/i.test(`${m[1]} ${m[2]}`)).map((m) => `${decodeURIComponent(m[1]).slice(-70)} [${m[2].replace(/<[^>]+>/g, "").trim().slice(0, 50)}]`);
+  console.log(`HOUWEEKS nov/dec anchors: ${dec.length}: ${dec.join(" ; ")}`);
   const rows = (await sql()`SELECT COALESCE(issued_at, applied_at)::date::text AS d, COUNT(*)::int AS n FROM private_leads WHERE source = 'houston_tx_permits' GROUP BY 1 ORDER BY 1 DESC LIMIT 8`) as { d: string; n: number }[];
   console.log(`HOUWEEKS newest stored permit dates: ${rows.map((r) => `${r.d} x${r.n}`).join(" ; ")}`);
 }

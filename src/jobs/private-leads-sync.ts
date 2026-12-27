@@ -37,7 +37,7 @@ import {
   HAND_READ_SOURCE, mapHandRead, type HandReadRow,
   BATON_ROUGE_SOURCE, BATON_ROUGE_FIELDS, mapBatonRougePermit, type BatonRougePermitRow,
   COLLIN_SOURCE, COLLIN_FIELDS, mapCollinPermit, type CollinPermitRow, ARLINGTON_SOURCE, ARLINGTON_FIELDS, mapArlingtonPermit, type ArlingtonPermitRow,
-  BOISE_SOURCE, BOISE_FIELDS, mapBoisePlan, type BoisePlanRow,
+  BOISE_SOURCE, BOISE_FIELDS, mapBoisePlan, type BoisePlanRow, PITTSBURGH_SOURCE, PITTSBURGH_FILE, mapPittsburghPermit,
   TABS_HOUSTON_SOURCE, TABS_DFW_SOURCE, TABS_AUSTIN_SOURCE, TABS_OTHER_SOURCE, TABS_SOURCES, parseTabsPage, mapTabsProject,
   VA_EARLY_SOURCE, mapVaEarly,
   DEKALB_SOURCE, DEKALB_FIELDS, mapDekalbPermit, type DekalbPermitRow,
@@ -777,6 +777,35 @@ const readTabs = (source: string) => async (): Promise<{ rows: PrivateLead[]; fe
   return { rows: w.rows.filter((x) => x.source === source), fetched: w.opened };
 };
 
+/** Pittsburgh: the data center's whole permits table as one CSV; commercial building permits issued in the lookback window are kept. Logs the permit types it saw among commercial rows. */
+async function readPittsburgh(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const r = await fetch(PITTSBURGH_FILE, { headers: { "User-Agent": UA }, redirect: "follow" });
+  if (!r.ok || !r.body) throw new Error(`Pittsburgh answered ${r.status}`);
+  const rows: PrivateLead[] = [];
+  const kinds = new Map<string, number>();
+  let fetched = 0;
+  const reader = csvRowReader((rec) => {
+    if ((rec.issue_date ?? "").slice(0, 10) < since) return;
+    fetched++;
+    if (/commercial/i.test(rec.commercial_or_residential ?? "")) { const k = `${rec.permit_type ?? ""} / ${rec.work_type ?? ""}`; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+    const lead = mapPittsburghPermit(rec);
+    if (lead) rows.push(lead);
+  });
+  const decoder = new TextDecoder();
+  const stream = r.body.getReader();
+  for (;;) {
+    const { done, value } = await stream.read();
+    if (done) break;
+    reader.push(decoder.decode(value, { stream: true }));
+  }
+  reader.push(decoder.decode());
+  reader.end();
+  if (fetched === 0) throw new Error("Pittsburgh sent no permits issued in the window");
+  console.log(`[private-leads] pittsburgh commercial kinds (of ${fetched} in window): ${[...kinds.entries()].sort((x, y) => y[1] - x[1]).slice(0, 25).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched };
+}
+
 /** Boise, Idaho: planning projects added to the city's development tracker in the lookback window. */
 async function readBoise(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1424,6 +1453,7 @@ async function main() {
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: COLLIN_SOURCE, label: "collin county tx", read: readCollin, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued (Plano, Frisco, McKinney, Allen)` },
     { source: ARLINGTON_SOURCE, label: "arlington tx", read: readArlington, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: PITTSBURGH_SOURCE, label: "pittsburgh pa", read: readPittsburgh, what: "permits issued (all kinds)" },
     { source: BOISE_SOURCE, label: "boise id", read: readBoise, what: "planning projects added to the tracker" },
     { source: TABS_HOUSTON_SOURCE, label: "texas registry houston area", read: readTabs(TABS_HOUSTON_SOURCE), what: "state project pages opened (all of Texas)" },
     { source: TABS_DFW_SOURCE, label: "texas registry dallas-fort worth area", read: readTabs(TABS_DFW_SOURCE), what: "state project pages opened (all of Texas)" },

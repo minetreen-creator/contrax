@@ -3236,3 +3236,42 @@ export function mapBoisePlan(r: BoisePlanRow): PrivateLead | null {
     appliedAt: day, issuedAt: null,
   };
 }
+
+/**
+ * Pittsburgh (owner 2026-12-27: "yes" to lifting his earlier skip): the city's "PLI Permits" table
+ * from the Western Pennsylvania Regional Data Center, published daily under CC-BY. The data
+ * center's robots file slows search crawlers and says in so many words that it is not a usage
+ * policy for people, companies or their scripts, so reading the table is allowed; the source is
+ * credited on the list. Commercial building permits of the minimum value or more; trade-only,
+ * sign and occupancy permits stay out. Owner and contractor are kept when they are companies
+ * (the city already blanks the owner on owner-occupied homes).
+ */
+export type PittsburghPermitRow = Record<string, string | undefined>;
+export const PITTSBURGH_SOURCE = "pittsburgh_pa_permits";
+export const PITTSBURGH_FILE = "https://data.wprdc.org/datastore/dump/f4d1177a-f597-4c32-8cbf-7885f56253f6";
+export function mapPittsburghPermit(r: PittsburghPermitRow): PrivateLead | null {
+  const ref = plain(r.permit_id);
+  if (!ref || !/commercial/i.test(plain(r.commercial_or_residential))) return null;
+  const value = Math.round(Number(plain(r.total_project_value).replace(/[$,]/g, "")) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const type = plain(r.permit_type);
+  const work = plain(r.work_type);
+  if (/electric|mechanical|hvac|plumb|sign|fire|sprinkler|alarm|occupancy|elevator|boiler/i.test(`${type} ${work}`)) return null;
+  const status = plain(r.status);
+  if (/void|withdrawn|denied|cancel|expired|revoked/i.test(status)) return null;
+  const owner = plain(r.owner_name);
+  const what = plain(r.work_description);
+  if (isPublicProject(owner) || isPublicProject(what) || /\b(city of pittsburgh|allegheny county|commonwealth of|school district|public schools|housing authority|port authority|university of pittsburgh|urban redevelopment authority|sports & exhibition authority)\b/i.test(`${owner} ${what}`)) return null;
+  const co = plain(r.contractor_name);
+  const street = plain(r.address).replace(/,?\s*pittsburgh.*$/i, "").replace(/\s+/g, " ").trim();
+  const day = /^\d{4}-\d{2}-\d{2}/.test(r.issue_date ?? "") ? (r.issue_date as string).slice(0, 10) : null;
+  return {
+    source: PITTSBURGH_SOURCE, ref, kind: "permit", locality: "Pittsburgh, PA",
+    title: [titleCase(work || type), what.slice(0, 160)].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Pittsburgh, PA` : null,
+    value, sqft: null, status: status || "Issued",
+    appliedAt: null, issuedAt: day,
+    ...(owner && WEST_COMPANY.test(owner) && !/\b(trustee|estate of|living trust|family trust|revocable)\b/i.test(owner) ? { owner } : {}),
+    ...(co && WEST_COMPANY.test(co) && !/\b(owner|homeowner|self)\b/i.test(co) ? { contractor: co } : {}),
+  };
+}

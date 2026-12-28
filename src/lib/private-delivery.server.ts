@@ -1,6 +1,7 @@
 /** Storage and sending for the Private Projects List delivery (see private-delivery.ts). Server only. */
 import { INSURANCE_REFERRAL_DEFAULT_URL } from "./insurance-referral";
 import { Resend } from "resend";
+import { tradeFitOrder } from "./trade-fit";
 import { sql } from "~/db";
 import { PRIVATE_RENEWAL_NOTICE_DAYS, passActive, privatePlan, privatePlanMarkets, privateRenewalNotice, privateTrade, privateTradeName, tradeFirst } from "./private-list";
 import { ensurePrivateLeadsTable } from "./private-leads.server";
@@ -125,7 +126,9 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
       LIMIT ${plan.id === "all" && first ? 60000 : 10000}
     `) as ListRow[];
     // The subscriber's trade, where they picked one: the projects that name it come first.
-    const ordered = tradeFirst(found, s.trade);
+    // Owner 2026-12-28: then the projects that are the kind that usually includes the trade; each says why.
+    const fitted = tradeFitOrder(found, s.trade);
+    const ordered = fitted.named + fitted.likely > 0 ? { rows: fitted.rows, matched: fitted.named } : tradeFirst(found, s.trade);
     const rows = ordered.rows;
     const builders = (await sql()`
       SELECT locality, contractor, COUNT(*)::int AS jobs, COALESCE(SUM(value), 0)::text AS total, MAX(contractor_phone) AS phone
@@ -174,7 +177,7 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
         bigJobs = [];
       }
     }
-    const mail = listEmail({ first, daily, bigJobs, moved, named, best: first ? bestMatches(rows, ordered.matched) : [], trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    const mail = listEmail({ tradeId: s.trade, tradeLikely: fitted.likely, first, daily, bigJobs, moved, named, best: first ? bestMatches(rows, ordered.matched) : [], trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",
@@ -184,7 +187,7 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
         replyTo: OWNER,
         subject: mail.subject,
         text: mail.text,
-        ...(rows.length ? { attachments: [{ filename: "contrax-private-projects.csv", content: Buffer.from(listCsv(rows), "utf8") }] } : {}),
+        ...(rows.length ? { attachments: [{ filename: "contrax-private-projects.csv", content: Buffer.from(listCsv(rows, s.trade), "utf8") }] } : {}),
       },
       { idempotencyKey: `private-list-${s.stripe_ref}-${now.toISOString().slice(0, 10)}` },
     );

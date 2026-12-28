@@ -15,7 +15,7 @@ export const AREA_MARKET_SHARE = 0.6;
 export const AREA_MAX_DEGREES = 1.5;
 
 export type AreaRow = { source: string; zip: string; n: number; month: number; early: number };
-export type AreaSpot = { zip: string; lat: number; lon: number; market: string; href: string; /** 0 means fewer than AREA_MIN. */ n: number; month: number; early: number; /** Two-letter state, for the state picker. */ state?: string; /** One circle for the whole market, at the city or the middle of the state: its records carry no ZIP code. */ whole?: boolean };
+export type AreaSpot = { zip: string; lat: number; lon: number; market: string; href: string; /** 0 means fewer than AREA_MIN. */ n: number; month: number; early: number; /** Two-letter state, for the state picker. */ state?: string; /** One circle for the whole market, at the city or the middle of the state: its records carry no ZIP code. */ whole?: boolean; /** The blue circle holds only the part of the market that is not drawn by ZIP code. */ rest?: boolean };
 export type AreaCity = { market: string; href: string; projects: number; /** 0 when the market is one circle. */ zips: number };
 export type AreaMap = { spots: AreaSpot[]; cities: AreaCity[]; projects: number; markets: number; /** Markets drawn as one circle each. */ wholeMarkets?: number };
 
@@ -29,6 +29,13 @@ export const MARKET_CENTERS: Record<string, [number, number]> = {
   "San Diego": [32.72, -117.16], "Portland, OR": [45.52, -122.68], Knoxville: [35.96, -83.92], Chicago: [41.88, -87.63], Denver: [39.74, -104.99],
   Minneapolis: [44.98, -93.27], Tucson: [32.22, -110.97], "Henderson, NV": [36.04, -114.98], "San Jose": [37.34, -121.89], "South Carolina": [34.0, -81.03],
   "New Orleans": [29.95, -90.07], "Little Rock": [34.75, -92.29], Pittsburgh: [40.44, -80.0],
+  // Markets drawn by ZIP code in part: the rest of each (feeds with no ZIP code, such as Virginia's early plans, Phoenix's plans and
+  // the Texas registry) gets one circle here, so "Early plans" and the totals are not short (seen on the live map, 2026-12-28).
+  Virginia: [37.5, -78.8], Maryland: [39.29, -76.61], "Washington, DC": [38.9, -77.04], Philadelphia: [39.95, -75.17], Raleigh: [35.99, -78.9],
+  Boston: [42.36, -71.06], Charlotte: [35.23, -80.84], Seattle: [47.61, -122.33], "San Francisco": [37.77, -122.42], "Los Angeles": [34.05, -118.24],
+  Sacramento: [38.58, -121.49], Nashville: [36.16, -86.78], Louisville: [38.25, -85.76], "Columbus, OH": [39.96, -83.0], Cleveland: [41.5, -81.69],
+  Cincinnati: [39.1, -84.51], Austin: [30.27, -97.74], Dallas: [32.78, -96.8], Houston: [29.76, -95.37], Detroit: [42.33, -83.05],
+  Atlanta: [33.75, -84.39], Chattanooga: [35.05, -85.31], Phoenix: [33.45, -112.07], "Kansas City": [39.1, -94.58],
 };
 
 const marketOf = (source: string): string | null => MARKET_PAGES.find((p) => p.sources.includes(source))?.market ?? null;
@@ -68,19 +75,21 @@ export function buildAreaMap(rows: AreaRow[], totals: Record<string, number>, po
     }
     if (kept) cities.push({ market, href, projects, zips: kept });
   }
-  // Markets with nothing drawn by ZIP code: one circle each, with every project in the market.
+  // One circle for everything in a market that is not drawn by ZIP code: the whole market where no feed carries ZIP codes,
+  // or the rest of it where only some feeds do.
   let wholeMarkets = 0;
-  const have = new Set(cities.map((c) => c.market));
   for (const p of MARKET_PAGES) {
     const at = centers[p.market];
-    if (have.has(p.market) || !at) continue;
-    const n = p.sources.reduce((sum, src) => sum + (totals[src] ?? 0), 0);
+    if (!at) continue;
+    const rest = p.sources.filter((src) => !drawn.has(src));
+    const n = rest.reduce((sum, src) => sum + (totals[src] ?? 0), 0);
     if (n < AREA_MIN) continue;
     const href = marketPath(p.market);
-    const more = p.sources.reduce((a, src) => ({ month: a.month + (wholeCounts[src]?.month ?? 0), early: a.early + (wholeCounts[src]?.early ?? 0) }), { month: 0, early: 0 });
-    spots.push({ zip: "", lat: at[0], lon: at[1], market: p.market, href, state: MARKET_STATE[p.market], n, month: more.month, early: more.early, whole: true });
-    cities.push({ market: p.market, href, projects: n, zips: 0 });
-    wholeMarkets++;
+    const more = rest.reduce((a, src) => ({ month: a.month + (wholeCounts[src]?.month ?? 0), early: a.early + (wholeCounts[src]?.early ?? 0) }), { month: 0, early: 0 });
+    const city = cities.find((c) => c.market === p.market);
+    spots.push({ zip: "", lat: at[0], lon: at[1], market: p.market, href, state: MARKET_STATE[p.market], n, month: more.month, early: more.early, whole: true, ...(city ? { rest: true } : {}) });
+    if (city) city.projects += n;
+    else { cities.push({ market: p.market, href, projects: n, zips: 0 }); wholeMarkets++; }
   }
   cities.sort((a, b) => b.projects - a.projects);
   return { spots, cities, projects: cities.reduce((n, c) => n + c.projects, 0), markets: cities.length, wholeMarkets };
@@ -88,6 +97,7 @@ export function buildAreaMap(rows: AreaRow[], totals: Record<string, number>, po
 
 /** What a tap on a circle shows. Counts only. */
 export function areaLabel(s: AreaSpot): string {
+  if (s.rest) return `${s.market}: ${s.n.toLocaleString("en-US")} more projects, not broken out by ZIP code yet.`;
   if (s.whole) return `${s.market}: ${s.n.toLocaleString("en-US")} projects in the whole market. Not broken out by ZIP code yet.`;
   if (!s.n) return `ZIP code ${s.zip}, ${s.market}: fewer than ${AREA_MIN} projects`;
   const bits = [`${s.n} projects`, s.month ? `${s.month} filed in the last 30 days` : "", s.early ? `${s.early} early plans` : ""].filter(Boolean);
@@ -96,7 +106,7 @@ export function areaLabel(s: AreaSpot): string {
 
 export const AREA_MAP_PATH = "/project-map";
 export const AREA_MAP_TITLE = "Map of Private Construction Projects by ZIP Code | Contrax";
-export const AREA_MAP_NOTE = "An orange circle is a ZIP code, drawn at the middle of that ZIP code. A blue circle is a whole market, drawn at the city or the middle of the state. Neither is at a building. The number is how many private projects on the Contrax list are in it. Addresses, owners and contractors are on the paid list.";
+export const AREA_MAP_NOTE = "An orange circle is a ZIP code, drawn at the middle of that ZIP code. A blue circle is a whole market, or the part of one with no ZIP codes, drawn at the city or the middle of the state. Neither is at a building. The number is how many private projects on the Contrax list are in it. Addresses, owners and contractors are on the paid list.";
 export const areaCoverageLine = (m: AreaMap, allMarkets: number): string => {
   const whole = m.wholeMarkets ?? 0;
   const lead = `On this map: ${m.projects.toLocaleString("en-US")} projects in ${m.markets} of ${allMarkets} markets.`;

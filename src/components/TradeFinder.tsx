@@ -86,7 +86,7 @@ export function TradeFinder({ market: given = "", where = "home" }: { market?: s
           ) : null}
           {res.total > 0 ? (
             <div className="mt-6 max-w-2xl">
-              <p className="mb-2 text-base font-extrabold">Get all {res.total.toLocaleString("en-US")}, sorted for {res.tradeName}, with the rest of the {res.market} list:</p>
+              <p className="mb-2 text-base font-extrabold">Get the {res.market} list with these first, sorted for {res.tradeName}:</p>
               <PassQuick key={`${res.market}|${res.trade}`} where={`finder_${where}`} market={res.market} trade={res.trade} />
             </div>
           ) : null}

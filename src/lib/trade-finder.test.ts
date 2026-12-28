@@ -15,10 +15,12 @@ test("every counted project passed the trade rules, and direct and possible matc
   expect(c).toEqual({ total: 3, direct: 1, possible: 2, month: 2, contractor: 2 });
   expect(c.direct + c.possible).toBe(c.total);
   expect(finderCounts(rows, "not-a-trade").total).toBe(0);
-  expect(finderSplit(c)).toBe("1 direct: the filing names the work. 2 possible: the kind of project usually includes it.");
 });
-test("the headline says how many of how many, and a weak market is said plainly", () => {
-  expect(finderHeadline(base({ total: 140 }))).toBe("140 of the 499 projects on the Raleigh list may fit Plumbing");
+test("the headline counts direct matches only, possible ones are a separate sentence, and a weak market is said plainly", () => {
+  const r = base({ total: 356, direct: 32, possible: 324 });
+  expect(finderHeadline(r)).toBe("32 projects on the Raleigh list name Plumbing work in the filing");
+  expect(finderSplit(r)).toBe("Another 324 are the kind of project that usually includes it, such as a new building, a build-out, a restaurant or medical space. 499 projects are on the Raleigh list in all.");
+  expect(finderHeadline(base({ total: 40, direct: 0, possible: 40 }))).toBe("No Raleigh filing names Plumbing work by name right now");
   expect(finderThinLine(base({ total: 140 }))).toBe("");
   expect(finderThinLine(base({ total: FINDER_THIN - 1 }))).toContain("Only 9 projects fit");
   expect(finderHeadline(base({ total: 0 }))).toContain("No projects");

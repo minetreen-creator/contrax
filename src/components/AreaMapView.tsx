@@ -33,7 +33,7 @@ export function AreaMapView({ spots, height = 520, stage = "all", focus, onPick 
       p.textContent = stage === "all" ? areaLabel(s) : `${s.whole ? s.market : `ZIP code ${s.zip}, ${s.market}`}: ${n.toLocaleString("en-US")} ${stage === "early" ? "early plans" : "filed in the last 30 days"}`;
       const a = document.createElement("a");
       a.href = s.href;
-      a.textContent = `See the ${s.market} list`;
+      a.textContent = s.extra ? "See the All-Access plan" : `See the ${s.market} list`;
       pop.append(p, a);
       const color = s.whole ? "#2563eb" : "#f59e0b";
       const radius = s.whole ? Math.min(26, 8 + Math.sqrt(n) / 3) : n ? Math.min(22, 5 + Math.sqrt(n) * 2) : 4;

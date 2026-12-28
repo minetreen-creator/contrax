@@ -42,22 +42,29 @@ export const getMarketPage = createServerFn({ method: "GET" })
       const shown: MarketShown[] = [];
       try {
         const named = marketHasNames(page.market);
-        const open = (await sql()`
-          SELECT source, kind, locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued, owner, contractor, designer
-          FROM private_leads
-          WHERE source = ANY(${sources}::text[]) AND source <> 'nj_dca_permits'
-            AND address IS NOT NULL AND address <> '' AND value > 0
-            AND (NOT ${named} OR (owner IS NOT NULL AND owner <> '') OR (contractor IS NOT NULL AND contractor <> ''))
-            AND COALESCE(applied_at, issued_at) BETWEEN CURRENT_DATE - 120 AND CURRENT_DATE - ${MARKET_SHOWN_MIN_AGE_DAYS}::int
-          ORDER BY (contractor IS NOT NULL AND contractor <> '') DESC, (sqft > 0) DESC NULLS LAST, md5(source || ':' || ref)
-          LIMIT 12`) as (LiveSampleRow & { kind: string | null; address: string; owner: string | null; contractor: string | null; designer: string | null })[];
-        for (const r of open) {
-          const card = marketCard(r);
-          if (!card) continue;
-          const owner = shownName(r.owner), contractor = shownName(r.contractor);
-          if (named && owner === SHOWN_NOT_NAMED && contractor === SHOWN_NOT_NAMED) continue;
-          shown.push({ what: card.what, where: r.locality, when: card.when, stage: standardStage(r), address: shownAddress(r.address), cost: aboutCost(r.value) || "Not listed on the filing", size: Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "Not listed on the filing", owner, contractor, designer: shownName(r.designer) });
+        // First the records that name a company. Where a market's records name few or none, the rest are filled
+        // with records that give the address and the work only, because that is what a buyer there gets too.
+        for (const needName of named ? [true, false] : [false]) {
           if (shown.length >= MARKET_SHOWN_COUNT) break;
+          const open = (await sql()`
+            SELECT source, kind, locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued, owner, contractor, designer
+            FROM private_leads
+            WHERE source = ANY(${sources}::text[]) AND source <> 'nj_dca_permits'
+              AND address IS NOT NULL AND address <> ''
+              AND (NOT ${needName} OR (value > 0 AND ((owner IS NOT NULL AND owner <> '') OR (contractor IS NOT NULL AND contractor <> ''))))
+              AND COALESCE(applied_at, issued_at) BETWEEN CURRENT_DATE - 120 AND CURRENT_DATE - ${MARKET_SHOWN_MIN_AGE_DAYS}::int
+            ORDER BY (contractor IS NOT NULL AND contractor <> '') DESC, (value > 0) DESC NULLS LAST, (sqft > 0) DESC NULLS LAST, md5(source || ':' || ref)
+            LIMIT 40`) as (LiveSampleRow & { kind: string | null; address: string; owner: string | null; contractor: string | null; designer: string | null })[];
+          for (const r of open) {
+            const card = marketCard(r);
+            if (!card) continue;
+            const owner = shownName(r.owner), contractor = shownName(r.contractor);
+            if (needName && owner === SHOWN_NOT_NAMED && contractor === SHOWN_NOT_NAMED) continue;
+            const address = shownAddress(r.address);
+            if (shown.some((x) => x.address === address)) continue;
+            shown.push({ what: card.what, where: r.locality, when: card.when, stage: standardStage(r), address, cost: aboutCost(r.value) || "Not listed on the filing", size: Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "Not listed on the filing", owner, contractor, designer: shownName(r.designer) });
+            if (shown.length >= MARKET_SHOWN_COUNT) break;
+          }
         }
       } catch (e) {
         console.error("[market-page] open records unavailable:", (e as Error).message);

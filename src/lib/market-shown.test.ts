@@ -12,7 +12,7 @@ test("an open record shows a name only when it reads as a company", () => {
 
 test("open records are a few weeks old, carry no phone or title, and leave New Jersey out", () => {
   const data = readFileSync("src/lib/market-pages-data.ts", "utf8");
-  const q = data.slice(data.indexOf("Two full records"), data.indexOf("LIMIT 12"));
+  const q = data.slice(data.indexOf("Two full records"), data.indexOf("LIMIT 40`) as (LiveSampleRow & { kind"));
   expect(MARKET_SHOWN_MIN_AGE_DAYS).toBeGreaterThanOrEqual(21);
   expect(q).toContain("CURRENT_DATE - ${MARKET_SHOWN_MIN_AGE_DAYS}");
   expect(q).toContain("source <> 'nj_dca_permits'");
@@ -54,4 +54,11 @@ test("an open record tidies the address and a trailing comma on a name", () => {
   expect(shownAddress("92 W MILLER ST")).toBe("92 W MILLER ST");
   expect(shownName("MCKENNA CONSTRUCTION COMPANY,")).toBe("MCKENNA CONSTRUCTION COMPANY");
   expect(shownName("Acme Builders Inc.")).toBe("Acme Builders Inc.");
+});
+
+test("a market whose records name no company still shows two open records, with the plain not-named line", () => {
+  const data = readFileSync("src/lib/market-pages-data.ts", "utf8");
+  expect(data).toContain("for (const needName of named ? [true, false] : [false])");
+  expect(data).toContain("if (needName && owner === SHOWN_NOT_NAMED && contractor === SHOWN_NOT_NAMED) continue;");
+  expect(data).toContain("if (shown.some((x) => x.address === address)) continue;");
 });

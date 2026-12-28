@@ -3275,39 +3275,3 @@ export function mapPittsburghPermit(r: PittsburghPermitRow): PrivateLead | null 
     ...(co && WEST_COMPANY.test(co) && !/\b(owner|homeowner|self)\b/i.test(co) ? { contractor: co } : {}),
   };
 }
-
-/**
- * Milwaukee (owner 2026-12-28: "looks like we need more states"; the first Wisconsin source). The city's
- * "Residential and Commercial Permit Work Data" file from Milwaukee Open Data, published under CC-BY and
- * refreshed on the portal daily. The portal's robots file closes its API paths and leaves the dataset's
- * own download open, so the download is what is read, once a day. Commercial new construction, addition
- * and alteration permits opened or issued in the window; residential rows and small alterations stay
- * out. The file names no owner or contractor, so neither is stored. The source is credited on the list.
- */
-export type MilwaukeePermitRow = Record<string, string | undefined>;
-export const MILWAUKEE_SOURCE = "milwaukee_wi_permits";
-export const MILWAUKEE_FILE = "https://data.milwaukee.gov/dataset/9bada2e0-fad5-4545-8674-1b2c8c4e9f2f/resource/828e9630-d7cb-42e4-960e-964eae916397/download/buildingpermits.csv";
-/** The file reader lowercases the header names; the first one can also carry a byte-order mark. */
-const col = (r: MilwaukeePermitRow, name: string): string | undefined => r[name] ?? r[`\ufeff${name}`];
-export function mapMilwaukeePermit(r: MilwaukeePermitRow): PrivateLead | null {
-  const ref = plain(col(r, "record id"));
-  const type = plain(col(r, "permit type"));
-  const kind = /^Commercial (New Construction|Addition|Alteration)\b/i.exec(type)?.[1]?.toLowerCase();
-  if (!ref || !kind) return null;
-  const status = plain(col(r, "status"));
-  if (/void|withdrawn|denied|cancel|expired|revoked/i.test(status)) return null;
-  const value = Math.round(Number(plain(col(r, "construction total cost")).replace(/[$,]/g, "")) || 0);
-  // An alteration needs the minimum value; a new building or addition is kept even when the city left the cost blank.
-  if (value < PRIVATE_LEAD_MIN_VALUE && !(value === 0 && kind !== "alteration")) return null;
-  const use = plain(col(r, "use of building"));
-  if (isPublicProject(use)) return null;
-  const street = plain(col(r, "address")).replace(/\s+/g, " ").trim();
-  const day = (v: string | undefined) => (/^\d{4}-\d{2}-\d{2}/.test(v ?? "") ? (v as string).slice(0, 10) : null);
-  return {
-    source: MILWAUKEE_SOURCE, ref, kind: "permit", locality: "Milwaukee, WI",
-    title: [`Commercial ${kind}`, use.slice(0, 120)].filter(Boolean).join(" · "),
-    address: street ? `${titleCase(street)}, Milwaukee, WI` : null,
-    value: value > 0 ? value : null, sqft: null, status: status || null,
-    appliedAt: day(col(r, "date opened")), issuedAt: day(col(r, "date issued")),
-  };
-}

@@ -86,8 +86,6 @@ export const MARKET_SOURCES: Record<string, readonly string[]> = {
   "Little Rock": ["little_rock_ar_permits"],
   // Owner 2026-12-27 ("yes" to lifting the Pittsburgh skip): the city's permits from the Western Pennsylvania Regional Data Center.
   Pittsburgh: ["pittsburgh_pa_permits"],
-  // Owner 2026-12-28 ("looks like we need more states"): the first Wisconsin market, from Milwaukee Open Data (CC-BY).
-  Milwaukee: ["milwaukee_wi_permits"],
 };
 
 /** Places read but not yet sold as a market of their own. The all-markets plan gets them. */
@@ -178,7 +176,7 @@ export const EAST_COAST_STATES: readonly string[] = ["ME", "NH", "MA", "RI", "CT
  * the public facts. PURE.
  */
 /** The state each market sits in, so a subscriber gets the megaprojects in the states they bought. */
-export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC", Birmingham: "AL", Seattle: "WA", "San Francisco": "CA", "Los Angeles": "CA", "San Diego": "CA", Sacramento: "CA", "Portland, OR": "OR", Nashville: "TN", Louisville: "KY", "Columbus, OH": "OH", Cleveland: "OH", Knoxville: "TN", Cincinnati: "OH", Austin: "TX", Dallas: "TX", Houston: "TX", Chicago: "IL", Detroit: "MI", Atlanta: "GA", Denver: "CO", Chattanooga: "TN", Phoenix: "AZ", Minneapolis: "MN", "Kansas City": "MO", Tucson: "AZ", "Henderson, NV": "NV", "San Jose": "CA", "South Carolina": "SC", "New Orleans": "LA", "Little Rock": "AR", Pittsburgh: "PA", Milwaukee: "WI" };
+export const MARKET_STATE: Record<string, string> = { Virginia: "VA", Maryland: "MD", "Washington, DC": "DC", "New Jersey": "NJ", "New York City": "NY", Philadelphia: "PA", Raleigh: "NC", Miami: "FL", Orlando: "FL", Boston: "MA", Charlotte: "NC", Birmingham: "AL", Seattle: "WA", "San Francisco": "CA", "Los Angeles": "CA", "San Diego": "CA", Sacramento: "CA", "Portland, OR": "OR", Nashville: "TN", Louisville: "KY", "Columbus, OH": "OH", Cleveland: "OH", Knoxville: "TN", Cincinnati: "OH", Austin: "TX", Dallas: "TX", Houston: "TX", Chicago: "IL", Detroit: "MI", Atlanta: "GA", Denver: "CO", Chattanooga: "TN", Phoenix: "AZ", Minneapolis: "MN", "Kansas City": "MO", Tucson: "AZ", "Henderson, NV": "NV", "San Jose": "CA", "South Carolina": "SC", "New Orleans": "LA", "Little Rock": "AR", Pittsburgh: "PA" };
 
 type BigJob = { company: string; project: string; city: string; state: string; amount: number | null; status: string; checked: string; generalContractor?: { name: string; url: string | null } | null; supplierUrl?: { label: string; url: string } | null };
 

@@ -127,6 +127,7 @@ async function findProjects(): Promise<void> {
 async function auditRecords(): Promise<void> {
   const words = (process.env.LOCALITY ?? "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => x.length >= 4).slice(0, 12);
   if (!words.length) { console.log("AUDIT needs words in LOCALITY"); return; }
+  const srcs = (process.env.SOURCE ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const like = words.map((w) => `%${w}%`);
   const rows = (await sql()`
     SELECT source, kind, locality, status, COALESCE(applied_at, issued_at)::date::text AS day, last_seen::date::text AS seen,
@@ -135,7 +136,7 @@ async function auditRecords(): Promise<void> {
            (contractor_phone IS NOT NULL AND contractor_phone <> '') AS phone, (designer IS NOT NULL AND designer <> '') AS designer,
            LENGTH(COALESCE(title, '')) AS tl, md5(LOWER(REGEXP_REPLACE(COALESCE(address, ''), '[^a-zA-Z0-9]', '', 'g'))) AS ak
     FROM private_leads
-    WHERE LOWER(locality) LIKE ANY(${like}::text[])
+    WHERE LOWER(locality) LIKE ANY(${like}::text[]) AND (${srcs.length} = 0 OR source = ANY(${srcs}::text[]))
     ORDER BY COALESCE(applied_at, issued_at, first_seen::date) DESC NULLS LAST LIMIT 100`) as { source: string; kind: string; locality: string; status: string | null; day: string | null; seen: string; addr: boolean; val: boolean; sqft: boolean; owner: boolean; gc: boolean; phone: boolean; designer: boolean; tl: number; ak: string }[];
   const n = rows.length;
   const c = (f: (r: (typeof rows)[number]) => boolean) => rows.filter(f).length;

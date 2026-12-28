@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE } from "~/lib/home-v2";
 import { HOME_V3_PHOTOS, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3VideoSrc } from "~/lib/home-v3";
 import {
-  HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB, HOME_VIDEO_BUTTON, SUPPLIER_LINK_BUTTON, SUPPLIER_LINK_LINE } from "~/lib/home-private";
+  HOME_PRIVATE_BUTTON, HOME_PRIVATE_CREDITS, HOME_PRIVATE_HEAD, HOME_PRIVATE_KICKER, HOME_PRIVATE_STEPS, HOME_PRIVATE_SUB, HOME_VIDEO_BUTTON, HOME_PATHS, HOME_PATHS_HEAD, HOME_WHY, HOME_WHY_HEAD, HOME_WHY_MEASURED, HOME_PASS_BRIDGE, SUPPLIER_LINK_BUTTON, SUPPLIER_LINK_LINE } from "~/lib/home-private";
 import { PRIVATE_LIST_PATH, PRIVATE_PLAN_FROM, PRICING_MARKETS_SUMMARY } from "~/lib/private-list";
 import { SeaboardLine } from "~/components/SeaboardLine";
 import {
@@ -154,6 +154,19 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
           project map has the commercial's place under the hero. The commercial is off the homepage; the insurance row stays where it was. */}
       <HomeMap button={<a href="/pricing#pass" onClick={() => trackEvent("home_private_click", "map_button")} className={BUTTON}>{HOME_VIDEO_BUTTON}</a>} />
 
+      <section aria-labelledby="home-private-paths" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+        <h2 id="home-private-paths" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">{HOME_PATHS_HEAD}</h2>
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
+          {HOME_PATHS.map((p) => (
+            <div key={p.key} className="flex flex-col rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="text-xl font-extrabold text-[#0a1f44]">{p.title}</h3>
+              <p className="mt-2 flex-1 text-base text-[#3e5478]">{p.text}</p>
+              <a href={p.href} onClick={() => trackEvent("home_private_click", `path_${p.key}`)} className="mt-4 font-extrabold text-blue-700 underline">{p.link} →</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="home-private-sample" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
         <h2 id="home-private-sample" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-5xl">A look at this week&rsquo;s list</h2>
         <p className="mt-3 text-lg text-slate-600">Six of the {privateNumber(shown.total)}. Subscribers get every project, with where it is and who is behind it.</p>
@@ -211,6 +224,19 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
         </div>
       </section>
 
+      <section aria-labelledby="home-private-why" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
+        <h2 id="home-private-why" className="text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">{HOME_WHY_HEAD}</h2>
+        <div className="mt-6 grid gap-5 md:grid-cols-3">
+          {HOME_WHY.map((w) => (
+            <div key={w.title} className="rounded-3xl border border-slate-200 bg-[#f3f6fb] p-6">
+              <h3 className="text-xl font-extrabold text-[#0a1f44]">{w.title}</h3>
+              <p className="mt-2 text-base text-[#3e5478]">{w.text}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-[#3e5478]">{HOME_WHY_MEASURED}.</p>
+      </section>
+
       <section aria-labelledby="home-private-offer" className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20">
         <div className="grid overflow-hidden rounded-3xl bg-[#0a1f44] text-white lg:grid-cols-2">
           <div className="p-8 sm:p-12">
@@ -226,6 +252,10 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
             <p className="mt-4 text-sm text-slate-300">
               {PRIVATE_PLAN_FROM}.{" "}
               <a href="/pricing?source=home_private" onClick={() => trackEvent("home_private_click", "plans")} className="font-bold text-white underline">See the three plans</a>
+            </p>
+            <p className="mt-2 text-sm text-slate-300">
+              {HOME_PASS_BRIDGE}{" "}
+              <a href="/pricing#pass" onClick={() => trackEvent("home_private_click", "pass_bridge")} className="font-bold text-amber-300 underline">Get the pass</a>
             </p>
           </div>
           {/* Decorative: with a description, page readers placed its words right above the founder's name like a heading (review, 2026-12-26). */}

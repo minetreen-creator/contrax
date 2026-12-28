@@ -123,7 +123,7 @@ const csvCell = (v: string | null | undefined): string => {
 
 export const LIST_CSV_HEAD = "place,project,address,value,square feet,status,applied,issued,owner,contractor,phone,architect or engineer";
 export function listCsv(rows: ListRow[]): string {
-  return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", r.status, r.applied, r.issued, r.owner, r.contractor, r.phone, r.designer].map(csvCell).join(","))].join("\r\n");
+  return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", r.status, r.applied, r.issued, r.owner, r.contractor, r.contractor ? r.phone : "", r.designer].map(csvCell).join(","))].join("\r\n");
 }
 
 function rowText(r: ListRow): string {

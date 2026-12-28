@@ -23,7 +23,7 @@ export function marketFaq(market: string, c: MarketCounts): Faq[] {
   const who = !marketHasNames(market)
     ? `No. The public filings in ${place} do not name the companies involved, so the list gives you the address, the work, the size and the status of each project, and you find the company from there.`
     : named.length
-      ? `Where the public record names them, yes. Of the ${n(c.total)} projects, ${named.join(", ")}. ${marketOwnerOnly(market) ? "These records name owners, not contractors." : marketContractorOnly(market) ? "These records name contractors, not owners." : ""} A project whose record names nobody is still listed, with its address and details.`.replace(/\s+/g, " ").trim()
+      ? `Where the public record names them, yes. Of the ${n(c.total)} projects, ${named.join(", ")}. ${marketOwnerOnly(market) ? "These records name owners, not contractors." : marketContractorOnly(market) ? "These records name contractors, not owners." : ""} A project whose record names nobody is still listed, with its address and details. The name on a filing is not always the company that hires subcontractors, so confirm who is awarding the work when you call.`.replace(/\s+/g, " ").trim()
       : `Only where the public record names them. Right now the ${place} records on the list do not name a contractor, owner or designer, so each entry gives the address, the work, the size and the status.`;
   return [
     {

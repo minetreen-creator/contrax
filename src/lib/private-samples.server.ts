@@ -24,12 +24,21 @@ const COUNTS_TTL_MS = 30 * 60 * 1000;
 export async function loadLiveCounts(now = Date.now()): Promise<LiveCounts> {
   if (countsMemo && now - countsMemo.at < COUNTS_TTL_MS) return countsMemo.counts;
   const rows = (await sql()`
-    SELECT COUNT(*)::int AS total,
-           COUNT(*) FILTER (WHERE kind = 'plan')::int AS early,
-           COUNT(*) FILTER (WHERE kind <> 'plan')::int AS starting,
-           -- Owner 2026-12-23 ("yes"): a project counts as named when its record gives a contractor, an owner or an architect or engineer, since each is someone a sub can call.
-           COUNT(*) FILTER (WHERE (contractor IS NOT NULL AND contractor <> '') OR (owner IS NOT NULL AND owner <> '') OR (designer IS NOT NULL AND designer <> ''))::int AS named
-    FROM private_leads
+    -- Owner 2026-12-28 ("yes", after an audit): the count is of separate project sites, not records. Several
+    -- records at one address in one place (a shell permit and its fit-outs, or a state registry entry and
+    -- the city permit for the same job) count once per stage. A record with no address counts by itself.
+    WITH k AS (
+      SELECT kind, COALESCE(NULLIF(LOWER(locality) || '|' || LOWER(REGEXP_REPLACE(address, '[^a-zA-Z0-9]', '', 'g')), LOWER(locality) || '|'), source || ':' || ref) AS site,
+             ((contractor IS NOT NULL AND contractor <> '') OR (owner IS NOT NULL AND owner <> '') OR (designer IS NOT NULL AND designer <> '')) AS named
+      FROM private_leads
+    ), c AS (
+      SELECT COUNT(DISTINCT site) FILTER (WHERE kind = 'plan')::int AS early,
+             COUNT(DISTINCT site) FILTER (WHERE kind <> 'plan')::int AS starting,
+             -- A site counts as named when any of its records gives a contractor, an owner or an architect or engineer, since each is someone a sub can call.
+             COUNT(DISTINCT site) FILTER (WHERE named)::int AS named
+      FROM k
+    )
+    SELECT (early + starting)::int AS total, early, starting, LEAST(named, early + starting)::int AS named FROM c
   `) as LiveCounts[];
   const counts = rows[0] ?? { total: 0, early: 0, starting: 0, named: 0 };
   countsMemo = { at: now, counts };

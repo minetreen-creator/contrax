@@ -309,6 +309,22 @@ async function zipPoints(): Promise<void> {
   for (let i = 0; i < out.length; i += 40) console.log(`ZCD ${out.slice(i, i + 40).join(",")}`);
 }
 
+/** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
+async function urlProbe(): Promise<void> {
+  const urls = (process.env.LOCALITY ?? "").split(" | ").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)).slice(0, 12);
+  const cut = Number(process.env.SOURCE) > 0 ? Number(process.env.SOURCE) : 900;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { headers: { "User-Agent": "ContraxBot/1.0 (+https://www.contrax.company/about; contrax.companyllc@gmail.com)", Accept: "application/json,text/plain,*/*" }, signal: AbortSignal.timeout(25000) });
+      const t = (await r.text()).replace(/\s+/g, " ");
+      console.log(`PROBE ${r.status} ${r.headers.get("content-type") ?? ""} ${t.length} chars | ${u}`);
+      console.log(`PROBE> ${t.slice(0, cut)}`);
+    } catch (e) {
+      console.log(`PROBE fail ${(e as Error).message} | ${u}`);
+    }
+  }
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -367,6 +383,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-path") return buyerPath();

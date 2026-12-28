@@ -6,6 +6,7 @@
  * sources make up each market, and how a list is written out.
  */
 import { PRIVATE_MARKETS } from "./private-list";
+import { standardStage, ROLES_NOTE } from "./project-stage";
 
 /** The readers behind each market (src/lib/private-leads.ts). A market with no source here sends nothing. */
 export const MARKET_SOURCES: Record<string, readonly string[]> = {
@@ -110,6 +111,8 @@ export type ListRow = {
   phone: string | null;
   /** The architect or engineer of record, where the source names one. */
   designer?: string | null;
+  /** "plan" or "permit"; used only to name the stage. */
+  kind?: string | null;
 };
 export type Builder = { locality: string; contractor: string; jobs: number; total: string; phone: string | null };
 
@@ -121,9 +124,9 @@ const csvCell = (v: string | null | undefined): string => {
   return /[",]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
-export const LIST_CSV_HEAD = "place,project,address,value,square feet,status,applied,issued,owner,contractor,phone,architect or engineer";
+export const LIST_CSV_HEAD = "place,project,address,value,square feet,stage,status,applied,issued,owner,contractor,phone,architect or engineer";
 export function listCsv(rows: ListRow[]): string {
-  return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", r.status, r.applied, r.issued, r.owner, r.contractor, r.contractor ? r.phone : "", r.designer].map(csvCell).join(","))].join("\r\n");
+  return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", standardStage(r), r.status, r.applied, r.issued, r.owner, r.contractor, r.contractor ? r.phone : "", r.designer].map(csvCell).join(","))].join("\r\n");
 }
 
 function rowText(r: ListRow): string {
@@ -131,7 +134,7 @@ function rowText(r: ListRow): string {
   const when = r.applied ? `applied ${r.applied}` : r.issued ? `issued ${r.issued}` : "";
   return [
     `${r.locality}: ${r.title}`,
-    [r.address, dollars(r.value), r.status, when].filter(Boolean).join(" · "),
+    [r.address, dollars(r.value), `Stage: ${standardStage(r)}`, r.status && r.status.toLowerCase() !== standardStage(r).toLowerCase() ? r.status : "", when].filter(Boolean).join(" · "),
     who,
   ].filter(Boolean).join("\n");
 }
@@ -196,6 +199,8 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
       : []),
     o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
     `Your plan: ${o.planName}${o.markets ? ` (${o.markets})` : ""}.`,
+    "",
+    ROLES_NOTE,
     "",
     o.rows.length === 0
       ? "Nothing new turned up in your markets since your last list. The readers run every day, and the next list comes Monday."

@@ -1,0 +1,33 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { AREA_MAP_NOTE, AREA_MIN, areaLabel, buildAreaMap } from "./area-map";
+
+const points: Record<string, [number, number]> = { "27601": [35.77, -78.63], "27603": [35.66, -78.66], "90001": [33.97, -118.25] };
+
+test("a market is drawn only when most of its records carry a ZIP code", () => {
+  const rows = [{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 0 }, { source: "orlando_permits", zip: "27603", n: 1, month: 0, early: 0 }];
+  const m = buildAreaMap(rows, { raleigh_permits: 10, cary_permits: 2, orlando_permits: 300 }, points);
+  expect(m.cities.map((c) => c.market)).toEqual(["Raleigh"]);
+  expect(m.projects).toBe(8);
+});
+test("a ZIP code with fewer than the minimum shows no number", () => {
+  const m = buildAreaMap([{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 1 }, { source: "raleigh_permits", zip: "27603", n: AREA_MIN - 1, month: 1, early: 1 }], { raleigh_permits: 10 }, points);
+  const small = m.spots.find((s) => s.zip === "27603");
+  expect(small).toMatchObject({ n: 0, month: 0, early: 0 });
+  expect(areaLabel(small!)).toContain(`fewer than ${AREA_MIN}`);
+  expect(areaLabel(m.spots.find((s) => s.zip === "27601")!)).toBe("ZIP code 27601, Raleigh: 8 projects · 2 filed in the last 30 days · 1 early plans");
+});
+test("a number that is not a ZIP code in that market is dropped", () => {
+  const m = buildAreaMap([{ source: "raleigh_permits", zip: "27601", n: 8, month: 0, early: 0 }, { source: "raleigh_permits", zip: "27603", n: 5, month: 0, early: 0 }, { source: "raleigh_permits", zip: "90001", n: 4, month: 0, early: 0 }], { raleigh_permits: 17 }, points);
+  expect(m.spots.map((s) => s.zip).sort()).toEqual(["27601", "27603"]);
+});
+test("the public map carries counts only and says the circles are not buildings", () => {
+  const data = readFileSync("src/lib/area-map-data.ts", "utf8");
+  for (const col of ["owner", "contractor", "title", "phone", "designer"]) expect(data).not.toContain(col);
+  expect(AREA_MAP_NOTE).toContain("not at a building");
+  const page = readFileSync("src/routes/project-map.tsx", "utf8");
+  expect(page).not.toMatch(/\bfree\b/i);
+  expect(readFileSync("src/components/AreaMapView.tsx", "utf8")).toContain("OpenStreetMap");
+  // Owner 2026-12-28: the map sits where the insurance row was on the homepage, and that row follows it.
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toMatch(/<HomeMap \/>\s+<HomeInsurance privateWork \/>/);
+});

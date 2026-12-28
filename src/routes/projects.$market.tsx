@@ -121,6 +121,7 @@ function MarketPage() {
               <p className="mt-1 text-sm text-slate-800">{fit}</p>
             </div>
           ) : null}
+          <p className="mt-4 text-sm text-slate-700"><a href="/project-map" className="font-semibold text-blue-700 underline">See where projects are on the map, by ZIP code</a></p>
           {market === "Kansas City" ? (
             <figure className="mt-5 border-l-4 border-amber-400 pl-4">
               <blockquote className="text-lg font-extrabold text-[#0a1f44]">“{CONTRACTOR_COMMENT.text}”</blockquote>

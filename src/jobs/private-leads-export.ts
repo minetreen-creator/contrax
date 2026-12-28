@@ -255,8 +255,12 @@ async function buyerPath(): Promise<void> {
   console.log(`PATH ${starts.length} checkout starts in 36 hours`);
   for (const st of starts) {
     console.log(`PATH start ${st.at} | ${st.label} | visitor ${st.visitor_id ? "known" : "unknown"}`);
-    if (!st.visitor_id) continue;
-    const views = (await db`SELECT path, referrer, source, medium, campaign, created_at::text AS at FROM page_views WHERE visitor_id = ${st.visitor_id} ORDER BY created_at LIMIT 60`) as Record<string, string | null>[];
+    const views = (st.visitor_id
+      ? await db`SELECT path, referrer, source, medium, campaign, created_at::text AS at FROM page_views WHERE visitor_id = ${st.visitor_id} ORDER BY created_at LIMIT 60`
+      : await db`SELECT path, referrer, source, medium, campaign, created_at::text AS at FROM page_views WHERE ip = (SELECT ip FROM funnel_events WHERE event_name = 'private_checkout_start' AND created_at::text = ${st.at} LIMIT 1) AND ip IS NOT NULL AND created_at >= NOW() - INTERVAL '30 days' ORDER BY created_at LIMIT 60`) as Record<string, string | null>[];
+    const fe = (await db`SELECT path, referrer, source, medium, campaign, (ip IS NOT NULL) AS has_ip FROM funnel_events WHERE event_name = 'private_checkout_start' AND created_at::text = ${st.at} LIMIT 1`) as Record<string, string | null>[];
+    console.log(`PATH   start row ${JSON.stringify(fe[0] ?? {})}`);
+    if (!st.visitor_id) { for (const v of views) console.log(`PATH   view ${v.at} | ${v.path} | ref ${(v.referrer ?? "").slice(0, 60)} | ${v.source ?? ""}/${v.medium ?? ""}/${v.campaign ?? ""}`); continue; }
     for (const v of views) console.log(`PATH   view ${v.at} | ${v.path} | ref ${(v.referrer ?? "").slice(0, 60)} | ${v.source ?? ""}/${v.medium ?? ""}/${v.campaign ?? ""}`);
     const ev = (await db`SELECT event_name, label, created_at::text AS at FROM funnel_events WHERE visitor_id = ${st.visitor_id} ORDER BY created_at LIMIT 60`) as Record<string, string | null>[];
     for (const e of ev) console.log(`PATH   event ${e.at} | ${e.event_name} | ${e.label ?? ""}`);

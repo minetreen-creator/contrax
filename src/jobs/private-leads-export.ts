@@ -280,6 +280,35 @@ async function zipCount(): Promise<void> {
   for (const r of rows) console.log(`ZIP ${r.source} | ${r.n} | addr ${r.addr} | zip ${r.zip} | distinct zips ${r.zips}`);
 }
 
+/** REPORT=zip-points (2026-12-28): the Census Bureau's public center point for each ZIP code on the list, for the public area map. */
+async function zipPoints(): Promise<void> {
+  const have = (await sql()`SELECT DISTINCT SUBSTRING(address FROM '([0-9]{5})(-[0-9]{4})?[^0-9]*$') AS z FROM private_leads WHERE address ~ '(^|[^0-9])[0-9]{5}(-[0-9]{4})?[^0-9]*$'`) as { z: string | null }[];
+  const want = new Set(have.map((r) => r.z).filter((z): z is string => Boolean(z)));
+  const { execSync } = await import("node:child_process");
+  const { writeFileSync } = await import("node:fs");
+  let text = "";
+  for (const y of ["2024", "2023"]) {
+    const r = await fetch(`https://www2.census.gov/geo/docs/maps-data/data/gazetteer/${y}_Gazetteer/${y}_Gaz_zcta_national.zip`);
+    console.log(`ZC census ${y} http ${r.status}`);
+    if (!r.ok) continue;
+    writeFileSync("/tmp/zcta.zip", Buffer.from(await r.arrayBuffer()));
+    text = execSync("unzip -p /tmp/zcta.zip", { maxBuffer: 64 * 1024 * 1024 }).toString("utf8");
+    break;
+  }
+  const lines = text.split(/\r?\n/);
+  console.log(`ZC head ${lines[0]?.trim().replace(/\s+/g, " ")}`);
+  let n = 0;
+  const out: string[] = [];
+  for (const l of lines.slice(1)) {
+    const c = l.trim().split(/\t+|\s{2,}/).map((x) => x.trim());
+    if (c.length < 3 || !want.has(c[0])) continue;
+    out.push(`${c[0]}:${Number(c[c.length - 2]).toFixed(3)}:${Number(c[c.length - 1]).toFixed(3)}`);
+    n++;
+  }
+  console.log(`ZC matched ${n} of ${want.size}`);
+  for (let i = 0; i < out.length; i += 40) console.log(`ZCD ${out.slice(i, i + 40).join(",")}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -338,6 +367,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-path") return buyerPath();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mail-status") return mailStatus();

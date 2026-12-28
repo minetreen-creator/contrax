@@ -18,7 +18,7 @@ export function AreaExplorer({ spots, height, dark = false }: { spots: AreaSpot[
   const onPick = (s: AreaSpot) => {
     setPicked(s);
     setCards(null);
-    if (!s.n) { setCards([]); return; }
+    if (!s.n || s.extra) { setCards([]); return; }
     getAreaCards({ data: { market: s.market, zip: s.zip } }).then(setCards).catch(() => setCards([]));
   };
   const text = dark ? "text-slate-200" : "text-slate-700";
@@ -44,7 +44,7 @@ export function AreaExplorer({ spots, height, dark = false }: { spots: AreaSpot[
         <div className={`mt-4 rounded-2xl border p-4 ${dark ? "border-white/20 bg-white/5" : "border-slate-200 bg-slate-50"}`} aria-live="polite">
           <h3 className={`text-lg font-extrabold ${dark ? "text-white" : "text-[#0a1f44]"}`}>{areaCardsHeading(picked)}</h3>
           {cards === null ? <p className={`mt-2 text-sm ${text}`}>Reading the list…</p> : !cards.length ? (
-            <p className={`mt-2 text-sm ${text}`}>{picked.n ? "No project cards to show for this area right now." : `This ZIP code has fewer than ${AREA_MIN} projects, so nothing is shown for it.`} <a href={picked.href} className="font-bold underline">See the {picked.market} list</a></p>
+            <p className={`mt-2 text-sm ${text}`}>{picked.extra ? "" : picked.n ? "No project cards to show for this area right now." : `This ZIP code has fewer than ${AREA_MIN} projects, so nothing is shown for it.`} <a href={picked.href} className="font-bold underline">{picked.extra ? "This place is on the All-Access plan. See the plans" : `See the ${picked.market} list`}</a></p>
           ) : (
             <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map((c) => (

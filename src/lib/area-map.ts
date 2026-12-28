@@ -15,9 +15,9 @@ export const AREA_MARKET_SHARE = 0.6;
 export const AREA_MAX_DEGREES = 1.5;
 
 export type AreaRow = { source: string; zip: string; n: number; month: number; early: number };
-export type AreaSpot = { zip: string; lat: number; lon: number; market: string; href: string; /** 0 means fewer than AREA_MIN. */ n: number; month: number; early: number; /** Two-letter state, for the state picker. */ state?: string; /** One circle for the whole market, at the city or the middle of the state: its records carry no ZIP code. */ whole?: boolean; /** The blue circle holds only the part of the market that is not drawn by ZIP code. */ rest?: boolean };
+export type AreaSpot = { zip: string; lat: number; lon: number; market: string; href: string; /** 0 means fewer than AREA_MIN. */ n: number; month: number; early: number; /** Two-letter state, for the state picker. */ state?: string; /** One circle for the whole market, at the city or the middle of the state: its records carry no ZIP code. */ whole?: boolean; /** The blue circle holds only the part of the market that is not drawn by ZIP code. */ rest?: boolean; /** A place sold only on the All-Access plan. */ extra?: boolean };
 export type AreaCity = { market: string; href: string; projects: number; /** 0 when the market is one circle. */ zips: number };
-export type AreaMap = { spots: AreaSpot[]; cities: AreaCity[]; projects: number; markets: number; /** Markets drawn as one circle each. */ wholeMarkets?: number };
+export type AreaMap = { spots: AreaSpot[]; cities: AreaCity[]; projects: number; markets: number; /** Markets drawn as one circle each. */ wholeMarkets?: number; /** All-Access places drawn, and their projects. */ extras?: number; extraProjects?: number };
 
 /**
  * Owner 2026-12-28 ("can we add more states to the map where work is available?"): a market whose records carry no ZIP
@@ -37,6 +37,21 @@ export const MARKET_CENTERS: Record<string, [number, number]> = {
   Cincinnati: [39.1, -84.51], Austin: [30.27, -97.74], Dallas: [32.78, -96.8], Houston: [29.76, -95.37], Detroit: [42.33, -83.05],
   Atlanta: [33.75, -84.39], Chattanooga: [35.05, -85.31], Phoenix: [33.45, -112.07], "Kansas City": [39.1, -94.58],
 };
+
+/**
+ * Places Contrax reads that are sold only on the All-Access plan, so they have no market page (owner 2026-12-28:
+ * "looks like we need more states"). Each gets one circle with its count, labelled as All-Access, linking to the plans.
+ */
+export const EXTRA_PLACES: readonly { source: string; name: string; state: string; at: [number, number] }[] = [
+  { source: "boise_id_plans", name: "Boise, ID", state: "ID", at: [43.62, -116.2] },
+  { source: "sioux_falls_sd_permits", name: "Sioux Falls, SD", state: "SD", at: [43.55, -96.73] },
+  { source: "hartford_permits", name: "Hartford, CT", state: "CT", at: [41.76, -72.68] },
+  { source: "buffalo_ny_permits", name: "Buffalo, NY", state: "NY", at: [42.89, -78.88] },
+  { source: "delaware_dev_plans", name: "Delaware", state: "DE", at: [39.0, -75.5] },
+  { source: "tallahassee_fl_permits", name: "Tallahassee, FL", state: "FL", at: [30.44, -84.28] },
+  { source: "tx_tabs_other", name: "Rest of Texas", state: "TX", at: [31.5, -99.3] },
+];
+export const EXTRA_HREF = "/pricing";
 
 const marketOf = (source: string): string | null => MARKET_PAGES.find((p) => p.sources.includes(source))?.market ?? null;
 const middle = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
@@ -91,12 +106,22 @@ export function buildAreaMap(rows: AreaRow[], totals: Record<string, number>, po
     if (city) city.projects += n;
     else { cities.push({ market: p.market, href, projects: n, zips: 0 }); wholeMarkets++; }
   }
+  // All-Access places: one circle each. They are not markets, so they are not in the market count or the market list.
+  let extras = 0, extraProjects = 0;
+  for (const x of centers === MARKET_CENTERS ? EXTRA_PLACES : []) {
+    const n = totals[x.source] ?? 0;
+    if (n < AREA_MIN) continue;
+    const more = wholeCounts[x.source] ?? { month: 0, early: 0 };
+    spots.push({ zip: "", lat: x.at[0], lon: x.at[1], market: x.name, href: EXTRA_HREF, state: x.state, n, month: more.month, early: more.early, whole: true, extra: true });
+    extras++; extraProjects += n;
+  }
   cities.sort((a, b) => b.projects - a.projects);
-  return { spots, cities, projects: cities.reduce((n, c) => n + c.projects, 0), markets: cities.length, wholeMarkets };
+  return { spots, cities, projects: cities.reduce((n, c) => n + c.projects, 0), markets: cities.length, wholeMarkets, extras, extraProjects };
 }
 
 /** What a tap on a circle shows. Counts only. */
 export function areaLabel(s: AreaSpot): string {
+  if (s.extra) return `${s.market}: ${s.n.toLocaleString("en-US")} projects. This place is on the All-Access plan.`;
   if (s.rest) return `${s.market}: ${s.n.toLocaleString("en-US")} more projects, not broken out by ZIP code yet.`;
   if (s.whole) return `${s.market}: ${s.n.toLocaleString("en-US")} projects in the whole market. Not broken out by ZIP code yet.`;
   if (!s.n) return `ZIP code ${s.zip}, ${s.market}: fewer than ${AREA_MIN} projects`;
@@ -110,7 +135,8 @@ export const AREA_MAP_NOTE = "An orange circle is a ZIP code, drawn at the middl
 export const areaCoverageLine = (m: AreaMap, allMarkets: number): string => {
   const whole = m.wholeMarkets ?? 0;
   const lead = `On this map: ${m.projects.toLocaleString("en-US")} projects in ${m.markets} of ${allMarkets} markets.`;
-  return whole ? `${lead} ${m.markets - whole} are drawn by ZIP code, some of them in part; ${whole} show one circle for the whole market because their public records carry no ZIP code.` : lead;
+  const plus = m.extras ? ` Plus ${m.extras} more places on the All-Access plan, with ${(m.extraProjects ?? 0).toLocaleString("en-US")} projects.` : "";
+  return (whole ? `${lead} ${m.markets - whole} are drawn by ZIP code, some of them in part; ${whole} show one circle for the whole market because their public records carry no ZIP code.` : lead) + plus;
 };
 
 /**

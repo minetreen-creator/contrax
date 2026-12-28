@@ -27,8 +27,8 @@ export const getTradeFinder = createServerFn({ method: "GET" })
         SELECT source, kind, locality, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
                substr(md5(source || ':' || ref), 1, 10) AS key,
                (COALESCE(applied_at, issued_at, first_seen::date) >= CURRENT_DATE - 30) AS recent,
-               (builder IS NOT NULL) AS has_builder
-        FROM (SELECT *, NULLIF(contractor, '') AS builder FROM private_leads WHERE source = ANY(${[...page.sources]}::text[])) p
+               has_name AS has_builder
+        FROM (SELECT *, (COALESCE(contractor, '') <> '' OR COALESCE(owner, '') <> '' OR COALESCE(designer, '') <> '') AS has_name FROM private_leads WHERE source = ANY(${[...page.sources]}::text[]) AND COALESCE(applied_at, issued_at, first_seen::date) <= CURRENT_DATE + 1) p
         ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
         LIMIT 20000`) as (LiveSampleRow & { key: string; kind: string | null; recent: boolean; has_builder: boolean })[];
       const counts = finderCounts(rows.map((r) => ({ title: String(r.title ?? ""), recent: Boolean(r.recent), hasContractor: Boolean(r.has_builder) })), data.trade);

@@ -55,16 +55,15 @@ export const finderThinLine = (r: FinderResult): string =>
 export const FINDER_TILES: readonly { key: "possible" | "month" | "contractor"; label: string }[] = [
   { key: "possible", label: "possible matches, by kind of project" },
   { key: "month", label: "of all matches were filed in the last 30 days" },
-  { key: "contractor", label: "of all matches name a contractor to call" },
+  { key: "contractor", label: "of all matches name a contractor, owner or architect to call" },
 ];
 export const FINDER_HEAD = "How many jobs fit your trade in your city?";
 export const FINDER_BUTTON = "Show me";
 export const FINDER_EVENT = "trade_finder";
 
 /**
- * Not live for visitors until the owner has looked at it (2026-12-28: "no deployment until you've reviewed
- * and approved"). Until this is true, only an address ending in ?preview=finder shows the finder; everyone
- * else sees the market picker as before.
+ * Live for every visitor (owner 2026-12-28, 5:30 PM: "yes", after seeing the real results for Raleigh plumbing,
+ * Houston electrical and Little Rock roofing). It was preview-only (?preview=finder) until then.
  */
-export const TRADE_FINDER_LIVE = false;
+export const TRADE_FINDER_LIVE = true;
 export const TRADE_FINDER_PREVIEW = "finder";

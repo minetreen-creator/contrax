@@ -28,8 +28,11 @@ test("the headline counts direct matches only, possible ones are a separate sent
 });
 test("the answer carries no address, name or number, the cards come from the counted rows, and each step is counted", () => {
   const data = readFileSync("src/lib/trade-finder-data.ts", "utf8");
-  expect(data).not.toMatch(/\baddress\b|\bowner\b|phone|designer/);
-  expect(data).not.toMatch(/AS contractor\b/);
+  // Names are read only to count whether one exists (has_name); none is ever selected for output, and no place or number is read at all.
+  expect(data).not.toMatch(/\baddress\b|phone/);
+  expect(data).not.toMatch(/AS (contractor|owner|designer)\b/);
+  // A record dated in the future is left out (seen live: a Cary record dated January 7, 2027).
+  expect(data).toContain("<= CURRENT_DATE + 1");
   expect(data).toContain("tradeFit(data.trade, String(r.title ?? \"\"))");
   expect(data).toContain("marketCard(r)");
   const ui = readFileSync("src/components/TradeFinder.tsx", "utf8");

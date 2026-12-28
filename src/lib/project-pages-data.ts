@@ -31,7 +31,17 @@ export const getProjectPage = createServerFn({ method: "GET" })
           AND COALESCE(applied_at, issued_at) <= NOW() + INTERVAL '1 day'
         ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
         LIMIT 60`) as ProjectRow[];
-      return projectPage(page.market, page.slug, total[0]?.n ?? 0, one[0], others, total[0]?.month ?? 0);
+      const out = projectPage(page.market, page.slug, total[0]?.n ?? 0, one[0], others, total[0]?.month ?? 0);
+      if (!out) return null;
+      // What changed (2026-12-28): the dates this project moved, read in the watch module; no name comes back.
+      let history: { what: string; when: string }[] = [];
+      try {
+        const { loadProjectHistory } = await import("./project-watch.server");
+        history = await loadProjectHistory(one[0].source, key);
+      } catch (e) {
+        console.error("[project-page] history unavailable:", (e as Error).message);
+      }
+      return { ...out, history, key };
     } catch (e) {
       console.error("[project-page] unavailable:", (e as Error).message);
       return null;

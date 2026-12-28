@@ -1,3 +1,5 @@
+import { WatchProject } from "~/components/WatchProject";
+import { HISTORY_HEAD } from "~/lib/project-watch";
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { MarketWatchBar } from "~/components/MarketWatchBar";
@@ -92,6 +94,20 @@ function ProjectPage() {
               </li>
             ))}
           </ol>
+          {data.history && data.history.length ? (
+            <>
+              <h2 className="mt-8 text-xl font-bold text-slate-900">{HISTORY_HEAD}</h2>
+              <ol className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200">
+                {data.history.map((h) => (
+                  <li key={`${h.what}-${h.when}`} className="grid grid-cols-3 gap-3 px-4 py-3">
+                    <span className="text-sm font-semibold text-slate-600">{h.when}</span>
+                    <span className="col-span-2 text-sm font-medium text-slate-900">{h.what}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+          {data.key ? <WatchProject market={data.market} marketSlug={data.marketSlug} projectKey={data.key} /> : null}
           {data.month > 0 ? (
             <p className="mt-4 text-sm text-slate-700">
               {data.month.toLocaleString("en-US")} private projects were filed in {data.market} in the last 30 days, out of {data.total.toLocaleString("en-US")} on the list.

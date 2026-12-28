@@ -17,6 +17,10 @@ export type ProjectPageData = {
   /** Where the project sits in PROJECT_STEPS (0 early plan, 1 permit filed, 2 permit issued), and how many projects its market saw in the last 30 days. */
   step: number; month: number;
   more: ProjectLink[];
+  /** Dates and stages only (owner 2026-12-28, "what changed"); never a name. */
+  history?: { what: string; when: string }[];
+  /** The ten-character key in the page's address, for the watch box. */
+  key?: string;
 } | null;
 
 /** The fingerprint is ten letters and digits, a to f and 0 to 9. */

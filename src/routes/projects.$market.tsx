@@ -7,7 +7,7 @@ import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
 import { marketLabel } from "~/lib/private-list";
-import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, MARKET_FIT_HEADING, MARKET_SHOWN_NOTE, marketFitLine, marketShownHeading, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketContractorOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
+import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, MARKET_FIT_HEADING, MARKET_SHOWN_NOTE, marketFitLine, marketLeadLine, marketShownHeading, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketContractorOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 import { marketFaq, faqJsonLd } from "~/lib/market-faq";
 import { esMarketPath } from "~/lib/es-pages";
@@ -64,7 +64,7 @@ function MarketPage() {
   }
   const { market, counts, cards, list } = data;
   const shown = data.shown ?? [];
-  const fit = marketFitLine(market, counts);
+  const fit = [marketFitLine(market, counts), marketLeadLine(market, data.lead)].filter(Boolean).join(" ");
   // The first page only: page 2 and on are link lists, and the same questions on each would be repeated text.
   const faq = list.page === 1 ? marketFaq(market, counts) : [];
   const named = [

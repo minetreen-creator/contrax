@@ -58,15 +58,34 @@ export type MarketCard = { what: string; where: string; when: string; path?: str
  * reads as a company.
  */
 export type MarketShown = { what: string; where: string; when: string; stage: string; address: string; cost: string; size: string; owner: string; contractor: string; designer: string };
-export type MarketPageData = { market: string; slug: string; counts: MarketCounts; cards: MarketCard[]; shown?: MarketShown[] } | null;
+/** How far ahead of the work the public record runs in this market: middle gaps in days, each with how many projects it was measured on. */
+export type MarketLead = { permitDays: number; permitN: number; startDays: number; startN: number };
+export type MarketPageData = { market: string; slug: string; counts: MarketCounts; cards: MarketCard[]; shown?: MarketShown[]; lead?: MarketLead } | null;
+export const MARKET_LEAD_MIN_PROJECTS = 50;
+export const MARKET_LEAD_MIN_DAYS = 30;
+/**
+ * The lead-time sentences (owner 2026-12-28, "yes"). They describe dates on the public record, never the
+ * day Contrax first showed a project, and each appears only when it was measured on enough projects and
+ * the gap is worth a buyer's attention. The start date is the owner's own estimate, so it is "scheduled".
+ */
+export function marketLeadLine(market: string, lead: MarketLead | null | undefined): string {
+  if (!lead) return "";
+  const place = marketLabel(market);
+  const out: string[] = [];
+  if (lead.startN >= MARKET_LEAD_MIN_PROJECTS && lead.startDays >= MARKET_LEAD_MIN_DAYS) out.push(`State-registered ${place} projects are on record about ${Math.round(lead.startDays)} days before work is scheduled to start (the middle figure across ${lead.startN.toLocaleString("en-US")} projects, from the owner's own start date).`);
+  if (lead.permitN >= MARKET_LEAD_MIN_PROJECTS && lead.permitDays >= MARKET_LEAD_MIN_DAYS) out.push(`A ${place} permit is typically filed about ${Math.round(lead.permitDays)} days before it is issued (the middle figure across ${lead.permitN.toLocaleString("en-US")} permits), and the list shows it when it is filed.`);
+  return out.join(" ");
+}
 export const MARKET_SHOWN_COUNT = 2;
 export const MARKET_SHOWN_MIN_AGE_DAYS = 21;
 export const marketShownHeading = (market: string, n: number): string => `${n === 1 ? "One full record" : "Two full records"} from the ${marketLabel(market)} list, nothing hidden`;
 export const MARKET_SHOWN_NOTE = "These are real records from a few weeks back, shown the way every record arrives. Where a line says the record does not name one, that is what the public filing gives, and the same is true on the full list.";
 export const SHOWN_NOT_NAMED = "Not named on the record";
+/** A stored address as the open record shows it: a nine-digit zip run onto the end is cut to five. */
+export const shownAddress = (v: string): string => v.trim().replace(/,?\s*(\d{5})-?\d{4}$/, ", $1").replace(/\s+/g, " ");
 const COMPANY = /\b(llc|l\.l\.c|inc|incorporated|corp|corporation|co|company|lp|llp|ltd|pllc|pc|group|partners|partnership|properties|property|holdings|trust|builders|building|construction|constructors|contractors|contracting|associates|development|developers|realty|bank|church|hospital|health|university|college|homes|enterprises|investments|services|architects|architecture|engineering|engineers|design|studio|ventures|capital|management|restaurants|stores|foods|hotels|apartments|center|centre|association|foundation|ministries|electric|mechanical|plumbing|roofing|systems|solutions|industries|logistics|storage|motors|clinic|medical|dental|school|academy|club|market|usa|america)\b/i;
 /** A stored name as the open record shows it: the name when it reads as a company, else the plain "not named" line. A name that could be a person's is never shown. */
-export const shownName = (v: string | null | undefined): string => { const t = (v ?? "").trim(); return t && COMPANY.test(t) && t.length <= 80 ? t : SHOWN_NOT_NAMED; };
+export const shownName = (v: string | null | undefined): string => { const t = (v ?? "").trim().replace(/[\s,;.]+$/, (m) => (/\.$/.test(m) && /\b(inc|co|corp|ltd|l\.l\.c|l\.p)\.$/i.test((v ?? "").trim()) ? "." : "")); return t && COMPANY.test(t) && t.length <= 80 ? t : SHOWN_NOT_NAMED; };
 
 /**
  * What this market's list is good for, in plain words, from its own counts (owner 2026-12-28, "do both":

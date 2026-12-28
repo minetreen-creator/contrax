@@ -1,6 +1,6 @@
 /** Live numbers and described projects for one market page (market-pages.ts). The database is read inside the server function only. */
 import { createServerFn } from "@tanstack/react-start";
-import { marketCard, marketFromSlug, marketHasNames, shownName, SHOWN_NOT_NAMED, MARKET_SHOWN_COUNT, MARKET_SHOWN_MIN_AGE_DAYS, type MarketCard, type MarketCounts, type MarketPageData, type MarketShown } from "./market-pages";
+import { marketCard, marketFromSlug, marketHasNames, shownName, shownAddress, SHOWN_NOT_NAMED, MARKET_SHOWN_COUNT, MARKET_SHOWN_MIN_AGE_DAYS, type MarketCard, type MarketCounts, type MarketPageData, type MarketShown, type MarketLead } from "./market-pages";
 import { standardStage } from "./project-stage";
 import { aboutCost } from "./private-samples";
 import type { LiveSampleRow } from "./private-samples";
@@ -56,13 +56,27 @@ export const getMarketPage = createServerFn({ method: "GET" })
           if (!card) continue;
           const owner = shownName(r.owner), contractor = shownName(r.contractor);
           if (named && owner === SHOWN_NOT_NAMED && contractor === SHOWN_NOT_NAMED) continue;
-          shown.push({ what: card.what, where: r.locality, when: card.when, stage: standardStage(r), address: r.address, cost: aboutCost(r.value) || "Not listed on the filing", size: Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "Not listed on the filing", owner, contractor, designer: shownName(r.designer) });
+          shown.push({ what: card.what, where: r.locality, when: card.when, stage: standardStage(r), address: shownAddress(r.address), cost: aboutCost(r.value) || "Not listed on the filing", size: Number(r.sqft) > 0 ? `${Math.round(Number(r.sqft)).toLocaleString("en-US")} sq ft` : "Not listed on the filing", owner, contractor, designer: shownName(r.designer) });
           if (shown.length >= MARKET_SHOWN_COUNT) break;
         }
       } catch (e) {
         console.error("[market-page] open records unavailable:", (e as Error).message);
       }
-      return { market: page.market, slug: page.slug, counts: c[0] ?? empty, cards, shown };
+      // How far ahead of the work the record runs here (owner 2026-12-28): middle gaps in days, measured on dates in the record.
+      let lead: MarketLead | undefined;
+      try {
+        const l = (await sql()`
+          WITH p AS (SELECT (issued_at - applied_at)::int AS d FROM private_leads
+                     WHERE source = ANY(${sources}::text[]) AND applied_at IS NOT NULL AND issued_at > applied_at AND issued_at - applied_at < 720),
+               t AS (SELECT (to_date(substring(status from 'work starts ([0-9]+/[0-9]+/[0-9]{4})'), 'MM/DD/YYYY') - COALESCE(applied_at, issued_at))::int AS d FROM private_leads
+                     WHERE source = ANY(${sources}::text[]) AND source LIKE 'tx_tabs_%' AND status ~ 'work starts [0-9]+/[0-9]+/[0-9]{4}' AND COALESCE(applied_at, issued_at) IS NOT NULL)
+          SELECT COALESCE((SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY d) FROM p), 0)::float AS "permitDays", (SELECT COUNT(*) FROM p)::int AS "permitN",
+                 COALESCE((SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY d) FROM t WHERE d > 0 AND d < 1500), 0)::float AS "startDays", (SELECT COUNT(*) FROM t WHERE d > 0 AND d < 1500)::int AS "startN"`) as MarketLead[];
+        lead = l[0];
+      } catch (e) {
+        console.error("[market-page] lead time unavailable:", (e as Error).message);
+      }
+      return { market: page.market, slug: page.slug, counts: c[0] ?? empty, cards, shown, lead };
     } catch (e) {
       console.error("[market-page] numbers unavailable:", (e as Error).message);
       return { market: page.market, slug: page.slug, counts: empty, cards: [] };

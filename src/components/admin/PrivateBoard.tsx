@@ -13,6 +13,14 @@ const day = (iso: string | null) => {
   const t = iso ? Date.parse(iso) : NaN;
   return Number.isNaN(t) ? "never" : new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
+/** One paying subscriber of the private list, as /api/admin/private-subscribers returns it. */
+type Sub = { email: string; plan: string | null; billing: string | null; markets: unknown; trade: string | null; status: string | null; started_at: string | null; last_sent_at: string | null };
+const PLAN_NAMES: Record<string, string> = { one: "Single Market", multi: "Multi-Market", all: "All-Access", report: "All-Markets Report" };
+const subMarkets = (m: unknown) => (Array.isArray(m) ? m.join(", ") : String(m ?? "")).trim() || "all markets";
+const when = (iso: string | null) => {
+  const t = iso ? Date.parse(iso) : NaN;
+  return Number.isNaN(t) ? "" : new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+};
 const SOURCE_NAMES: Record<string, string> = {
   va_deq_stormwater: "Virginia site filings", norfolk_permits: "Norfolk", vb_permits: "Virginia Beach", henrico_permits: "Henrico", cville_permits: "Charlottesville",
   moco_permits: "Montgomery County, MD", baltco_permits: "Baltimore County", baltcity_permits: "Baltimore City", dc_permits: "Washington, DC",
@@ -27,6 +35,7 @@ export function PrivateBoard() {
   const [data, setData] = useState<PrivateBoardData | null>(null);
   const [failed, setFailed] = useState(false);
   const [legacy, setLegacy] = useState<FinanceResult["customers"] | null>(null);
+  const [subs, setSubs] = useState<Sub[] | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -35,9 +44,16 @@ export function PrivateBoard() {
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((d: PrivateBoardData) => { if (live) { setData(d); setFailed(false); } })
         .catch(() => live && setFailed(true));
+    // Owner 2026-12-28: "we need a place on mission control to show new subscribers and email addresses".
+    const loadSubs = () =>
+      fetch("/api/admin/private-subscribers", { credentials: "include" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((d: Sub[]) => live && setSubs(Array.isArray(d) ? d : []))
+        .catch(() => undefined);
     load();
+    loadSubs();
     fetchFinance().then((f) => live && setLegacy(f.customers)).catch(() => undefined);
-    const t = setInterval(load, 60_000);
+    const t = setInterval(() => { load(); loadSubs(); }, 60_000);
     return () => { live = false; clearInterval(t); };
   }, []);
 
@@ -65,6 +81,23 @@ export function PrivateBoard() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="mc-panel">
+        <h2 className="mc-title">New subscribers{subs && subs.length ? ` (${subs.length})` : ""}</h2>
+        {!subs ? <p className="text-sm text-slate-400">Reading subscribers…</p> : !subs.length ? <p className="text-sm text-slate-400">No one has bought the private list yet. Each buyer shows here with their email the minute they pay.</p> : (
+          <ul className="text-sm text-slate-200">
+            {subs.map((s) => (
+              <li key={`${s.email}|${s.started_at}`} className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-slate-700/50 py-1.5">
+                <a className="min-w-0 truncate font-medium text-white underline decoration-slate-600" href={`mailto:${s.email}`}>{s.email}</a>
+                <span className="shrink-0 text-xs text-slate-400">
+                  {PLAN_NAMES[s.plan ?? ""] ?? s.plan ?? "plan"}{s.billing ? ` · ${s.billing === "pass" ? "14-Day Pass" : s.billing}` : ""} · {subMarkets(s.markets)}{s.trade ? ` · ${s.trade}` : ""} · joined {when(s.started_at)}{s.status && s.status !== "active" ? ` · ${s.status}` : ""}{s.last_sent_at ? ` · list sent ${day(s.last_sent_at)}` : " · no list sent yet"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-[11px] text-slate-500">Private list buyers, newest first. Only you see this page.</p>
       </div>
 
       <div className="mc-panel">

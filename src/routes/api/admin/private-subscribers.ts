@@ -12,7 +12,7 @@ async function handler({ request }: { request: Request }) {
   if (!user.is_admin) return Response.json({ error: "Admin access required" }, { status: 403 });
   try {
     const rows = await sql()`
-      SELECT email, plan, markets, status,
+      SELECT email, plan, billing, markets, trade, status,
         to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS started_at,
         to_char(last_sent_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS last_sent_at
       FROM private_subscribers ORDER BY started_at DESC LIMIT 500`;

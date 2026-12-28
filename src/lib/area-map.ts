@@ -1,4 +1,5 @@
 import { MARKET_PAGES, marketPath } from "./market-pages";
+import { MARKET_STATE } from "./private-delivery";
 
 /**
  * The public project map (owner 2026-12-28: "make a different map for free and then the accurate one
@@ -14,7 +15,7 @@ export const AREA_MARKET_SHARE = 0.6;
 export const AREA_MAX_DEGREES = 1.5;
 
 export type AreaRow = { source: string; zip: string; n: number; month: number; early: number };
-export type AreaSpot = { zip: string; lat: number; lon: number; market: string; href: string; /** 0 means fewer than AREA_MIN. */ n: number; month: number; early: number; /** One circle for the whole market, at the city or the middle of the state: its records carry no ZIP code. */ whole?: boolean };
+export type AreaSpot = { zip: string; lat: number; lon: number; market: string; href: string; /** 0 means fewer than AREA_MIN. */ n: number; month: number; early: number; /** Two-letter state, for the state picker. */ state?: string; /** One circle for the whole market, at the city or the middle of the state: its records carry no ZIP code. */ whole?: boolean };
 export type AreaCity = { market: string; href: string; projects: number; /** 0 when the market is one circle. */ zips: number };
 export type AreaMap = { spots: AreaSpot[]; cities: AreaCity[]; projects: number; markets: number; /** Markets drawn as one circle each. */ wholeMarkets?: number };
 
@@ -34,7 +35,7 @@ const marketOf = (source: string): string | null => MARKET_PAGES.find((p) => p.s
 const middle = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
 
 /** PURE: database rows and center points in, the public map out. `totals` is every record per source, with or without a ZIP code. */
-export function buildAreaMap(rows: AreaRow[], totals: Record<string, number>, points: Record<string, [number, number]>, centers: Record<string, [number, number]> = MARKET_CENTERS): AreaMap {
+export function buildAreaMap(rows: AreaRow[], totals: Record<string, number>, points: Record<string, [number, number]>, centers: Record<string, [number, number]> = MARKET_CENTERS, /** Per feed: filed in the last 30 days and early plans, for whole-market circles. */ wholeCounts: Record<string, { month: number; early: number }> = {}): AreaMap {
   // Decided feed by feed (owner's map, 2026-12-28): Raleigh's city feed carries ZIP codes and Durham's does not, and judging the
   // whole market left Raleigh off. A feed is drawn when most of its own records carry a ZIP code.
   const feedZip = new Map<string, number>();
@@ -63,7 +64,7 @@ export function buildAreaMap(rows: AreaRow[], totals: Record<string, number>, po
       if (Math.abs(lat - midLat) > AREA_MAX_DEGREES || Math.abs(lon - midLon) > AREA_MAX_DEGREES) continue;
       projects += c.n; kept++;
       const open = c.n >= AREA_MIN;
-      spots.push({ zip, lat, lon, market, href, n: open ? c.n : 0, month: open ? c.month : 0, early: open ? c.early : 0 });
+      spots.push({ zip, lat, lon, market, href, state: MARKET_STATE[market], n: open ? c.n : 0, month: open ? c.month : 0, early: open ? c.early : 0 });
     }
     if (kept) cities.push({ market, href, projects, zips: kept });
   }
@@ -76,7 +77,8 @@ export function buildAreaMap(rows: AreaRow[], totals: Record<string, number>, po
     const n = p.sources.reduce((sum, src) => sum + (totals[src] ?? 0), 0);
     if (n < AREA_MIN) continue;
     const href = marketPath(p.market);
-    spots.push({ zip: "", lat: at[0], lon: at[1], market: p.market, href, n, month: 0, early: 0, whole: true });
+    const more = p.sources.reduce((a, src) => ({ month: a.month + (wholeCounts[src]?.month ?? 0), early: a.early + (wholeCounts[src]?.early ?? 0) }), { month: 0, early: 0 });
+    spots.push({ zip: "", lat: at[0], lon: at[1], market: p.market, href, state: MARKET_STATE[p.market], n, month: more.month, early: more.early, whole: true });
     cities.push({ market: p.market, href, projects: n, zips: 0 });
     wholeMarkets++;
   }
@@ -100,3 +102,22 @@ export const areaCoverageLine = (m: AreaMap, allMarkets: number): string => {
   const lead = `On this map: ${m.projects.toLocaleString("en-US")} projects in ${m.markets} of ${allMarkets} markets.`;
   return whole ? `${lead} ${m.markets - whole} are drawn by ZIP code, some of them in part; ${whole} show one circle for the whole market because their public records carry no ZIP code.` : lead;
 };
+
+/**
+ * The explorer on top of the map (owner 2026-12-28, "all 3"): stage buttons, a state picker, and masked
+ * cards for the circle a visitor taps. All of it reads the list as it is; nothing new is collected.
+ */
+export type AreaStage = "all" | "early" | "month";
+export const AREA_STAGES: readonly { id: AreaStage; label: string }[] = [
+  { id: "all", label: "All projects" },
+  { id: "early", label: "Early plans" },
+  { id: "month", label: "Filed in the last 30 days" },
+];
+/** The number a circle shows for a stage. */
+export const stageCount = (s: AreaSpot, stage: AreaStage): number => (stage === "early" ? s.early : stage === "month" ? s.month : s.n);
+/** The states on the map, in order, for the picker. */
+export const areaStates = (spots: AreaSpot[]): string[] => [...new Set(spots.map((s) => s.state).filter((x): x is string => Boolean(x)))].sort();
+/** A masked card under the map: what the project is, its place and month, and its page. Never an address or a name. */
+export type AreaCard = { what: string; where: string; when: string; path?: string };
+export const AREA_CARDS_MAX = 6;
+export const areaCardsHeading = (s: AreaSpot): string => (s.whole ? `A few projects in ${s.market}` : `A few projects in ZIP code ${s.zip}, ${s.market}`);

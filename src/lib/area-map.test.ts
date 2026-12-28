@@ -6,7 +6,7 @@ const points: Record<string, [number, number]> = { "27601": [35.77, -78.63], "27
 
 test("a feed is drawn only when most of its own records carry a ZIP code", () => {
   const rows = [{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 0 }, { source: "orlando_permits", zip: "27603", n: 1, month: 0, early: 0 }];
-  const m = buildAreaMap(rows, { raleigh_permits: 10, cary_permits: 2, orlando_permits: 300 }, points);
+  const m = buildAreaMap(rows, { raleigh_permits: 10, cary_permits: 2, orlando_permits: 300 }, points, {});
   expect(m.cities.map((c) => c.market)).toEqual(["Raleigh"]);
   expect(m.projects).toBe(8);
 });
@@ -24,9 +24,19 @@ test("a number that is not a ZIP code in that market is dropped", () => {
 test("the public map carries counts only and says the circles are not buildings", () => {
   const data = readFileSync("src/lib/area-map-data.ts", "utf8");
   for (const col of ["owner", "contractor", "title", "phone", "designer"]) expect(data).not.toContain(col);
-  expect(AREA_MAP_NOTE).toContain("not at a building");
+  expect(AREA_MAP_NOTE).toContain("Neither is at a building");
   const page = readFileSync("src/routes/project-map.tsx", "utf8");
   expect(page).not.toMatch(/\bfree\b/i);
   expect(readFileSync("src/components/AreaMapView.tsx", "utf8")).toContain("OpenStreetMap");
   expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeMap");
+});
+
+test("a market with no ZIP codes gets one circle for the whole market, labelled as that (owner 2026-12-28)", () => {
+  const m = buildAreaMap([{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 0 }], { raleigh_permits: 10, orlando_permits: 300, chicago_il_permits: 900 }, points);
+  const orlando = m.spots.find((s) => s.market === "Orlando")!;
+  expect(orlando).toMatchObject({ whole: true, zip: "", n: 300 });
+  expect(areaLabel(orlando)).toBe("Orlando: 300 projects in the whole market. Not broken out by ZIP code yet.");
+  expect(m.spots.filter((s) => s.market === "Raleigh").every((s) => !s.whole)).toBe(true);
+  expect(m.wholeMarkets).toBe(2);
+  expect(AREA_MAP_NOTE).toContain("Neither is at a building");
 });

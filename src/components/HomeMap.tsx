@@ -27,7 +27,7 @@ export function HomeMap({ button }: { button?: ReactNode }) {
       <div ref={mark} className="mx-auto max-w-5xl">
         <h2 id="home-map" className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">See where the work is</h2>
         <p className="mx-auto mt-3 max-w-3xl text-center text-base text-slate-200">
-          {data ? `${data.projects.toLocaleString("en-US")} private projects in ${data.markets} markets are on this map. Tap a circle for the count in that ZIP code.` : "Private projects by ZIP code. Tap a circle for the count."}
+          {data ? `${data.projects.toLocaleString("en-US")} private projects in ${data.markets} markets are on this map. Tap a circle for the count.` : "Private projects by ZIP code. Tap a circle for the count."}
         </p>
         <div className="mt-6">{data ? <AreaMapView spots={data.spots} height={460} /> : <div style={{ height: 460 }} className="w-full rounded-2xl border border-white/20 bg-slate-800" />}</div>
         <p className="mx-auto mt-3 max-w-3xl text-center text-xs text-slate-300">{AREA_MAP_NOTE} <a href={AREA_MAP_PATH} className="font-bold text-amber-300 underline">Open the full map</a></p>

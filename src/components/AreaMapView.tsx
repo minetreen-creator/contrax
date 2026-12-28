@@ -28,7 +28,7 @@ export function AreaMapView({ spots, height = 520 }: { spots: AreaSpot[]; height
         a.href = s.href;
         a.textContent = `See the ${s.market} list`;
         pop.append(p, a);
-        Lf.circleMarker([s.lat, s.lon], { radius: s.n ? Math.min(22, 5 + Math.sqrt(s.n) * 2) : 4, color: "#f59e0b", weight: 1, fillColor: "#f59e0b", fillOpacity: s.n ? 0.55 : 0.25 }).addTo(map).bindPopup(pop);
+        Lf.circleMarker([s.lat, s.lon], { radius: s.whole ? Math.min(26, 8 + Math.sqrt(s.n) / 3) : s.n ? Math.min(22, 5 + Math.sqrt(s.n) * 2) : 4, color: s.whole ? "#2563eb" : "#f59e0b", weight: 1, fillColor: s.whole ? "#2563eb" : "#f59e0b", fillOpacity: s.whole ? 0.5 : s.n ? 0.55 : 0.25 }).addTo(map).bindPopup(pop);
       }
     };
     if (!document.querySelector("link[data-leaflet]")) {

@@ -12,6 +12,7 @@ import {
 } from "~/lib/private-list-sample";
 import { HOME_NAMED_LABEL, shownCounts, type LiveCounts, type SampleCard } from "~/lib/private-samples";
 import { MarketPreview, useMarketPreview } from "~/components/MarketPreview";
+import { TradeFinder, useTradeFinderOn } from "~/components/TradeFinder";
 import { JobSample } from "~/components/JobSample";
 import { sampleStage } from "~/lib/private-samples";
 import { PassQuick } from "~/components/PassQuick";
@@ -54,6 +55,7 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
   // Owner 2026-12-26 (a review he passed along: two of six cards were Virginia): five live cards from five regions, one from Virginia.
   const more: SampleCard[] = [...live.slice(0, 5), ...privateSampleSpread(6, 1)].slice(0, 6);
   const preview = useMarketPreview();
+  const finderOn = useTradeFinderOn();
   const fresh = freshnessLine(preview);
   return (
     <div className="bg-white text-[#0f172a]">
@@ -144,7 +146,12 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
         </div>
       </figure>
 
-      {preview ? (
+      {/* Owner 2026-12-28 ("yes"): the trade finder takes the market picker's place once he has approved it; until then only /?preview=finder shows it. */}
+      {finderOn ? (
+        <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
+          <TradeFinder where="home" />
+        </div>
+      ) : preview ? (
         <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
           <MarketPreview data={preview} />
         </div>

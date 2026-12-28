@@ -59,3 +59,12 @@ test("cards for a tapped circle are the masked market cards, and a small ZIP cod
   expect(ui).toContain("MARKET_LOCKED");
   expect(ui).not.toMatch(/\bfree\b/i);
 });
+
+test("a market drawn by ZIP code in part gets one more circle for the rest, so early plans are not left off", () => {
+  const m = buildAreaMap([{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 0 }], { raleigh_permits: 10, durham_nc_permits: 50 }, points, undefined, { durham_nc_permits: { month: 4, early: 7 } });
+  const rest = m.spots.find((s) => s.market === "Raleigh" && s.whole)!;
+  expect(rest).toMatchObject({ rest: true, n: 50, early: 7, month: 4 });
+  expect(areaLabel(rest)).toBe("Raleigh: 50 more projects, not broken out by ZIP code yet.");
+  expect(m.cities.find((c) => c.market === "Raleigh")).toMatchObject({ projects: 58, zips: 1 });
+  expect(m.wholeMarkets).toBe(0);
+});

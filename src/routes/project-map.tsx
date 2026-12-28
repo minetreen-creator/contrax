@@ -52,7 +52,7 @@ function ProjectMap() {
               {data.cities.map((c) => (
                 <li key={c.market} className="flex justify-between gap-3 border-t border-slate-200 py-1.5">
                   <a className="underline" href={c.href}>{c.market}</a>
-                  <span className="text-sm text-slate-600">{c.projects.toLocaleString("en-US")} projects · {c.zips} ZIP codes</span>
+                  <span className="text-sm text-slate-600">{c.projects.toLocaleString("en-US")} projects · {c.zips ? `${c.zips} ZIP codes` : "whole market"}</span>
                 </li>
               ))}
             </ul>

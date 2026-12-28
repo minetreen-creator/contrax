@@ -174,6 +174,8 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",
         to: [s.email],
+        // Owner 2026-12-28 ("an email was never sent to the new member"): the first list goes to his inbox too, unseen by the buyer, so he can see it went.
+        ...(first ? { bcc: [OWNER] } : {}),
         replyTo: OWNER,
         subject: mail.subject,
         text: mail.text,

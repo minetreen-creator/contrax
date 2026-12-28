@@ -5,6 +5,7 @@ import { OLD_BID_REPLAY_SQL, ONE_PAGE_REPEAT_SQL } from "~/lib/blocked-user-agen
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
 import { etDayStartMs } from "~/lib/live-console";
 import { adminFunnelExclusionSQL, qaFunnelExclusionSQL } from "~/lib/qa-exclusion";
+import { loadLiveCounts } from "~/lib/private-samples.server";
 import { ALL_ACCESS_EXTRA } from "~/lib/private-delivery";
 import { BOARD_STEPS, PRIVATE_CHECKOUT_EVENT, checkoutPicks, boardMarkets, boardSources, boardSubscribers, type BoardSourceCount, type BoardSourceRun, type BoardSubscriber, type PrivateBoardData } from "~/lib/private-board";
 
@@ -60,9 +61,10 @@ async function handler({ request }: { request: Request }) {
     };
     const live = subs.filter((s) => s.status === "active");
     const sent = live.map((s) => s.last_sent_at).filter((x): x is string => Boolean(x)).sort();
+    const sites = await loadLiveCounts().then((c) => c.total).catch(() => 0);
     const data: PrivateBoardData = {
       subscribers: boardSubscribers(subs),
-      projects: { total: counts.reduce((n, c) => n + c.n, 0), addedThisWeek: counts.reduce((n, c) => n + c.week, 0) },
+      projects: { total: counts.reduce((n, c) => n + c.n, 0), addedThisWeek: counts.reduce((n, c) => n + c.week, 0), ...(sites ? { sites } : {}) },
       markets: boardMarkets(counts, subs),
       extras: { projects: counts.filter((c) => ALL_ACCESS_EXTRA.includes(c.source)).reduce((n, c) => n + c.n, 0) },
       mondayList: { lastSentAt: sent.length ? sent[sent.length - 1] : null, sentLast7Days: sent.filter((x) => x >= week).length, neverSent: live.length - sent.length },

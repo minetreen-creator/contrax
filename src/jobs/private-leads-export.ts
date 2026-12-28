@@ -196,6 +196,50 @@ async function buyerDelivery(): Promise<void> {
   for (const r of rows) console.log(`DELIVERY ${r.plan} | ${r.billing ?? ""} | ${JSON.stringify(r.markets)} | ${r.trade ?? ""} | ${r.status} | started ${r.started} | list sent ${r.sent ?? "NOT YET"}`);
 }
 
+/**
+ * REPORT=welcome-buyer (2026-12-28, owner: "ask the new subscriber for feedback if they win a bid", "and welcome them").
+ * Sends one personal welcome note to each private subscriber who started in the last 12 hours. SOURCE=send sends;
+ * anything else only counts. No email address is printed. Run once by hand.
+ */
+async function welcomeBuyer(): Promise<void> {
+  const rows = (await sql()`SELECT email, markets, trade, billing FROM private_subscribers WHERE status = 'active' AND started_at >= NOW() - INTERVAL '12 hours' ORDER BY started_at DESC LIMIT 3`) as { email: string; markets: unknown; trade: string | null; billing: string | null }[];
+  const send = (process.env.SOURCE ?? "").trim() === "send";
+  console.log(`WELCOME ${rows.length} new subscribers in the last 12 hours; ${send ? "sending" : "dry run"}`);
+  if (!send) return;
+  const { Resend } = await import("resend");
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  let ok = 0;
+  for (const r of rows) {
+    const market = String(Array.isArray(r.markets) ? r.markets[0] ?? "" : r.markets ?? "").split(",")[0].trim() || "your city";
+    const trade = (r.trade ?? "").trim();
+    const text = [
+      "Hello,",
+      "",
+      `I'm Nathaniel. I started Contrax and I run it myself, and I wanted to thank you personally for trying the ${market} list. You are one of our very first Private Projects customers, and that means a lot to me.`,
+      "",
+      "Your list and its spreadsheet went out the minute you paid. If they have not reached you, check your spam folder, then reply to this email and I will send them by hand.",
+      "",
+      `Two things that may help you get more from it${trade ? ` as a ${trade} contractor` : ""}:`,
+      "",
+      "1. Each project shows its stage. The ones marked \"Permit filed\" have not been issued yet, so the trades may still be open.",
+      market === "Raleigh" ? "2. A contractor is named on about half of the Raleigh projects. Where one is named, that is who to call first." : "2. Where the record names a contractor or an owner, that is who to call first.",
+      "",
+      "Now one favor. If a project on this list leads to a bid, a job, or even one useful conversation, would you reply and tell me? And if the list is not what you expected, I want to hear that just as much. I read every reply myself, and what you tell me will shape what we build next.",
+      "",
+      `Your pass runs 14 days. Anything new in ${market} during that time reaches you by email on Monday.`,
+      "",
+      "Thank you,",
+      "Nathaniel",
+      "Contrax",
+      "203 Homestead Dr, Colonial Heights, VA 23834",
+    ].join("\n");
+    const out = await resend.emails.send({ from: "Nathaniel at Contrax <hello@contrax.company>", to: [r.email], replyTo: OWNER_INBOX, subject: "Welcome to Contrax, and one favor", text });
+    if (!out.error) ok++;
+    else console.log(`WELCOME send failed: ${out.error.message}`);
+  }
+  console.log(`WELCOME sent ${ok} of ${rows.length}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -254,6 +298,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "welcome-buyer") return welcomeBuyer();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-delivery") return buyerDelivery();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "lead-time") return leadTime();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "audit") return auditRecords();

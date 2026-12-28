@@ -14,7 +14,7 @@ const day = (iso: string | null) => {
   return Number.isNaN(t) ? "never" : new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 /** One paying subscriber of the private list, as /api/admin/private-subscribers returns it. */
-type Sub = { email: string; plan: string | null; billing: string | null; markets: unknown; trade: string | null; status: string | null; started_at: string | null; last_sent_at: string | null };
+type Sub = { email: string; plan: string | null; billing: string | null; markets: unknown; trade: string | null; status: string | null; started_at: string | null; last_sent_at: string | null; path?: { from: string; firstSeen: string; firstPage: string; views: number; pages: string[]; lastPage: string } | null };
 const PLAN_NAMES: Record<string, string> = { one: "Single Market", multi: "Multi-Market", all: "All-Access", report: "All-Markets Report" };
 const subMarkets = (m: unknown) => (Array.isArray(m) ? m.join(", ") : String(m ?? "")).trim() || "all markets";
 const when = (iso: string | null) => {
@@ -93,6 +93,9 @@ export function PrivateBoard() {
                 <a className="min-w-0 truncate font-medium text-white underline decoration-slate-600" href={`mailto:${s.email}`}>{s.email}</a>
                 <span className="shrink-0 text-xs text-slate-400">
                   {PLAN_NAMES[s.plan ?? ""] ?? s.plan ?? "plan"}{s.billing ? ` · ${s.billing === "pass" ? "14-Day Pass" : s.billing}` : ""} · {subMarkets(s.markets)}{s.trade ? ` · ${s.trade}` : ""} · joined {when(s.started_at)}{s.status && s.status !== "active" ? ` · ${s.status}` : ""}{s.last_sent_at ? ` · list sent ${day(s.last_sent_at)}` : " · no list sent yet"}
+                </span>
+                <span className="block w-full text-[11px] text-slate-500">
+                  {s.path ? `Came from ${s.path.from} · first seen ${when(s.path.firstSeen)} on ${s.path.firstPage} · ${s.path.views} page views · last page before paying: ${s.path.lastPage} · saw: ${s.path.pages.join(", ")}` : "Visit not tied to this sale (bought before visit tracking was added, or their browser blocked it)"}
                 </span>
               </li>
             ))}

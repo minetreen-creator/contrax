@@ -7,7 +7,7 @@
  * name no companies never promises names. No names, addresses or phone numbers appear. PURE.
  */
 import { marketHasNames, marketOwnerOnly, marketContractorOnly, type MarketCounts } from "./market-pages";
-import { marketLabel } from "./private-list";
+import { marketLabel, PRIVATE_PASS_DAYS } from "./private-list";
 
 export type Faq = { q: string; a: string };
 const n = (x: number) => x.toLocaleString("en-US");
@@ -45,7 +45,7 @@ export function marketFaq(market: string, c: MarketCounts): Faq[] {
     },
     {
       q: `What does the ${place} list cost?`,
-      a: `$19 gets you the full ${place} list for 7 days, one payment, and it does not renew. $49 a month sends it every Monday. Up to four markets are $129 a month, every market is $249 a month, and a one-time report of every market is $149.`,
+      a: `$19 gets you the full ${place} list for ${PRIVATE_PASS_DAYS} days, one payment, and it does not renew. $49 a month sends it every Monday. Up to four markets are $129 a month, every market is $249 a month, and a one-time report of every market is $149.`,
     },
   ];
 }

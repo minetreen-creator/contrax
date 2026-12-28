@@ -43,7 +43,7 @@ import { HOME_NAMED_LABEL, shownCounts } from "~/lib/private-samples";
 // Owner 2026-12-21: the browser tab and search result still said government bid alerts at $12.
 const PAGE_TITLE = "Pricing: Private Construction Project Lists from $49 a Month";
 const META_DESCRIPTION =
-  "The Contrax Private Projects List: one market for $49 a month, four for $129, every market for $249. Or see one market's full list for 7 days for $19.";
+  "The Contrax Private Projects List: one market for $49 a month, four for $129, every market for $249. Or see one market's full list for 14 days for $19.";
 
 export const Route = createFileRoute("/pricing/")({
   loader: async () => ({ counts: await getPrivateLiveCounts() }),

@@ -1,4 +1,5 @@
 import { HomeInsurance } from "~/components/HomeInsurance";
+import { HomeMap } from "~/components/HomeMap";
 import { useEffect, useRef, useState } from "react";
 import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE } from "~/lib/home-v2";
 import { HOME_V3_PHOTOS, HOME_V3_VIDEO, HOME_V3_WORK_VIDEO, homeV3VideoSrc } from "~/lib/home-v3";
@@ -258,6 +259,7 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
         <p className="mt-8 text-xs text-slate-400">{HOME_PRIVATE_CREDITS}</p>
       </section>
       {/* Owner 2026-12-20: the insurance partner link sits beside the private projects too. */}
+      <HomeMap />
       <HomeInsurance privateWork />
     </div>
   );

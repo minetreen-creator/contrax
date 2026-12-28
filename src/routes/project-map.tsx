@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
 import { SiteHeader } from "~/components/SiteHeader";
+import { AreaMapView } from "~/components/AreaMapView";
 import { getAreaMap } from "~/lib/area-map-data";
-import { AREA_MAP_NOTE, AREA_MAP_PATH, AREA_MAP_TITLE, AREA_MIN, areaCoverageLine, areaLabel, type AreaSpot } from "~/lib/area-map";
+import { AREA_MAP_NOTE, AREA_MAP_PATH, AREA_MAP_TITLE, AREA_MIN, areaCoverageLine } from "~/lib/area-map";
 import { MARKET_PAGES } from "~/lib/market-pages";
 
 /**
@@ -22,48 +22,8 @@ export const Route = createFileRoute("/project-map")({
   component: ProjectMap,
 });
 
-const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4";
-type L = { map: (el: HTMLElement, o: object) => M; tileLayer: (u: string, o: object) => { addTo: (m: M) => void }; circleMarker: (p: [number, number], o: object) => { addTo: (m: M) => { bindPopup: (n: HTMLElement) => void } } };
-type M = { remove: () => void };
-
 function ProjectMap() {
   const data = Route.useLoaderData();
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!box.current || !data.spots.length) return;
-    let map: M | null = null;
-    let gone = false;
-    const draw = () => {
-      const Lf = (window as unknown as { L?: L }).L;
-      if (gone || !Lf || !box.current) return;
-      map = Lf.map(box.current, { center: [38.5, -96], zoom: 4, minZoom: 3, maxZoom: 12, scrollWheelZoom: false });
-      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap contributors", maxZoom: 12 }).addTo(map);
-      for (const s of data.spots as AreaSpot[]) {
-        // The popup is built from text nodes, never from HTML strings.
-        const pop = document.createElement("div");
-        const p = document.createElement("p");
-        p.textContent = areaLabel(s);
-        const a = document.createElement("a");
-        a.href = s.href;
-        a.textContent = `See the ${s.market} list`;
-        pop.append(p, a);
-        Lf.circleMarker([s.lat, s.lon], { radius: s.n ? Math.min(22, 5 + Math.sqrt(s.n) * 2) : 4, color: "#f59e0b", weight: 1, fillColor: "#f59e0b", fillOpacity: s.n ? 0.55 : 0.25 }).addTo(map).bindPopup(pop);
-      }
-    };
-    if (!document.querySelector("link[data-leaflet]")) {
-      const css = document.createElement("link");
-      css.rel = "stylesheet"; css.href = `${LEAFLET}/leaflet.min.css`; css.setAttribute("data-leaflet", "1");
-      document.head.appendChild(css);
-    }
-    if ((window as unknown as { L?: L }).L) draw();
-    else {
-      const js = document.createElement("script");
-      js.src = `${LEAFLET}/leaflet.min.js`; js.async = true; js.onload = draw;
-      document.head.appendChild(js);
-    }
-    return () => { gone = true; map?.remove(); };
-  }, [data]);
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -74,7 +34,7 @@ function ProjectMap() {
         {data.spots.length ? (
           <>
             <p className="mt-2 text-sm text-slate-600">{areaCoverageLine(data, MARKET_PAGES.length)}</p>
-            <div ref={box} className="mt-5 h-[520px] w-full overflow-hidden rounded-2xl border border-slate-300 bg-slate-100" role="img" aria-label="Map of project counts by ZIP code" />
+            <div className="mt-5"><AreaMapView spots={data.spots} /></div>
             <p className="mt-3 text-sm text-slate-600">{AREA_MAP_NOTE} A ZIP code with fewer than {AREA_MIN} projects shows no number.</p>
           </>
         ) : (

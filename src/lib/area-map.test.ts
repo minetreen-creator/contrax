@@ -27,5 +27,7 @@ test("the public map carries counts only and says the circles are not buildings"
   expect(AREA_MAP_NOTE).toContain("not at a building");
   const page = readFileSync("src/routes/project-map.tsx", "utf8");
   expect(page).not.toMatch(/\bfree\b/i);
-  expect(page).toContain("OpenStreetMap");
+  expect(readFileSync("src/components/AreaMapView.tsx", "utf8")).toContain("OpenStreetMap");
+  // Owner 2026-12-28: the map sits where the insurance row was on the homepage, and that row follows it.
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toMatch(/<HomeMap \/>\s+<HomeInsurance privateWork \/>/);
 });

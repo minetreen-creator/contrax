@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { AREA_MAP_NOTE, AREA_MIN, areaLabel, buildAreaMap } from "./area-map";
+import { AREA_MAP_NOTE, AREA_MIN, areaLabel, areaStates, buildAreaMap, stageCount } from "./area-map";
 
 const points: Record<string, [number, number]> = { "27601": [35.77, -78.63], "27603": [35.66, -78.66], "90001": [33.97, -118.25] };
 
@@ -23,7 +23,9 @@ test("a number that is not a ZIP code in that market is dropped", () => {
 });
 test("the public map carries counts only and says the circles are not buildings", () => {
   const data = readFileSync("src/lib/area-map-data.ts", "utf8");
-  for (const col of ["owner", "contractor", "title", "phone", "designer"]) expect(data).not.toContain(col);
+  // The cards read the title only to name the kind of work (marketCard masks it); no name, phone or address is ever selected for output.
+  for (const col of ["owner", "contractor", "phone", "designer"]) expect(data).not.toContain(col);
+  expect(data).not.toMatch(/SELECT[^`]*\baddress\b[^`]*AS (address|addr)/);
   expect(AREA_MAP_NOTE).toContain("Neither is at a building");
   const page = readFileSync("src/routes/project-map.tsx", "utf8");
   expect(page).not.toMatch(/\bfree\b/i);
@@ -39,4 +41,21 @@ test("a market with no ZIP codes gets one circle for the whole market, labelled 
   expect(m.spots.filter((s) => s.market === "Raleigh").every((s) => !s.whole)).toBe(true);
   expect(m.wholeMarkets).toBe(2);
   expect(AREA_MAP_NOTE).toContain("Neither is at a building");
+});
+
+test("stage buttons, the state picker and whole-market stage counts (owner 2026-12-28, all 3)", () => {
+  const m = buildAreaMap([{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 1 }], { raleigh_permits: 10, orlando_permits: 300 }, points, undefined, { orlando_permits: { month: 40, early: 5 } });
+  const raleigh = m.spots.find((s) => s.zip === "27601")!;
+  const orlando = m.spots.find((s) => s.market === "Orlando")!;
+  expect([stageCount(raleigh, "all"), stageCount(raleigh, "early"), stageCount(raleigh, "month")]).toEqual([8, 1, 2]);
+  expect([stageCount(orlando, "early"), stageCount(orlando, "month")]).toEqual([5, 40]);
+  expect(areaStates(m.spots)).toEqual(["FL", "NC"]);
+});
+test("cards for a tapped circle are the masked market cards, and a small ZIP code gets none", () => {
+  const data = readFileSync("src/lib/area-map-data.ts", "utf8");
+  expect(data).toContain("if ((c[0]?.n ?? 0) < AREA_MIN) return [];");
+  expect(data).toContain("marketCard(r)");
+  const ui = readFileSync("src/components/AreaExplorer.tsx", "utf8");
+  expect(ui).toContain("MARKET_LOCKED");
+  expect(ui).not.toMatch(/\bfree\b/i);
 });

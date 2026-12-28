@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
-import { AreaMapView } from "~/components/AreaMapView";
+import { AreaExplorer } from "~/components/AreaExplorer";
 import { getAreaMap } from "~/lib/area-map-data";
 import { AREA_MAP_NOTE, AREA_MAP_PATH, AREA_MAP_TITLE, AREA_MIN, areaCoverageLine } from "~/lib/area-map";
 import { MARKET_PAGES } from "~/lib/market-pages";
@@ -34,7 +34,7 @@ function ProjectMap() {
         {data.spots.length ? (
           <>
             <p className="mt-2 text-sm text-slate-600">{areaCoverageLine(data, MARKET_PAGES.length)}</p>
-            <div className="mt-5"><AreaMapView spots={data.spots} /></div>
+            <div className="mt-5"><AreaExplorer spots={data.spots} /></div>
             <p className="mt-3 text-sm text-slate-600">{AREA_MAP_NOTE} A ZIP code with fewer than {AREA_MIN} projects shows no number.</p>
           </>
         ) : (

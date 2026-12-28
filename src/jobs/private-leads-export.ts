@@ -240,6 +240,14 @@ async function welcomeBuyer(): Promise<void> {
   console.log(`WELCOME sent ${ok} of ${rows.length}`);
 }
 
+/** REPORT=mail-status (2026-12-28): what the email service says happened to the newest emails. Subjects and outcomes only; no address is printed. */
+async function mailStatus(): Promise<void> {
+  const r = await fetch("https://api.resend.com/emails?limit=25", { headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` } });
+  const body = (await r.json().catch(() => null)) as { data?: { subject?: string; last_event?: string; created_at?: string; from?: string }[]; message?: string } | null;
+  console.log(`MAIL http ${r.status} ${body?.message ?? ""}`);
+  for (const e of body?.data ?? []) console.log(`MAIL ${e.created_at} | ${e.last_event} | ${e.from} | ${e.subject}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -298,6 +306,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "mail-status") return mailStatus();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "welcome-buyer") return welcomeBuyer();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-delivery") return buyerDelivery();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "lead-time") return leadTime();

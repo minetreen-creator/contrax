@@ -123,6 +123,41 @@ async function findProjects(): Promise<void> {
   for (const r of rows) console.log(`FIND ${r.source} | ${r.ref} | ${r.kind} | ${r.day ?? ""} | ${r.value ?? ""} | ${(r.status ?? "").slice(0, 40)} | ${(r.address ?? "").slice(0, 60)} | ${(r.title ?? "").slice(0, 110)}`);
 }
 
+/** REPORT=audit (2026-12-28): a data-quality read of the newest 100 stored projects whose locality contains any of the words in LOCALITY. Prints what each record has, never a name, phone or address. Writes nothing. */
+async function auditRecords(): Promise<void> {
+  const words = (process.env.LOCALITY ?? "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => x.length >= 4).slice(0, 12);
+  if (!words.length) { console.log("AUDIT needs words in LOCALITY"); return; }
+  const like = words.map((w) => `%${w}%`);
+  const rows = (await sql()`
+    SELECT source, kind, locality, status, COALESCE(applied_at, issued_at)::date::text AS day, last_seen::date::text AS seen,
+           (address IS NOT NULL AND address <> '') AS addr, (value IS NOT NULL AND value > 0) AS val, (sqft IS NOT NULL AND sqft > 0) AS sqft,
+           (owner IS NOT NULL AND owner <> '') AS owner, (contractor IS NOT NULL AND contractor <> '') AS gc,
+           (contractor_phone IS NOT NULL AND contractor_phone <> '') AS phone, (designer IS NOT NULL AND designer <> '') AS designer,
+           LENGTH(COALESCE(title, '')) AS tl, md5(LOWER(REGEXP_REPLACE(COALESCE(address, ''), '[^a-zA-Z0-9]', '', 'g'))) AS ak
+    FROM private_leads
+    WHERE LOWER(locality) LIKE ANY(${like}::text[])
+    ORDER BY COALESCE(applied_at, issued_at, first_seen::date) DESC NULLS LAST LIMIT 100`) as { source: string; kind: string; locality: string; status: string | null; day: string | null; seen: string; addr: boolean; val: boolean; sqft: boolean; owner: boolean; gc: boolean; phone: boolean; designer: boolean; tl: number; ak: string }[];
+  const n = rows.length;
+  const c = (f: (r: (typeof rows)[number]) => boolean) => rows.filter(f).length;
+  console.log(`AUDIT ${n} newest records for ${words.join(" | ")}`);
+  console.log(`AUDIT has address ${c((r) => r.addr)} | has date ${c((r) => !!r.day)} | has status ${c((r) => !!(r.status ?? "").trim())} | has value ${c((r) => r.val)} | has sq ft ${c((r) => r.sqft)}`);
+  console.log(`AUDIT names owner ${c((r) => r.owner)} | names contractor ${c((r) => r.gc)} | contractor phone ${c((r) => r.phone)} | names architect ${c((r) => r.designer)} | owner or contractor ${c((r) => r.owner || r.gc)} | no company at all ${c((r) => !r.owner && !r.gc && !r.designer)}`);
+  console.log(`AUDIT plans ${c((r) => r.kind === "plan")} | permits ${c((r) => r.kind !== "plan")} | title under 25 letters ${c((r) => r.tl < 25)}`);
+  const days = rows.map((r) => r.day).filter(Boolean).sort() as string[];
+  console.log(`AUDIT oldest date ${days[0] ?? ""} | newest date ${days[days.length - 1] ?? ""} | last seen by a reader, oldest ${rows.map((r) => r.seen).sort()[0] ?? ""}`);
+  const byAddr = new Map<string, number>();
+  for (const r of rows) if (r.addr) byAddr.set(r.ak, (byAddr.get(r.ak) ?? 0) + 1);
+  console.log(`AUDIT distinct addresses ${byAddr.size} among ${c((r) => r.addr)} records with an address | addresses with more than one record ${[...byAddr.values()].filter((v) => v > 1).length} | records sharing an address ${[...byAddr.values()].filter((v) => v > 1).reduce((a, b) => a + b, 0)}`);
+  const group = (key: (r: (typeof rows)[number]) => string) => { const m = new Map<string, number>(); for (const r of rows) m.set(key(r), (m.get(key(r)) ?? 0) + 1); return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" | "); };
+  console.log(`AUDIT by source: ${group((r) => r.source)}`);
+  console.log(`AUDIT by place: ${group((r) => r.locality)}`);
+  console.log(`AUDIT by status: ${group((r) => (r.status ?? "(none)").slice(0, 32))}`);
+  const all = (await sql()`
+    SELECT COUNT(*)::int AS n, COUNT(DISTINCT LOWER(REGEXP_REPLACE(address, '[^a-zA-Z0-9]', '', 'g')))::int AS d
+    FROM private_leads WHERE address IS NOT NULL AND address <> ''`) as { n: number; d: number }[];
+  console.log(`AUDIT whole list: ${all[0]?.n ?? 0} records with an address, ${all[0]?.d ?? 0} distinct addresses`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -181,6 +216,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "audit") return auditRecords();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "tabs-probe") return tabsProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();

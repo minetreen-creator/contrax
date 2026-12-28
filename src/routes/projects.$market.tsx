@@ -7,7 +7,7 @@ import { getMarketPage } from "~/lib/market-pages-data";
 import { getMarketProjectList } from "~/lib/project-pages-data";
 import { marketListPath } from "~/lib/project-pages";
 import { marketLabel } from "~/lib/private-list";
-import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketContractorOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
+import { CONTRACTOR_COMMENT, MARKET_LOCKED, MARKET_PAGES, MARKET_FIT_HEADING, MARKET_SHOWN_NOTE, marketFitLine, marketShownHeading, marketHasNames, marketLockedFields, marketNoNamesNote, marketOwnerOnly, marketContractorOnly, marketOwnerOnlyNote, marketCta, marketPassCta, marketPassHref, MARKET_PASS_NOTE, marketDescription, marketHeading, marketPath, marketTitle } from "~/lib/market-pages";
 import { seoHead } from "~/lib/seo-landing";
 import { marketFaq, faqJsonLd } from "~/lib/market-faq";
 import { esMarketPath } from "~/lib/es-pages";
@@ -63,6 +63,8 @@ function MarketPage() {
     );
   }
   const { market, counts, cards, list } = data;
+  const shown = data.shown ?? [];
+  const fit = marketFitLine(market, counts);
   // The first page only: page 2 and on are link lists, and the same questions on each would be repeated text.
   const faq = list.page === 1 ? marketFaq(market, counts) : [];
   const named = [
@@ -113,6 +115,12 @@ function MarketPage() {
           </dl>
           {named.length ? <p className="mt-4 text-sm text-slate-700">Of these, {named.join(", ")}. {marketOwnerOnly(market) || marketContractorOnly(market) ? "Those names are on the paid list." : "Those names and phone numbers are on the paid list, wherever the public record gives them."}</p> : null}
           {!marketHasNames(market) ? <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-slate-800">{marketNoNamesNote(market)}</p> : null}
+          {fit ? (
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <h3 className="text-sm font-bold uppercase tracking-wide text-slate-600">{MARKET_FIT_HEADING}</h3>
+              <p className="mt-1 text-sm text-slate-800">{fit}</p>
+            </div>
+          ) : null}
           {market === "Kansas City" ? (
             <figure className="mt-5 border-l-4 border-amber-400 pl-4">
               <blockquote className="text-lg font-extrabold text-[#0a1f44]">“{CONTRACTOR_COMMENT.text}”</blockquote>
@@ -120,6 +128,25 @@ function MarketPage() {
             </figure>
           ) : null}
           {marketOwnerOnly(market) ? <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-slate-800">{marketOwnerOnlyNote(market)}</p> : null}
+        </section>
+      ) : null}
+
+      {shown.length ? (
+        <section className="mx-auto max-w-4xl px-4 pb-10">
+          <h2 className="text-xl font-bold text-slate-900">{marketShownHeading(market, shown.length)}</h2>
+          <p className="mt-2 text-sm text-slate-600">{MARKET_SHOWN_NOTE}</p>
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+            {shown.map((r) => (
+              <li key={`${r.address}|${r.when}`} className="rounded-2xl border-2 border-emerald-300 bg-white p-5">
+                <p className="font-bold text-slate-900">{r.what}</p>
+                <dl className="mt-3 space-y-1 text-sm text-slate-700">
+                  {[["Address", r.address], ["Place", r.where], ["Stage", r.stage], ["Date", r.when], ["Value", r.cost], ["Size", r.size], ["Owner", r.owner], ["Contractor", r.contractor], ["Architect or engineer", r.designer]].map(([k, v]) => (
+                    <div key={k} className="flex gap-2"><dt className="w-40 shrink-0 font-semibold text-slate-500">{k}</dt><dd>{v}</dd></div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

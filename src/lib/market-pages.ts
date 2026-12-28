@@ -51,7 +51,42 @@ export const marketDescription = (market: string, total: number): string =>
 
 export type MarketCounts = { total: number; early: number; filed: number; contractor: number; designer: number; owner: number; month: number };
 export type MarketCard = { what: string; where: string; when: string; path?: string };
-export type MarketPageData = { market: string; slug: string; counts: MarketCounts; cards: MarketCard[] } | null;
+/**
+ * A full record, shown open (owner 2026-12-28, "do both", after a review: a stranger cannot judge the list
+ * from masked cards alone). Two per market, a few weeks old, so the page shows what a buyer really gets
+ * without handing over the current list. No phone, no free-text title, and a name is shown only when it
+ * reads as a company.
+ */
+export type MarketShown = { what: string; where: string; when: string; stage: string; address: string; cost: string; size: string; owner: string; contractor: string; designer: string };
+export type MarketPageData = { market: string; slug: string; counts: MarketCounts; cards: MarketCard[]; shown?: MarketShown[] } | null;
+export const MARKET_SHOWN_COUNT = 2;
+export const MARKET_SHOWN_MIN_AGE_DAYS = 21;
+export const marketShownHeading = (market: string, n: number): string => `${n === 1 ? "One full record" : "Two full records"} from the ${marketLabel(market)} list, nothing hidden`;
+export const MARKET_SHOWN_NOTE = "These are real records from a few weeks back, shown the way every record arrives. Where a line says the record does not name one, that is what the public filing gives, and the same is true on the full list.";
+export const SHOWN_NOT_NAMED = "Not named on the record";
+const COMPANY = /\b(llc|l\.l\.c|inc|incorporated|corp|corporation|co|company|lp|llp|ltd|pllc|pc|group|partners|partnership|properties|property|holdings|trust|builders|building|construction|constructors|contractors|contracting|associates|development|developers|realty|bank|church|hospital|health|university|college|homes|enterprises|investments|services|architects|architecture|engineering|engineers|design|studio|ventures|capital|management|restaurants|stores|foods|hotels|apartments|center|centre|association|foundation|ministries|electric|mechanical|plumbing|roofing|systems|solutions|industries|logistics|storage|motors|clinic|medical|dental|school|academy|club|market|usa|america)\b/i;
+/** A stored name as the open record shows it: the name when it reads as a company, else the plain "not named" line. A name that could be a person's is never shown. */
+export const shownName = (v: string | null | undefined): string => { const t = (v ?? "").trim(); return t && COMPANY.test(t) && t.length <= 80 ? t : SHOWN_NOT_NAMED; };
+
+/**
+ * What this market's list is good for, in plain words, from its own counts (owner 2026-12-28, "do both":
+ * say what each market is strong and weak at, so the right buyer picks it and nobody is surprised).
+ */
+export function marketFitLine(market: string, c: MarketCounts): string {
+  if (!c.total) return "";
+  const place = marketLabel(market);
+  const share = (n: number) => n / c.total;
+  const n = (v: number) => v.toLocaleString("en-US");
+  const parts: string[] = [];
+  if (share(c.contractor) >= 0.4) parts.push(`A contractor is named on ${n(c.contractor)} of the ${n(c.total)} ${place} projects, so this list suits trades looking for a builder to call.`);
+  else if (share(c.contractor) < 0.1 && share(c.owner) + share(c.designer) >= 0.3) parts.push(`Most ${place} projects are on record before a builder is picked: ${n(c.owner)} name the owner, ${n(c.designer)} name the architect or engineer and ${n(c.contractor)} name a contractor. That suits general contractors and early trades such as site work, concrete and steel more than finish trades.`);
+  else if (share(c.contractor) + share(c.owner) + share(c.designer) < 0.1) parts.push(`These ${place} records name almost no companies. The list tells you where the work is and how big it is, and you find out who is running it.`);
+  else parts.push(`Of the ${n(c.total)} ${place} projects, ${n(c.contractor)} name a contractor and ${n(c.owner)} name the owner. The rest give the address and the work with no company attached.`);
+  if (c.month < 10) parts.push(`This is a thin market right now: ${n(c.month)} project${c.month === 1 ? " was" : "s were"} filed in the last 30 days.`);
+  else if (share(c.early) >= 0.5) parts.push("More than half are early plans and rezonings, months ahead of a permit.");
+  return parts.join(" ");
+}
+export const MARKET_FIT_HEADING = "What this list is good for";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const day = (iso: string | null): string => {

@@ -22,6 +22,8 @@ export async function ensurePrivateLeadsTable(): Promise<void> {
       PRIMARY KEY (source, ref)
     )`;
   await sql()`ALTER TABLE private_leads ADD COLUMN IF NOT EXISTS owner TEXT, ADD COLUMN IF NOT EXISTS contractor TEXT, ADD COLUMN IF NOT EXISTS contractor_phone TEXT, ADD COLUMN IF NOT EXISTS designer TEXT`;
+  // Owner 2026-12-28 ("yes"): the day a project that was already on the list first gained a contractor name, so the Monday email can say which builders were just picked.
+  await sql()`ALTER TABLE private_leads ADD COLUMN IF NOT EXISTS contractor_named_at TIMESTAMPTZ`;
   // Owner 2026-12-28 ("yes", after an audit found phones on records that name no contractor company): a phone is kept only beside a named contractor company, so no number that may be a person's own stays on the list.
   await sql()`UPDATE private_leads SET contractor_phone = NULL WHERE contractor_phone IS NOT NULL AND (contractor IS NULL OR contractor = '')`;
 }
@@ -42,6 +44,7 @@ export async function upsertPrivateLeads(rows: PrivateLead[]): Promise<{ added: 
         applied_at = EXCLUDED.applied_at, issued_at = EXCLUDED.issued_at, last_seen = NOW(),
         owner = EXCLUDED.owner, contractor = EXCLUDED.contractor, contractor_phone = EXCLUDED.contractor_phone, designer = EXCLUDED.designer,
         status_changed_at = CASE WHEN private_leads.status IS DISTINCT FROM EXCLUDED.status THEN NOW() ELSE private_leads.status_changed_at END,
+        contractor_named_at = CASE WHEN (private_leads.contractor IS NULL OR private_leads.contractor = '') AND EXCLUDED.contractor IS NOT NULL AND EXCLUDED.contractor <> '' THEN NOW() ELSE private_leads.contractor_named_at END,
         status = EXCLUDED.status
       RETURNING (xmax = 0) AS inserted, (status_changed_at IS NOT NULL AND status_changed_at >= NOW() - INTERVAL '1 minute') AS moved
     `) as { inserted: boolean; moved: boolean }[];

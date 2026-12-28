@@ -60,14 +60,12 @@ test("a sample card is never a one- or two-family house, and says which kind of 
   expect(readFileSync("src/lib/private-samples.server.ts", "utf8")).toContain("AND title !~* ${SAMPLE_HOUSE_PATTERN}");
 });
 
-test("the commercial sits on the homepage, plays on a click and loads nothing before that (owner 2026-12-23)", async () => {
-  const { readFileSync, existsSync } = await import("node:fs");
+test("the project map has the commercial's place on the homepage, with the pass button under it (owner 2026-12-28)", async () => {
+  const { readFileSync } = await import("node:fs");
   const m = await import("./home-private");
   const page = readFileSync("src/components/HomePrivate.tsx", "utf8");
-  expect(existsSync(`public${m.HOME_VIDEO.src}`)).toBe(true);
-  expect(existsSync(`public${m.HOME_VIDEO.poster}`)).toBe(true);
-  expect(page).toContain("src={HOME_VIDEO.src}");
-  expect(page).toContain('preload="none"');
-  expect(page.slice(page.indexOf("src={HOME_VIDEO.src}"), page.indexOf("src={HOME_VIDEO.src}") + 300)).not.toContain("autoPlay");
+  expect(page).not.toContain("src={HOME_VIDEO.src}");
+  expect(page).toContain("<HomeMap button=");
+  expect(page.indexOf("<HomeMap")).toBeLessThan(page.indexOf('aria-labelledby="home-private-sample"'));
   expect(m.HOME_VIDEO_BUTTON).toContain("$19");
 });

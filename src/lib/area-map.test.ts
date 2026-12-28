@@ -4,7 +4,7 @@ import { AREA_MAP_NOTE, AREA_MIN, areaLabel, buildAreaMap } from "./area-map";
 
 const points: Record<string, [number, number]> = { "27601": [35.77, -78.63], "27603": [35.66, -78.66], "90001": [33.97, -118.25] };
 
-test("a market is drawn only when most of its records carry a ZIP code", () => {
+test("a feed is drawn only when most of its own records carry a ZIP code", () => {
   const rows = [{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 0 }, { source: "orlando_permits", zip: "27603", n: 1, month: 0, early: 0 }];
   const m = buildAreaMap(rows, { raleigh_permits: 10, cary_permits: 2, orlando_permits: 300 }, points);
   expect(m.cities.map((c) => c.market)).toEqual(["Raleigh"]);
@@ -28,6 +28,5 @@ test("the public map carries counts only and says the circles are not buildings"
   const page = readFileSync("src/routes/project-map.tsx", "utf8");
   expect(page).not.toMatch(/\bfree\b/i);
   expect(readFileSync("src/components/AreaMapView.tsx", "utf8")).toContain("OpenStreetMap");
-  // Owner 2026-12-28: the map sits where the insurance row was on the homepage, and that row follows it.
-  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toMatch(/<HomeMap \/>\s+<HomeInsurance privateWork \/>/);
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeMap");
 });

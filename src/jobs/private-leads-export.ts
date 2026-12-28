@@ -160,6 +160,35 @@ async function auditRecords(): Promise<void> {
   console.log(`AUDIT whole list: ${all[0]?.n ?? 0} records with an address, ${all[0]?.d ?? 0} distinct addresses`);
 }
 
+/** REPORT=lead-time (2026-12-28): how far ahead the list shows a project. Three measures, counts and day figures only. Writes nothing. */
+async function leadTime(): Promise<void> {
+  const q = (xs: number[], f: number) => (xs.length ? xs[Math.min(xs.length - 1, Math.floor(xs.length * f))] : 0);
+  const say = (label: string, xs: number[]) => { xs.sort((a, b) => a - b); console.log(`LEAD ${label}: ${xs.length} projects | quarter ${q(xs, 0.25)} days | middle ${q(xs, 0.5)} days | three quarters ${q(xs, 0.75)} days`); };
+  const a = (await sql()`SELECT source, (issued_at - applied_at)::int AS d FROM private_leads WHERE applied_at IS NOT NULL AND issued_at IS NOT NULL AND issued_at > applied_at AND issued_at - applied_at < 720`) as { source: string; d: number }[];
+  say("filed to permit issued, all sources", a.map((r) => r.d));
+  const bySrc = new Map<string, number[]>();
+  for (const r of a) bySrc.set(r.source, [...(bySrc.get(r.source) ?? []), r.d]);
+  for (const [src, xs] of [...bySrc.entries()].sort((x, y) => y[1].length - x[1].length).slice(0, 12)) say(`filed to permit issued, ${src}`, xs);
+  const b = (await sql()`
+    WITH k AS (SELECT kind, LOWER(locality) || '|' || LOWER(REGEXP_REPLACE(address, '[^a-zA-Z0-9]', '', 'g')) AS site, COALESCE(applied_at, issued_at) AS d
+               FROM private_leads WHERE address IS NOT NULL AND address <> '' AND COALESCE(applied_at, issued_at) IS NOT NULL),
+         p AS (SELECT site, MIN(d) AS pd FROM k WHERE kind = 'plan' GROUP BY site),
+         m AS (SELECT site, MIN(d) AS md FROM k WHERE kind <> 'plan' GROUP BY site)
+    SELECT (m.md - p.pd)::int AS d FROM p JOIN m USING (site) WHERE m.md > p.pd`) as { d: number }[];
+  say("early plan to first permit at the same address", b.map((r) => r.d));
+  const c = (await sql()`SELECT source, status, COALESCE(applied_at, issued_at)::text AS day FROM private_leads WHERE source LIKE 'tx_tabs_%' AND status ~ 'work starts [0-9]+/[0-9]+/[0-9]{4}'`) as { source: string; status: string; day: string | null }[];
+  const tx: number[] = [];
+  for (const r of c) {
+    const m = /work starts (\d+)\/(\d+)\/(\d{4})/.exec(r.status);
+    if (!m || !r.day) continue;
+    const d = Math.round((Date.UTC(Number(m[3]), Number(m[1]) - 1, Number(m[2])) - Date.parse(`${r.day}T00:00:00Z`)) / 86400000);
+    if (d > 0 && d < 1500) tx.push(d);
+  }
+  say("Texas registry, registered to the stated work start", tx);
+  const total = (await sql()`SELECT COUNT(*)::int AS n, COUNT(*) FILTER (WHERE kind = 'plan')::int AS plans, COUNT(*) FILTER (WHERE kind <> 'plan' AND issued_at IS NULL)::int AS filed_not_issued FROM private_leads`) as { n: number; plans: number; filed_not_issued: number }[];
+  console.log(`LEAD whole list: ${total[0]?.n ?? 0} records | early plans ${total[0]?.plans ?? 0} | permits filed and not yet issued ${total[0]?.filed_not_issued ?? 0}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -218,6 +247,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "lead-time") return leadTime();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "audit") return auditRecords();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "tabs-probe") return tabsProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();

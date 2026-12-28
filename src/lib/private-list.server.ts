@@ -56,14 +56,19 @@ async function openCheckoutOnce(stripe: Stripe, params: Stripe.Checkout.SessionC
  * the payment page's email line, and the mark on the session says the buyer was told one reminder
  * follows an unfinished payment. Nothing is stored on the site: the address lives on the Stripe session.
  */
+/** The buyer's visitor id for the payment's metadata, so the sale can be tied to the visit behind it (owner 2026-12-28). */
+function visitorMeta(v: unknown): { visitor?: string } {
+  return typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v) ? { visitor: v } : {};
+}
+
 function askedEmail(v: unknown): { params: { customer_email?: string }; meta: { asked_email?: string } } {
   const email = privateBuyerEmail(v);
   return email ? { params: { customer_email: email }, meta: { asked_email: "1" } } : { params: {}, meta: {} };
 }
 
 /** The all-markets report: every market, one payment of $149, sent once (owner 2026-12-22). */
-export async function createPrivateReportCheckout(choice: { trade?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: "all", billing: "report", ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}), ...askedEmail(choice.email).meta };
+export async function createPrivateReportCheckout(choice: { trade?: unknown; email?: unknown; visitor?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: "all", billing: "report", ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}), ...askedEmail(choice.email).meta, ...visitorMeta(choice.visitor) };
   const session = await openCheckout(stripe, {
     mode: "payment",
     ...askedEmail(choice.email).params,
@@ -90,11 +95,11 @@ export async function createPrivateReportCheckout(choice: { trade?: unknown; ema
 }
 
 /** The 14-day pass: one market, one payment of $19, nothing recurring (owner 2026-12-21). */
-export async function createPrivatePassCheckout(choice: { markets?: unknown; trade?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivatePassCheckout(choice: { markets?: unknown; trade?: unknown; email?: unknown; visitor?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const plan = privatePlan("one");
   const markets = privatePlanMarkets(plan, choice.markets);
   if (markets == null || markets.length !== 1) throw new Error("Pick your market");
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: "pass", markets: markets[0], ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}), ...askedEmail(choice.email).meta };
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, plan: plan.id, billing: "pass", markets: markets[0], ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}), ...askedEmail(choice.email).meta, ...visitorMeta(choice.visitor) };
   const session = await openCheckout(stripe, {
     mode: "payment",
     ...askedEmail(choice.email).params,
@@ -120,7 +125,7 @@ export async function createPrivatePassCheckout(choice: { markets?: unknown; tra
   return session.url;
 }
 
-export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown; passRef?: unknown; email?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
+export async function createPrivateListCheckout(choice: { plan?: unknown; markets?: unknown; yearly?: unknown; trade?: unknown; passRef?: unknown; email?: unknown; visitor?: unknown } = {}, stripe: Stripe = getStripe()): Promise<string> {
   const yearly = choice.yearly === true;
   // The 14-day pass credit (owner 2026-12-21): $19 off the first month, once, for a pass still inside its days.
   // Monthly plans only. A reference that is unknown, used or past its days simply earns nothing.
@@ -139,7 +144,7 @@ export async function createPrivateListCheckout(choice: { plan?: unknown; market
   const markets = privatePlanMarkets(plan, choice.markets);
   if (markets == null) throw new Error("Pick your markets");
   // Stripe metadata values are text, so the markets travel as "A; B".
-  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, ...(credit && passRefOk(choice.passRef) ? { pass_credit: choice.passRef } : {}), plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}), ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}) };
+  const metadata: Record<string, string> = { product: PRIVATE_LIST_PRODUCT, ...(credit && passRefOk(choice.passRef) ? { pass_credit: choice.passRef } : {}), plan: plan.id, billing: yearly ? "year" : "month", ...(markets.length ? { markets: markets.join("; ") } : {}), ...(privateTrade(choice.trade) ? { trade: privateTrade(choice.trade) } : {}), ...visitorMeta(choice.visitor) };
   if (askedEmail(choice.email).meta.asked_email) metadata.asked_email = "1";
   const session = await openCheckout(stripe, {
     mode: "subscription",
@@ -231,7 +236,7 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     if (email) {
       // Remember the plan and markets so the delivery job can send this subscriber's list (2026-12-20).
       try {
-        await recordSubscriber({ email, ref: session.id, subscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null, plan: meta.plan, markets: meta.markets, trade: meta.trade, billing: meta.billing });
+        await recordSubscriber({ email, ref: session.id, subscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null, plan: meta.plan, markets: meta.markets, trade: meta.trade, billing: meta.billing, visitor: meta.visitor });
       } catch (e) {
         console.error("[private-list] subscriber not recorded:", (e as Error).message);
       }

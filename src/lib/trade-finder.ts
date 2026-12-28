@@ -55,7 +55,7 @@ export const finderThinLine = (r: FinderResult): string =>
 export const FINDER_TILES: readonly { key: "possible" | "month" | "contractor"; label: string }[] = [
   { key: "possible", label: "possible matches, by kind of project" },
   { key: "month", label: "of all matches were filed in the last 30 days" },
-  { key: "contractor", label: "of all matches name a contractor to call" },
+  { key: "contractor", label: "of all matches name a contractor, owner or architect to call" },
 ];
 export const FINDER_HEAD = "How many jobs fit your trade in your city?";
 export const FINDER_BUTTON = "Show me";

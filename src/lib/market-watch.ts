@@ -14,7 +14,8 @@ export const MARKET_WATCH_ADDRESS = "Contrax LLC, 203 Homestead Dr, Colonial Hei
 /** Most projects in one email. */
 export const MARKET_WATCH_TOP = 3;
 
-export const marketWatchHead = (market: string): string => `Not ready to buy? Watch ${marketLabel(market)} first.`;
+// Owner 2026-12-28 ("change it"): this box said "Watch Raleigh first", which blurred with the new "Watch this project" box for subscribers above it on project pages.
+export const marketWatchHead = (market: string): string => `Not ready to buy? Start with ${marketLabel(market)}'s Monday email.`;
 export const marketWatchLine = (market: string): string => `Get Monday's top ${MARKET_WATCH_TOP} new commercial projects in ${marketLabel(market)} by email. Names and addresses stay on the paid list.`;
 export const MARKET_WATCH_BUTTON = "Send me Mondays";
 export const MARKET_WATCH_SMALL = "One email a week. Unsubscribe in one click.";

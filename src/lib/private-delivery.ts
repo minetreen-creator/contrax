@@ -129,6 +129,15 @@ export function listCsv(rows: ListRow[]): string {
   return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", standardStage(r), r.status, r.applied, r.issued, r.owner, r.contractor, r.contractor ? r.phone : "", r.designer].map(csvCell).join(","))].join("\r\n");
 }
 
+/**
+ * The three numbers that open the Monday email (owner 2026-12-28, "yes", after a review: a buyer should
+ * see what changed without digging through the spreadsheet). Counts only what this email carries.
+ */
+export function weekSummary(fresh: number, moved: number, named: number): string {
+  const n = (v: number, one: string, many: string) => `${v.toLocaleString("en-US")} ${v === 1 ? one : many}`;
+  return `THIS WEEK AT A GLANCE: ${n(fresh, "new project", "new projects")} · ${n(moved, "changed stage", "changed stage")} · ${n(named, "now names a contractor", "now name a contractor")}`;
+}
+
 function rowText(r: ListRow): string {
   const who = [r.owner ? `Owner: ${r.owner}` : "", r.contractor ? `Contractor: ${r.contractor}${r.phone ? `, ${r.phone}` : ""}` : "", r.designer ? `Architect or engineer: ${r.designer}` : ""].filter(Boolean).join(" · ");
   const when = r.applied ? `applied ${r.applied}` : r.issued ? `issued ${r.issued}` : "";
@@ -190,12 +199,15 @@ export function bigJobLines(list: readonly BigJob[], states: readonly string[] |
     });
 }
 
-export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number; /** The first email's opening section: the handful of projects to call about first (bestMatches). */ best?: ListRow[] }): { subject: string; text: string } {
+export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** Projects already sent that gained a contractor name since the last list (owner 2026-12-28). */ named?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number; /** The first email's opening section: the handful of projects to call about first (bestMatches). */ best?: ListRow[] }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
   const best = o.first && o.best && o.best.length ? o.best : [];
   const lines = [
     ...(best.length
       ? [`START HERE: YOUR ${best.length} BEST ${o.trade && o.tradeMatched ? `${o.trade.toUpperCase()} ` : ""}${best.length === 1 ? "JOB" : "JOBS"} TO CALL ABOUT FIRST`, "", ...best.flatMap((r) => [rowText(r), ""]), "The full list follows.", ""]
+      : []),
+    ...(!o.first && !o.daily
+      ? [weekSummary(o.rows.length, o.moved?.length ?? 0, o.named?.length ?? 0), ""]
       : []),
     o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
     `Your plan: ${o.planName}${o.markets ? ` (${o.markets})` : ""}.`,
@@ -210,6 +222,9 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
     ...top.flatMap((r) => [rowText(r), ""]),
     ...(o.builders.length
       ? ["WHO IS BUILDING RIGHT NOW (contractors named on the most projects in the last 90 days)", "", ...o.builders.map((b) => `${b.locality}: ${b.contractor}, ${b.jobs} project${b.jobs === 1 ? "" : "s"}${dollars(b.total) ? `, ${dollars(b.total)}` : ""}${b.phone ? `, ${b.phone}` : ""}`), ""]
+      : []),
+    ...(o.named && o.named.length
+      ? ["BUILDER NOW NAMED (projects from earlier lists that gained a contractor since your last list)", "", ...o.named.flatMap((r) => [rowText(r), ""])]
       : []),
     ...(o.moved && o.moved.length
       ? ["WHAT MOVED THIS WEEK (projects from earlier lists whose status changed)", "", ...o.moved.flatMap((r) => [rowText(r), ""])]

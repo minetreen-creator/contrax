@@ -140,6 +140,23 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
       ORDER BY status_changed_at DESC
       LIMIT 15
     `) as ListRow[]);
+    // Owner 2026-12-28 ("yes"): on Mondays, the projects a subscriber already has that gained a contractor name since their last list.
+    let named: ListRow[] = [];
+    if (!first && !daily) {
+      try {
+        named = (await sql()`
+          SELECT locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
+                 owner, contractor, contractor_phone AS phone, designer, kind
+          FROM private_leads
+          WHERE source = ANY(${sources}::text[]) AND contractor_named_at >= ${since}::timestamptz AND first_seen < ${since}::timestamptz
+            AND contractor IS NOT NULL AND contractor <> ''
+          ORDER BY contractor_named_at DESC
+          LIMIT 15
+        `) as ListRow[];
+      } catch (e) {
+        console.error("[private-delivery] newly named builders unavailable:", (e as Error).message);
+      }
+    }
     if (daily && rows.length === 0) continue;
     // Owner 2026-12-20 ("yes"): every plan's Monday and first list carries the megaprojects in its states, with the
     // builder and the sign-up link. All-Access gets the whole East Coast.
@@ -152,7 +169,7 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
         bigJobs = [];
       }
     }
-    const mail = listEmail({ first, daily, bigJobs, moved, best: first ? bestMatches(rows, ordered.matched) : [], trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    const mail = listEmail({ first, daily, bigJobs, moved, named, best: first ? bestMatches(rows, ordered.matched) : [], trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",

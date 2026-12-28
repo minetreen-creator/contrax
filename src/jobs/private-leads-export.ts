@@ -189,6 +189,13 @@ async function leadTime(): Promise<void> {
   console.log(`LEAD whole list: ${total[0]?.n ?? 0} records | early plans ${total[0]?.plans ?? 0} | permits filed and not yet issued ${total[0]?.filed_not_issued ?? 0}`);
 }
 
+/** REPORT=buyer-delivery (2026-12-28): for each active private subscriber, when they started and whether a list has gone out. No email address is printed. Writes nothing. */
+async function buyerDelivery(): Promise<void> {
+  const rows = (await sql()`SELECT plan, billing, markets, trade, status, started_at::text AS started, last_sent_at::text AS sent FROM private_subscribers WHERE started_at >= NOW() - INTERVAL '3 days' ORDER BY started_at DESC LIMIT 10`) as { plan: string; billing: string | null; markets: unknown; trade: string | null; status: string; started: string; sent: string | null }[];
+  console.log(`DELIVERY ${rows.length} subscribers started in the last 3 days`);
+  for (const r of rows) console.log(`DELIVERY ${r.plan} | ${r.billing ?? ""} | ${JSON.stringify(r.markets)} | ${r.trade ?? ""} | ${r.status} | started ${r.started} | list sent ${r.sent ?? "NOT YET"}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -247,6 +254,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-delivery") return buyerDelivery();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "lead-time") return leadTime();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "audit") return auditRecords();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "tabs-probe") return tabsProbe();

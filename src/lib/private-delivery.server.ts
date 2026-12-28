@@ -111,7 +111,7 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
     const since = first ? new Date(now.getTime() - 120 * 86400000).toISOString() : s.last_sent_at!;
     const found = (await sql()`
       SELECT locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
-             owner, contractor, contractor_phone AS phone, designer
+             owner, contractor, contractor_phone AS phone, designer, kind
       FROM private_leads
       WHERE source = ANY(${sources}::text[])
         AND (${first} OR first_seen > ${since}::timestamptz)
@@ -134,7 +134,7 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
     // Owner 2026-12-20 ("1,2"): on Mondays, the projects a subscriber already has whose status changed since their last list.
     const moved = first || daily ? [] : ((await sql()`
       SELECT locality, title, address, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
-             owner, contractor, contractor_phone AS phone, designer
+             owner, contractor, contractor_phone AS phone, designer, kind
       FROM private_leads
       WHERE source = ANY(${sources}::text[]) AND status_changed_at >= ${since}::timestamptz AND first_seen < ${since}::timestamptz
       ORDER BY status_changed_at DESC

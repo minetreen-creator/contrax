@@ -11,6 +11,9 @@ async function handler({ request }: { request: Request }) {
   if (!user) return Response.json({ error: "Not authenticated" }, { status: 401 });
   if (!user.is_admin) return Response.json({ error: "Admin access required" }, { status: 403 });
   try {
+    // The visitor column is added by this step; without it the first read after a deploy failed and the panel showed no one (2026-12-28).
+    const { ensureSubscribersTable } = await import("~/lib/private-delivery.server");
+    await ensureSubscribersTable();
     const rows = await sql()`
       SELECT email, plan, billing, markets, trade, status, visitor_id,
         to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS started_at,

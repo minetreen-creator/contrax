@@ -59,7 +59,9 @@ export function PrivateBoard() {
 
   if (failed && !data) return <div className="mc-panel mt-4 text-sm text-rose-300">The private list numbers could not be read.</div>;
   if (!data) return <div className="mc-panel mt-4 text-sm text-slate-400">Reading the private list…</div>;
-  const plans = data.subscribers.byPlan.map((p) => `${p.n} ${p.name}`).join(" · ");
+  // A 14-Day Pass or a one-time report is a subscriber but not on a monthly plan; the note left them out and read "0 · 0 · 0" beside a total of 1 (owner's console, 2026-12-28).
+  const onPlans = data.subscribers.byPlan.reduce((n, p) => n + p.n, 0);
+  const plans = [...(data.subscribers.total > onPlans ? [`${data.subscribers.total - onPlans} 14-Day Pass or report`] : []), ...data.subscribers.byPlan.map((p) => `${p.n} ${p.name}`)].join(" · ");
   const tiles = [
     { label: "Subscribers", value: num(data.subscribers.total), note: plans },
     { label: "Paid each month", value: `$${num(data.subscribers.monthly)}`, note: "private list plans only" },

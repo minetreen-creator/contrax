@@ -72,7 +72,9 @@ test("the supplier page sells the same plans, names no one and is linked from th
   expect(page).toContain("getPrivateLiveCounts()");
   expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain('href="/for-suppliers"');
   expect(readFileSync("src/routes/pricing/index.tsx", "utf8")).toContain('href="/for-suppliers"');
-  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeInsurance privateWork />");
+  // Owner 2026-12-28: the insurance ad is off the homepage and the project map has its place.
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).not.toContain("HomeInsurance");
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeMap />");
 });
 
 import { bigJobLines } from "./private-delivery";

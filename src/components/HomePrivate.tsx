@@ -1,4 +1,3 @@
-import { HomeInsurance } from "~/components/HomeInsurance";
 import { HomeMap } from "~/components/HomeMap";
 import { useEffect, useRef, useState } from "react";
 import { HOME_V2_FOUNDER, HOME_V2_FOUNDER_PLACE } from "~/lib/home-v2";
@@ -259,8 +258,8 @@ export function HomePrivate({ live = [], counts = null }: { live?: SampleCard[];
         <p className="mt-8 text-xs text-slate-400">{HOME_PRIVATE_CREDITS}</p>
       </section>
       {/* Owner 2026-12-20: the insurance partner link sits beside the private projects too. */}
+      {/* Owner 2026-12-28: "get rid of the ad and replace it with the jobs map". The insurance row is off the homepage; the map has its place. */}
       <HomeMap />
-      <HomeInsurance privateWork />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { AREA_MAP_NOTE, AREA_MAP_PATH, type AreaMap } from "~/lib/area-map";
 
 /**
  * The project map on the homepage (owner 2026-12-28: "put the map on the section where the ad is on
- * the homepage"). It sits where the insurance row was, and that row follows it. The numbers are
+ * the homepage"). It replaces the insurance row there ("get rid of the ad and replace it with the jobs map"). The numbers are
  * asked for only when the section scrolls near the screen, so the top of the page loads as before.
  * If the numbers cannot be read the section draws nothing.
  */

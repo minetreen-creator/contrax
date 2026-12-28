@@ -248,6 +248,21 @@ async function mailStatus(): Promise<void> {
   for (const e of body?.data ?? []) console.log(`MAIL ${e.created_at} | ${e.last_event} | ${e.from} | ${e.subject}`);
 }
 
+/** REPORT=buyer-path (2026-12-28): the pages each new private list buyer saw before paying. No email, no ip. */
+async function buyerPath(): Promise<void> {
+  const db = sql();
+  const starts = (await db`SELECT visitor_id, label, created_at::text AS at FROM funnel_events WHERE event_name = 'private_checkout_start' AND created_at >= NOW() - INTERVAL '36 hours' ORDER BY created_at`) as { visitor_id: string | null; label: string | null; at: string }[];
+  console.log(`PATH ${starts.length} checkout starts in 36 hours`);
+  for (const st of starts) {
+    console.log(`PATH start ${st.at} | ${st.label} | visitor ${st.visitor_id ? "known" : "unknown"}`);
+    if (!st.visitor_id) continue;
+    const views = (await db`SELECT path, referrer, source, medium, campaign, created_at::text AS at FROM page_views WHERE visitor_id = ${st.visitor_id} ORDER BY created_at LIMIT 60`) as Record<string, string | null>[];
+    for (const v of views) console.log(`PATH   view ${v.at} | ${v.path} | ref ${(v.referrer ?? "").slice(0, 60)} | ${v.source ?? ""}/${v.medium ?? ""}/${v.campaign ?? ""}`);
+    const ev = (await db`SELECT event_name, label, created_at::text AS at FROM funnel_events WHERE visitor_id = ${st.visitor_id} ORDER BY created_at LIMIT 60`) as Record<string, string | null>[];
+    for (const e of ev) console.log(`PATH   event ${e.at} | ${e.event_name} | ${e.label ?? ""}`);
+  }
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -306,6 +321,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-path") return buyerPath();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mail-status") return mailStatus();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "welcome-buyer") return welcomeBuyer();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-delivery") return buyerDelivery();

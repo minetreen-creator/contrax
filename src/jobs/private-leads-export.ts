@@ -309,6 +309,36 @@ async function zipPoints(): Promise<void> {
   for (let i = 0; i < out.length; i += 40) console.log(`ZCD ${out.slice(i, i + 40).join(",")}`);
 }
 
+/** REPORT=mke-probe (2026-12-28): reads Milwaukee's permit file once and prints its shape: header, date range, permit types. Writes nothing. */
+async function mkeProbe(): Promise<void> {
+  const { csvRowReader } = await import("~/lib/private-leads");
+  const MILWAUKEE_FILE = "https://data.milwaukee.gov/dataset/9bada2e0-fad5-4545-8674-1b2c8c4e9f2f/resource/828e9630-d7cb-42e4-960e-964eae916397/download/buildingpermits.csv";
+  const r = await fetch(MILWAUKEE_FILE, { headers: { "User-Agent": "ContraxBot/1.0 (+https://www.contrax.company/about; contrax.companyllc@gmail.com)" }, redirect: "follow" });
+  console.log(`MKE status ${r.status} ${r.headers.get("content-type")} ${r.headers.get("last-modified")}`);
+  if (!r.ok || !r.body) return;
+  let n = 0; let keys = ""; const samples: string[] = []; const types = new Map<string, number>(); const years = new Map<string, number>(); let maxO = ""; let maxI = "";
+  const iso = (v: string) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(v); return m ? `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : v.slice(0, 10); };
+  const reader = csvRowReader((rec) => {
+    n++;
+    if (n === 1) keys = Object.keys(rec).join(" | ");
+    const o = rec["date opened"] ?? "", i = rec["date issued"] ?? "";
+    if (n <= 3) samples.push(`opened=[${o}] issued=[${i}] type=[${rec["permit type"]}] cost=[${rec["construction total cost"]}]`);
+    const oi = iso(o), ii = iso(i);
+    if (/^\d{4}-/.test(oi) && oi > maxO) maxO = oi;
+    if (/^\d{4}-/.test(ii) && ii > maxI) maxI = ii;
+    years.set(oi.slice(0, 4), (years.get(oi.slice(0, 4)) ?? 0) + 1);
+    if (oi >= "2026-09-01" || ii >= "2026-09-01") types.set(rec["permit type"] ?? "", (types.get(rec["permit type"] ?? "") ?? 0) + 1);
+  });
+  const dec = new TextDecoder(); const st = r.body.getReader();
+  for (;;) { const { done, value } = await st.read(); if (done) break; reader.push(dec.decode(value, { stream: true })); }
+  reader.push(dec.decode()); reader.end();
+  console.log(`MKE rows ${n} | newest opened ${maxO} | newest issued ${maxI}`);
+  console.log(`MKE keys ${keys}`);
+  for (const x of samples) console.log(`MKE sample ${x}`);
+  console.log(`MKE years ${[...years].sort().slice(-8).map(([k, v]) => `${k}:${v}`).join(" ")}`);
+  console.log(`MKE types since Sep 1: ${[...types].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => `${k}:${v}`).join(" ; ")}`);
+}
+
 /** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
 async function urlProbe(): Promise<void> {
   const urls = (process.env.LOCALITY ?? "").split(" | ").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)).slice(0, 12);
@@ -383,6 +413,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "mke-probe") return mkeProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();

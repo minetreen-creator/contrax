@@ -15,7 +15,7 @@ export type BoardStep = { key: "page" | "pricing" | "checkout" | "paid"; label: 
 
 export interface PrivateBoardData {
   subscribers: { total: number; monthly: number; byPlan: { id: PrivatePlanId; name: string; price: string; n: number }[] };
-  projects: { total: number; addedThisWeek: number };
+  projects: { total: number; addedThisWeek: number; /** Separate project sites, the homepage's number (owner 2026-12-28: the two did not match). */ sites?: number };
   markets: { market: string; projects: number; nameContractor: number; subscribers: number }[];
   extras: { projects: number };
   mondayList: { lastSentAt: string | null; sentLast7Days: number; neverSent: number };

@@ -814,8 +814,7 @@ async function readMilwaukee(): Promise<{ rows: PrivateLead[]; fetched: number; 
   const rows: PrivateLead[] = [];
   let fetched = 0;
   const reader = csvRowReader((rec) => {
-    // csvRowReader lowercases the header names (the first read kept nothing because the capitalised names were asked for).
-    const opened = (rec["date opened"] ?? rec["\ufeffdate opened"] ?? "").slice(0, 10), issued = (rec["date issued"] ?? "").slice(0, 10);
+    const opened = (rec["Date Opened"] ?? "").slice(0, 10), issued = (rec["Date Issued"] ?? "").slice(0, 10);
     if (opened < since && issued < since) return;
     fetched++;
     const lead = mapMilwaukeePermit(rec);

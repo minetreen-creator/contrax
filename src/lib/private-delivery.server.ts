@@ -27,10 +27,11 @@ export async function ensureSubscribersTable(): Promise<void> {
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS renewal_notice_for DATE`;
   // Added 2026-12-21: when a 14-day pass's $19 credit was used on a monthly plan.
   await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS credit_used_at TIMESTAMPTZ`;
+  await sql()`ALTER TABLE private_subscribers ADD COLUMN IF NOT EXISTS visitor_id TEXT`;
 }
 
 /** Called when a checkout completes: remember who bought which plan and markets, so their list can be sent. */
-export async function recordSubscriber(s: { email: string; ref: string; subscriptionId: string | null; plan: unknown; markets: unknown; trade?: unknown; billing?: unknown }): Promise<void> {
+export async function recordSubscriber(s: { email: string; ref: string; subscriptionId: string | null; plan: unknown; markets: unknown; trade?: unknown; billing?: unknown; visitor?: unknown }): Promise<void> {
   const plan = privatePlan(s.plan);
   const markets = privatePlanMarkets(plan, s.markets) ?? [];
   await ensureSubscribersTable();
@@ -38,6 +39,10 @@ export async function recordSubscriber(s: { email: string; ref: string; subscrip
     INSERT INTO private_subscribers (email, stripe_ref, subscription_id, plan, markets, trade, billing)
     VALUES (${s.email.trim().toLowerCase()}, ${s.ref}, ${s.subscriptionId}, ${plan.id}, ${markets.join("; ")}, ${privateTrade(s.trade)}, ${s.billing === "year" ? "year" : s.billing === "pass" ? "pass" : s.billing === "report" ? "report" : "month"})
     ON CONFLICT (stripe_ref) DO NOTHING`;
+  // Owner 2026-12-28 ("First-Customer Intelligence"): keep the buyer's visitor id so Mission Control can show the visit behind the sale.
+  if (typeof s.visitor === "string" && /^[A-Za-z0-9-]{8,64}$/.test(s.visitor)) {
+    await sql()`UPDATE private_subscribers SET visitor_id = ${s.visitor} WHERE stripe_ref = ${s.ref} AND visitor_id IS NULL`;
+  }
 }
 
 /** True when this payment reference is a 14-day pass still inside its days whose credit has not been used. */

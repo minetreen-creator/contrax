@@ -28,5 +28,5 @@ test("the public map carries counts only and says the circles are not buildings"
   const page = readFileSync("src/routes/project-map.tsx", "utf8");
   expect(page).not.toMatch(/\bfree\b/i);
   expect(readFileSync("src/components/AreaMapView.tsx", "utf8")).toContain("OpenStreetMap");
-  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeMap />");
+  expect(readFileSync("src/components/HomePrivate.tsx", "utf8")).toContain("<HomeMap");
 });

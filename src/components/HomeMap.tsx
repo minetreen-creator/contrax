@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AreaMapView } from "~/components/AreaMapView";
 import { getAreaMap } from "~/lib/area-map-data";
 import { AREA_MAP_NOTE, AREA_MAP_PATH, type AreaMap } from "~/lib/area-map";
 
 /**
- * The project map on the homepage (owner 2026-12-28: "put the map on the section where the ad is on
- * the homepage"). It replaces the insurance row there ("get rid of the ad and replace it with the jobs map"). The numbers are
- * asked for only when the section scrolls near the screen, so the top of the page loads as before.
- * If the numbers cannot be read the section draws nothing.
+ * The project map on the homepage (owner 2026-12-28: "get rid of the ad and replace it with the jobs
+ * map"; "not the insurance ad, the commercial video"). It has the commercial's place under the hero,
+ * with the same pass button under it. The numbers are asked for when the section scrolls near the
+ * screen. If they cannot be read the section draws nothing.
  */
-export function HomeMap() {
+export function HomeMap({ button }: { button?: ReactNode }) {
   const [data, setData] = useState<AreaMap | null>(null);
   const [asked, setAsked] = useState(false);
   const mark = useRef<HTMLDivElement>(null);
@@ -23,16 +23,15 @@ export function HomeMap() {
   }, [asked]);
   if (asked && data && !data.spots.length) return null;
   return (
-    <section aria-labelledby="home-map" className="mx-auto max-w-7xl px-5 pb-10 sm:px-8">
-      <div ref={mark} className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-        <p className="text-xs font-extrabold uppercase tracking-wide text-[#3e5478]">Where the work is</p>
-        <h2 id="home-map" className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-[#0a1f44] sm:text-3xl">Private projects by ZIP code</h2>
-        <p className="mt-2 max-w-3xl text-base text-[#3e5478]">
-          {data ? `${data.projects.toLocaleString("en-US")} projects in ${data.markets} markets are on this map. Tap a circle for the count in that ZIP code.` : "Tap a circle for the count in that ZIP code."}
+    <section aria-labelledby="home-map" className="bg-[#061230] px-5 py-12 text-white sm:px-8 sm:py-16">
+      <div ref={mark} className="mx-auto max-w-5xl">
+        <h2 id="home-map" className="text-center text-3xl font-extrabold tracking-tight sm:text-4xl">See where the work is</h2>
+        <p className="mx-auto mt-3 max-w-3xl text-center text-base text-slate-200">
+          {data ? `${data.projects.toLocaleString("en-US")} private projects in ${data.markets} markets are on this map. Tap a circle for the count in that ZIP code.` : "Private projects by ZIP code. Tap a circle for the count."}
         </p>
-        <div className="mt-4">{data ? <AreaMapView spots={data.spots} height={420} /> : <div style={{ height: 420 }} className="w-full rounded-2xl border border-slate-300 bg-slate-100" />}</div>
-        <p className="mt-3 max-w-3xl text-xs text-[#3e5478]">{AREA_MAP_NOTE}</p>
-        <a href={AREA_MAP_PATH} className="mt-3 inline-block text-sm font-bold text-blue-700 underline">Open the full map</a>
+        <div className="mt-6">{data ? <AreaMapView spots={data.spots} height={460} /> : <div style={{ height: 460 }} className="w-full rounded-2xl border border-white/20 bg-slate-800" />}</div>
+        <p className="mx-auto mt-3 max-w-3xl text-center text-xs text-slate-300">{AREA_MAP_NOTE} <a href={AREA_MAP_PATH} className="font-bold text-amber-300 underline">Open the full map</a></p>
+        {button ? <div className="mt-6 flex justify-center">{button}</div> : null}
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { PassQuick } from "~/components/PassQuick";
+import { TradeFinder, useTradeFinderOn } from "~/components/TradeFinder";
 import { MarketWatchBar } from "~/components/MarketWatchBar";
 import { JobSample } from "~/components/JobSample";
 import { getMarketPage } from "~/lib/market-pages-data";
@@ -51,6 +52,7 @@ const num = (n: number) => n.toLocaleString("en-US");
 
 function MarketPage() {
   const data = Route.useLoaderData();
+  const finderOn = useTradeFinderOn();
   if (!data) {
     return (
       <div className="min-h-screen bg-slate-50">
@@ -121,6 +123,7 @@ function MarketPage() {
               <p className="mt-1 text-sm text-slate-800">{fit}</p>
             </div>
           ) : null}
+          {finderOn ? <div className="mt-6"><TradeFinder market={market} where="city" /></div> : null}
           <p className="mt-4 text-sm text-slate-700"><a href="/project-map" className="font-semibold text-blue-700 underline">See where projects are on the map, by ZIP code</a></p>
           {market === "Kansas City" ? (
             <figure className="mt-5 border-l-4 border-amber-400 pl-4">

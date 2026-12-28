@@ -330,7 +330,8 @@ async function mkeProbe(): Promise<void> {
     if (oi >= "2026-09-01" || ii >= "2026-09-01") types.set(rec["permit type"] ?? "", (types.get(rec["permit type"] ?? "") ?? 0) + 1);
   });
   const dec = new TextDecoder(); const st = r.body.getReader();
-  for (;;) { const { done, value } = await st.read(); if (done) break; reader.push(dec.decode(value, { stream: true })); }
+  let crs = 0; for (;;) { const { done, value } = await st.read(); if (done) break; const t = dec.decode(value, { stream: true }); crs += (t.match(/\r(?!\n)/g) ?? []).length; reader.push(t.replace(/\r\n?/g, "\n")); }
+  console.log(`MKE bare returns ${crs}`);
   reader.push(dec.decode()); reader.end();
   console.log(`MKE rows ${n} | newest opened ${maxO} | newest issued ${maxI}`);
   console.log(`MKE keys ${keys}`);

@@ -22,6 +22,8 @@ export async function ensurePrivateLeadsTable(): Promise<void> {
       PRIMARY KEY (source, ref)
     )`;
   await sql()`ALTER TABLE private_leads ADD COLUMN IF NOT EXISTS owner TEXT, ADD COLUMN IF NOT EXISTS contractor TEXT, ADD COLUMN IF NOT EXISTS contractor_phone TEXT, ADD COLUMN IF NOT EXISTS designer TEXT`;
+  // Owner 2026-12-28 ("yes", after an audit found phones on records that name no contractor company): a phone is kept only beside a named contractor company, so no number that may be a person's own stays on the list.
+  await sql()`UPDATE private_leads SET contractor_phone = NULL WHERE contractor_phone IS NOT NULL AND (contractor IS NULL OR contractor = '')`;
 }
 
 /** Store what a reader found. New rows are added; a row seen before keeps its first_seen and notes a status change. */
@@ -32,7 +34,7 @@ export async function upsertPrivateLeads(rows: PrivateLead[]): Promise<{ added: 
   for (let i = 0; i < rows.length; i += 500) {
     const out = (await sql()`
       INSERT INTO private_leads (source, ref, kind, locality, title, address, value, sqft, status, applied_at, issued_at, owner, contractor, contractor_phone, designer)
-      SELECT x.source, x.ref, x.kind, x.locality, x.title, x.address, x.value, x.sqft, x.status, x."appliedAt"::date, x."issuedAt"::date, x.owner, x.contractor, x."contractorPhone", x.designer
+      SELECT x.source, x.ref, x.kind, x.locality, x.title, x.address, x.value, x.sqft, x.status, x."appliedAt"::date, x."issuedAt"::date, x.owner, x.contractor, CASE WHEN x.contractor IS NULL OR x.contractor = '' THEN NULL ELSE x."contractorPhone" END, x.designer
       FROM jsonb_to_recordset(${JSON.stringify(rows.slice(i, i + 500))}::jsonb)
         AS x(source TEXT, ref TEXT, kind TEXT, locality TEXT, title TEXT, address TEXT, value NUMERIC, sqft NUMERIC, status TEXT, "appliedAt" TEXT, "issuedAt" TEXT, owner TEXT, contractor TEXT, "contractorPhone" TEXT, designer TEXT)
       ON CONFLICT (source, ref) DO UPDATE SET

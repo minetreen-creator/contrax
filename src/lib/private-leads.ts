@@ -3287,25 +3287,27 @@ export function mapPittsburghPermit(r: PittsburghPermitRow): PrivateLead | null 
 export type MilwaukeePermitRow = Record<string, string | undefined>;
 export const MILWAUKEE_SOURCE = "milwaukee_wi_permits";
 export const MILWAUKEE_FILE = "https://data.milwaukee.gov/dataset/9bada2e0-fad5-4545-8674-1b2c8c4e9f2f/resource/828e9630-d7cb-42e4-960e-964eae916397/download/buildingpermits.csv";
+/** The file reader lowercases the header names; the first one can also carry a byte-order mark. */
+const col = (r: MilwaukeePermitRow, name: string): string | undefined => r[name] ?? r[`\ufeff${name}`];
 export function mapMilwaukeePermit(r: MilwaukeePermitRow): PrivateLead | null {
-  const ref = plain(r["Record ID"]);
-  const type = plain(r["Permit Type"]);
+  const ref = plain(col(r, "record id"));
+  const type = plain(col(r, "permit type"));
   const kind = /^Commercial (New Construction|Addition|Alteration)\b/i.exec(type)?.[1]?.toLowerCase();
   if (!ref || !kind) return null;
-  const status = plain(r["Status"]);
+  const status = plain(col(r, "status"));
   if (/void|withdrawn|denied|cancel|expired|revoked/i.test(status)) return null;
-  const value = Math.round(Number(plain(r["Construction Total Cost"]).replace(/[$,]/g, "")) || 0);
+  const value = Math.round(Number(plain(col(r, "construction total cost")).replace(/[$,]/g, "")) || 0);
   // An alteration needs the minimum value; a new building or addition is kept even when the city left the cost blank.
   if (value < PRIVATE_LEAD_MIN_VALUE && !(value === 0 && kind !== "alteration")) return null;
-  const use = plain(r["Use of Building"]);
+  const use = plain(col(r, "use of building"));
   if (isPublicProject(use)) return null;
-  const street = plain(r["Address"]).replace(/\s+/g, " ").trim();
+  const street = plain(col(r, "address")).replace(/\s+/g, " ").trim();
   const day = (v: string | undefined) => (/^\d{4}-\d{2}-\d{2}/.test(v ?? "") ? (v as string).slice(0, 10) : null);
   return {
     source: MILWAUKEE_SOURCE, ref, kind: "permit", locality: "Milwaukee, WI",
     title: [`Commercial ${kind}`, use.slice(0, 120)].filter(Boolean).join(" · "),
     address: street ? `${titleCase(street)}, Milwaukee, WI` : null,
     value: value > 0 ? value : null, sqft: null, status: status || null,
-    appliedAt: day(r["Date Opened"]), issuedAt: day(r["Date Issued"]),
+    appliedAt: day(col(r, "date opened")), issuedAt: day(col(r, "date issued")),
   };
 }

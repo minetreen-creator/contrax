@@ -267,6 +267,19 @@ async function buyerPath(): Promise<void> {
   }
 }
 
+/** REPORT=zip-count (2026-12-28, owner "yes"): how many projects carry a ZIP code in the address, by source, for the public area map. Counts only. */
+async function zipCount(): Promise<void> {
+  const rows = (await sql()`
+    SELECT source, COUNT(*)::int AS n,
+      COUNT(*) FILTER (WHERE address ~ '(^|[^0-9])[0-9]{5}(-[0-9]{4})?[^0-9]*$')::int AS zip,
+      COUNT(DISTINCT SUBSTRING(address FROM '([0-9]{5})(-[0-9]{4})?[^0-9]*$'))::int AS zips,
+      COUNT(*) FILTER (WHERE address IS NOT NULL AND address <> '')::int AS addr
+    FROM private_leads GROUP BY source ORDER BY n DESC`) as { source: string; n: number; zip: number; zips: number; addr: number }[];
+  const t = rows.reduce((a, r) => ({ n: a.n + r.n, zip: a.zip + r.zip, addr: a.addr + r.addr }), { n: 0, zip: 0, addr: 0 });
+  console.log(`ZIP all: ${t.n} records, ${t.addr} with an address, ${t.zip} with a ZIP code`);
+  for (const r of rows) console.log(`ZIP ${r.source} | ${r.n} | addr ${r.addr} | zip ${r.zip} | distinct zips ${r.zips}`);
+}
+
 /** REPORT=tabs-probe (2026-12-27): opens a few Texas registry project pages and prints their text, to see the page layout and find the newest project number. Writes nothing. */
 async function tabsProbe(): Promise<void> {
   const nums = (process.env.LOCALITY ?? "5185").split(",").map((x) => x.trim()).filter(Boolean);
@@ -325,6 +338,7 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "buyer-path") return buyerPath();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mail-status") return mailStatus();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "welcome-buyer") return welcomeBuyer();

@@ -44,3 +44,24 @@ export const SUPPLIER_PLAN_STEER = "Most suppliers sell in more than one city. M
 export const FACEBOOK_PAGE = "https://www.facebook.com/profile.php?id=61593835047770";
 export const FOLLOW_LINE = "Follow Contrax on Facebook for new markets and big projects as they land";
 export const FOLLOW_LABEL = "Follow us on Facebook";
+
+/**
+ * Owner 2026-12-28 ("yes", after a homepage review he passed along): three doors by kind of customer, a short
+ * "Why Contrax" block that uses the two lead times measured that morning, and one line that ties the $19 pass
+ * to the monthly plans so a first-time reader does not take the two prices for a contradiction.
+ */
+export const HOME_PATHS_HEAD = "Who is the list for?";
+export const HOME_PATHS: readonly { key: string; title: string; text: string; link: string; href: string }[] = [
+  { key: "contractors", title: "Contractors and subcontractors", text: "See what is being planned and permitted in your city, with the owner, contractor or architect where the record names one.", link: "See the list by market", href: "/private-projects" },
+  { key: "suppliers", title: "Suppliers and rental companies", text: "Know which sites will need materials and equipment, and who is building them, while the job is still on paper.", link: "See how suppliers use it", href: "/for-suppliers" },
+  { key: "services", title: "Cleaning and service trades", text: "New offices, clinics, restaurants and shops need a final clean and then regular service. Get to the builder or the owner first.", link: "See how cleaning companies use it", href: "/for/post-construction-cleaning" },
+];
+/** Measured 2026-12-28 on the list itself: 8,893 permits with both a filed and an issued date (middle 35 days); 1,810 Texas registry projects with a stated start (middle 58 days). */
+export const HOME_WHY_HEAD = "Why Contrax";
+export const HOME_WHY_MEASURED = "Measured on the list, December 28, 2026";
+export const HOME_WHY: readonly { title: string; text: string }[] = [
+  { title: "Earlier", text: "A permit is typically on the list about five weeks before it is issued. In Texas, state-registered projects are on it about two months before work is scheduled to start." },
+  { title: "From the public record", text: "Every project comes from a permit filing, a site plan, a rezoning case or a state registry. Each one shows its stage, so you can tell early plans from work already under way." },
+  { title: "One list, one price", text: "Your city's projects in one email and one spreadsheet. One flat price, with no fee per project and no sales calls from us." },
+];
+export const HOME_PASS_BRIDGE = "Not ready for a monthly plan? Start with the $19 14-Day Pass: one city, one payment, no renewal.";

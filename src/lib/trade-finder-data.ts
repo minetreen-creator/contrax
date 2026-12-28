@@ -32,11 +32,12 @@ export const getTradeFinder = createServerFn({ method: "GET" })
         ORDER BY COALESCE(applied_at, issued_at) DESC NULLS LAST, value DESC NULLS LAST
         LIMIT 20000`) as (LiveSampleRow & { key: string; kind: string | null; recent: boolean; has_builder: boolean })[];
       const counts = finderCounts(rows.map((r) => ({ title: String(r.title ?? ""), recent: Boolean(r.recent), hasContractor: Boolean(r.has_builder) })), data.trade);
-      // The three cards come from the same matched rows that were counted: direct matches first, then possible ones, newest first.
+      // The three cards come from the same matched rows that were counted, newest first.
       const cards: FinderCard[] = [];
-      for (const level of ["named", "likely"] as const) {
+      // Two direct and one possible where both exist, so a visitor sees both kinds of reason; any gap is filled from the other kind.
+      for (const [level, cap] of [["named", FINDER_CARDS - 1], ["likely", FINDER_CARDS], ["named", FINDER_CARDS]] as const) {
         for (const r of rows) {
-          if (cards.length >= FINDER_CARDS) break;
+          if (cards.length >= cap) break;
           const fit = tradeFit(data.trade, String(r.title ?? ""));
           if (!fit || fit.level !== level) continue;
           const card = marketCard(r);

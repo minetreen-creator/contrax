@@ -33,22 +33,29 @@ export function finderCounts(rows: FinderRow[], trade: string): FinderCounts {
 }
 
 export const finderTradeName = (trade: string): string => PRIVATE_TRADES.find((t) => t.id === trade)?.name ?? "";
+/**
+ * The headline leads with the direct matches only (seen on the first live run, 2026-12-28: Raleigh plumbing came back
+ * "356 of 499", and 324 of those were possible matches; one blended number oversold it). Possible matches are a
+ * second, separate sentence.
+ */
 export const finderHeadline = (r: FinderResult): string =>
   r.total === 0
     ? `No projects on the ${r.market} list fit ${r.tradeName} right now.`
-    : `${r.total.toLocaleString("en-US")} of the ${r.listed.toLocaleString("en-US")} projects on the ${r.market} list may fit ${r.tradeName}`;
-export const finderSplit = (r: FinderCounts): string =>
-  `${r.direct.toLocaleString("en-US")} direct: the filing names the work. ${r.possible.toLocaleString("en-US")} possible: the kind of project usually includes it.`;
+    : r.direct === 0
+      ? `No ${r.market} filing names ${r.tradeName} work by name right now`
+      : `${r.direct.toLocaleString("en-US")} ${r.direct === 1 ? "project" : "projects"} on the ${r.market} list ${r.direct === 1 ? "names" : "name"} ${r.tradeName} work in the filing`;
+export const finderSplit = (r: FinderCounts & { market?: string; listed?: number }): string =>
+  `${r.direct > 0 ? "Another " : ""}${r.possible.toLocaleString("en-US")} ${r.possible === 1 ? "is" : "are"} the kind of project that usually includes it, such as a new building, a build-out, a restaurant or medical space.${r.listed ? ` ${r.listed.toLocaleString("en-US")} projects are on the ${r.market} list in all.` : ""}`;
 export const finderThinLine = (r: FinderResult): string =>
   r.total === 0
     ? "That is the honest answer today. The readers run every day, and other trades or a nearby market may show more."
     : r.total < FINDER_THIN
       ? `Only ${r.total} ${r.total === 1 ? "project fits" : "projects fit"} this trade here right now. Look at them before you decide.`
       : "";
-export const FINDER_TILES: readonly { key: "direct" | "month" | "contractor"; label: string }[] = [
-  { key: "direct", label: "name this work in the filing itself" },
-  { key: "month", label: "filed in the last 30 days" },
-  { key: "contractor", label: "name a contractor to call" },
+export const FINDER_TILES: readonly { key: "possible" | "month" | "contractor"; label: string }[] = [
+  { key: "possible", label: "possible matches, by kind of project" },
+  { key: "month", label: "of all matches were filed in the last 30 days" },
+  { key: "contractor", label: "of all matches name a contractor to call" },
 ];
 export const FINDER_HEAD = "How many jobs fit your trade in your city?";
 export const FINDER_BUTTON = "Show me";

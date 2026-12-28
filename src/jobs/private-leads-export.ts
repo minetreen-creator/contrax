@@ -126,8 +126,9 @@ async function findProjects(): Promise<void> {
 /** REPORT=audit (2026-12-28): a data-quality read of the newest 100 stored projects whose locality contains any of the words in LOCALITY. Prints what each record has, never a name, phone or address. Writes nothing. */
 async function auditRecords(): Promise<void> {
   const words = (process.env.LOCALITY ?? "").split(",").map((x) => x.trim().toLowerCase()).filter((x) => x.length >= 4).slice(0, 12);
-  if (!words.length) { console.log("AUDIT needs words in LOCALITY"); return; }
   const srcs = (process.env.SOURCE ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (!words.length && !srcs.length) { console.log("AUDIT needs words in LOCALITY or a SOURCE list"); return; }
+  if (!words.length) words.push("");
   const like = words.map((w) => `%${w}%`);
   const rows = (await sql()`
     SELECT source, kind, locality, status, COALESCE(applied_at, issued_at)::date::text AS day, last_seen::date::text AS seen,

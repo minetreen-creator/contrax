@@ -5,6 +5,7 @@
  * built and sent by a job: src/jobs/private-list-send.ts. Pure and client-safe: which stored
  * sources make up each market, and how a list is written out.
  */
+import { tradeFitLine } from "./trade-fit";
 import { PRIVATE_MARKETS } from "./private-list";
 import { standardStage, ROLES_NOTE } from "./project-stage";
 
@@ -125,8 +126,9 @@ const csvCell = (v: string | null | undefined): string => {
 };
 
 export const LIST_CSV_HEAD = "place,project,address,value,square feet,stage,status,applied,issued,owner,contractor,phone,architect or engineer";
-export function listCsv(rows: ListRow[]): string {
-  return [LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", standardStage(r), r.status, r.applied, r.issued, r.owner, r.contractor, r.contractor ? r.phone : "", r.designer].map(csvCell).join(","))].join("\r\n");
+/** With a trade, the sheet gains a last column saying why each project may fit it (owner 2026-12-28). */
+export function listCsv(rows: ListRow[], trade = ""): string {
+  return [trade ? `${LIST_CSV_HEAD},why it may fit your trade` : LIST_CSV_HEAD, ...rows.map((r) => [r.locality, r.title, r.address, dollars(r.value), r.sqft && Number(r.sqft) > 0 ? String(Math.round(Number(r.sqft))) : "", standardStage(r), r.status, r.applied, r.issued, r.owner, r.contractor, r.contractor ? r.phone : "", r.designer, ...(trade ? [tradeFitLine(trade, r.title).replace(/^Why it may fit [^:]+: /, "")] : [])].map(csvCell).join(","))].join("\r\n");
 }
 
 /**
@@ -138,13 +140,14 @@ export function weekSummary(fresh: number, moved: number, named: number): string
   return `THIS WEEK AT A GLANCE: ${n(fresh, "new project", "new projects")} · ${n(moved, "changed stage", "changed stage")} · ${n(named, "now names a contractor", "now name a contractor")}`;
 }
 
-function rowText(r: ListRow): string {
+function rowText(r: ListRow, trade = ""): string {
   const who = [r.owner ? `Owner: ${r.owner}` : "", r.contractor ? `Contractor: ${r.contractor}${r.phone ? `, ${r.phone}` : ""}` : "", r.designer ? `Architect or engineer: ${r.designer}` : ""].filter(Boolean).join(" · ");
   const when = r.applied ? `applied ${r.applied}` : r.issued ? `issued ${r.issued}` : "";
   return [
     `${r.locality}: ${r.title}`,
     [r.address, dollars(r.value), `Stage: ${standardStage(r)}`, r.status && r.status.toLowerCase() !== standardStage(r).toLowerCase() ? r.status : "", when].filter(Boolean).join(" · "),
     who,
+    trade ? tradeFitLine(trade, r.title) : "",
   ].filter(Boolean).join("\n");
 }
 
@@ -199,12 +202,12 @@ export function bigJobLines(list: readonly BigJob[], states: readonly string[] |
     });
 }
 
-export function listEmail(o: { first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** Projects already sent that gained a contractor name since the last list (owner 2026-12-28). */ named?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number; /** The first email's opening section: the handful of projects to call about first (bestMatches). */ best?: ListRow[] }): { subject: string; text: string } {
+export function listEmail(o: { /** The subscriber's trade id; with it each project says why it may fit (owner 2026-12-28). */ tradeId?: string; /** How many rows fit by kind of project without naming the trade. */ tradeLikely?: number; first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** Projects already sent that gained a contractor name since the last list (owner 2026-12-28). */ named?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number; /** The first email's opening section: the handful of projects to call about first (bestMatches). */ best?: ListRow[] }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
   const best = o.first && o.best && o.best.length ? o.best : [];
   const lines = [
     ...(best.length
-      ? [`START HERE: YOUR ${best.length} BEST ${o.trade && o.tradeMatched ? `${o.trade.toUpperCase()} ` : ""}${best.length === 1 ? "JOB" : "JOBS"} TO CALL ABOUT FIRST`, "", ...best.flatMap((r) => [rowText(r), ""]), "The full list follows.", ""]
+      ? [`START HERE: YOUR ${best.length} BEST ${o.trade && o.tradeMatched ? `${o.trade.toUpperCase()} ` : ""}${best.length === 1 ? "JOB" : "JOBS"} TO CALL ABOUT FIRST`, "", ...best.flatMap((r) => [rowText(r, o.tradeId), ""]), "The full list follows.", ""]
       : []),
     ...(!o.first && !o.daily
       ? [weekSummary(o.rows.length, o.moved?.length ?? 0, o.named?.length ?? 0), ""]
@@ -218,16 +221,16 @@ export function listEmail(o: { first: boolean; daily?: boolean; planName: string
       ? "Nothing new turned up in your markets since your last list. The readers run every day, and the next list comes Monday."
       : `${o.rows.length.toLocaleString("en-US")} project${o.rows.length === 1 ? "" : "s"} ${o.first ? "on your list" : "new since your last list"}. The ${top.length} newest are below; every one is in the attached spreadsheet file.`,
     "",
-    ...(o.trade && o.rows.length ? [o.tradeMatched ? `Your trade is ${o.trade}: the ${o.tradeMatched.toLocaleString("en-US")} project${o.tradeMatched === 1 ? "" : "s"} that name it come first, here and in the spreadsheet.` : `Your trade is ${o.trade}. None of this list's projects name it in the scope, so they are in date order.`, ""] : []),
-    ...top.flatMap((r) => [rowText(r), ""]),
+    ...(o.trade && o.rows.length ? [o.tradeMatched ? `Your trade is ${o.trade}: the ${o.tradeMatched.toLocaleString("en-US")} project${o.tradeMatched === 1 ? "" : "s"} that name it come first, here and in the spreadsheet${o.tradeLikely ? `, then ${o.tradeLikely.toLocaleString("en-US")} more that are the kind of project that usually includes it` : ""}. Each one says why.` : o.tradeLikely ? `Your trade is ${o.trade}. None of this list's projects name it in the scope, but ${o.tradeLikely.toLocaleString("en-US")} are the kind of project that usually includes it. Those come first, and each one says why.` : `Your trade is ${o.trade}. None of this list's projects name it in the scope, so they are in date order.`, ""] : []),
+    ...top.flatMap((r) => [rowText(r, o.tradeId), ""]),
     ...(o.builders.length
       ? ["WHO IS BUILDING RIGHT NOW (contractors named on the most projects in the last 90 days)", "", ...o.builders.map((b) => `${b.locality}: ${b.contractor}, ${b.jobs} project${b.jobs === 1 ? "" : "s"}${dollars(b.total) ? `, ${dollars(b.total)}` : ""}${b.phone ? `, ${b.phone}` : ""}`), ""]
       : []),
     ...(o.named && o.named.length
-      ? ["BUILDER NOW NAMED (projects from earlier lists that gained a contractor since your last list)", "", ...o.named.flatMap((r) => [rowText(r), ""])]
+      ? ["BUILDER NOW NAMED (projects from earlier lists that gained a contractor since your last list)", "", ...o.named.flatMap((r) => [rowText(r, o.tradeId), ""])]
       : []),
     ...(o.moved && o.moved.length
-      ? ["WHAT MOVED THIS WEEK (projects from earlier lists whose status changed)", "", ...o.moved.flatMap((r) => [rowText(r), ""])]
+      ? ["WHAT MOVED THIS WEEK (projects from earlier lists whose status changed)", "", ...o.moved.flatMap((r) => [rowText(r, o.tradeId), ""])]
       : []),
     ...(o.bigJobs && o.bigJobs.length ? ["BIG JOBS TO WATCH (megaprojects in your states: who is building and where to sign up)", "", ...o.bigJobs.flatMap((l) => [l, ""])] : []),
     "Owners, contractors, architects and phone numbers appear where the public record gives them. These come from public records and published reports. Plans change, get delayed or get cancelled, and the list is not a promise of work.",

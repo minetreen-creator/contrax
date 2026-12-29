@@ -25,3 +25,22 @@ test("Madison: big commercial and apartment permits are kept with the builder; h
   // Names that do not read as a business are not stored.
   expect([kept[1].contractor, kept[1].owner, kept[1].title]).toEqual([undefined, undefined, "Repair or replacement · Stores/Mercantile"]);
 });
+
+const summary = `B1_ALT_ID,Reportable_Data,Address_Part_Address_Line,BLDG_SQFT,Textbox9,Total_Pay,Textbox13,Owner_Full_Name,Owner_Address_Line,Detailed_Description,Issuance_Date,ContractorBusiness,ContractorAddress_Line
+BLDRPR-2026-23692,SERVICE & REPAIR GARAGES,4313 NAKOOSA TRL,0,"$146,061",$517,0,RAZZLE DAZZLE INVESTMENTS,"LLC, W10670 SPRING RIDGE CT, LODI, WI 53555",TPO ROOF LAYOVER,10/08/2026,COMMERCIAL NATION ROOFING,"111 INTERSTATE BLVD, EDGERTON, WI 53534"
+BLDRPR-2026-24729,SERVICE & REPAIR GARAGES,5309 REGENT ST,0,"$14,000",$154,0,"BLISS, GAIL K","5309 REGENT ST, MADISON, WI 53705-4626",TEAR OFF AND REROOF,10/16/2026,OWNER,
+BLDNCC-2026-11111,"OFFICE, BANK, PROFESSIONAL",1 S PINCKNEY ST,"4,200","$210,000",$900,0,PAT SMITH,"1 A ST, MADISON, WI",Tenant build-out for new office suite call 608-555-1212,11/03/2026,OWNER,
+BLDRPR-2026-22222,CONDOMINIUMS,2 B ST,0,"$90,000",$1,0,SOME CONDO ASSN INC,"2 B ST, MADISON, WI",REROOF,11/04/2026,ROOFER INC,
+`;
+
+test("Madison: the full construction summary adds mid-size commercial jobs with the city's description (owner 2026-12-28)", () => {
+  const kept: PrivateLead[] = [];
+  const rd = csvRowReader((rec) => { const l = mapMadisonPermit(rec); if (l) kept.push(l); });
+  rd.push(summary);
+  rd.end();
+  expect(kept.map((k) => k.ref)).toEqual(["BLDRPR-2026-23692", "BLDNCC-2026-11111"]);
+  expect([kept[0].title, kept[0].value, kept[0].address, kept[0].contractor, kept[0].owner, kept[0].issuedAt]).toEqual(["TPO ROOF LAYOVER · Service & Repair Garages", 146061, "4313 Nakoosa Trl, Madison, WI", "COMMERCIAL NATION ROOFING", "RAZZLE DAZZLE INVESTMENTS LLC", "2026-10-08"]);
+  // "OWNER" as the builder means self-built: nothing is stored; a phone number in the description is dropped.
+  expect([kept[1].contractor, kept[1].owner, kept[1].sqft]).toEqual([undefined, undefined, 4200]);
+  expect(kept[1].title).toBe("Tenant build-out for new office suite call · Office, Bank, Professional");
+});

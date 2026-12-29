@@ -1112,7 +1112,7 @@ async function readSanJose(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   console.log(`[private-leads] san jose kinds (of ${all.length}): ${[...kinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
-/** Madison: the city's "Permits Issued Over 500K" report for the lookback window, opened with the page's own View Report button and read from the report's own CSV export. No account. */
+/** Madison: the city's "Construction Summary" report (all permit types) for the lookback window, opened with the page's own View Report button and read from the report's own CSV export. No account. */
 async function readMadison(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const mdy = (d: Date) => `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()}`;
   const first = await fetch(MADISON_REPORT, { headers: { "User-Agent": UA } });
@@ -1126,6 +1126,7 @@ async function readMadison(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   }
   body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl03$txtValue", mdy(new Date(Date.now() - LOOKBACK_DAYS * 86400000)));
   body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl05$txtValue", mdy(new Date()));
+  body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl07$ddValue", "ALL");
   body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl00", "View Report");
   const shown = await fetch(MADISON_REPORT, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", ...(cookie ? { Cookie: cookie } : {}) }, body, redirect: "follow" });
   if (!shown.ok) throw new Error(`Madison report answered ${shown.status}`);
@@ -1136,7 +1137,7 @@ async function readMadison(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   const rows: PrivateLead[] = [];
   let fetched = 0;
   const reader = csvRowReader((rec) => {
-    if (!/^BLD[A-Z]+-\d{4}-\d+$/.test((rec["permitnumber"] ?? rec["\ufeffpermitnumber"] ?? "").trim())) return;
+    if (!/^BLD[A-Z]+-\d{4}-\d+$/.test((rec["b1_alt_id"] ?? rec["\ufeffb1_alt_id"] ?? rec["permitnumber"] ?? "").trim())) return;
     fetched++;
     const lead = mapMadisonPermit(rec);
     if (lead) rows.push(lead);
@@ -1508,7 +1509,7 @@ async function main() {
     { source: LAS_VEGAS_SOURCE, label: "las vegas nv", read: readLasVegas, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: TALLAHASSEE_SOURCE, label: "tallahassee fl", read: readTallahassee, what: "commercial building permits applied for" },
     { source: SAN_JOSE_SOURCE, label: "san jose ca", read: readSanJose, what: `building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
-    { source: MADISON_SOURCE, label: "madison wi", read: readMadison, what: "permits over $500,000 issued" },
+    { source: MADISON_SOURCE, label: "madison wi", read: readMadison, what: "building permits issued (all kinds)" },
     { source: FARGO_SOURCE, label: "fargo nd", read: readFargo, what: "commercial plans in review and permits issued" },
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: COLLIN_SOURCE, label: "collin county tx", read: readCollin, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued (Plano, Frisco, McKinney, Allen)` },

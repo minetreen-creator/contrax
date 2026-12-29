@@ -3348,22 +3348,27 @@ export function mapFargoPermit(c: string[]): PrivateLead | null {
  */
 export type MadisonPermitRow = Record<string, string | undefined>;
 export const MADISON_SOURCE = "madison_wi_permits";
-export const MADISON_REPORT = "https://cityreports.cityofmadison.com/CityReports/ReportViewer/ReportViewer/?ReportPath=/Web%20Access/Building/Permits/Permits%20Issued%20Over%20500K";
-const MADISON_COMPANY = /\b(llc|l\.l\.c|inc|corp|corporation|company|co\b|lp|llp|ltd|trust|realty|properties|partners|associates|holdings|group|development|ventures|builders?|builds|construction|contractors?|contracting|architects|engineering|design|brothers|bros|roofing|exteriors|homes|sons|club|residences|apartments|church|congreg\w*|clinic|bank|foods?|stores?)\b/i;
+export const MADISON_REPORT = "https://cityreports.cityofmadison.com/CityReports/ReportViewer/ReportViewer/?ReportPath=/Web%20Access/Building/Permits/Construction%20Summary";
+const MADISON_COMPANY = /\b(llc|l\.l\.c|inc|corp|corporation|company|co\b|lp|llp|ltd|trust|realty|properties|partners|associates|holdings|group|development|ventures|builders?|builds|construction|contractors?|contracting|architects|engineering|design|brothers|bros|roofing|exteriors|homes|sons|club|residences|apartments|church|congreg\w*|clinic|bank|foods?|stores?|investments?|enterprises?|management|capital|restaurants?|services?)\b/i;
 export function mapMadisonPermit(r: MadisonPermitRow): PrivateLead | null {
-  const get = (k: string) => plain(r[k] ?? r[`\ufeff${k}`]);
-  const ref = get("permitnumber");
+  const get = (...keys: string[]) => { for (const k of keys) { const v = plain(r[k] ?? r[`\ufeff${k}`]); if (v) return v; } return ""; };
+  // Two of the city's reports are read the same way: the large-permit one and, since 2026-12-28, the full construction summary (its column names follow the first ones here).
+  const ref = get("permitnumber", "b1_alt_id");
   if (!/^BLD(NCC|RPR)-\d{4}-\d+$/.test(ref)) return null;
-  const use = get("reportable_data1");
-  if (!use || /\b(single family|two family|public works|utilities|schools?|educational|government)\b/i.test(use)) return null;
-  const value = Math.round(money(get("estcost")) ?? 0);
+  const use = get("reportable_data1", "reportable_data");
+  if (!use || /\b(single family|two family|three and four family|condominiums?|residential garages?|public works|utilities|schools?|educational|government)\b/i.test(use)) return null;
+  const value = Math.round(money(get("estcost", "textbox9")) ?? 0);
   if (value < PRIVATE_LEAD_MIN_VALUE) return null;
-  const ownerRaw = get("b1_owner_full_name");
+  // The summary report splits a company's ending ("LLC", "INC") onto the mailing line; it is put back.
+  const tail = /^(LLC|L\.L\.C\.?|INC\.?|CORP\.?|LP|LLP|LTD\.?|CO\.?)\s*,/i.exec(get("owner_address_line"))?.[1];
+  const ownerRaw = [get("b1_owner_full_name", "owner_full_name"), tail].filter(Boolean).join(" ");
   if (isPublicProject(ownerRaw) || /\b(city of madison|dane county|state of wisconsin|university of wisconsin|uw[- ]madison|school district|madison metropolitan|board of regents)\b/i.test(ownerRaw)) return null;
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(get("issuance_date"));
-  const street = (r["address"] ?? "").split(/\r?\n/)[0].replace(/\s+/g, " ").trim();
-  const job = get("job");
-  const co = get("business_name");
+  const street = ((r["address"] ?? "").split(/\r?\n/)[0] || (r["address_part_address_line"] ?? "")).replace(/\s+/g, " ").trim();
+  const what = get("detailed_description").replace(/\(?\d{3}\)?[ .-]?\d{3}[ .-]\d{4}/g, "").replace(/\s+/g, " ").trim();
+  const job = get("job") || (what.length > 110 ? `${what.slice(0, 107).replace(/\s+\S*$/, "")}...` : what);
+  const coRaw = get("business_name", "contractorbusiness");
+  const co = /^owner$/i.test(coRaw) ? "" : coRaw;
   const useNice = titleCase(use.toLowerCase()).replace(/\bAnd\b/g, "and");
   return {
     source: MADISON_SOURCE, ref, kind: "permit", locality: "Madison, WI",

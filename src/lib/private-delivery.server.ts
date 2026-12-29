@@ -5,7 +5,7 @@ import { tradeFitOrder } from "./trade-fit";
 import { sql } from "~/db";
 import { PRIVATE_RENEWAL_NOTICE_DAYS, passActive, privatePlan, privatePlanMarkets, privateRenewalNotice, privateTrade, privateTradeName, tradeFirst } from "./private-list";
 import { ensurePrivateLeadsTable } from "./private-leads.server";
-import { MARKET_STATE, bestMatches, bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow } from "./private-delivery";
+import { MARKET_STATE, bestMatches, bigJobLines, listCsv, listEmail, sourcesFor, type Builder, type ListRow, sentToday } from "./private-delivery";
 
 const OWNER = "contrax.companyllc@gmail.com";
 
@@ -103,6 +103,8 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
       await sql()`UPDATE private_subscribers SET status = 'ended' WHERE stripe_ref = ${s.stripe_ref}`;
       continue;
     }
+    // One list email a day at most: a buyer whose first list went out earlier today is not sent the Monday list as well.
+    if (sentToday(s.last_sent_at, now)) continue;
     const first = s.last_sent_at == null;
     const plan = privatePlan(s.plan);
     // Between Mondays only the all-markets plan gets mail: the morning's new projects, and nothing on a morning with none.

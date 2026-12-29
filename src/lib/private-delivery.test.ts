@@ -137,3 +137,13 @@ test("the first email opens with the buyer's five best matches; later emails do 
   expect(monday.text).not.toContain("START HERE");
   expect(listEmail({ first: true, planName: "Single Market", markets: "Atlanta", rows, shown: 40, builders: [] }).subject).toBe("Your first Private Projects List from Contrax");
 });
+
+test("one list email a day: a first list earlier today holds back that day's Monday list (2026-12-28 double send)", async () => {
+  const { sentToday } = await import("./private-delivery");
+  const now = new Date("2026-12-28T21:34:00Z");
+  expect(sentToday("2026-12-28 18:23:10+00", now)).toBe(true);
+  expect(sentToday("2026-12-27 18:23:10+00", now)).toBe(false);
+  expect(sentToday(null, now)).toBe(false);
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync("src/lib/private-delivery.server.ts", "utf8")).toContain("if (sentToday(s.last_sent_at, now)) continue;");
+});

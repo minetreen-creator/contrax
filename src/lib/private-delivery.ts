@@ -254,3 +254,15 @@ export function listEmail(o: { /** The subscriber's private map address (2026-12
     text: lines.join("\n"),
   };
 }
+
+/**
+ * True when this subscriber's last list went out on the same day as `now` (the day the email
+ * service's once-a-day key uses). 2026-12-28: a buyer's first list went at 1:23 PM and that
+ * afternoon's Monday send tried a second one, which only the email service's duplicate check stopped.
+ * One list email a day at most.
+ */
+export function sentToday(lastSentAt: string | null | undefined, now: Date): boolean {
+  if (!lastSentAt) return false;
+  const t = new Date(lastSentAt);
+  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
+}

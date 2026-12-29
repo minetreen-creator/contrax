@@ -183,7 +183,9 @@ async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
   // REPORT=map-points (2026-12-28): place more stored addresses on the subscriber map without re-reading every feed. LIMIT = how many to ask about (default 9000).
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "map-points") {
-    const { geocodePending } = await import("~/lib/geocode.server");
+    const { geocodePending, retryUnplaced } = await import("~/lib/geocode.server");
+    // SOURCE=retry: ask again about addresses that were not placed (used once after the address reading improved).
+    if ((process.env.SOURCE ?? "").trim().toLowerCase() === "retry") console.log(`map points: ${await retryUnplaced()} unplaced addresses will be asked about again`);
     const g = await geocodePending(Math.min(Math.max(Number(process.env.LIMIT) || 9000, 1), 12000));
     const [pins] = (await sql()`SELECT COUNT(*) FILTER (WHERE lat IS NOT NULL)::int AS placed, COUNT(*) FILTER (WHERE geocoded_at IS NULL AND lat IS NULL AND address IS NOT NULL)::int AS waiting, COUNT(*)::int AS total FROM private_leads`) as { placed: number; waiting: number; total: number }[];
     console.log(`map points: asked about ${g.asked}, placed ${g.placed}, ${g.skipped} had no street address to ask about, ${g.failed} not answered; ${pins.placed} of ${pins.total} projects now have a point, ${pins.waiting} still waiting`);

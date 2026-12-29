@@ -181,6 +181,14 @@ async function salesDesk(): Promise<void> {
 
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
+  // REPORT=map-points (2026-12-28): place more stored addresses on the subscriber map without re-reading every feed. LIMIT = how many to ask about (default 9000).
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "map-points") {
+    const { geocodePending } = await import("~/lib/geocode.server");
+    const g = await geocodePending(Math.min(Math.max(Number(process.env.LIMIT) || 9000, 1), 12000));
+    const [pins] = (await sql()`SELECT COUNT(*) FILTER (WHERE lat IS NOT NULL)::int AS placed, COUNT(*) FILTER (WHERE geocoded_at IS NULL AND lat IS NULL AND address IS NOT NULL)::int AS waiting, COUNT(*)::int AS total FROM private_leads`) as { placed: number; waiting: number; total: number }[];
+    console.log(`map points: asked about ${g.asked}, placed ${g.placed}, ${g.skipped} had no street address to ask about, ${g.failed} not answered; ${pins.placed} of ${pins.total} projects now have a point, ${pins.waiting} still waiting`);
+    return;
+  }
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "tabs-probe") return tabsProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "sales-desk") return salesDesk();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "permit-months") return permitMonths();

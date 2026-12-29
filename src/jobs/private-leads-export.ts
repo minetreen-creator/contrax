@@ -340,6 +340,33 @@ async function mkeProbe(): Promise<void> {
   console.log(`MKE types since Sep 1: ${[...types].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, v]) => `${k}:${v}`).join(" ; ")}`);
 }
 
+/** REPORT=fargo-probe (2026-12-28): opens Fargo's public "Open Data" page and presses its own View button for each report, with no account. Prints the shape of what comes back. Writes nothing. Stops at any refusal. */
+async function fargoProbe(): Promise<void> {
+  const UA = "ContraxBot/1.0 (+https://www.contrax.company/about; contrax.companyllc@gmail.com)";
+  const url = "https://permits.fargond.gov/Dashboard.aspx";
+  const strip = (h: string) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " | ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/(\s*\|\s*)+/g, " | ").replace(/\s+/g, " ");
+  const first = await fetch(url, { headers: { "User-Agent": UA } });
+  const html = await first.text();
+  const cookie = (first.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
+  console.log(`FARGO page ${first.status} ${html.length} chars`);
+  if (!first.ok) return;
+  const hidden = [...html.matchAll(/<input[^>]*type="hidden"[^>]*>/gi)].map((m) => [/name="([^"]*)"/.exec(m[0])?.[1] ?? "", /value="([^"]*)"/.exec(m[0])?.[1] ?? ""] as const).filter(([n]) => n);
+  const buttons = [...html.matchAll(/<input[^>]*type="submit"[^>]*>/gi)].map((m) => [/name="([^"]*)"/.exec(m[0])?.[1] ?? "", /value="([^"]*)"/.exec(m[0])?.[1] ?? ""] as const);
+  console.log(`FARGO buttons ${buttons.map(([n, v]) => `${v}=${n}`).join(" ; ")}`);
+  for (const [name, value] of buttons.filter(([n, v]) => /viewReportBtn/.test(n) && v === "View").slice(0, 2)) {
+    const body = new URLSearchParams();
+    for (const [n, v] of hidden) body.set(n, v.replace(/&amp;/g, "&").replace(/&#43;/g, "+").replace(/&#x2B;/gi, "+"));
+    body.set(name, value);
+    const r = await fetch(url, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", ...(cookie ? { Cookie: cookie } : {}) }, body, redirect: "follow" });
+    const t = await r.text();
+    const text = strip(t);
+    const at = text.search(/Permit (Number|No|#)|Issued Date|Issue Date|Address/i);
+    console.log(`FARGO ${name} -> ${r.status} ${r.url} ${r.headers.get("content-type")} ${t.length} chars, rows ${(t.match(/<tr/gi) ?? []).length}, login ${/Log in to continue|Password/i.test(text.slice(0, 3000)) && !/<tr/i.test(t)}`);
+    console.log(`FARGO> ${text.slice(Math.max(0, at - 200), Math.max(0, at - 200) + 3500)}`);
+    console.log(`FARGO tail> ${text.slice(-1200)}`);
+  }
+}
+
 /** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
 async function urlProbe(): Promise<void> {
   const urls = (process.env.LOCALITY ?? "").split(" | ").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)).slice(0, 12);
@@ -415,6 +442,7 @@ async function salesDesk(): Promise<void> {
 async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mke-probe") return mkeProbe();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "fargo-probe") return fargoProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();

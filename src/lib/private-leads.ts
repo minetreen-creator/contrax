@@ -3275,3 +3275,65 @@ export function mapPittsburghPermit(r: PittsburghPermitRow): PrivateLead | null 
     ...(co && WEST_COMPANY.test(co) && !/\b(owner|homeowner|self)\b/i.test(co) ? { contractor: co } : {}),
   };
 }
+
+/**
+ * Fargo, North Dakota (2026-12-28, after "anything from either ND or SD?" and "all"): the city's own
+ * "Open Data" page on its permit site, read with no account. Two reports: commercial plans still in
+ * review (the early stage, with the city's description of the job) and permits issued in the last
+ * 90 days (with the builder and the valuation). Houses, garages, decks, signs and trade permits are
+ * left out. A plan and its later permit share one number, so the permit replaces the plan.
+ */
+export const FARGO_SOURCE = "fargo_nd_permits";
+export const FARGO_PAGE = "https://permits.fargond.gov/Dashboard.aspx";
+export const FARGO_PLANS_BUTTON = "ctl00$MainContent$reportRptr$ctl00$viewReportBtn";
+export const FARGO_PERMITS_BUTTON = "ctl00$MainContent$reportRptr$ctl01$viewReportBtn";
+/** The cells of each table row on a Fargo report page, tags and spacing removed. */
+export function fargoRows(html: string): string[][] {
+  const un = (v: string) => v.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+  return [...html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((m) => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => un(c[1])));
+}
+/** "12/28/26" or "12/28/2026" as 2026-12-28. */
+export function fargoDay(v: string | undefined): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec((v ?? "").trim());
+  return m ? `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null;
+}
+const FARGO_KINDS = /^(new building|remodel \/ repair|addition|foundation only|change of use)$/i;
+/** One row of "Commercial Plan Reviews": Project, Address, Filed, Type, Description, then the review columns. */
+export function mapFargoPlan(c: string[]): PrivateLead | null {
+  const ref = plain(c[0]);
+  const type = plain(c[3]);
+  if (!/^\d{4}-\d{4}-[A-Z]+$/.test(ref) || !FARGO_KINDS.test(type)) return null;
+  const what = plain(c[4]).replace(/\(?\d{3}\)?[ .-]?\d{3}[ .-]\d{4}/g, "").replace(/All work to comply[\s\S]*$/i, "").replace(/\s+/g, " ").trim();
+  if (isPublicProject(what)) return null;
+  const street = plain(c[1]).replace(/\s+/g, " ").trim();
+  const reviews = c.slice(5, 10).map((x) => plain(x).toLowerCase());
+  const status = reviews.some((x) => x === "pending") ? "In review" : reviews.some((x) => x === "approved") ? "Reviews approved" : null;
+  const short = what.length > 110 ? `${what.slice(0, 107).replace(/\s+\S*$/, "")}...` : what;
+  return {
+    source: FARGO_SOURCE, ref, kind: "plan", locality: "Fargo, ND",
+    title: [type.replace(" / ", " or "), short].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Fargo, ND` : null,
+    value: null, sqft: null, status, appliedAt: fargoDay(c[2]), issuedAt: null,
+  };
+}
+/** The city's work classes that are commercial or apartment work: new commercial, new multi-family, commercial remodel, foundation, change of use. */
+const FARGO_CLASSES: Record<string, string> = { INC: "commercial", INM: "multi-family", IRC: "commercial", INF: "commercial", IMC: "commercial" };
+/** One row of "Building Permits": Permit Number, Type, Parcel Number, Address, Date Issued, Contractors, Valuation, Work Class, Units. */
+export function mapFargoPermit(c: string[]): PrivateLead | null {
+  const ref = plain(c[0]);
+  const type = plain(c[1]);
+  const cls = FARGO_CLASSES[plain(c[7]).toUpperCase()];
+  if (!/^\d{4}-\d{4}-[A-Z]+$/.test(ref) || !FARGO_KINDS.test(type) || !cls) return null;
+  const value = Math.round(Number(plain(c[6]).replace(/[$,]/g, "")) || 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const co = plain(c[5]).split(",")[0].replace(/\s+/g, " ").trim();
+  if (isPublicProject(co) || /\b(city of fargo|cass county|fargo public schools|school district|state of north dakota|ndsu|park district)\b/i.test(co)) return null;
+  const street = plain(c[3]).replace(/\s+/g, " ").trim();
+  return {
+    source: FARGO_SOURCE, ref, kind: "permit", locality: "Fargo, ND",
+    title: `${type.replace(" / ", " or ")} · ${cls}`,
+    address: street ? `${titleCase(street)}, Fargo, ND` : null,
+    value, sqft: null, status: "Issued", appliedAt: null, issuedAt: fargoDay(c[4]),
+    ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
+  };
+}

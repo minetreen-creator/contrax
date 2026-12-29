@@ -24,6 +24,8 @@ export async function ensurePrivateLeadsTable(): Promise<void> {
   await sql()`ALTER TABLE private_leads ADD COLUMN IF NOT EXISTS owner TEXT, ADD COLUMN IF NOT EXISTS contractor TEXT, ADD COLUMN IF NOT EXISTS contractor_phone TEXT, ADD COLUMN IF NOT EXISTS designer TEXT`;
   // Owner 2026-12-28 ("yes"): the day a project that was already on the list first gained a contractor name, so the Monday email can say which builders were just picked.
   await sql()`ALTER TABLE private_leads ADD COLUMN IF NOT EXISTS contractor_named_at TIMESTAMPTZ`;
+  // 2026-12-28 ("just do the subscriber map with exact pins"): the map point of the address and when it was asked for. Sent only to a subscriber's own map.
+  await sql()`ALTER TABLE private_leads ADD COLUMN IF NOT EXISTS lat DOUBLE PRECISION, ADD COLUMN IF NOT EXISTS lon DOUBLE PRECISION, ADD COLUMN IF NOT EXISTS geocoded_at TIMESTAMPTZ`;
   // Owner 2026-12-28 ("yes", after an audit found phones on records that name no contractor company): a phone is kept only beside a named contractor company, so no number that may be a person's own stays on the list.
   await sql()`UPDATE private_leads SET contractor_phone = NULL WHERE contractor_phone IS NOT NULL AND (contractor IS NULL OR contractor = '')`;
 }

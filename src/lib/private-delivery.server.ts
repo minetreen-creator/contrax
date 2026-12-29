@@ -177,7 +177,9 @@ export async function sendDueLists(now: Date, monday: boolean, onlyRef?: string)
         bigJobs = [];
       }
     }
-    const mail = listEmail({ tradeId: s.trade, tradeLikely: fitted.likely, first, daily, bigJobs, moved, named, best: first ? bestMatches(rows, ordered.matched) : [], trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
+    // The private map link; a failure to make one never holds the list back.
+    const mapUrl = await import("./private-map.server").then((m) => m.mapUrlFor(s.stripe_ref)).catch(() => null);
+    const mail = listEmail({ mapUrl, tradeId: s.trade, tradeLikely: fitted.likely, first, daily, bigJobs, moved, named, best: first ? bestMatches(rows, ordered.matched) : [], trade: privateTradeName(s.trade), tradeMatched: ordered.matched, insuranceUrl: INSURANCE_REFERRAL_DEFAULT_URL, planName: plan.name, markets: plan.id === "all" ? "every market" : markets.join(", "), rows, shown: 40, builders });
     const sent = await resend.emails.send(
       {
         from: "Nathaniel at Contrax <hello@contrax.company>",

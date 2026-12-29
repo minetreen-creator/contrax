@@ -1589,6 +1589,16 @@ async function main() {
     await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${src.source}, ${f}, ${a}, ${err}, NOW())`;
   }
 
+  // The subscriber map: place addresses that have no map point yet (US Census Bureau public lookup). A failure here never fails the read.
+  try {
+    const { geocodePending } = await import("~/lib/geocode.server");
+    const g = await geocodePending(Number(process.env.GEOCODE_LIMIT) > 0 ? Number(process.env.GEOCODE_LIMIT) : 6000);
+    const [pins] = (await sql()`SELECT COUNT(*) FILTER (WHERE lat IS NOT NULL)::int AS placed, COUNT(*) FILTER (WHERE geocoded_at IS NULL AND lat IS NULL AND address IS NOT NULL)::int AS waiting FROM private_leads`) as { placed: number; waiting: number }[];
+    console.log(`map points: asked about ${g.asked}, placed ${g.placed}, ${g.skipped} had no street address to ask about, ${g.failed} not answered; ${pins.placed} projects now have a point, ${pins.waiting} still waiting`);
+  } catch (e) {
+    console.warn(`  ! map points not updated this run: ${(e as Error).message}`);
+  }
+
   const [t] = (await sql()`SELECT COUNT(*)::int AS n FROM private_leads`) as { n: number }[];
   console.log(`private_leads now holds ${t.n} rows`);
   const by = (await sql()`SELECT source, COUNT(*)::int AS n FROM private_leads GROUP BY source ORDER BY source`) as { source: string; n: number }[];

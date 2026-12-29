@@ -5,6 +5,7 @@
  * built and sent by a job: src/jobs/private-list-send.ts. Pure and client-safe: which stored
  * sources make up each market, and how a list is written out.
  */
+import { MY_MAP_EMAIL_LINE } from "./geocode";
 import { tradeFitLine } from "./trade-fit";
 import { PRIVATE_MARKETS } from "./private-list";
 import { standardStage, ROLES_NOTE } from "./project-stage";
@@ -208,7 +209,7 @@ export function bigJobLines(list: readonly BigJob[], states: readonly string[] |
     });
 }
 
-export function listEmail(o: { /** The subscriber's trade id; with it each project says why it may fit (owner 2026-12-28). */ tradeId?: string; /** How many rows fit by kind of project without naming the trade. */ tradeLikely?: number; first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** Projects already sent that gained a contractor name since the last list (owner 2026-12-28). */ named?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number; /** The first email's opening section: the handful of projects to call about first (bestMatches). */ best?: ListRow[] }): { subject: string; text: string } {
+export function listEmail(o: { /** The subscriber's private map address (2026-12-28). */ mapUrl?: string | null; /** The subscriber's trade id; with it each project says why it may fit (owner 2026-12-28). */ tradeId?: string; /** How many rows fit by kind of project without naming the trade. */ tradeLikely?: number; first: boolean; daily?: boolean; planName: string; markets: string; rows: ListRow[]; shown: number; builders: Builder[]; insuranceUrl?: string; bigJobs?: string[]; /** Projects already sent whose status changed since the last list (owner 2026-12-20: follow a project through its stages). */ moved?: ListRow[]; /** Projects already sent that gained a contractor name since the last list (owner 2026-12-28). */ named?: ListRow[]; /** The subscriber's trade and how many of the rows name it; those rows come first. */ trade?: string; tradeMatched?: number; /** The first email's opening section: the handful of projects to call about first (bestMatches). */ best?: ListRow[] }): { subject: string; text: string } {
   const top = o.rows.slice(0, o.shown);
   const best = o.first && o.best && o.best.length ? o.best : [];
   const lines = [
@@ -220,6 +221,7 @@ export function listEmail(o: { /** The subscriber's trade id; with it each proje
       : []),
     o.first ? "Here is your first Private Projects List." : o.daily ? "Here are the projects added to your list since yesterday's email." : "Here is this week's Private Projects List.",
     `Your plan: ${o.planName}${o.markets ? ` (${o.markets})` : ""}.`,
+    ...(o.mapUrl ? ["", `${MY_MAP_EMAIL_LINE}: ${o.mapUrl}`, "The link is yours. Keep it to your own team."] : []),
     "",
     ROLES_NOTE,
     "",

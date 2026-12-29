@@ -462,6 +462,12 @@ async function geocodeProbe(): Promise<void> {
   for (const l of out.slice(0, 40)) { const c = l.split('","'); const i = Number(l.split(",")[0].replace(/"/g, "")); console.log(`GEO ${rows[i]?.source} | ${c[1] ?? ""} | ${c[2] ?? ""} | ${(/"(-?\d+\.\d+,-?\d+\.\d+)"/.exec(l)?.[1]) ?? ""}`); }
 }
 
+/** REPORT=pin-gaps (2026-12-28): which feeds have projects without a map point, with one sample address each (logs only). */
+async function pinGaps(): Promise<void> {
+  const rows = (await sql()`SELECT source, COUNT(*)::int AS n, COUNT(*) FILTER (WHERE lat IS NOT NULL)::int AS placed, COUNT(*) FILTER (WHERE address IS NULL)::int AS none, (ARRAY_AGG(address) FILTER (WHERE lat IS NULL AND address IS NOT NULL))[1:2] AS samples FROM private_leads GROUP BY source ORDER BY COUNT(*) FILTER (WHERE lat IS NULL) DESC`) as { source: string; n: number; placed: number; none: number; samples: string[] | null }[];
+  for (const r of rows) console.log(`GAP ${r.source} | ${r.n} rows | ${r.placed} placed | ${r.none} no address | ${(r.samples ?? []).join(" ;; ").slice(0, 170)}`);
+}
+
 /** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
 async function urlProbe(): Promise<void> {
   const urls = (process.env.LOCALITY ?? "").split(" | ").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)).slice(0, 12);
@@ -541,6 +547,7 @@ async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "madison-probe") return madisonProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "post-pick") return postPick();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "geocode-probe") return geocodeProbe();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "pin-gaps") return pinGaps();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();

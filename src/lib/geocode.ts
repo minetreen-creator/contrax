@@ -9,14 +9,29 @@ export const GEOCODE_BATCH = 1000;
 
 export type AddressParts = { street: string; city: string; state: string; zip: string };
 
-/** "1634 I St NW, Washington, DC 20006" as its parts. Null when it does not start with a house number or has no city and state. */
-export function addressParts(address: string | null | undefined): AddressParts | null {
+const BOROUGHS = /^(manhattan|brooklyn|bronx|queens|staten island)$/i;
+
+/**
+ * "1634 I St NW, Washington, DC 20006" as its parts. Many feeds store only the street (or the street
+ * and a ZIP code, or a New York borough); for those the city and state come from the record's place
+ * ("Raleigh, NC"). Null when there is no house number or no city and state can be worked out.
+ */
+export function addressParts(address: string | null | undefined, place?: string | null): AddressParts | null {
   const p = (address ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  if (p.length < 3 || !/^\d/.test(p[0])) return null;
-  const m = /^([A-Z]{2})(?:\s+(\d{5}))?/.exec(p[p.length - 1]);
-  if (!m) return null;
+  if (!p.length || !/^\d/.test(p[0])) return null;
   const clean = (v: string) => v.replace(/["\r\n]/g, " ").replace(/\s+/g, " ").trim();
-  return { street: clean(p.slice(0, -2).join(" ")), city: clean(p[p.length - 2]), state: m[1], zip: m[2] ?? "" };
+  const m = p.length >= 3 ? /^([A-Z]{2})(?:\s+(\d{5}))?/.exec(p[p.length - 1]) : null;
+  if (m) return { street: clean(p.slice(0, -2).join(" ")), city: clean(p[p.length - 2]), state: m[1], zip: m[2] && m[2] !== "00000" ? m[2] : "" };
+  // Street only, or street with a ZIP code, a city or a borough after it: the record's place fills in the rest.
+  const where = /^(.*?),\s*([A-Z]{2})\b/.exec((place ?? "").trim());
+  const zip = /\b(\d{5})(?:\d{4})?\b/.exec(p.slice(1).join(" "))?.[1] ?? "";
+  const borough = p.slice(1).find((x) => BOROUGHS.test(x));
+  if (borough) return { street: clean(p[0]), city: /manhattan/i.test(borough) ? "New York" : clean(borough), state: "NY", zip };
+  if (!where) return null;
+  const named = p.slice(1).find((x) => /^[A-Za-z .'-]{3,}$/.test(x) && !/^[A-Z]{2}$/.test(x));
+  const city = clean(named ?? where[1]);
+  if (/county$/i.test(city) && !zip) return null;
+  return { street: clean(p[0]), city: /county$/i.test(city) ? "" : city, state: where[2], zip };
 }
 
 /** One line of the lookup's input file: id, street, city, state, ZIP. */

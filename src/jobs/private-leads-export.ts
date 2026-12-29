@@ -415,10 +415,19 @@ async function madisonProbe(): Promise<void> {
     console.log(`MADISON csv> ${et.slice(0, 700).replace(/\r?\n/g, " ¶ ")}`);
     const { csvRowReader } = await import("~/lib/private-leads");
     const tally = new Map<string, number>(); let n = 0; let newest = ""; let withCo = 0;
-    const rd = csvRowReader((rec) => { n++; const k = `${(rec["permitnumber"] ?? "").split("-")[0]} / ${rec["reportable_data1"]} / ${rec["job"]}`; tally.set(k, (tally.get(k) ?? 0) + 1); const d = rec["issuance_date"] ?? ""; const iso = `${d.slice(6, 10)}-${d.slice(0, 2)}-${d.slice(3, 5)}`; if (iso > newest) newest = iso; if ((rec["business_name"] ?? "").trim()) withCo++; });
+    const rd = csvRowReader((rec) => {
+      const id = (rec["permitnumber"] ?? rec["b1_alt_id"] ?? "").trim();
+      if (!/^[A-Z]+-\d{4}-\d+$/.test(id)) return;
+      n++;
+      const cost = Number((rec["estcost"] ?? rec["textbox9"] ?? "").replace(/[^0-9.]/g, "")) || 0;
+      const k = `${id.split("-")[0]} / ${rec["reportable_data1"] ?? rec["reportable_data"]} / ${cost >= 500000 ? "500k+" : cost >= 50000 ? "50k+" : "small"}`;
+      tally.set(k, (tally.get(k) ?? 0) + 1);
+      const d = rec["issuance_date"] ?? ""; const iso = `${d.slice(6, 10)}-${d.slice(0, 2)}-${d.slice(3, 5)}`; if (iso > newest) newest = iso;
+      const co = (rec["business_name"] ?? rec["contractorbusiness"] ?? "").trim(); if (co && co !== "OWNER") withCo++;
+    });
     rd.push(et.replace(/^\uFEFF/, "")); rd.end();
     console.log(`MADISON rows ${n} newest ${newest} with builder ${withCo}`);
-    console.log(`MADISON tally ${[...tally].sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k}: ${v}`).join(" ; ")}`);
+    console.log(`MADISON tally ${[...tally].sort((x, y) => y[1] - x[1]).filter(([k]) => !/ small$/.test(k)).map(([k, v]) => `${k}: ${v}`).join(" ; ")}`);
   }
 }
 
@@ -434,6 +443,23 @@ async function postPick(): Promise<void> {
   `) as Record<string, string | null>[];
   console.log(`PICK ${rows.length} rows`);
   for (const r of rows) console.log(`PICK ${r.source} | ${r.kind} | ${(r.title ?? "").slice(0, 110)} | $${Math.round(Number(r.value))} | sqft ${r.sqft ?? "-"} | ${r.status ?? ""} | applied ${r.applied ?? "-"} | issued ${r.issued ?? "-"} | builder ${r.has_builder} | zip ${r.zip ?? "-"}`);
+}
+
+/** REPORT=geocode-probe (2026-12-28): sends a few stored street addresses to the US Census Bureau's public batch address lookup and prints how many matched. Writes nothing. */
+async function geocodeProbe(): Promise<void> {
+  const rows = (await sql()`SELECT DISTINCT ON (source) source, ref, address FROM private_leads WHERE address IS NOT NULL AND address ~ '^[0-9]' ORDER BY source, last_seen DESC LIMIT 40`) as { source: string; ref: string; address: string }[];
+  const parse = (a: string) => { const p = a.split(",").map((x) => x.trim()); const last = p[p.length - 1] ?? ""; const m = /^([A-Z]{2})(?:\s+(\d{5}))?/.exec(last); return m && p.length >= 3 ? { street: p.slice(0, -2).join(" "), city: p[p.length - 2], state: m[1], zip: m[2] ?? "" } : null; };
+  const lines = rows.map((r, i) => { const a = parse(r.address); return a ? `${i},"${a.street.replace(/"/g, "")}","${a.city}",${a.state},${a.zip}` : null; }).filter(Boolean) as string[];
+  console.log(`GEO asking ${lines.length} of ${rows.length} (rest did not parse)`);
+  const form = new FormData();
+  form.set("addressFile", new Blob([lines.join("\n")], { type: "text/csv" }), "a.csv");
+  form.set("benchmark", "Public_AR_Current");
+  const r = await fetch("https://geocoding.geo.census.gov/geocoder/locations/addressbatch", { method: "POST", body: form, signal: AbortSignal.timeout(120000) });
+  const t = await r.text();
+  const out = t.split("\n").filter(Boolean);
+  const hit = out.filter((l) => /,"Match",/.test(l));
+  console.log(`GEO status ${r.status} lines ${out.length} matched ${hit.length}`);
+  for (const l of out.slice(0, 40)) { const c = l.split('","'); const i = Number(l.split(",")[0].replace(/"/g, "")); console.log(`GEO ${rows[i]?.source} | ${c[1] ?? ""} | ${c[2] ?? ""} | ${(/"(-?\d+\.\d+,-?\d+\.\d+)"/.exec(l)?.[1]) ?? ""}`); }
 }
 
 /** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
@@ -514,6 +540,7 @@ async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "fargo-probe") return fargoProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "madison-probe") return madisonProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "post-pick") return postPick();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "geocode-probe") return geocodeProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();

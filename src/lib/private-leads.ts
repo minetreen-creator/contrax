@@ -3337,3 +3337,41 @@ export function mapFargoPermit(c: string[]): PrivateLead | null {
     ...(co && WEST_COMPANY.test(co) ? { contractor: co } : {}),
   };
 }
+
+/**
+ * Madison, Wisconsin (2026-12-28, after "what about Wisconsin"): the city's own "Permits Issued
+ * Over 500K" report on its public reports site, read with no account by pressing the page's View
+ * Report button and taking the report's own CSV export. Each permit gives the builder's business,
+ * the property's owner of record, the address, the kind of building, the job, the floor area and
+ * the estimated cost. Houses, duplexes, public works and schools are left out. The report's
+ * subtotal lines share the columns and are skipped by their permit number.
+ */
+export type MadisonPermitRow = Record<string, string | undefined>;
+export const MADISON_SOURCE = "madison_wi_permits";
+export const MADISON_REPORT = "https://cityreports.cityofmadison.com/CityReports/ReportViewer/ReportViewer/?ReportPath=/Web%20Access/Building/Permits/Permits%20Issued%20Over%20500K";
+const MADISON_COMPANY = /\b(llc|l\.l\.c|inc|corp|corporation|company|co\b|lp|llp|ltd|trust|realty|properties|partners|associates|holdings|group|development|ventures|builders?|builds|construction|contractors?|contracting|architects|engineering|design|brothers|bros|roofing|exteriors|homes|sons|club|residences|apartments|church|congreg\w*|clinic|bank|foods?|stores?)\b/i;
+export function mapMadisonPermit(r: MadisonPermitRow): PrivateLead | null {
+  const get = (k: string) => plain(r[k] ?? r[`\ufeff${k}`]);
+  const ref = get("permitnumber");
+  if (!/^BLD(NCC|RPR)-\d{4}-\d+$/.test(ref)) return null;
+  const use = get("reportable_data1");
+  if (!use || /\b(single family|two family|public works|utilities|schools?|educational|government)\b/i.test(use)) return null;
+  const value = Math.round(money(get("estcost")) ?? 0);
+  if (value < PRIVATE_LEAD_MIN_VALUE) return null;
+  const ownerRaw = get("b1_owner_full_name");
+  if (isPublicProject(ownerRaw) || /\b(city of madison|dane county|state of wisconsin|university of wisconsin|uw[- ]madison|school district|madison metropolitan|board of regents)\b/i.test(ownerRaw)) return null;
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(get("issuance_date"));
+  const street = (r["address"] ?? "").split(/\r?\n/)[0].replace(/\s+/g, " ").trim();
+  const job = get("job");
+  const co = get("business_name");
+  const useNice = titleCase(use.toLowerCase()).replace(/\bAnd\b/g, "and");
+  return {
+    source: MADISON_SOURCE, ref, kind: "permit", locality: "Madison, WI",
+    title: [job || (ref.startsWith("BLDRPR") ? "Repair or replacement" : "Commercial permit"), useNice].filter(Boolean).join(" · "),
+    address: street ? `${titleCase(street)}, Madison, WI` : null,
+    value, sqft: money(get("bldg_sqft")), status: "Issued", appliedAt: null,
+    issuedAt: m ? `${m[3]}-${m[1]}-${m[2]}` : null,
+    ...(co && MADISON_COMPANY.test(co) ? { contractor: co } : {}),
+    ...(ownerRaw && MADISON_COMPANY.test(ownerRaw) ? { owner: ownerRaw } : {}),
+  };
+}

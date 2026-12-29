@@ -28,7 +28,7 @@ export const MARKET_CENTERS: Record<string, [number, number]> = {
   "New Jersey": [40.2, -74.6], "New York City": [40.71, -74.01], Miami: [25.77, -80.19], Orlando: [28.54, -81.38], Birmingham: [33.52, -86.8],
   "San Diego": [32.72, -117.16], "Portland, OR": [45.52, -122.68], Knoxville: [35.96, -83.92], Chicago: [41.88, -87.63], Denver: [39.74, -104.99],
   Minneapolis: [44.98, -93.27], Tucson: [32.22, -110.97], "Henderson, NV": [36.04, -114.98], "San Jose": [37.34, -121.89], "South Carolina": [34.0, -81.03],
-  "New Orleans": [29.95, -90.07], "Little Rock": [34.75, -92.29], Pittsburgh: [40.44, -80.0], "Sioux Falls": [43.55, -96.73], Fargo: [46.88, -96.79],
+  "New Orleans": [29.95, -90.07], "Little Rock": [34.75, -92.29], Pittsburgh: [40.44, -80.0], "Sioux Falls": [43.55, -96.73], Fargo: [46.88, -96.79], Madison: [43.07, -89.4],
   // Markets drawn by ZIP code in part: the rest of each (feeds with no ZIP code, such as Virginia's early plans, Phoenix's plans and
   // the Texas registry) gets one circle here, so "Early plans" and the totals are not short (seen on the live map, 2026-12-28).
   Virginia: [37.5, -78.8], Maryland: [39.29, -76.61], "Washington, DC": [38.9, -77.04], Philadelphia: [39.95, -75.17], Raleigh: [35.99, -78.9],

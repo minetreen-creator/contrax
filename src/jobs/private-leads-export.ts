@@ -468,6 +468,24 @@ async function pinGaps(): Promise<void> {
   for (const r of rows) console.log(`GAP ${r.source} | ${r.n} rows | ${r.placed} placed | ${r.none} no address | ${(r.samples ?? []).join(" ;; ").slice(0, 170)}`);
 }
 
+/** REPORT=traffic (2026-12-29): where people landed in the last 24 and 48 hours, crawlers left out. Counts only. */
+async function trafficReport(): Promise<void> {
+  const human = `NOT COALESCE((${BOT_EXCLUSION_SQL}), false)`;
+  const fb = `(lower(COALESCE(referrer, '')) LIKE '%facebook%' OR lower(COALESCE(source, '')) LIKE '%facebook%' OR lower(COALESCE(source, '')) = 'fb')`;
+  const rows = (await sql()`
+    SELECT split_part(path, '?', 1) AS page,
+           COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE created_at >= NOW() - INTERVAL '24 hours')::int AS d1,
+           COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS d2,
+           COUNT(DISTINCT COALESCE(visitor_id, ip)) FILTER (WHERE ${sql().unsafe(fb)})::int AS fb
+    FROM page_views WHERE created_at >= NOW() - INTERVAL '48 hours' AND ${sql().unsafe(human)}
+    GROUP BY 1 ORDER BY 3 DESC LIMIT 30`) as { page: string; d1: number; d2: number; fb: number }[];
+  for (const r of rows) console.log(`TRAFFIC ${r.page} | 24h ${r.d1} | 48h ${r.d2} | from Facebook ${r.fb}`);
+  const hours = (await sql()`
+    SELECT to_char(date_trunc('hour', created_at AT TIME ZONE 'America/New_York'), 'MM-DD HH24') AS h, COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS n
+    FROM page_views WHERE created_at >= NOW() - INTERVAL '30 hours' AND ${sql().unsafe(human)} GROUP BY 1 ORDER BY 1`) as { h: string; n: number }[];
+  console.log(`TRAFFIC by hour (ET): ${hours.map((x) => `${x.h}:${x.n}`).join(" ")}`);
+}
+
 /** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
 async function urlProbe(): Promise<void> {
   const urls = (process.env.LOCALITY ?? "").split(" | ").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)).slice(0, 12);
@@ -548,6 +566,7 @@ async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "post-pick") return postPick();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "geocode-probe") return geocodeProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "pin-gaps") return pinGaps();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "traffic") return trafficReport();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();

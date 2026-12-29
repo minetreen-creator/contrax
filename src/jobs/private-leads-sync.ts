@@ -656,7 +656,8 @@ async function readSocrata<T>(label: string, base: string, query: string, order:
     let page: T[] | null = null;
     for (let attempt = 1; attempt <= 3 && !page; attempt++) {
       try {
-        const r = await fetch(url, { headers: { "User-Agent": UA } });
+        // 2026-12-28: one run sat on San Francisco for over 30 minutes; a page that has not answered in 90 seconds counts as a failed try.
+        const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(90000) });
         if (!r.ok) throw new Error(`${label} answered ${r.status}`);
         page = (await r.json()) as T[];
       } catch (e) {

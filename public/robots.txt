@@ -24,6 +24,9 @@ Disallow: /
 
 User-agent: *
 Allow: /
+# A subscriber's own map: private links, nothing to index.
+Disallow: /my-map
+Disallow: /api/private-list/map
 
 Sitemap: https://www.contrax.company/sitemap.xml
 Sitemap: https://www.contrax.company/sitemap-projects.xml

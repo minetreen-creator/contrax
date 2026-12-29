@@ -405,7 +405,13 @@ async function madisonProbe(): Promise<void> {
     const e = await fetch(eu, { headers: { "User-Agent": UA, ...(cookie ? { Cookie: cookie } : {}) } });
     const et = await e.text();
     console.log(`MADISON csv ${e.status} ${e.headers.get("content-type")} ${et.length} chars lines ${et.split("\n").length}`);
-    console.log(`MADISON csv> ${et.slice(0, 3500).replace(/\r?\n/g, " ¶ ")}`);
+    console.log(`MADISON csv> ${et.slice(0, 700).replace(/\r?\n/g, " ¶ ")}`);
+    const { csvRowReader } = await import("~/lib/private-leads");
+    const tally = new Map<string, number>(); let n = 0; let newest = ""; let withCo = 0;
+    const rd = csvRowReader((rec) => { n++; const k = `${(rec["permitnumber"] ?? "").split("-")[0]} / ${rec["reportable_data1"]} / ${rec["job"]}`; tally.set(k, (tally.get(k) ?? 0) + 1); const d = rec["issuance_date"] ?? ""; const iso = `${d.slice(6, 10)}-${d.slice(0, 2)}-${d.slice(3, 5)}`; if (iso > newest) newest = iso; if ((rec["business_name"] ?? "").trim()) withCo++; });
+    rd.push(et.replace(/^\uFEFF/, "")); rd.end();
+    console.log(`MADISON rows ${n} newest ${newest} with builder ${withCo}`);
+    console.log(`MADISON tally ${[...tally].sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k}: ${v}`).join(" ; ")}`);
   }
 }
 

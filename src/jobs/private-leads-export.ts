@@ -363,7 +363,14 @@ async function fargoProbe(): Promise<void> {
     const at = text.search(/Permit (Number|No|#)|Issued Date|Issue Date|Address/i);
     console.log(`FARGO ${name} -> ${r.status} ${r.url} ${r.headers.get("content-type")} ${t.length} chars, rows ${(t.match(/<tr/gi) ?? []).length}, login ${/Log in to continue|Password/i.test(text.slice(0, 3000)) && !/<tr/i.test(t)}`);
     console.log(`FARGO> ${text.slice(Math.max(0, at - 200), Math.max(0, at - 200) + 3500)}`);
-    console.log(`FARGO tail> ${text.slice(-1200)}`);
+    const trs = [...t.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((m) => [...m[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => c[1].replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim()));
+    console.log(`FARGO head ${JSON.stringify(trs[0])} cells ${trs[1]?.length}`);
+    const tally = new Map<string, number>();
+    const isPermits = /buildingPrmt/.test(r.url);
+    for (const c of trs.slice(1)) { const k = isPermits ? `${c[1]} / ${c[7]} / ${(c[0] ?? "").split("-").pop()} / ${Number(c[6]) >= 50000 ? "50k+" : "small"}` : `${c[3]} / ${(c[0] ?? "").split("-").pop()} / 20${(c[2] ?? "").slice(-2)}`; tally.set(k, (tally.get(k) ?? 0) + 1); }
+    console.log(`FARGO tally ${[...tally].sort((a, b) => b[1] - a[1]).slice(0, 70).map(([k, v]) => `${k}: ${v}`).join(" ; ")}`);
+    if (isPermits) for (const c of trs.slice(1).filter((c) => Number(c[6]) >= 50000).slice(0, 25)) console.log(`FARGO row ${JSON.stringify(c)}`);
+    console.log(`FARGO raw row ${(/<tr[^>]*>[\s\S]*?<\/tr>/gi.exec(t.slice(t.search(/<tbody/i))) ?? [""])[0].replace(/\s+/g, " ").slice(0, 900)}`);
   }
 }
 

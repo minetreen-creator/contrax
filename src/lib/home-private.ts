@@ -38,6 +38,8 @@ export const HOME_VIDEO_BUTTON = "See your city for 14 days: $19 (comes off your
 export const SUPPLIER_LINK_LINE = "Sell to contractors? Suppliers, rental yards and staffing firms use the same list";
 export const SUPPLIER_LINK_BUTTON = "See how suppliers use it →";
 export const SUPPLIER_PASS_LINE = "Try one city first: 14 days of its full list, contractors named where the record names them.";
+export const BROKER_PASS_LINE = "Try one city first: 14 days of its full list, early plans included where the city records them.";
+export const BROKER_PLAN_STEER = "Most brokers work one metro. Single Market is $49 a month. Multi-Market covers up to four for $129, and All-Access covers every market for $249 with a spreadsheet you can sort by town, size or company.";
 export const SUPPLIER_PLAN_STEER = "Most suppliers sell in more than one city. Multi-Market covers up to four for $129 a month, and All-Access covers every market for $249 with a spreadsheet your sales team can sort.";
 
 /** Owner 2026-12-23 ("yes"): a follow link where it costs no sale: after a payment, after a Monday email signup, and in the footer. Never above the buy box. */

@@ -145,6 +145,7 @@ const PRODUCT_PATHS = [
   ["/contracts-ending", "weekly", "0.6"],
   ["/mcp", "monthly", "0.6"],
   ["/for-suppliers", "weekly", "0.8"],
+  ["/for-brokers", "weekly", "0.8"],
   // Trade pages and how-to guides (2026-12-25). Keep in step with trade-pages.ts and guides.ts; a test checks both.
   ["/for", "weekly", "0.7"],
   ["/for/electrical-contractors", "weekly", "0.7"],

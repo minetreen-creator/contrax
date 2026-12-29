@@ -390,6 +390,13 @@ async function madisonProbe(): Promise<void> {
   console.log(`MADISON params ${[...html.matchAll(/<(label|span)[^>]*for="[^"]*"[^>]*>([^<]*)</gi)].map((m) => m[2]).join(" | ")} ; checkboxes ${[...html.matchAll(/<input[^>]*type="checkbox"[^>]*>/gi)].map((m) => m[0].slice(0, 200)).join(" ;; ")}`);
   body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl03$txtValue", "9/1/2026");
   body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl05$txtValue", "12/28/2026");
+  for (const m of html.matchAll(/<select[^>]*name="([^"]*)"[^>]*>([\s\S]*?)<\/select>/gi)) {
+    const opts = [...m[2].matchAll(/<option[^>]*value="([^"]*)"[^>]*>([^<]*)</gi)].map((o) => [o[1], o[2].trim()] as const);
+    console.log(`MADISON select ${m[1]} options ${opts.map(([v, t]) => `${v}=${t}`).join(" ; ")}`);
+    const all = opts.find(([, t]) => /^all$/i.test(t));
+    if (all) body.set(m[1], all[0]);
+  }
+  console.log(`MADISON textboxes ${[...html.matchAll(/<input[^>]*type="text"[^>]*>/gi)].map((m) => /name="([^"]*)"/.exec(m[0])?.[1]).join(" ; ")}`);
   body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl00", "View Report");
   const r = await fetch(url, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", ...(cookie ? { Cookie: cookie } : {}) }, body, redirect: "follow" });
   const t = await r.text();

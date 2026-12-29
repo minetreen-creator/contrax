@@ -374,6 +374,41 @@ async function fargoProbe(): Promise<void> {
   }
 }
 
+/** REPORT=madison-probe (2026-12-28): opens Madison's public "Permits Issued Over 500K" report page, asks for a date range with the page's own View Report button, and prints what comes back. No account. Writes nothing. */
+async function madisonProbe(): Promise<void> {
+  const UA = "ContraxBot/1.0 (+https://www.contrax.company/about; contrax.companyllc@gmail.com)";
+  const name = (process.env.LOCALITY ?? "").trim() || "Permits Issued Over 500K";
+  const url = `https://cityreports.cityofmadison.com/CityReports/ReportViewer/ReportViewer/?ReportPath=/Web%20Access/Building/Permits/${encodeURIComponent(name)}`;
+  const first = await fetch(url, { headers: { "User-Agent": UA } });
+  const html = await first.text();
+  const cookie = (first.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
+  console.log(`MADISON page ${first.status} ${html.length} chars cookie ${cookie ? "yes" : "no"}`);
+  if (!first.ok) return;
+  const un = (v: string) => v.replace(/&amp;/g, "&").replace(/&#43;|&#x2B;/gi, "+").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const body = new URLSearchParams();
+  for (const m of html.matchAll(/<input[^>]*type="hidden"[^>]*>/gi)) { const n = /name="([^"]*)"/.exec(m[0])?.[1]; if (n) body.set(n, un(/value="([^"]*)"/.exec(m[0])?.[1] ?? "")); }
+  console.log(`MADISON params ${[...html.matchAll(/<(label|span)[^>]*for="[^"]*"[^>]*>([^<]*)</gi)].map((m) => m[2]).join(" | ")} ; checkboxes ${[...html.matchAll(/<input[^>]*type="checkbox"[^>]*>/gi)].map((m) => m[0].slice(0, 200)).join(" ;; ")}`);
+  body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl03$txtValue", "9/1/2026");
+  body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl05$txtValue", "12/28/2026");
+  body.set("ctl00$MainContent$rvSiteMapping$ctl08$ctl00", "View Report");
+  const r = await fetch(url, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", ...(cookie ? { Cookie: cookie } : {}) }, body, redirect: "follow" });
+  const t = await r.text();
+  const text = t.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " | ").replace(/&nbsp;/g, " ").replace(/(\s*\|\s*)+/g, " | ").replace(/\s+/g, " ");
+  console.log(`MADISON post ${r.status} ${t.length} chars`);
+  console.log(`MADISON export ${(/"ExportUrlBase":"([^"]*)"/.exec(t)?.[1] ?? "none").slice(0, 400)}`);
+  console.log(`MADISON session ${(/ReportSession=([a-z0-9]+)/i.exec(t)?.[1] ?? "none")} control ${(/ControlID=([a-f0-9]+)/i.exec(t)?.[1] ?? "none")}`);
+  const at = text.search(/Permit|Address|Contractor/i);
+  console.log(`MADISON> ${text.slice(Math.max(0, at - 100), Math.max(0, at - 100) + 3000)}`);
+  const exp = /"ExportUrlBase":"([^"]*)"/.exec(t)?.[1];
+  if (exp) {
+    const eu = new URL(exp.replace(/\\u0026/g, "&").replace(/\\\//g, "/") + "CSV", url).toString();
+    const e = await fetch(eu, { headers: { "User-Agent": UA, ...(cookie ? { Cookie: cookie } : {}) } });
+    const et = await e.text();
+    console.log(`MADISON csv ${e.status} ${e.headers.get("content-type")} ${et.length} chars lines ${et.split("\n").length}`);
+    console.log(`MADISON csv> ${et.slice(0, 3500).replace(/\r?\n/g, " ¶ ")}`);
+  }
+}
+
 /** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
 async function urlProbe(): Promise<void> {
   const urls = (process.env.LOCALITY ?? "").split(" | ").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)).slice(0, 12);
@@ -450,6 +485,7 @@ async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mke-probe") return mkeProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "fargo-probe") return fargoProbe();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "madison-probe") return madisonProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();

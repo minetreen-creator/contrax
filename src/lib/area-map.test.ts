@@ -70,7 +70,7 @@ test("a market drawn by ZIP code in part gets one more circle for the rest, so e
 });
 
 test("places sold only on the All-Access plan get a circle and stay out of the market count (owner 2026-12-28, more states)", () => {
-  const m = buildAreaMap([{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 0 }], { raleigh_permits: 10, boise_id_plans: 81, sioux_falls_sd_permits: 120 }, points);
+  const m = buildAreaMap([{ source: "raleigh_permits", zip: "27601", n: 8, month: 2, early: 0 }], { raleigh_permits: 10, boise_id_plans: 81, hartford_permits: 120 }, points);
   const boise = m.spots.find((s) => s.market === "Boise, ID")!;
   expect(boise).toMatchObject({ extra: true, whole: true, n: 81, state: "ID", href: "/pricing" });
   expect(areaLabel(boise)).toBe("Boise, ID: 81 projects. This place is on the All-Access plan.");

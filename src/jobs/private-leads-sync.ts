@@ -45,6 +45,7 @@ import {
   BUFFALO_SOURCE, BUFFALO_FIELDS, BUFFALO_TYPES, mapBuffaloPermit, type BuffaloPermitRow,
   SEATTLE_SOURCE, SEATTLE_FIELDS, mapSeattlePermit, type SeattlePermitRow, SF_SOURCE, SF_FIELDS, mapSfPermit, type SfPermitRow,
   NASHVILLE_SOURCE, NASHVILLE_FIELDS, mapNashvillePermit, type NashvillePermitRow, LOUISVILLE_SOURCE, LOUISVILLE_FIELDS, mapLouisvillePermit, type LouisvillePermitRow,
+  FARGO_SOURCE, FARGO_PAGE, FARGO_PLANS_BUTTON, FARGO_PERMITS_BUTTON, fargoRows, fargoDay, mapFargoPlan, mapFargoPermit,
   COLUMBUS_SOURCE, COLUMBUS_FIELDS, mapColumbusPermit, type ColumbusPermitRow, CLEVELAND_SOURCE, CLEVELAND_FIELDS, mapClevelandPermit, type ClevelandPermitRow, KNOXVILLE_SOURCE, KNOXVILLE_FIELDS, mapKnoxvillePermit, type KnoxvillePermitRow, CINCINNATI_SOURCE, CINCINNATI_FIELDS, mapCincinnatiPermit, type CincinnatiPermitRow, AUSTIN_SOURCE, AUSTIN_FIELDS, mapAustinPermit, type AustinPermitRow, DALLAS_SOURCE, DALLAS_FIELDS, mapDallasPermit, type DallasPermitRow, HOUSTON_SOURCE, houstonReportLinks, mapHoustonReportRow, CHICAGO_SOURCE, mapChicagoPermit, type ChicagoPermitRow, DURHAM_SOURCE, DURHAM_FIELDS, mapDurhamPermit, type DurhamPermitRow, DETROIT_SOURCE, DETROIT_FIELDS, mapDetroitPermit, type DetroitPermitRow, ATLANTA_SOURCE, ATLANTA_FIELDS, mapAtlantaPermit, type AtlantaPermitRow, CHATTANOOGA_SOURCE, chattKey, mapChattanoogaPermit, DENVER_SOURCE, DENVER_FIELDS, mapDenverPermit, type DenverPermitRow, GWINNETT_SOURCE, GWINNETT_SITE, GWINNETT_INDEX, gwinnettReportLinks, gwinnettPages, gwinnettCase, mapGwinnettPage, PHOENIX_PLANS_SOURCE, PHOENIX_PLANS_FIELDS, mapPhoenixApp, type PhoenixAppRow, MESA_SOURCE, mapMesaPermit, type MesaPermitRow, TEMPE_SOURCE, TEMPE_FIELDS, mapTempePermit, type TempePermitRow, MINNEAPOLIS_SOURCE, MINNEAPOLIS_FIELDS, mapMinneapolisPermit, type MinneapolisPermitRow, KANSAS_CITY_SOURCE, mapKansasCityPermit, type KansasCityPermitRow, TUCSON_SOURCE, TUCSON_FIELDS, mapTucsonPermit, type TucsonPermitRow, HENDERSON_SOURCE, HENDERSON_FIELDS, mapHendersonPermit, type HendersonPermitRow, TALLAHASSEE_SOURCE, TALLAHASSEE_FIELDS, mapTallahasseePermit, type TallahasseePermitRow, SAN_JOSE_SOURCE, SAN_JOSE_FIELDS, mapSanJosePermit, type SanJosePermitRow, SIOUX_FALLS_SOURCE, SIOUX_FALLS_FIELDS, mapSiouxFallsPermit, type SiouxFallsPermitRow, GREENVILLE_SOURCE, GREENVILLE_FIELDS, mapGreenvillePermit, type GreenvillePermitRow, FORT_WORTH_SOURCE, FORT_WORTH_FIELDS, mapFortWorthPermit, type FortWorthPermitRow, LA_COUNTY_SOURCE, LA_COUNTY_FIELDS, mapLaCountyPermit, type LaCountyPermitRow, NEW_ORLEANS_SOURCE, NEW_ORLEANS_FIELDS, NEW_ORLEANS_CODES, mapNewOrleansPermit, type NewOrleansPermitRow,
   SACRAMENTO_SOURCE, SACRAMENTO_FIELDS, mapSacramentoPermit, type SacramentoPermitRow,
   PORTLAND_OR_SOURCE, PORTLAND_OR_FIELDS, mapPortlandOrPermit, type PortlandPermitRow,
@@ -1110,6 +1111,28 @@ async function readSanJose(): Promise<{ rows: PrivateLead[]; fetched: number; dr
   console.log(`[private-leads] san jose kinds (of ${all.length}): ${[...kinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `${k} x${n}`).join(" | ")}`);
   return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: all.length };
 }
+/** Fargo: the city's two open reports (commercial plans in review, permits issued in the last 90 days), opened the way the page's own View button does, with no account. */
+async function readFargo(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
+  const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
+  const first = await fetch(FARGO_PAGE, { headers: { "User-Agent": UA } });
+  if (!first.ok) throw new Error(`Fargo answered ${first.status}`);
+  const page = await first.text();
+  const cookie = (first.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
+  const hidden = [...page.matchAll(/<input[^>]*type="hidden"[^>]*>/gi)].map((m) => [/name="([^"]*)"/.exec(m[0])?.[1] ?? "", (/value="([^"]*)"/.exec(m[0])?.[1] ?? "").replace(/&amp;/g, "&").replace(/&#43;|&#x2B;/gi, "+")] as const).filter(([n]) => n);
+  const open = async (button: string): Promise<string[][]> => {
+    const body = new URLSearchParams();
+    for (const [n, v] of hidden) body.set(n, v);
+    body.set(button, "View");
+    const r = await fetch(FARGO_PAGE, { method: "POST", headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded", ...(cookie ? { Cookie: cookie } : {}) }, body, redirect: "follow" });
+    if (!r.ok) throw new Error(`Fargo report answered ${r.status}`);
+    return fargoRows(await r.text()).slice(1);
+  };
+  const plans = (await open(FARGO_PLANS_BUTTON)).filter((c) => (fargoDay(c[2]) ?? "") >= since);
+  const permits = (await open(FARGO_PERMITS_BUTTON)).filter((c) => (fargoDay(c[4]) ?? "") >= since);
+  if (plans.length + permits.length === 0) throw new Error("Fargo sent no plans or permits in the window");
+  const rows = [...plans.map(mapFargoPlan), ...permits.map(mapFargoPermit)].filter((x): x is PrivateLead => x != null);
+  return { rows: [...new Map(rows.map((x) => [x.ref, x])).values()], fetched: plans.length + permits.length };
+}
 /** Sioux Falls: commercial building permits of the minimum value or more issued in the lookback window. */
 async function readSiouxFalls(): Promise<{ rows: PrivateLead[]; fetched: number; dropped?: string[] }> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
@@ -1450,6 +1473,7 @@ async function main() {
     { source: LAS_VEGAS_SOURCE, label: "las vegas nv", read: readLasVegas, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: TALLAHASSEE_SOURCE, label: "tallahassee fl", read: readTallahassee, what: "commercial building permits applied for" },
     { source: SAN_JOSE_SOURCE, label: "san jose ca", read: readSanJose, what: `building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
+    { source: FARGO_SOURCE, label: "fargo nd", read: readFargo, what: "commercial plans in review and permits issued" },
     { source: SIOUX_FALLS_SOURCE, label: "sioux falls sd", read: readSiouxFalls, what: `commercial building permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },
     { source: COLLIN_SOURCE, label: "collin county tx", read: readCollin, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued (Plano, Frisco, McKinney, Allen)` },
     { source: ARLINGTON_SOURCE, label: "arlington tx", read: readArlington, what: `commercial permits of $${PRIVATE_LEAD_MIN_VALUE}+ issued` },

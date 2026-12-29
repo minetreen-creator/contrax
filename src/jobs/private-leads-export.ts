@@ -415,6 +415,20 @@ async function madisonProbe(): Promise<void> {
   }
 }
 
+/** REPORT=post-pick (2026-12-28): prints recent projects in a place with their size, value and dates (no names, no street) so a post can describe one real job. LOCALITY = place words. Writes nothing. */
+async function postPick(): Promise<void> {
+  const place = `%${(process.env.LOCALITY ?? "miami").trim().toLowerCase()}%`;
+  const rows = (await sql()`
+    SELECT source, kind, title, value::text AS value, sqft::text AS sqft, status, applied_at::text AS applied, issued_at::text AS issued,
+           (contractor IS NOT NULL) AS has_builder, substring(address from '[0-9]{5}') AS zip
+    FROM private_leads
+    WHERE LOWER(locality) LIKE ${place} AND COALESCE(issued_at, applied_at) >= CURRENT_DATE - 75 AND COALESCE(value, 0) >= 300000
+    ORDER BY (sqft IS NOT NULL) DESC, COALESCE(issued_at, applied_at) DESC LIMIT 45
+  `) as Record<string, string | null>[];
+  console.log(`PICK ${rows.length} rows`);
+  for (const r of rows) console.log(`PICK ${r.source} | ${r.kind} | ${(r.title ?? "").slice(0, 110)} | $${Math.round(Number(r.value))} | sqft ${r.sqft ?? "-"} | ${r.status ?? ""} | applied ${r.applied ?? "-"} | issued ${r.issued ?? "-"} | builder ${r.has_builder} | zip ${r.zip ?? "-"}`);
+}
+
 /** REPORT=url-probe (2026-12-28): read public open-data addresses given in LOCALITY (separated by " | ") and print status and the start of each answer, to test a new source. Plain GET, honest user agent, no retries, no workarounds. */
 async function urlProbe(): Promise<void> {
   const urls = (process.env.LOCALITY ?? "").split(" | ").map((u) => u.trim()).filter((u) => /^https:\/\//.test(u)).slice(0, 12);
@@ -492,6 +506,7 @@ async function main() {
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mke-probe") return mkeProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "fargo-probe") return fargoProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "madison-probe") return madisonProbe();
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "post-pick") return postPick();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "url-probe") return urlProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-points") return zipPoints();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "zip-count") return zipCount();

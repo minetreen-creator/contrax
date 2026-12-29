@@ -221,13 +221,29 @@ async function readMontgomery(): Promise<{ rows: PrivateLead[]; fetched: number 
   const since = new Date(Date.now() - LOOKBACK_DAYS * 86400000).toISOString().slice(0, 10);
   const where = `addeddate >= '${since}T00:00:00'`;
   const all: MocoPermitRow[] = [];
-  for (let offset = 0; offset < 20000; offset += 1000) {
-    const url = `https://data.montgomerycountymd.gov/resource/i26v-w6bd.json?$where=${encodeURIComponent(where)}&$order=permitno&$limit=1000&$offset=${offset}`;
-    const r = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!r.ok) throw new Error(`Montgomery County answered ${r.status}`);
-    const page = (await r.json()) as MocoPermitRow[];
+  // 2026-12-29: the county closed the connection in 4 of 6 reads. Pages are now 500 rows, and each page gets three tries
+  // (5 and 15 seconds apart) with a 60-second limit. A refusal (401 or 403) is never retried.
+  const PAGE = 500;
+  for (let offset = 0; offset < 20000; offset += PAGE) {
+    const url = `https://data.montgomerycountymd.gov/resource/i26v-w6bd.json?$where=${encodeURIComponent(where)}&$order=permitno&$limit=${PAGE}&$offset=${offset}`;
+    let page: MocoPermitRow[] | null = null;
+    let last: Error | null = null;
+    for (const wait of [0, 5000, 15000]) {
+      if (wait) await new Promise((res) => setTimeout(res, wait));
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
+        if (r.status === 401 || r.status === 403) throw Object.assign(new Error(`Montgomery County answered ${r.status}`), { refused: true });
+        if (!r.ok) throw new Error(`Montgomery County answered ${r.status}`);
+        page = (await r.json()) as MocoPermitRow[];
+        break;
+      } catch (e) {
+        last = e as Error;
+        if ((e as { refused?: boolean }).refused) break;
+      }
+    }
+    if (!page) throw last ?? new Error("Montgomery County did not answer");
     all.push(...page);
-    if (page.length < 1000) break;
+    if (page.length < PAGE) break;
     await new Promise((res) => setTimeout(res, 2000));
   }
   return { rows: all.map(mapMocoPermit).filter((x): x is PrivateLead => x != null), fetched: all.length };

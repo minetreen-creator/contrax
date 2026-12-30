@@ -639,24 +639,44 @@ async function readMiamiDade(): Promise<{ rows: PrivateLead[]; fetched: number; 
   // This exact wording was checked against the county's server on 2026-12-20 (689 rows since October).
   const where = `PermitType='BLDG' AND ResidentialCommercial='C' AND ApplicationDate>=DATE '${since}'`;
   const all: MiamiDadePermitRow[] = [];
-  for (let offset = 0; offset < 30000; offset += 1000) {
-    const url = `${MIAMI_DADE_FEED}/query?where=${encodeURIComponent(where)}&outFields=${MIAMI_DADE_FIELDS}&orderByFields=ObjectId&returnGeometry=false&resultOffset=${offset}&resultRecordCount=1000&f=json`;
-    // The county's layer sometimes answers a well-formed but empty first page (seen three runs in two
-    // days, 2026-12-23/24) and reads normally minutes later, so an empty first page is asked again
-    // twice, slowly, before the run accepts it. An error or a refusal is never asked again here.
+  // The county's layer is unsteady: in one day it answered an empty first page, "400 Cannot perform
+  // query" and a 504 to this same request, and read normally in between (1,113 rows on 2026-12-29).
+  // So pages are 500 rows, and an empty first page, a 400 "cannot perform" or a 5xx is asked again
+  // up to four times, slowly. A 401, 403 or 429 is a refusal and is never asked again.
+  const PAGE = 500;
+  for (let offset = 0; offset < 30000; offset += PAGE) {
+    const url = `${MIAMI_DADE_FEED}/query?where=${encodeURIComponent(where)}&outFields=${MIAMI_DADE_FIELDS}&orderByFields=ObjectId&returnGeometry=false&resultOffset=${offset}&resultRecordCount=${PAGE}&f=json`;
     let page: MiamiDadePermitRow[] = [];
-    for (let attempt = 1; attempt <= (offset === 0 ? 3 : 1); attempt++) {
-      const r = await fetch(url, { headers: { "User-Agent": UA } });
-      if (!r.ok) throw new Error(`Miami-Dade answered ${r.status}`);
-      const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: MiamiDadePermitRow }[]; exceededTransferLimit?: boolean };
-      if (j.error) throw new Error(`Miami-Dade answered ${j.error.code} ${j.error.message}`);
-      page = (j.features ?? []).map((f) => f.attributes);
-      if (offset !== 0 || page.length > 0) break;
-      console.log(`miami-dade county fl: first page came back empty (try ${attempt} of 3); the answer held ${Object.keys(j).join(",") || "nothing"}`);
-      if (attempt < 3) await new Promise((res) => setTimeout(res, 30000 * attempt));
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      let problem = "";
+      try {
+        const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
+        if (r.status === 401 || r.status === 403 || r.status === 429) throw new Error(`refused ${r.status}`);
+        if (!r.ok) problem = `Miami-Dade answered ${r.status}`;
+        else {
+          const j = (await r.json()) as { error?: { code: number; message: string }; features?: { attributes: MiamiDadePermitRow }[] };
+          if (j.error && (j.error.code === 401 || j.error.code === 403 || j.error.code === 429)) throw new Error(`refused ${j.error.code}`);
+          if (j.error) problem = `Miami-Dade answered ${j.error.code} ${j.error.message}`;
+          else {
+            page = (j.features ?? []).map((f) => f.attributes);
+            if (offset === 0 && page.length === 0) problem = "first page came back empty";
+          }
+        }
+      } catch (e) {
+        const m = e instanceof Error ? e.message : String(e);
+        if (m.startsWith("refused ")) throw new Error(`Miami-Dade answered ${m.slice(8)}`);
+        problem = `Miami-Dade did not answer (${m})`;
+      }
+      if (!problem) break;
+      console.log(`miami-dade county fl: ${problem} (try ${attempt} of 4, rows from ${offset})`);
+      if (attempt === 4) {
+        if (problem === "first page came back empty") break;
+        throw new Error(problem);
+      }
+      await new Promise((res) => setTimeout(res, 20000 * attempt));
     }
     all.push(...page);
-    if (page.length < 1000) break;
+    if (page.length < PAGE) break;
     await new Promise((res) => setTimeout(res, 2000));
   }
   const rows = all.map(mapMiamiDadePermit).filter((x): x is PrivateLead => x != null);

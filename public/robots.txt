@@ -22,6 +22,13 @@ Disallow: /
 User-agent: meta-externalagent
 Disallow: /
 
+# Slow Parallel's AI search index after the Dec 31 crawl spike; keep public pages indexable.
+# Named groups override the wildcard group, so repeat subscriber-only exclusions here.
+User-agent: ShapBot
+Crawl-delay: 10
+Disallow: /my-map
+Disallow: /api/private-list/map
+
 User-agent: *
 Allow: /
 # A subscriber's own map: private links, nothing to index.

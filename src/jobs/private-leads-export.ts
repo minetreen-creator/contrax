@@ -596,6 +596,8 @@ async function funnelWeek(): Promise<void> {
   console.log(`FW visitors who opened two or more different pages: ${multi[0].n}`);
   const ev = (await sql()`SELECT event_name, COUNT(*)::int AS n, COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS v FROM funnel_events WHERE created_at >= NOW() - INTERVAL '7 days' AND ${sql().unsafe(human)} GROUP BY 1 ORDER BY n DESC LIMIT 40`) as { event_name: string; n: number; v: number }[];
   for (const e of ev) console.log(`FW event ${e.event_name} | ${e.n} | visitors ${e.v}`);
+  const co = (await sql()`SELECT event_name, COALESCE(label,'') AS label, created_at FROM funnel_events WHERE event_name IN ('private_checkout_start','private_checkout_left','private_projects_email_typed','private_projects_pay_click') AND created_at >= NOW() - INTERVAL '14 days' ORDER BY created_at`) as { event_name: string; label: string; created_at: string }[];
+  for (const c of co) console.log(`FW co ${String(c.created_at).slice(0, 21)} | ${c.event_name} | ${c.label}`);
   const land = (await sql()`
     SELECT path, COUNT(*)::int AS n FROM (SELECT DISTINCT ON (COALESCE(visitor_id, ip)) path FROM page_views WHERE created_at >= NOW() - INTERVAL '7 days' AND ${sql().unsafe(human)} ORDER BY COALESCE(visitor_id, ip), created_at) x GROUP BY 1 ORDER BY n DESC LIMIT 15`) as { path: string; n: number }[];
   for (const l of land) console.log(`FW landed ${l.path} | ${l.n}`);

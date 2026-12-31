@@ -191,9 +191,11 @@ async function send(m: { to: string; subject: string; text: string; key: string 
  * `private_recovery_notes` remembers which pages were handled, so no one is written twice.
  */
 export async function sweepPrivateRecovery(stripe: Stripe = getStripe(), nowMs: number = Date.now()): Promise<{ seen: number; withEmail: number; sent: number; failed: number }> {
+  const out = { seen: 0, withEmail: 0, sent: 0, failed: 0 };
+  // Owner 2026-12-31: all follow-up notes are stopped.
+  if (!PRIVATE_RECOVERY_ON) return out;
   const { sql } = await import("~/db");
   await sql()`CREATE TABLE IF NOT EXISTS private_recovery_notes (session_id TEXT PRIMARY KEY, sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
-  const out = { seen: 0, withEmail: 0, sent: 0, failed: 0 };
   const gte = Math.floor(nowMs / 1000) - 10 * 86400;
   for await (const s of stripe.checkout.sessions.list({ created: { gte }, status: "expired", limit: 100 })) {
     if (s.metadata?.product !== PRIVATE_LIST_PRODUCT) continue;

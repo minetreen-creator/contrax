@@ -46,7 +46,8 @@ export const passCreditLink = (ref: string): string => `https://www.contrax.comp
  * Stripe gives back the email the visitor typed (only if they typed one and agreed to hear from us)
  * and a link that reopens the same page. One note goes out, once, and says so.
  */
-export const PRIVATE_RECOVERY_ON = true;
+/** Owner 2026-12-31 ("stop ... all follow up notes"): off. No reminder goes to anyone who leaves the payment page. */
+export const PRIVATE_RECOVERY_ON = false;
 /** Minutes a payment page stays open before it counts as left unfinished. Stripe's floor is 30. */
 export const PRIVATE_CHECKOUT_MINUTES = 60;
 /**

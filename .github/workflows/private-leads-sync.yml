@@ -4,7 +4,9 @@ name: Sync private building work
 # requests a day, two seconds apart, as ContraxBot. The log prints counts only. Daily, and by hand.
 on:
   schedule:
-    - cron: "41 10 * * *"
+    # Owner 2026-12-31 ("stop daily readers ... continue the one subscriber email only"): no longer daily.
+    # One read on Sunday, so the subscriber's Monday list has the week's new projects.
+    - cron: "41 10 * * 0"
   workflow_dispatch:
 concurrency:
   group: private-leads-sync

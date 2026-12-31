@@ -258,3 +258,22 @@ export function isLinuxFullBuildChrome(userAgent: string | null | undefined): bo
   return /\(X11; Linux x86_64\).*Chrome\/\d+\.0\.[1-9]\d*\.\d+ Safari/.test(String(userAgent ?? ""));
 }
 export const LINUX_FULL_BUILD_CRAWLER_SQL = `(COALESCE(user_agent,'') ~ '\\(X11; Linux x86_64\\).*Chrome/[0-9]+\\.0\\.[1-9][0-9]*\\.[0-9]+ Safari')`;
+
+/** Read-side summary reconciliation only: never blocks a request or deletes data. */
+export type SummaryBotDetailEvidence = { allFiltered: boolean; hasProtectedActivity: boolean };
+export function summaryBotEvidence(input: {
+  source: string | null; device: string | null; sessions: number; steps: number;
+  firstIp: string | null; lastIp: string | null; buyerActivity: boolean;
+  lookupSucceeded: boolean; detail?: SummaryBotDetailEvidence;
+}): string | null {
+  if (!input.lookupSucceeded || input.buyerActivity || input.detail?.hasProtectedActivity) return null;
+  if (input.source && input.source.trim().toLowerCase() !== "direct") return null;
+  if (input.device?.toLowerCase() !== "desktop" || input.sessions !== 1 || input.steps < 1 || input.steps > 2) return null;
+  // A surviving clean detail record beats coarse network evidence.
+  if (input.detail && !input.detail.allFiltered) return null;
+  if (input.detail?.allFiltered) return "All recorded detail events match existing automated-traffic filters";
+  if (isServerBlockCrawler(input.firstIp) && isServerBlockCrawler(input.lastIp)) {
+    return "Brief anonymous direct visit from an existing crawler-network signature";
+  }
+  return null;
+}

@@ -39,3 +39,26 @@ test("Mission Control reports scanner signals separately without inventing edge 
   assert.match(liveApi, /onlineCount: people\.length,/);
   assert.match(liveApi, /scannersHidden: scanners\.size,/);
 });
+
+import { summaryBotEvidence } from "./blocked-user-agents";
+
+test("short rotating-network summary visits are counted as suspected bots, not blocked", () => {
+  const base = { source: "direct", device: "desktop", sessions: 1, steps: 2,
+    firstIp: "142.86.0.1", lastIp: "142.86.0.1", buyerActivity: false, lookupSucceeded: true };
+  assert.match(summaryBotEvidence(base) ?? "", /crawler-network/);
+  assert.match(summaryBotEvidence({ ...base, firstIp: "43.130.0.1", lastIp: "43.130.0.1" }) ?? "", /crawler-network/);
+  // New York-style one-step entries: raw evidence, not city or OS, is decisive.
+  const unfamiliar = { ...base, steps: 1, firstIp: "192.0.2.1", lastIp: "192.0.2.1" };
+  assert.match(summaryBotEvidence({ ...unfamiliar, detail: { allFiltered: true, hasProtectedActivity: false } }) ?? "", /detail events/);
+  assert.equal(summaryBotEvidence(unfamiliar), null);
+  assert.equal(summaryBotEvidence({ ...base, detail: { allFiltered: false, hasProtectedActivity: false } }), null);
+  assert.equal(summaryBotEvidence({ ...base, detail: { allFiltered: true, hasProtectedActivity: true } }), null);
+  for (const change of [{ buyerActivity: true }, { source: "google" }, { source: "facebook" },
+    { device: "mobile" }, { sessions: 2 }, { steps: 3 }, { lookupSucceeded: false }, { lastIp: null }]) {
+    assert.equal(summaryBotEvidence({ ...base, ...change }), null, JSON.stringify(change));
+  }
+  const journeys = readFileSync("src/routes/api/admin/journeys.ts", "utf8");
+  assert.match(journeys, /BOOL_AND\(filtered\)/);
+  assert.match(journeys, /lead_score: summaryEvidence \?/);
+  assert.match(journeys, /const people = all\.filter\(\(j\) => !j\.lead_score\?\.automated\)/);
+});

@@ -5,9 +5,7 @@
  * The buyer's name, the notice link and the documents are never in an answer. Nothing for a bid
  * that is past due. The same pairs are printed as FAQPage structured data. PURE.
  */
-import { BID_PREP_PRICE } from "~/lib/bid-prep";
 import { answerDay, inSentence, type QA } from "~/lib/region-trade-answers";
-import { STARTER_ANNUAL_PRICE, STARTER_FIRST_MONTH_PRICE } from "~/lib/starter-offer";
 
 export interface BidAnswerInput {
   title: string;
@@ -38,9 +36,8 @@ export function bidAnswers(d: BidAnswerInput, now: number = Date.now()): QA[] {
   out.push({
     q: `How do I bid on "${title}"?`,
     a:
-      `The bid goes to the agency that posted it, by ${due}, in the form its official notice sets. ` +
-      `Contrax Starter ($${STARTER_FIRST_MONTH_PRICE} a month or $${STARTER_ANNUAL_PRICE} a year) opens the official notice and its documents.` +
-      (d.prepOk ? ` Contrax can also prepare the bid paperwork for ${BID_PREP_PRICE}.` : ""),
+      // Owner 2026-12-31: the Starter and Bid Prep prices came out; neither is sold to new buyers since 2026-12-20.
+      `The bid goes to the agency that posted it, by ${due}, in the form its official notice sets.`,
   });
   return out;
 }

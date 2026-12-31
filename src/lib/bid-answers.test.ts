@@ -10,10 +10,10 @@ test("deadline, place and how to bid, from the page's own public data", () => {
   expect(qa[0].q).toBe('When are bids due for "Elevator Inspections, Repairs and Maintenance"?');
   expect(qa[0].a).toContain("December 21, 2026");
   expect(qa[1].a).toBe("Dracut, MA. The buyer is a Massachusetts city or town.");
-  expect(qa[2].a).toContain("$12 a month or $90 a year");
-  expect(qa[2].a).toContain("prepare the bid paperwork for $199");
+  expect(qa[2].a).toContain("in the form its official notice sets");
+  expect(qa[2].a).not.toMatch(/Starter|\$12|\$199/);
 });
-test("no done-for-you line when the offer is not on the bid", () => {
+test("no retired price in the answers, whatever the bid", () => {
   expect(bidAnswers({ ...d, prepOk: false }, now)[2].a).not.toContain("$199");
 });
 test("nothing for a past-due, undated or untitled bid", () => {

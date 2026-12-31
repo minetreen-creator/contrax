@@ -233,3 +233,28 @@ export const ONE_PAGE_REPEAT_SQL = `COALESCE((COALESCE(visitor_id, ip) IN (
       SELECT c, r FROM one WHERE own AND c <> '' GROUP BY 1, 2 HAVING COUNT(*) >= ${ONE_PAGE_NETWORK_MIN_VISITORS} AND COUNT(DISTINCT d) >= ${ONE_PAGE_NETWORK_MIN_DAYS}
     ))
 )), false)`;
+
+/**
+ * Owner 2026-12-30 ("More bots" → "Yes"): of 56 "people" in 24 hours, 31 were one crawler shown as
+ * Santa Clara, CA. Each visit opened exactly one megaproject or old bid page, with no referrer, on
+ * a desktop Chrome string, from a different address every time, all inside the same few rented-server
+ * blocks (142.86.x, 43.130/153/159/172/173.x, 49.51.x, 170.106.x). No person browses from there.
+ * Counted out by address block only. Never blocked: it only stops counting.
+ */
+export const SERVER_BLOCK_CRAWLER_PREFIXES = ["142.86.", "43.130.", "43.153.", "43.159.", "43.172.", "43.173.", "49.51.", "170.106."] as const;
+export function isServerBlockCrawler(ip: string | null | undefined): boolean {
+  const v = String(ip ?? "");
+  return SERVER_BLOCK_CRAWLER_PREFIXES.some((p) => v.startsWith(p));
+}
+export const SERVER_BLOCK_CRAWLER_SQL = `(${SERVER_BLOCK_CRAWLER_PREFIXES.map((p) => `ip LIKE '${p}%'`).join(" OR ")})`;
+
+/**
+ * The same day, six more: desktop Chrome on Linux naming a full build number ("Chrome/143.0.7499.4"),
+ * one city page each, no referrer, a new address each time. Real Chrome has shortened its version to
+ * "N.0.0.0" for years, so a full build number on Linux is a tool, not a person's browser. Counted
+ * out whatever the referrer. Never blocked.
+ */
+export function isLinuxFullBuildChrome(userAgent: string | null | undefined): boolean {
+  return /\(X11; Linux x86_64\).*Chrome\/\d+\.0\.[1-9]\d*\.\d+ Safari/.test(String(userAgent ?? ""));
+}
+export const LINUX_FULL_BUILD_CRAWLER_SQL = `(COALESCE(user_agent,'') ~ '\\(X11; Linux x86_64\\).*Chrome/[0-9]+\\.0\\.[1-9][0-9]*\\.[0-9]+ Safari')`;

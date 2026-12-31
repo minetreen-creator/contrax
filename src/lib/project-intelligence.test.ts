@@ -87,3 +87,10 @@ test("prototype improves on contractor-biased ranking for an early buyer", () =>
   assert.ok(legacy(issued) > legacy(early));
   assert.equal(rankOpportunities([early, issued], "supplier", "early_specification", now)[0].record.ref, early.ref);
 });
+
+test("supplier pilot recognizes qualified development wording without treating generic references as scope", () => {
+  const fixed = {...early, title:"New 23,200 sq ft retail building, tenants not yet named"};
+  assert.equal(scoreOpportunity(fixed,"supplier","early_specification",now).fit?.level,"likely");
+  assert.equal(scoreOpportunity({...fixed,title:"Install new sign at retail building"},"supplier","early_specification",now).fit,null);
+  assert.equal(scoreOpportunity({...fixed,title:"Existing warehouse"},"supplier","early_specification",now).fit,null);
+});

@@ -49,6 +49,18 @@ function recordStage(r: IntelligenceRecord): KnownStage {
   return s;
 }
 const key = (r: IntelligenceRecord): string => JSON.stringify([r.source, r.ref]);
+/** Pilot-only expansion for suppliers: require explicit new development language and a physical structure.
+ * Avoid turning generic mentions of a building, address, or ordinary renovation into a recommendation.
+ */
+function opportunityFit(trade: string, title: string): TradeFit | null {
+  const existing = tradeFit(trade, title);
+  if (existing || trade !== "supplier" || !has(title)) return existing;
+  const scope = /\b(?:new|proposed|planned|construct(?:ion of|ing)?)\b[^.;]{0,80}\b(?:buildings?|warehouses?|distribution cent(?:er|re)s?|retail cent(?:er|re)s?|shopping cent(?:er|re)s?|industrial facilit(?:y|ies)|commercial facilit(?:y|ies)|offices?|factories|factory|hotels?|medical facilit(?:y|ies))\b/i;
+  if (scope.test(title) && !/\b(?:sign|signage|painting|roof replacement|interior renovation)\b/i.test(title)) {
+    return { level: "likely", why: "filing describes a new or proposed physical development; possible materials or equipment needs" };
+  }
+  return null;
+}
 export type OpportunityScore = {
   version: string; score: number; eligible: boolean; stage: KnownStage;
   fit: TradeFit | null; components: Record<keyof typeof OPPORTUNITY_WEIGHTS, number>;
@@ -59,7 +71,7 @@ export type OpportunityScore = {
 export function scoreOpportunity(r: IntelligenceRecord, trade: string, profile: BuyerProfile, asOf: string): OpportunityScore {
   const now = dateMs(asOf);
   if (now === null) throw new Error("A valid as-of date is required");
-  const fit = tradeFit(trade, r.title);
+  const fit = opportunityFit(trade, r.title);
   const stage = recordStage(r);
   const components = { trade: 0, timing: 0, freshness: 0, companies: 0, completeness: 0 };
   const reasons: string[] = [];

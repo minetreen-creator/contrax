@@ -25,6 +25,24 @@ describe("alertEligible", () => {
     }
   });
 
+  test("owner-muted bot locations never send visitor alerts even with a human BotID verdict", () => {
+    for (const [city, region] of [
+      ["Santa Clara", "CA"], ["Santa Clara", "California"], ["New York City", "NY"],
+      ["New York", "New York"], ["Newark", "NJ"], ["Scalp Level", "PA"],
+      ["  SANTA CLARA ", " ca "],
+    ]) {
+      for (const path of ["/private-projects", "/pricing", "/upgrade"]) {
+        expect(alertEligible({ ...visit, city, region, path })).toBe(false);
+      }
+    }
+  });
+
+  test("other cities in those states and similarly named cities still alert", () => {
+    for (const [city, region] of [["San Diego", "CA"], ["Buffalo", "NY"], ["Newark", "DE"], ["Pittsburgh", "PA"]]) {
+      expect(alertEligible({ ...visit, city, region })).toBe(true);
+    }
+  });
+
   test("email link scanners from data-center towns never alert", () => {
     expect(alertEligible({ ...visit, city: "Boardman", region: "OR" })).toBe(false);
     expect(alertEligible({ ...visit, city: "Ashburn", region: "VA" })).toBe(false);

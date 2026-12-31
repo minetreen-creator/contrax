@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "~/components/SiteHeader";
 import { SubscriberMap } from "~/components/SubscriberMap";
+import { MyWatchlistPreview } from "~/components/MyWatchlistPreview";
 
 /**
  * /my-map?t=…: a subscriber's own map with a pin on each project (2026-12-28). Reached only from the
@@ -20,6 +21,7 @@ function MyMapPage() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="text-3xl font-extrabold text-[#0a1f44]">Your project map</h1>
         <div className="mt-4"><SubscriberMap /></div>
+        <MyWatchlistPreview />
       </main>
     </div>
   );

@@ -1,6 +1,6 @@
 import { test } from "bun:test";
 import assert from "node:assert/strict";
-import { scoreOpportunity, rankOpportunities, suggestProjectLink, suggestProjectLinks, projectChanges, type IntelligenceRecord } from "./project-intelligence";
+import { scoreOpportunity, rankOpportunities, suggestProjectLink, suggestProjectLinks, projectChanges, reportedConstructionStart, type IntelligenceRecord } from "./project-intelligence";
 
 const now = "2026-12-31";
 const early: IntelligenceRecord = { source: "plans", ref: "1", locality: "Dallas, TX", title: "New commercial building for Oak Point warehouse", address: "123 North Main Street Suite 100", kind: "plan", status: "Pending", applied: "2026-12-28", owner: "Example Development", designer: "Example Design", value: 3000000, sqft: 50000 };
@@ -93,4 +93,43 @@ test("supplier pilot recognizes qualified development wording without treating g
   assert.equal(scoreOpportunity(fixed,"supplier","early_specification",now).fit?.level,"likely");
   assert.equal(scoreOpportunity({...fixed,title:"Install new sign at retail building"},"supplier","early_specification",now).fit,null);
   assert.equal(scoreOpportunity({...fixed,title:"Existing warehouse"},"supplier","early_specification",now).fit,null);
+});
+
+test("prioritize a named party over a timing-only inferred opportunity", () => {
+  const known = {...early, title:"New commercial building", applied:"2026-12-01"};
+  const unknown = {...issued, title:"New commercial building", owner:"N/A", contractor:"Unknown", designer:"—"};
+  assert.equal(scoreOpportunity(unknown,"roofing","trade_contractor",now).contactEvidence,"research_required");
+  assert.equal(scoreOpportunity(unknown,"roofing","trade_contractor",now).components.companies,0);
+  assert.equal(rankOpportunities([unknown,known],"roofing","trade_contractor",now)[0].record.ref,known.ref);
+});
+test("named fits precede inferred fits within the same contact-evidence tier", () => {
+  const named = {...early, title:"Roof replacement", applied:"2026-06-01"};
+  assert.equal(rankOpportunities([issued,named],"roofing","trade_contractor",now)[0].record.ref,named.ref);
+});
+test("explicit trade scope exclusions override inference and keyword matching", () => {
+  for (const title of ["New commercial building; no electrical work","New commercial building; electrical work excluded","New commercial building; excluding electrical"]) {
+    assert.equal(scoreOpportunity({...early,title},"electrical","trade_contractor",now).eligible,false);
+  }
+  assert.equal(scoreOpportunity({...early,title:"New commercial building; no plumbing work; electrical work included"},"electrical","trade_contractor",now).fit?.level,"named");
+});
+test("Texas registry start date is valid, source-restricted and distinct from freshness", () => {
+  const r = {...early,source:"tx_tabs_dfw",status:"Registered with the state; work starts 1/4/2027"};
+  assert.equal(reportedConstructionStart(r),"2027-01-04");
+  const s = scoreOpportunity(r,"roofing","trade_contractor",now);
+  assert.equal(s.reportedStart,"2027-01-04");
+  assert.equal(s.stage,"Early planning");
+  assert.equal(s.components.timing,23);
+  assert.equal(s.components.freshness,scoreOpportunity({...r,status:"Registered with the state"},"roofing","trade_contractor",now).components.freshness);
+  assert.equal(reportedConstructionStart({...r,status:"work starts 2/30/2027"}),null);
+  assert.equal(reportedConstructionStart({...r,status:"work starts 1/4/2027; work starts 2/4/2027"}),null);
+  assert.equal(reportedConstructionStart({...r,source:"city-permits"}),null);
+  assert.equal(reportedConstructionStart({...r,kind:"permit"}),null);
+  assert.equal(scoreOpportunity({...r,status:"work starts 12/20/2026"},"roofing","trade_contractor",now).components.timing,10);
+});
+test("a changed reported start produces an observed change, not a stage promotion", () => {
+  const before = {...early,source:"tx_tabs_dfw",status:"Registered with the state; work starts 1/4/2027",observedAt:"2026-12-30T00:00:00Z"};
+  const after = {...before,status:"Registered with the state; work starts 2/1/2027",observedAt:"2026-12-31T00:00:00Z"};
+  const events=projectChanges(before,after);
+  assert.equal(events.find(e=>e.field==="reportedStart")?.current,"2027-02-01");
+  assert.equal(events.some(e=>e.field==="stage"),false);
 });

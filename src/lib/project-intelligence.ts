@@ -1,8 +1,9 @@
 /** Experimental decision support. No data writes, network calls or customer delivery. */
 import { standardStage, type Stage } from "./project-stage";
 import { tradeFit, type TradeFit } from "./trade-fit";
+import { PRIVATE_TRADES } from "./private-list";
 
-export const INTELLIGENCE_VERSION = "prototype-v1";
+export const INTELLIGENCE_VERSION = "prototype-v2";
 export const OPPORTUNITY_WEIGHTS = { trade: 30, timing: 25, freshness: 20, companies: 15, completeness: 10 } as const;
 export type BuyerProfile = "early_specification" | "trade_contractor" | "site_services";
 export type IntelligenceRecord = {
@@ -32,6 +33,7 @@ const TIMING: Record<BuyerProfile, Record<Stage, number>> = {
   site_services: { "Early planning": 5, "Approval pending": 10, Approved: 16, "Permit filed": 22, "Permit issued": 25, "Under construction": 24, "Completed or inactive": 0 },
 };
 const has = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+const reported = (v: unknown): v is string => has(v) && !/^(?:n\/?a|none|unknown|not (?:available|provided|reported|listed|named)|null|[-—]+)$/i.test(v.trim());
 const positive = (v: unknown): boolean => (typeof v === "number" || has(v)) && Number.isFinite(Number(v)) && Number(v) > 0;
 const norm = (v: string): string => v.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** Accept explicit date-only or timestamp inputs; never treat ingest time as filing freshness. */
@@ -53,6 +55,12 @@ const key = (r: IntelligenceRecord): string => JSON.stringify([r.source, r.ref])
  * Avoid turning generic mentions of a building, address, or ordinary renovation into a recommendation.
  */
 function opportunityFit(trade: string, title: string): TradeFit | null {
+  // Scope exclusions are deliberately conservative: an explicit exclusion is not a lead.
+  const words = PRIVATE_TRADES.find(t => t.id === trade)?.words;
+  if (words && trade !== "supplier" && trade !== "cleaning") {
+    const exclusion = new RegExp(String.raw`\b(?:no|excluding|exclude[ds]?|not including)\s+(?:new\s+)?(?:${words.source})|(?:${words.source})\s+(?:work\s+)?(?:not included|excluded|not in scope|by others)\b`, "i");
+    if (exclusion.test(title)) return null;
+  }
   const existing = tradeFit(trade, title);
   if (existing || trade !== "supplier" || !has(title)) return existing;
   const scope = /\b(?:new|proposed|planned|construct(?:ion of|ing)?)\b[^.;]{0,80}\b(?:buildings?|warehouses?|distribution cent(?:er|re)s?|retail cent(?:er|re)s?|shopping cent(?:er|re)s?|industrial facilit(?:y|ies)|commercial facilit(?:y|ies)|offices?|factories|factory|hotels?|medical facilit(?:y|ies))\b/i;
@@ -61,9 +69,19 @@ function opportunityFit(trade: string, title: string): TradeFit | null {
   }
   return null;
 }
+/** Dates are reported intentions from the Texas registry, not proof that work starts. */
+export function reportedConstructionStart(r: IntelligenceRecord): string | null {
+  if (r.kind !== "plan" || !/^tx_tabs_/.test(r.source) || !has(r.status)) return null;
+  const matches = [...r.status.matchAll(/\bwork starts\s+(\d{1,2})\/(\d{1,2})\/(\d{4})\b/gi)];
+  if (matches.length !== 1) return null;
+  const [, month, day, year] = matches[0];
+  const iso = `${year}-${month.padStart(2,"0")}-${day.padStart(2,"0")}`;
+  return dateMs(iso) === null ? null : iso;
+}
+export type ContactEvidence = "reported_party" | "research_required";
 export type OpportunityScore = {
   version: string; score: number; eligible: boolean; stage: KnownStage;
-  fit: TradeFit | null; components: Record<keyof typeof OPPORTUNITY_WEIGHTS, number>;
+  fit: TradeFit | null; contactEvidence: ContactEvidence; reportedStart: string | null; components: Record<keyof typeof OPPORTUNITY_WEIGHTS, number>;
   reasons: string[];
 };
 
@@ -73,32 +91,46 @@ export function scoreOpportunity(r: IntelligenceRecord, trade: string, profile: 
   if (now === null) throw new Error("A valid as-of date is required");
   const fit = opportunityFit(trade, r.title);
   const stage = recordStage(r);
+  const roles = (["owner", "designer", "contractor"] as const).filter(role => reported(r[role]));
+  const contactEvidence: ContactEvidence = roles.length ? "reported_party" : "research_required";
+  const reportedStart = reportedConstructionStart(r);
   const components = { trade: 0, timing: 0, freshness: 0, companies: 0, completeness: 0 };
   const reasons: string[] = [];
-  if (stage === "Completed or inactive") return { version: INTELLIGENCE_VERSION, score: 0, eligible: false, stage, fit, components, reasons: ["Source indicates completed or inactive; excluded from recommended opportunities."] };
+  if (stage === "Completed or inactive") return { version: INTELLIGENCE_VERSION, score: 0, eligible: false, stage, fit, contactEvidence, reportedStart, components, reasons: ["Source indicates completed or inactive; excluded from recommended opportunities."] };
   components.trade = fit?.level === "named" ? 30 : fit?.level === "likely" ? 18 : 0;
   reasons.push(fit ? `${fit.level === "named" ? "Named in filing" : "Inferred trade fit"}: ${fit.why}.` : "This filing provides no matching trade evidence.");
   components.timing = stage === "Unknown" ? 0 : TIMING[profile][stage];
   reasons.push(stage === "Unknown" ? "Project stage unknown." : `Stage: ${stage}; weighted for ${profile.replace(/_/g, " ")}.`);
+  if (reportedStart) {
+    const until = Math.ceil((dateMs(reportedStart)! - now) / DAY);
+    if (until >= 0 && until <= 30 && (stage === "Early planning" || stage === "Approval pending" || stage === "Approved")) {
+      // Keep the existing 25-point limit and make nearby planned work useful for later-stage trades.
+      components.timing = Math.max(components.timing, profile === "trade_contractor" ? 23 : profile === "site_services" ? 18 : 25);
+    }
+    reasons.push(`Registry reports a planned work start of ${reportedStart}; ${until < 0 ? "date has passed" : until === 0 ? "scheduled today" : `in ${until} days`}. Actual start and award status unverified.`);
+  }
   const dates = [r.applied, r.issued, r.statusChangedAt, r.contractorNamedAt].map(dateMs).filter((v): v is number => v !== null && v <= now);
   const latest = dates.length ? Math.max(...dates) : null;
   const days = latest === null ? null : Math.floor((now - latest) / DAY);
   components.freshness = days === null ? 0 : days <= 7 ? 20 : days <= 30 ? 16 : days <= 90 ? 8 : days <= 180 ? 3 : 0;
   reasons.push(days === null ? "No valid dated filing or change reported." : `Most recent recorded filing or change: ${days} days ago.`);
   const companyWeights = profile === "early_specification" ? { owner: 7, designer: 7, contractor: 1 } : profile === "site_services" ? { owner: 4, designer: 2, contractor: 9 } : { owner: 4, designer: 3, contractor: 8 };
-  const roles = (["owner", "designer", "contractor"] as const).filter((role) => has(r[role]));
   components.companies = roles.reduce((sum, role) => sum + companyWeights[role], 0);
-  reasons.push(roles.length ? `Source reports: ${roles.join(", ")}; actual buying authority unverified.` : "No company roles reported.");
+  reasons.push(roles.length ? `Source reports: ${roles.join(", ")}; actual buying authority unverified.` : "No named parties reported; research required before outreach.");
   // Completeness is separate from role relevance; no bonus for missing or fabricated values.
   components.completeness = (has(r.address) ? 3 : 0) + (has(r.locality) ? 1 : 0) + (has(r.title) ? 1 : 0) + (positive(r.value) ? 2 : 0) + (positive(r.sqft) ? 2 : 0) + (stage !== "Unknown" ? 1 : 0);
   const score = Object.values(components).reduce((sum, v) => sum + v, 0);
-  return { version: INTELLIGENCE_VERSION, score, eligible: fit !== null, stage, fit, components, reasons };
+  return { version: INTELLIGENCE_VERSION, score, eligible: fit !== null, stage, fit, contactEvidence, reportedStart, components, reasons };
 }
 
 export function rankOpportunities<T extends IntelligenceRecord>(records: readonly T[], trade: string, profile: BuyerProfile, asOf: string) {
+  // A source-named party is a research starting point, not verified contactability.
+  // Inferred opportunities without a named party come after all opportunities with a party.
+  // Within each group, named trade evidence precedes inferred work, then relevance score.
+  const priority = (s: OpportunityScore) => (s.contactEvidence === "reported_party" ? 0 : 2) + (s.fit?.level === "named" ? 0 : 1);
   return records.map((record) => ({ record, assessment: scoreOpportunity(record, trade, profile, asOf) }))
     .filter((item) => item.assessment.eligible)
-    .sort((a, b) => b.assessment.score - a.assessment.score || key(a.record).localeCompare(key(b.record)));
+    .sort((a, b) => priority(a.assessment) - priority(b.assessment) || b.assessment.score - a.assessment.score || key(a.record).localeCompare(key(b.record)));
 }
 
 /** Conservative normalization. Keep unit, direction and house number; never merge by site alone. */
@@ -148,7 +180,7 @@ export function suggestProjectLinks(records: readonly IntelligenceRecord[]): Pro
 }
 
 const CHANGE_FIELDS = ["status", "owner", "contractor", "designer", "value", "sqft", "title", "address", "applied", "issued"] as const;
-export type ProjectChange = { recordKey: string; observedAt: string; field: typeof CHANGE_FIELDS[number] | "stage"; previous: string | null; current: string; kind: "newly_reported" | "changed" };
+export type ProjectChange = { recordKey: string; observedAt: string; field: typeof CHANGE_FIELDS[number] | "stage" | "reportedStart"; previous: string | null; current: string; kind: "newly_reported" | "changed" };
 
 /** Return observed field events, not claimed real-world event dates. Caller persists append-only history after validation. */
 export function projectChanges(before: IntelligenceRecord, after: IntelligenceRecord): ProjectChange[] {
@@ -166,6 +198,7 @@ export function projectChanges(before: IntelligenceRecord, after: IntelligenceRe
     events.push({ recordKey: key(after), observedAt: after.observedAt!, field, previous, current: next, kind: previous === null ? "newly_reported" : "changed" });
   };
   for (const field of CHANGE_FIELDS) add(field, before[field], after[field]);
+  add("reportedStart", reportedConstructionStart(before), reportedConstructionStart(after));
   const oldStage = recordStage(before), newStage = recordStage(after);
   // A blank status becoming a default stage is not evidence of a transition.
   if (newStage !== "Unknown" && !(has(before.status) && !has(after.status)) && (has(after.status) || has(after.issued)) && newStage !== oldStage) add("stage", oldStage === "Unknown" ? null : oldStage, newStage);

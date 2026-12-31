@@ -577,7 +577,32 @@ async function visitorsToday(): Promise<void> {
   }
 }
 
+/** REPORT=funnel-week: seven days of real visitors by where they got to, plus every funnel event name seen. */
+async function funnelWeek(): Promise<void> {
+  const human = `NOT COALESCE((${BOT_EXCLUSION_SQL}), false)`;
+  const v = (await sql()`
+    SELECT COUNT(DISTINCT w)::int AS all_v,
+      COUNT(DISTINCT w) FILTER (WHERE path = '/')::int AS home,
+      COUNT(DISTINCT w) FILTER (WHERE path LIKE '/projects/%')::int AS city,
+      COUNT(DISTINCT w) FILTER (WHERE path LIKE '/private-projects%')::int AS list,
+      COUNT(DISTINCT w) FILTER (WHERE path LIKE '/pricing%')::int AS pricing,
+      COUNT(DISTINCT w) FILTER (WHERE path LIKE '/project-map%')::int AS map,
+      COUNT(DISTINCT w) FILTER (WHERE path LIKE '/megaprojects%')::int AS mega,
+      COUNT(DISTINCT w) FILTER (WHERE path LIKE '/bid/%')::int AS oldbid
+    FROM (SELECT COALESCE(visitor_id, ip) AS w, path FROM page_views WHERE created_at >= NOW() - INTERVAL '7 days' AND ${sql().unsafe(human)}) x`) as Record<string, number>[];
+  console.log(`FW visitors 7d ${JSON.stringify(v[0])}`);
+  const multi = (await sql()`
+    SELECT COUNT(*)::int AS n FROM (SELECT COALESCE(visitor_id, ip) AS w FROM page_views WHERE created_at >= NOW() - INTERVAL '7 days' AND ${sql().unsafe(human)} GROUP BY 1 HAVING COUNT(DISTINCT path) >= 2) x`) as { n: number }[];
+  console.log(`FW visitors who opened two or more different pages: ${multi[0].n}`);
+  const ev = (await sql()`SELECT event_name, COUNT(*)::int AS n, COUNT(DISTINCT COALESCE(visitor_id, ip))::int AS v FROM funnel_events WHERE created_at >= NOW() - INTERVAL '7 days' AND ${sql().unsafe(human)} GROUP BY 1 ORDER BY n DESC LIMIT 40`) as { event_name: string; n: number; v: number }[];
+  for (const e of ev) console.log(`FW event ${e.event_name} | ${e.n} | visitors ${e.v}`);
+  const land = (await sql()`
+    SELECT path, COUNT(*)::int AS n FROM (SELECT DISTINCT ON (COALESCE(visitor_id, ip)) path FROM page_views WHERE created_at >= NOW() - INTERVAL '7 days' AND ${sql().unsafe(human)} ORDER BY COALESCE(visitor_id, ip), created_at) x GROUP BY 1 ORDER BY n DESC LIMIT 15`) as { path: string; n: number }[];
+  for (const l of land) console.log(`FW landed ${l.path} | ${l.n}`);
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "funnel-week") return funnelWeek();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "visitors-today") return visitorsToday();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mke-probe") return mkeProbe();

@@ -11,6 +11,8 @@ async function handler({ request }: { request: Request }) {
   if (!isAuthorizedCron(request, process.env.CRON_SECRET)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
+  // Owner 2026-12-31 ("stop ... all follow up notes"): this job sends nothing until he says otherwise.
+  if (FOLLOW_UP_NOTES_STOPPED) return Response.json({ stopped: true });
   // Private-list payment pages left unfinished with an email on them (owner 2026-12-31). Its own try, so a failure here never stops the older follow-ups.
   let privateList: unknown = null;
   try {
@@ -27,6 +29,8 @@ async function handler({ request }: { request: Request }) {
     return Response.json({ error: "failed" }, { status: 500 });
   }
 }
+
+const FOLLOW_UP_NOTES_STOPPED = true;
 
 export const Route = createFileRoute("/api/cron/checkout-followup")({
   server: { handlers: { GET: handler } },

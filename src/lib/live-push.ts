@@ -15,6 +15,26 @@ const EXCLUDED_IP_PREFIXES = [
 ];
 const EXCLUDED_IPS = new Set(["34.214.71.218"]);
 
+// Owner 2026-12-31: silence phone alerts from recurring bot locations only.
+// This is deliberately NOT an access block or an analytics exclusion. A real
+// visitor in one of these cities can still browse, sign up, and buy; paid
+// order alerts use their independent Stripe fulfillment path.
+const MUTED_VISITOR_ALERT_LOCATIONS = new Set([
+  "santa clara|ca",
+  "new york city|ny", "new york|ny",
+  "newark|nj",
+  "scalp level|pa",
+]);
+const ALERT_REGION_CODES: Record<string, string> = {
+  california: "ca", "new york": "ny", "new jersey": "nj", pennsylvania: "pa",
+};
+function mutedVisitorAlertLocation(city: string | null, region: string | null): boolean {
+  const c = String(city ?? "").trim().toLowerCase();
+  const r = String(region ?? "").trim().toLowerCase();
+  return MUTED_VISITOR_ALERT_LOCATIONS.has(`${c}|${ALERT_REGION_CODES[r] ?? r}`);
+}
+
+
 export interface VisitFacts {
   ip: string | null;
   path: string;
@@ -33,7 +53,7 @@ export function alertEligible(v: VisitFacts): boolean {
   const ip = v.ip ?? "";
   if (EXCLUDED_IPS.has(ip) || EXCLUDED_IP_PREFIXES.some((p) => ip.startsWith(p))) return false;
   // Email link scanners (Microsoft Safe Links etc.) come from data-center towns.
-  if (dataCenterLocation(v.city, v.region)) return false;
+  if (dataCenterLocation(v.city, v.region) || mutedVisitorAlertLocation(v.city, v.region)) return false;
   return true;
 }
 

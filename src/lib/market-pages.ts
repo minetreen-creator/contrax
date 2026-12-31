@@ -156,9 +156,9 @@ export const marketCta = (market: string, total: number): string =>
   `Get ${total > 0 ? `all ${total.toLocaleString("en-US")} ` : ""}${marketLabel(market)} projects every Monday: $49 a month, month to month`;
 
 /** The city page's second button (owner 2026-12-22, "yes for the button"): the $19 14-Day Pass, with this market already picked on the plans page. */
-export const marketPassCta = (market: string): string => `Or see the full ${marketLabel(market)} list for 14 days: $19 (comes off your first month if you stay)`;
+export const marketPassCta = (market: string): string => `Or see the full ${marketLabel(market)} list for 14 days: $19 ($19 credit toward a monthly plan)`;
 export const marketPassHref = (market: string): string => `/pricing?market=${encodeURIComponent(market)}&source=market_page_pass#pass`;
-export const MARKET_PASS_NOTE = "One time, one market. The $19 comes off your first month if you move to a monthly plan within the 14 days.";
+export const MARKET_PASS_NOTE = "One time, one market. Use your pass-email upgrade link within 14 days for $19 off your first monthly payment; otherwise the same-email credit applies to the next renewal.";
 
 /**
  * A contractor's public comment on the Kansas City Facebook post, quoted with his yes (owner

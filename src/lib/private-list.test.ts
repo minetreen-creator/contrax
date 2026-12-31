@@ -176,7 +176,8 @@ test("the 14-day pass: $19 one time, one market, real names, no renewal (owner 2
 
 test("the pass credit: $19 off the first month of a monthly plan, once, inside the 14 days (owner 2026-12-21, \"Build it\")", async () => {
   const m = await import("./private-list");
-  expect(m.PRIVATE_PASS_CREDIT_LINE).toBe("Move to a monthly plan within the 14 days and the $19 comes off your first month.");
+  expect(m.PRIVATE_PASS_CREDIT_LINE).toContain("using the upgrade link in your pass email for $19 off your first month");
+  expect(m.PRIVATE_PASS_CREDIT_LINE).toContain("credit applies to your next monthly charge");
   expect(m.passRefOk("cs_live_a1B2c3D4e5F6")).toBe(true);
   for (const bad of ["", "cs_", "x", "cs_live_a b", "cs_live_<script>", null, 7]) expect(m.passRefOk(bad)).toBe(false);
   expect(m.privateListWelcome("one", "Chicago", "pass", "cs_live_a1B2c3D4e5F6").text).toContain("https://www.contrax.company/pricing?pass=cs_live_a1B2c3D4e5F6");
@@ -197,8 +198,9 @@ test("the pass credit also finds the buyer by email and goes on the account; no 
   expect(note.text).not.toMatch(/refund/i);
   expect(m.privateListWelcome("one", "Chicago", "pass", "cs_live_a1B2c3D4e5F6").text).toContain("comes off your second month");
   const server = readFileSync("src/lib/private-list.server.ts", "utf8");
-  expect(server).toContain('createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "14-Day Pass credit" })');
-  expect(server.indexOf("await markPassCreditUsed(ref);")).toBeLessThan(server.indexOf("createBalanceTransaction(customer"));
+  expect(server).toContain('createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "14-Day Pass credit" }');
+  expect(server.indexOf("await markPassCreditUsed(ref);")).toBeGreaterThan(server.indexOf("createBalanceTransaction(customer"));
+  expect(server).toContain("private-pass-balance-${ref}");
   expect(server).not.toMatch(/refunds\.create/);
   expect(readFileSync("src/lib/private-delivery.server.ts", "utf8")).toContain("export async function openPassForEmail(email: string, now: Date)");
 });
@@ -271,4 +273,32 @@ test("pricing page layout: one-line market summary and a closed four-market pick
   expect(m.fourPickerLabel(["Dallas", "New Orleans"])).toBe("2 of 4 picked: Dallas–Fort Worth, Louisiana");
   const { readFileSync } = await import("node:fs");
   expect(readFileSync("src/routes/pricing/index.tsx", "utf8")).toContain("{PRICING_MARKETS_SUMMARY}");
+});
+
+test("private checkout fulfills only settled payments and consumes deferred events", async () => {
+  const { privateCheckoutPaymentAction } = await import("./private-list");
+  expect(privateCheckoutPaymentAction("checkout.session.completed", "paid")).toBe("fulfill");
+  expect(privateCheckoutPaymentAction("checkout.session.completed", "unpaid")).toBe("wait");
+  expect(privateCheckoutPaymentAction("checkout.session.completed", "no_payment_required")).toBe("wait");
+  expect(privateCheckoutPaymentAction("checkout.session.async_payment_succeeded", "paid")).toBe("fulfill");
+  expect(privateCheckoutPaymentAction("checkout.session.async_payment_failed", "unpaid")).toBe("ignore");
+  const server = readFileSync("src/lib/private-list.server.ts", "utf8");
+  const handler = server.slice(server.indexOf("export async function handlePrivateListEvent"));
+  expect(handler.indexOf("privateCheckoutPaymentAction(event.type, session.payment_status)")).toBeLessThan(handler.indexOf("await recordSubscriber("));
+  expect(handler.indexOf("await recordSubscriber(")).toBeLessThan(handler.indexOf('await tellOwner("started"'));
+  expect(handler).not.toContain("subscriber not recorded");
+});
+
+test("private subscriptions suspend when payment is overdue and resume only while active", async () => {
+  const { privateSubscriptionDeliveryStatus } = await import("./private-list");
+  expect(privateSubscriptionDeliveryStatus("active")).toBe("active");
+  for (const status of ["past_due", "unpaid", "paused", "incomplete", "trialing"]) {
+    expect(privateSubscriptionDeliveryStatus(status)).toBe("suspended");
+  }
+  expect(privateSubscriptionDeliveryStatus("canceled")).toBe("cancelled");
+  expect(privateSubscriptionDeliveryStatus("incomplete_expired")).toBe("cancelled");
+  const server = readFileSync("src/lib/private-list.server.ts", "utf8");
+  expect(server).toContain("subscriptions.retrieve(subscriptionId)");
+  expect(server).toContain("setPrivateSubscriberStatus(subscriptionId, privateSubscriptionDeliveryStatus(current.status))");
+  expect(readFileSync("src/lib/private-delivery.server.ts", "utf8")).toContain("AND status IN ('active', 'suspended')");
 });

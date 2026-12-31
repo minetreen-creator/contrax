@@ -65,16 +65,16 @@ export function privateBuyerEmail(v: unknown): string {
   return s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : "";
 }
 
-export function privateRecoveryNote(what: string, url: string): { subject: string; text: string } {
+export function privateRecoveryNote(what: string, url: string, samePage = true): { subject: string; text: string } {
   return {
     subject: `Your ${what} is still here`,
     text: [
       `You started to get the ${what} from Contrax and did not finish.`,
       "",
-      "If something got in the way, this link opens the same payment page with your choice already filled in:",
+      samePage ? "If something got in the way, this link opens the same payment page with your choice already filled in:" : "If something got in the way, this link takes you back to the list, where you can pick your city again:",
       url,
       "",
-      "The link works for 30 days. If you decided it is not for you, ignore this note. It is the only one we send about it.",
+      `${samePage ? "The link works for 30 days. " : ""}If you decided it is not for you, ignore this note. It is the only one we send about it.`,
       "",
       "Nathaniel",
       "Contrax",

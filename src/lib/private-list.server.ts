@@ -182,6 +182,48 @@ async function send(m: { to: string; subject: string; text: string; key: string 
   if (result.error) throw result.error;
 }
 
+/**
+ * Owner 2026-12-31 ("1"): a follow-up note to people who gave an email at the payment page and did
+ * not pay. The Stripe message that should trigger the note at the moment the page expires did not
+ * send one on 2026-12-27 (the page was counted as left with an email and no note), so this sweep
+ * runs from the three-hourly cron as the backstop: every private-list payment page that expired in
+ * the last ten days with an email on it gets the one note, once, unless that person has bought.
+ * `private_recovery_notes` remembers which pages were handled, so no one is written twice.
+ */
+export async function sweepPrivateRecovery(stripe: Stripe = getStripe(), nowMs: number = Date.now()): Promise<{ seen: number; withEmail: number; sent: number; failed: number }> {
+  const { sql } = await import("~/db");
+  await sql()`CREATE TABLE IF NOT EXISTS private_recovery_notes (session_id TEXT PRIMARY KEY, sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+  const out = { seen: 0, withEmail: 0, sent: 0, failed: 0 };
+  const gte = Math.floor(nowMs / 1000) - 10 * 86400;
+  for await (const s of stripe.checkout.sessions.list({ created: { gte }, status: "expired", limit: 100 })) {
+    if (s.metadata?.product !== PRIVATE_LIST_PRODUCT) continue;
+    out.seen++;
+    const email = privateBuyerEmail(s.customer_details?.email ?? s.customer_email ?? null);
+    if (!email) continue;
+    out.withEmail++;
+    const done = (await sql()`SELECT 1 FROM private_recovery_notes WHERE session_id = ${s.id} LIMIT 1`) as unknown[];
+    if (done.length) continue;
+    const bought = (await sql()`SELECT 1 FROM private_subscribers WHERE email = ${email.trim().toLowerCase()} LIMIT 1`) as unknown[];
+    if (bought.length) continue;
+    const meta = s.metadata ?? {};
+    const what = meta.billing === "report" ? PRIVATE_REPORT_NAME : meta.billing === "pass" ? `${meta.markets ?? ""} ${PRIVATE_PASS_NAME}`.trim() : `${privatePlan(meta.plan).name} plan`;
+    // A page opened before the pass became 14 days (2026-12-27) would reopen under its old name, so those get the list page instead.
+    const current = s.created * 1000 >= Date.parse("2026-12-27T16:00:00Z");
+    const link = (current ? s.after_expiration?.recovery?.url : null) ?? "https://www.contrax.company/private-projects";
+    try {
+      await sql()`INSERT INTO private_recovery_notes (session_id) VALUES (${s.id}) ON CONFLICT DO NOTHING`;
+      await send({ to: email, ...privateRecoveryNote(what, link, link.includes("stripe.com")), key: `private-list-recovery-${s.id}` });
+      out.sent++;
+      await sql()`INSERT INTO funnel_events (event_name, label, path) VALUES ('private_recovery_sent', ${meta.billing === "report" ? "report" : meta.billing === "pass" ? "pass" : meta.plan ?? "plan"}, '/pricing')`;
+    } catch (e) {
+      out.failed++;
+      console.error("[private-list] recovery sweep note not sent:", (e as Error).message);
+    }
+  }
+  if (out.sent || out.failed) await sql()`INSERT INTO funnel_events (event_name, label, path) VALUES ('private_recovery_sweep', ${`seen ${out.seen}; with email ${out.withEmail}; sent ${out.sent}; failed ${out.failed}`}, '/pricing')`;
+  return out;
+}
+
 async function tellOwner(moment: PrivateListMoment, ref: string, email: string | null, planLine?: string): Promise<void> {
   // Owner 2026-12-23: a paid order also rings his phone, at once, with the plan, the city and the buyer's email.
   if (moment === "started") {
@@ -272,6 +314,11 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
         if (!(await boughtRecently(email))) {
           await send({ to: email, ...privateRecoveryNote(what, link), key: `private-list-recovery-${session.id}` });
           followUp = true;
+          try {
+            const { sql } = await import("~/db");
+            await sql()`CREATE TABLE IF NOT EXISTS private_recovery_notes (session_id TEXT PRIMARY KEY, sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+            await sql()`INSERT INTO private_recovery_notes (session_id) VALUES (${session.id}) ON CONFLICT DO NOTHING`;
+          } catch { /* the sweep's same-key send is refused by the mailer within a day */ }
         }
       } catch (e) {
         console.error("[private-list] unfinished-page note not sent:", (e as Error).message);

@@ -11,9 +11,17 @@ async function handler({ request }: { request: Request }) {
   if (!isAuthorizedCron(request, process.env.CRON_SECRET)) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
+  // Private-list payment pages left unfinished with an email on them (owner 2026-12-31). Its own try, so a failure here never stops the older follow-ups.
+  let privateList: unknown = null;
+  try {
+    const { sweepPrivateRecovery } = await import("~/lib/private-list.server");
+    privateList = await sweepPrivateRecovery();
+  } catch (err) {
+    console.error("[cron/checkout-followup] private-list sweep failed:", err);
+  }
   try {
     const { runCheckoutFollowups } = await import("~/lib/checkout-followup.server");
-    return Response.json(await runCheckoutFollowups());
+    return Response.json({ ...(await runCheckoutFollowups()), privateList });
   } catch (err) {
     console.error("[cron/checkout-followup] failed:", err);
     return Response.json({ error: "failed" }, { status: 500 });

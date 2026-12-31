@@ -558,7 +558,27 @@ async function salesDesk(): Promise<void> {
   }
 }
 
+/** REPORT=visitors-today: every visitor of the last 24 hours that the console counts as a person, with what would give a bot away. */
+async function visitorsToday(): Promise<void> {
+  const human = `NOT COALESCE((${BOT_EXCLUSION_SQL}), false)`;
+  const rows = (await sql()`
+    SELECT COALESCE(visitor_id, ip) AS who, MAX(city) AS city, MAX(region) AS region,
+           regexp_replace(MAX(ip), '\\.[0-9]+$', '.x') AS net, MAX(user_agent) AS ua,
+           COUNT(*)::int AS hits, COUNT(DISTINCT path)::int AS paths, COUNT(DISTINCT ip)::int AS ips,
+           MIN(created_at) AS first_at, MAX(created_at) AS last_at,
+           MAX(referrer) FILTER (WHERE referrer NOT LIKE '%contrax.company%') AS ref,
+           (ARRAY_AGG(path ORDER BY created_at))[1:4] AS trail, BOOL_OR(user_id IS NOT NULL) AS signed
+    FROM page_views WHERE created_at >= NOW() - INTERVAL '24 hours' AND ${sql().unsafe(human)}
+    GROUP BY 1 ORDER BY MIN(created_at)`) as Record<string, unknown>[];
+  console.log(`VT ${rows.length} visitors counted as people in 24 hours`);
+  for (const r of rows) {
+    const secs = Math.round((new Date(String(r.last_at)).getTime() - new Date(String(r.first_at)).getTime()) / 1000);
+    console.log(`VT ${String(r.first_at).slice(0, 16)} | ${r.city ?? "?"}, ${r.region ?? "?"} | ${r.net} | hits ${r.hits} paths ${r.paths} ips ${r.ips} span ${secs}s | signed ${r.signed} | ref ${String(r.ref ?? "-").slice(0, 60)} | ${(r.trail as string[]).join(" > ").slice(0, 120)} | ${String(r.ua ?? "").slice(0, 150)}`);
+  }
+}
+
 async function main() {
+  if ((process.env.REPORT ?? "").trim().toLowerCase() === "visitors-today") return visitorsToday();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "find") return findProjects();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "mke-probe") return mkeProbe();
   if ((process.env.REPORT ?? "").trim().toLowerCase() === "fargo-probe") return fargoProbe();

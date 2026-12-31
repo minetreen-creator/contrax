@@ -49,6 +49,8 @@ import { bidAnswers } from "~/lib/bid-answers";
 import { BOARD_ONLY_SOURCES } from "~/lib/board-only-sources";
 import { isPlanHoldersList, primesFromDescription, type ListedPrime } from "~/lib/subs-board";
 import { faqLd } from "~/lib/region-trade-answers";
+import { BID_PRIVATE_BODY, BID_PRIVATE_GOV_NOTE, bidPrivateHead, bidPrivateMarkets } from "~/lib/bid-private";
+import { PassQuick } from "~/components/PassQuick";
 import { agencyDisplay, bidStarterHref, daysLeftLabel, jobSummary, publicJobText, valueLabel, agencyInSentence } from "~/lib/bid-job-summary";
 import { watermarkText } from "~/lib/bid-watermark";
 import { isMarkerId, markerForNetwork, markerPageFor, markerRow, withMarker } from "~/lib/marker-listing";
@@ -661,11 +663,24 @@ function BidDetailPage() {
     <main className="min-h-screen bg-slate-950 text-slate-100">
       {/* Owner 2026-12-20: old Facebook posts still send people to government bid pages, which Contrax no
           longer sells. A visitor who is not signed in is told what Contrax offers now. Members see the page as before. */}
-      {!signedIn && (
-        <a href="/private-projects" className="block border-b border-amber-400/40 bg-amber-400 px-4 py-3 text-center text-sm font-bold text-slate-950 hover:bg-amber-300">
-          Contrax now covers private construction projects: what is being built, where, and who to call. See the list →
-        </a>
-      )}
+      {/* Owner 2026-12-31: the thin banner became the offer itself (src/lib/bid-private.ts). */}
+      {!signedIn && (() => {
+        const markets = bidPrivateMarkets(bid?.state_code);
+        return (
+          <section aria-label="Private building projects" className="border-b border-amber-400/40 bg-slate-900 px-5 py-6">
+            <div className="mx-auto w-full max-w-2xl">
+              <h2 className="text-xl font-extrabold text-amber-300 sm:text-2xl">{bidPrivateHead(bid?.state_name, markets)}</h2>
+              <p className="mt-2 text-sm text-slate-200">{BID_PRIVATE_BODY}</p>
+              <div className="mt-4">
+                <PassQuick where="bid" dark market={markets.length === 1 ? markets[0] : ""} />
+              </div>
+              <p className="mt-3 text-xs text-slate-400">
+                {BID_PRIVATE_GOV_NOTE} <a href="/login" className="underline hover:text-white">Sign in →</a>
+              </p>
+            </div>
+          </section>
+        );
+      })()}
       <div className="mx-auto w-full max-w-2xl px-5 py-8">
 
         {!bid && (
@@ -736,7 +751,7 @@ function BidDetailPage() {
                     published size beside the price, says what is lost after the deadline and why the
                     documents are needed, shows how fresh the bid and the state's list are, and the
                     button names what is bought (src/lib/bid-urgent-lock.ts). All of it is this bid's facts. */}
-                {lockShown && (() => {
+                {lockShown && signedIn && (() => {
                   const price = pass ? STARTER_FIRST_MONTH_PRICE : STARTER_PASS_CONTINUE_PRICE;
                   const countdown = urgentCountdown(bid.due_date);
                   const valueLine = urgentValueLine(valueLabel(bid.estimated_value), price);
@@ -785,7 +800,7 @@ function BidDetailPage() {
                   );
                 })()}
                 {/* Owner 2026-12-01: the done-for-you offer in the first screen, for members and visitors alike. */}
-                <BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />
+                {signedIn && <BidPrepTopLine bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />}
               </div>
               {primes.length > 0 && (
                 <section aria-label="Primes bidding this project" className="border-b border-slate-800 px-5 py-4">
@@ -823,7 +838,7 @@ function BidDetailPage() {
                   )}
                 </p>
               </section>
-              {(locked || membersOnly) && (
+              {(locked || membersOnly) && signedIn && (
                 <div className="px-5 py-4">
                   <NoticeLock bidId={bid.id} signedIn={signedIn} isNew={locked} pass={pass} onUnlock={unlock} />
                 </div>
@@ -870,8 +885,8 @@ function BidDetailPage() {
               {sourceUrl && <BidPrepAfterNotice bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} shown={noticeOpened} />}
               {/* Owner 2026-12-06 ("1 through 3"): the steps to send this bid, for the member who opened it. */}
               {sourceUrl && <FirstBidSteps federal={!bid.prep_ok} subcontract={isSubcontractTitle(bid.title)} guide={portalGuide} />}
-              {bid.has_contact && contact !== undefined && <BidContactPanel contact={contact} bidId={bid.id} pass={pass} onUnlock={unlock} />}
-              {price?.hasRecord && (
+              {signedIn && bid.has_contact && contact !== undefined && <BidContactPanel contact={contact} bidId={bid.id} pass={pass} onUnlock={unlock} />}
+              {price?.hasRecord && (price.intel || signedIn) && (
                 <div className="px-5 pb-4">
                   {price.intel ? (
                     <>
@@ -936,12 +951,13 @@ function BidDetailPage() {
             />
 
             {/* Red-flag scanner (owner 2026-11-08). */}
-            <RedFlagScanner noticeText={bid.description} bidId={bid.id} />
+            {signedIn && <RedFlagScanner noticeText={bid.description} bidId={bid.id} />}
 
             {/* Bid Prep (owner 2026-11-17): the $199 done-for-you bid package, on bids with a week or more left. */}
-            <BidPrepOffer bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />
+            {signedIn && <BidPrepOffer bidId={bid.id} dueDate={bid.prep_ok || bid.prep_federal ? bid.due_date : null} federal={!!bid.prep_federal} />}
 
             {/* Owner 2026-11-27 ("1,3"): the $19 paperwork pack, offered where someone is reading a bid. */}
+{signedIn && (
             <a
               href={`${BID_PACK_PATH}?source=bid`}
               onClick={() => trackEvent("bid_pack_click", String(bid.id))}
@@ -950,6 +966,7 @@ function BidDetailPage() {
               <span className="font-semibold text-white">{BID_PAGE_PACK_LEAD}: {BID_PACK_NAME}, {BID_PACK_PRICE} →</span>
               <span className="mt-0.5 block text-xs text-slate-400">{BID_PAGE_PACK_DETAIL}</span>
             </a>
+            )}
 
             {areaAwards && <AreaAwardsBox data={areaAwards} stateName={bid.state_name} bidId={bidId} />}
 

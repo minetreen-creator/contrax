@@ -11,9 +11,9 @@ import { getStripe } from "./stripe";
 import {
   PRIVATE_LIST_FIRST, PRIVATE_LIST_NAME, PRIVATE_LIST_PRODUCT, PRIVATE_PASS_CENTS, PRIVATE_PASS_DAYS, PRIVATE_PASS_NAME, PRIVATE_REPORT_CENTS, PRIVATE_REPORT_NAME, PRIVATE_REPORT_PAY_NOTE, PRIVATE_PASS_PAY_NOTE, privatePlanPayNote, passRefOk,
   passCreditLaterNote, privateListOwnerNotice, privateListWelcome, privatePlan, privatePlanLine, privatePlanMarkets, privateYearlyCents, type PrivateListMoment,
- privateTrade, PRIVATE_CHECKOUT_MINUTES, PRIVATE_RECOVERY_ON, privateRecoveryNote, privateBuyerEmail } from "./private-list";
+ privateCheckoutPaymentAction, privateSubscriptionDeliveryStatus, privateTrade, PRIVATE_CHECKOUT_MINUTES, PRIVATE_RECOVERY_ON, privateRecoveryNote, privateBuyerEmail } from "./private-list";
 
-import { boughtRecently, endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, recordSubscriber, sendDueLists } from "./private-delivery.server";
+import { boughtRecently, endSubscriber, markPassCreditUsed, openPassForEmail, passCreditOpen, recordSubscriber, sendDueLists, setPrivateSubscriberStatus } from "./private-delivery.server";
 
 const OWNER = "contrax.companyllc@gmail.com";
 
@@ -131,13 +131,14 @@ export async function createPrivateListCheckout(choice: { plan?: unknown; market
   // Monthly plans only. A reference that is unknown, used or past its days simply earns nothing.
   let credit: string | null = null;
   if (!yearly && passRefOk(choice.passRef)) {
-    try {
-      if (await passCreditOpen(choice.passRef, new Date())) {
-        const coupon = await stripe.coupons.create({ amount_off: PRIVATE_PASS_CENTS, currency: "usd", duration: "once", max_redemptions: 1, name: "14-Day Pass credit" });
-        credit = coupon.id;
-      }
-    } catch (e) {
-      console.error("[private-list] pass credit not applied:", (e as Error).message);
+    if (await passCreditOpen(choice.passRef, new Date())) {
+      // One coupon per pass, even if the customer clicks checkout twice. A shared
+      // max_redemptions limit prevents separate checkout sessions using it twice.
+      const id = `private-pass-${choice.passRef}`;
+      const coupon = await stripe.coupons.create({ id, amount_off: PRIVATE_PASS_CENTS, currency: "usd", duration: "once", max_redemptions: 1, name: "14-Day Pass credit" },
+        { idempotencyKey: id }).catch(() => stripe.coupons.retrieve(id));
+      if (!coupon.valid) throw new Error("Pass credit unavailable");
+      credit = coupon.id;
     }
   }
   const plan = privatePlan(choice.plan);
@@ -245,57 +246,52 @@ async function tellOwner(moment: PrivateListMoment, ref: string, email: string |
 
 /** Called after the shared Stripe endpoint verifies the signature. True when the event was ours. */
 export async function handlePrivateListEvent(event: Stripe.Event): Promise<boolean> {
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded" || event.type === "checkout.session.async_payment_failed") {
     const session = event.data.object as Stripe.Checkout.Session;
     if (session.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
-    const email = session.customer_details?.email ?? null;
+    // Consume private async events here so they never fall into legacy account fulfillment.
+    if (privateCheckoutPaymentAction(event.type, session.payment_status) !== "fulfill") return true;
+    const email = session.customer_details?.email ?? session.customer_email ?? null;
+    if (!email) throw new Error("Paid private checkout has no delivery email");
     const meta = session.metadata ?? {};
     const pass = meta.billing === "pass";
-    // The all-markets report is a single payment like the pass: no credit applies to it and its list is sent at once.
     const report = meta.billing === "report";
-    // A monthly plan bought with a pass's credit: the credit is spent and the pass ends, so one buyer is not sent two lists.
-    if (!pass && !report && passRefOk(meta.pass_credit)) {
-      try {
-        await markPassCreditUsed(meta.pass_credit);
-      } catch (e) {
-        console.error("[private-list] pass credit not marked used:", (e as Error).message);
-      }
+    const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null;
+    // Persist first. If the database is unavailable, fail the webhook so Stripe
+    // retries; ON CONFLICT in recordSubscriber makes duplicate events safe.
+    await recordSubscriber({ email, ref: session.id, subscriptionId, plan: meta.plan, markets: meta.markets, trade: meta.trade, billing: meta.billing, visitor: meta.visitor });
+    if (subscriptionId) {
+      const sub = await getStripe().subscriptions.retrieve(subscriptionId);
+      await setPrivateSubscriberStatus(subscriptionId, privateSubscriptionDeliveryStatus(sub.status));
     }
-    // No link used: the same email bought a pass this week, so the $19 goes on the account as a credit and
-    // Stripe takes it off the next month's charge. The credit is marked used first, so it can never be given twice.
-    if (!pass && !report && !passRefOk(meta.pass_credit) && email && meta.billing !== "year") {
-      try {
-        const customer = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
-        const ref = customer ? await openPassForEmail(email, new Date()) : null;
-        if (ref && customer) {
-          await markPassCreditUsed(ref);
-          await getStripe().customers.createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "14-Day Pass credit" });
-          await send({ to: email, ...passCreditLaterNote(), key: `private-list-pass-credit-${ref}` });
-        }
-      } catch (e) {
-        console.error("[private-list] pass credit by email not applied:", (e as Error).message);
+    if (!pass && !report && passRefOk(meta.pass_credit)) {
+      await markPassCreditUsed(meta.pass_credit);
+    }
+    // With the upgrade link the first payment is discounted; without it, the
+    // same-email fallback credits the next renewal. Record credit as used only
+    // after Stripe confirms it; its idempotency key protects a retry.
+    if (!pass && !report && !passRefOk(meta.pass_credit) && meta.billing !== "year") {
+      const customer = typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;
+      const ref = customer ? await openPassForEmail(email, new Date(event.created * 1000)) : null;
+      if (ref && customer) {
+        await getStripe().customers.createBalanceTransaction(customer, { amount: -PRIVATE_PASS_CENTS, currency: "usd", description: "14-Day Pass credit" }, { idempotencyKey: `private-pass-balance-${ref}` });
+        await markPassCreditUsed(ref);
+        await send({ to: email, ...passCreditLaterNote(), key: `private-list-pass-credit-${ref}` });
       }
     }
     await tellOwner("started", session.id, email, report ? `${PRIVATE_REPORT_NAME} ($149 one time)` : pass ? `${PRIVATE_PASS_NAME} ($19 one time): ${meta.markets ?? ""}` : meta.plan ? privatePlanLine(meta.plan, meta.markets) : undefined);
-    if (email) {
-      // Remember the plan and markets so the delivery job can send this subscriber's list (2026-12-20).
+    try {
+      await send({ to: email, ...privateListWelcome(meta.plan, meta.markets, meta.billing, session.id), key: `private-list-welcome-${session.id}` });
+    } catch (e) {
+      console.error("[private-list] welcome email failed:", (e as Error).message);
+    }
+    // A paid pass/report is sent now; the persisted subscriber also makes
+    // failed sends eligible for the scheduled delivery fallback.
+    if (pass || report) {
       try {
-        await recordSubscriber({ email, ref: session.id, subscriptionId: typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null, plan: meta.plan, markets: meta.markets, trade: meta.trade, billing: meta.billing, visitor: meta.visitor });
+        await sendDueLists(new Date(), false, session.id);
       } catch (e) {
-        console.error("[private-list] subscriber not recorded:", (e as Error).message);
-      }
-      try {
-        await send({ to: email, ...privateListWelcome(session.metadata?.plan, session.metadata?.markets, session.metadata?.billing, session.id), key: `private-list-welcome-${session.id}` });
-      } catch (e) {
-        console.error("[private-list] welcome email failed:", (e as Error).message);
-      }
-      // A pass buyer paid to see the list now, so it is sent on the spot; the daily job is the fallback.
-      if (pass || report) {
-        try {
-          await sendDueLists(new Date(), false, session.id);
-        } catch (e) {
-          console.error("[private-list] pass list not sent at once:", (e as Error).message);
-        }
+        console.error("[private-list] pass list not sent at once:", (e as Error).message);
       }
     }
     return true;
@@ -344,12 +340,12 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     const sub = event.data.object as Stripe.Subscription;
     if (sub.metadata?.product !== PRIVATE_LIST_PRODUCT) return false;
     if (event.type === "customer.subscription.deleted") {
+      await endSubscriber(sub.id);
       await tellOwner("cancelled", sub.id, null);
-      try {
-        await endSubscriber(sub.id);
-      } catch (e) {
-        console.error("[private-list] subscriber not ended:", (e as Error).message);
-      }
+    } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.created") {
+      // Retrieve current state rather than trusting potentially out-of-order webhook events.
+      const current = await getStripe().subscriptions.retrieve(sub.id);
+      await setPrivateSubscriberStatus(sub.id, privateSubscriptionDeliveryStatus(current.status));
     }
     return true;
   }
@@ -357,11 +353,18 @@ export async function handlePrivateListEvent(event: Stripe.Event): Promise<boole
     const invoice = event.data.object as unknown as {
       id: string;
       customer_email?: string | null;
+      subscription?: string | { id: string } | null;
       subscription_details?: { metadata?: Record<string, string> | null } | null;
-      parent?: { subscription_details?: { metadata?: Record<string, string> | null } | null } | null;
+      parent?: { subscription_details?: { metadata?: Record<string, string> | null; subscription?: string | { id: string } | null } | null } | null;
     };
     const meta = invoice.subscription_details?.metadata ?? invoice.parent?.subscription_details?.metadata ?? null;
     if (meta?.product !== PRIVATE_LIST_PRODUCT) return false;
+    const subscription = invoice.parent?.subscription_details?.subscription ?? invoice.subscription;
+    const subscriptionId = typeof subscription === "string" ? subscription : subscription?.id;
+    if (subscriptionId) {
+      const current = await getStripe().subscriptions.retrieve(subscriptionId);
+      await setPrivateSubscriberStatus(subscriptionId, privateSubscriptionDeliveryStatus(current.status));
+    }
     if (event.type === "invoice.payment_failed") await tellOwner("payment_failed", invoice.id, invoice.customer_email ?? null);
     return true;
   }

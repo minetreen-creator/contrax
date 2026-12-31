@@ -125,7 +125,7 @@ export function PrivatePlans({ where }: { where: string }) {
         <p className="text-sm font-extrabold uppercase tracking-wide text-amber-600">Not ready for a monthly plan? See the real list first.</p>
         <p className="mt-2 text-3xl font-extrabold tracking-tight text-[#0a1f44] sm:text-4xl">
           {PRIVATE_PASS_DAYS}-Day Pass: $19
-          <span className="ml-2 text-base font-semibold text-slate-500">one time, no renewal, and it comes off your first month if you stay</span>
+          <span className="ml-2 text-base font-semibold text-slate-500">one time, no renewal, with a $19 credit toward a monthly plan</span>
         </p>
         <figure className="mt-4 border-l-4 border-amber-400 pl-4">
           <blockquote className="text-lg font-extrabold text-[#0a1f44]">“{CONTRACTOR_COMMENT.text}”</blockquote>
@@ -175,7 +175,7 @@ export function PrivatePlans({ where }: { where: string }) {
       </div>
       {passRef ? (
         <p role="status" className="mx-auto mb-6 max-w-3xl rounded-2xl border-2 border-emerald-500 bg-emerald-50 px-5 py-4 text-center text-base font-bold text-emerald-900">
-          Your 14-Day Pass credit is ready: pick a monthly plan below and $19 comes off your first month.
+          If your 14-Day Pass credit is still valid and unused, pick a monthly plan below for $19 off your first month.
         </p>
       ) : null}
       <h2 className="mb-1 text-center text-2xl font-extrabold tracking-tight text-[#0a1f44] sm:text-3xl">Monthly plans: a new list every Monday</h2>

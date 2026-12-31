@@ -62,6 +62,8 @@ jobs:
           bun test src/lib/weekly-digest.test.ts
       - name: Local award accounting and calculator tests
         run: bun test src/lib/local-awards/model.test.ts src/lib/win-calculator.test.ts
+      - name: Private Projects checkout, fulfillment and pass-credit regressions
+        run: bun test src/lib/private-list.test.ts src/lib/private-delivery.test.ts src/lib/market-pages.test.ts src/lib/pass-push.test.ts src/lib/job-sample.test.ts
       - name: Route JSX syntax check
         run: bun run check:routes
       - name: Build .vercel/output (Build Output API v3)

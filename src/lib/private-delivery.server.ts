@@ -68,7 +68,13 @@ export async function openPassForEmail(email: string, now: Date): Promise<string
 
 export async function markPassCreditUsed(ref: string): Promise<void> {
   await ensureSubscribersTable();
-  await sql()`UPDATE private_subscribers SET credit_used_at = NOW(), status = 'ended' WHERE stripe_ref = ${ref} AND billing = 'pass'`;
+  await sql()`UPDATE private_subscribers SET credit_used_at = COALESCE(credit_used_at, NOW()), status = 'ended' WHERE stripe_ref = ${ref} AND billing = 'pass'`;
+}
+
+/** Only the matching private subscription can be suspended/restored; a cancelled row stays cancelled. */
+export async function setPrivateSubscriberStatus(subscriptionId: string, status: "active" | "suspended" | "cancelled"): Promise<void> {
+  await ensureSubscribersTable();
+  await sql()`UPDATE private_subscribers SET status = ${status} WHERE subscription_id = ${subscriptionId} AND status IN ('active', 'suspended')`;
 }
 
 export async function endSubscriber(subscriptionId: string): Promise<void> {

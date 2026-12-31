@@ -12,8 +12,8 @@ import { MARKET_WATCH_ADDRESS, marketWatchUnsubscribeUrl } from "./market-watch"
 /** Owner 2026-12-26: the three-job sample is off; the box that held its form now sells the $19 pass. */
 export const JOB_SAMPLE_OFF = true;
 export const JOB_SAMPLE_CLOSED = "The 3-job sample has ended. The full list for your city is $19 for 14 days.";
-export const PASS_PUSH_BUTTON = "Get the 14-Day Pass: $19 (comes off your first month if you stay)";
-export const PASS_PUSH_SMALL = "One city, 14 days, $19 one time. Stay on after that and the $19 comes off your first month.";
+export const PASS_PUSH_BUTTON = "Get the 14-Day Pass: $19 ($19 credit toward a monthly plan)";
+export const PASS_PUSH_SMALL = "One city, 14 days, $19 one time. Upgrade within 14 days for a $19 monthly-plan credit.";
 export const passPushHead = (label: string): string => (label ? `Every ${label} project, open for 14 days: $19` : "Your city's full list, open for 14 days: $19");
 export const passPushLine = "The address, size and stage of every project, plus the owner and contractor wherever the record names them. New projects are added every day. One job pays for it many times over.";
 export const JOB_SAMPLE_COUNT = 3;
@@ -100,7 +100,7 @@ export function jobFollowupEmail(v: { market: string; trade: string; fresh: numb
     "",
     "The three you got are a small slice. The full list has the street address on every project, and the owner and the contractor wherever the public record names them, so you know who to call before the job is common knowledge.",
     "",
-    `See the full ${label} list for 14 days: $19, one payment. If you move to a monthly plan, the $19 comes off your first month.`,
+    `See the full ${label} list for 14 days: $19, one payment. Upgrade within 14 days for a $19 monthly-plan credit.`,
     link,
     "",
     "Reply to this email if you have a question. I read every one.",

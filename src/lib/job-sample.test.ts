@@ -49,7 +49,7 @@ test("homepage review fixes: sample below the look at the list, live count in th
   expect(home.indexOf("<JobSample ")).toBeGreaterThan(home.indexOf('id="home-private-sample"'));
   expect(home.slice(0, home.indexOf('id="home-private-sample"'))).not.toContain("PRIVATE_PLAN_FROM}. A new list every Monday");
   const { passButtonWithCount } = await import("./private-list");
-  expect(passButtonWithCount("Dallas", 863)).toBe("See 863 Dallas–Fort Worth jobs for 14 days: $19 (comes off your first month if you stay) →");
+  expect(passButtonWithCount("Dallas", 863)).toBe("See 863 Dallas–Fort Worth jobs for 14 days: $19 ($19 credit toward a monthly plan) →");
   expect(passButtonWithCount("Dallas", null)).toBeNull();
   expect(passButtonWithCount("", 863)).toBeNull();
   expect(readFileSync("src/components/PassQuick.tsx", "utf8")).toContain("passButtonWithCount(market, total) ?? PASS_QUICK_BUTTON");

@@ -17,6 +17,21 @@ export const PRIVATE_LIST_TERMS = "$99 a month until you cancel. Monthly payment
 
 export type PrivateListMoment = "started" | "cancelled" | "payment_failed";
 
+/** Private plans are never free: completion is not evidence that funds settled. */
+export function privateCheckoutPaymentAction(eventType: string, paymentStatus: unknown): "fulfill" | "wait" | "ignore" {
+  if (eventType === "checkout.session.completed" || eventType === "checkout.session.async_payment_succeeded") {
+    return paymentStatus === "paid" ? "fulfill" : "wait";
+  }
+  return "ignore";
+}
+
+/** Only a currently active, paid subscription can receive ongoing lists. */
+export function privateSubscriptionDeliveryStatus(status: string): "active" | "suspended" | "cancelled" {
+  if (status === "active") return "active";
+  if (status === "canceled" || status === "incomplete_expired") return "cancelled";
+  return "suspended";
+}
+
 /**
  * The 14-day pass (owner 2026-12-27, "do 1 now": 14 days in place of 7, still $19; owner 2026-12-21: asked about a 7-day trial with the real information gated, was
  * advised a paid pass with the real information instead, and set the price: "how does $19 sound?",
@@ -28,11 +43,11 @@ export const PRIVATE_PASS_DAYS = 14;
 export const PRIVATE_PASS_NAME = "14-Day Pass";
 export const PRIVATE_PASS_PRICE = "$19 one time";
 /** Owner 2026-12-27 ("yes"): every pass button says the $19 is a credit, in words that stay true: it comes off only for a buyer who moves to a monthly plan inside the pass. Never "risk-free"; the pass is not refunded. */
-export const PASS_CREDIT_TAIL = "comes off your first month if you stay";
-export const PASS_CREDIT_TAIL_ES = "se descuenta de su primer mes si continúa";
+export const PASS_CREDIT_TAIL = "$19 credit toward a monthly plan";
+export const PASS_CREDIT_TAIL_ES = "crédito de $19 para un plan mensual";
 export const PRIVATE_PASS_TERMS = `$19 one time for one market. It does not renew, and it is not refunded. Your list is emailed within minutes of paying, and anything new in the next ${PRIVATE_PASS_DAYS} days follows on Monday.`;
 /** Owner 2026-12-21 ("Build it"): a pass buyer who moves to a monthly plan inside the 14 days gets the $19 off the first month. */
-export const PRIVATE_PASS_CREDIT_LINE = `Move to a monthly plan within the ${PRIVATE_PASS_DAYS} days and the $19 comes off your first month.`;
+export const PRIVATE_PASS_CREDIT_LINE = `Move to a monthly plan within the ${PRIVATE_PASS_DAYS} days using the upgrade link in your pass email for $19 off your first month. If you subscribe separately with the same email, the credit applies to your next monthly charge.`;
 /** The link in the pass welcome email; the pass's own payment reference is what earns the credit, once. */
 export const passCreditLink = (ref: string): string => `https://www.contrax.company/pricing?pass=${encodeURIComponent(ref)}`;
 /**
@@ -132,7 +147,8 @@ export const PRIVATE_PASS_GETS: readonly string[] = [
 ];
 /** True while a pass bought at `startedAt` is still inside its days. */
 export function passActive(startedAt: string | Date, now: Date): boolean {
-  return now.getTime() - new Date(startedAt).getTime() < PRIVATE_PASS_DAYS * 86400000;
+  const elapsed = now.getTime() - new Date(startedAt).getTime();
+  return elapsed >= 0 && elapsed < PRIVATE_PASS_DAYS * 86400000;
 }
 
 export function privateListWelcome(planId?: unknown, markets?: unknown, billing?: unknown, ref?: string): { subject: string; text: string } {
@@ -201,7 +217,7 @@ export function privateListWelcome(planId?: unknown, markets?: unknown, billing?
       "",
       "This list comes from public records and published reports. Plans change, get delayed or get cancelled, and it is not a promise of work.",
       "",
-      plan ? privatePlanTerms(plan) : PRIVATE_LIST_TERMS,
+      plan ? privatePlanTerms(plan, billing === "year") : PRIVATE_LIST_TERMS,
       "",
       "Nathaniel",
       "Contrax",

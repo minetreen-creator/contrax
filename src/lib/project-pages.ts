@@ -93,7 +93,7 @@ export const projectDescription = (what: string, where: string, when: string, ma
   `${what} in ${where}. ${when}. From public permit and planning records. ${marketOwnerOnly(market) ? "The street address and the owner, where the record names one, are" : marketHasNames(market) ? "The address and the companies behind it are" : "The street address and project name are"} on the ${market} list, from $49 a month.`;
 export const projectCta = (market: string): string => `Unlock the ${market} list: $49 a month`;
 /** Owner 2026-12-27 ("yes"): the project page leads with the $19 pass, said as what it does for the project on screen. It promises only what the list holds: no bid documents, no contact people. */
-export const projectPassCta = (market: string): string => `Unlock this project: the full ${market} list for 14 days, $19 (comes off your first month if you stay)`;
+export const projectPassCta = (market: string): string => `Unlock this project: the full ${market} list for 14 days, $19 ($19 credit toward a monthly plan)`;
 export const projectMonthlyLine = (market: string): string => `Or get the ${market} list every Monday: $49 a month`;
 
 /** How many project links one page of a market's full list shows. */

@@ -3,7 +3,7 @@ import { isCharterHomeIp } from "~/lib/home-networks";
 import { sql } from "~/db";
 import { getUserFromRequest } from "~/lib/api-auth";
 import { BOT_EXCLUSION_SQL } from "~/lib/bot-exclusion";
-import { BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL } from "~/lib/blocked-user-agents";
+import { BLOCKED_USER_AGENT_SQL, HIDDEN_AD_CLICK_SQL, summaryBotEvidence, type SummaryBotDetailEvidence } from "~/lib/blocked-user-agents";
 import { qaFunnelExclusionSQL, adminFunnelExclusionSQL } from "~/lib/qa-exclusion";
 import { ADMIN_EMAILS } from "~/lib/admin";
 import { ensureVisitorsTable } from "~/lib/tracking-intake";
@@ -862,6 +862,44 @@ async function handler({ request }: { request: Request }) {
       }
     }
 
+
+    // Reconcile short anonymous summary rows with the exact same predicate used
+    // by detailed journeys and Mission Control. A filtered-away timeline is not
+    // proof on its own: query raw detail evidence, retain any paid/auth activity,
+    // and fail open if the lookup fails. No geography, writes, or access blocks.
+    const summaryBotDetails = new Map<string, SummaryBotDetailEvidence>();
+    let summaryBotLookupSucceeded = false;
+    try {
+      const candidateIds = visitorRows.filter((v) =>
+        v.visitor_id && !v.converted_user_id && !v.radar && !v.activated &&
+        !v.saw_pricing && !v.saw_brief && v.signup === "Not started" &&
+        Number(v.sessions) === 1 && Number(v.steps) >= 1 && Number(v.steps) <= 2 &&
+        String(v.device_type ?? "").toLowerCase() === "desktop" &&
+        ["", "direct"].includes(String(v.source ?? "").trim().toLowerCase())
+      ).map((v) => String(v.visitor_id));
+      if (candidateIds.length) {
+        const rows: any[] = await sql()`
+          SELECT visitor_id, BOOL_AND(filtered) AS all_filtered,
+                 BOOL_OR(protected_activity) AS has_protected_activity
+          FROM (
+            SELECT visitor_id, COALESCE((${sql().unsafe(BOT_EXCLUSION_SQL)}), false) AS filtered,
+                   (user_id IS NOT NULL OR COALESCE(user_email, '') <> '' OR LOWER(COALESCE(medium, '')) = 'cpc') AS protected_activity
+            FROM page_views WHERE created_at >= ${fromIso} AND visitor_id = ANY(${candidateIds})
+            UNION ALL
+            SELECT visitor_id, COALESCE((${sql().unsafe(BOT_EXCLUSION_SQL)}), false) AS filtered,
+                   (user_id IS NOT NULL OR COALESCE(user_email, '') <> '' OR LOWER(COALESCE(medium, '')) = 'cpc') AS protected_activity
+            FROM funnel_events WHERE created_at >= ${fromIso} AND visitor_id = ANY(${candidateIds})
+          ) raw_detail GROUP BY visitor_id`;
+        for (const row of rows) summaryBotDetails.set(String(row.visitor_id), {
+          allFiltered: row.all_filtered === true,
+          hasProtectedActivity: row.has_protected_activity === true,
+        });
+      }
+      summaryBotLookupSucceeded = true;
+    } catch (err) {
+      console.error("[api/admin/journeys] summary bot evidence unavailable (continuing):", err);
+    }
+
     // Same-minute cluster inputs (email link scanners), filled per row below.
     const clusterInputs: ClusterCandidate[] = [];
     const journeys: Journey[] = [];
@@ -944,6 +982,17 @@ async function handler({ request }: { request: Request }) {
           exempt: signedUpFlag || emailKnown || eventNames.includes("save_success") || eventNames.includes("radar_login_notify_save"),
         });
       }
+      const summaryEvidence = summaryBotEvidence({
+        source: v.source ?? null, device: v.device_type ?? null,
+        sessions: Number(v.sessions) || 0, steps: Number(v.steps) || 0,
+        firstIp: v.first_ip ?? null, lastIp: v.last_ip ?? null,
+        buyerActivity: !!v.converted_user_id || signedUpFlag || emailKnown || paidVids.has(vid) ||
+          !!v.radar || !!v.activated || !!v.saw_pricing || !!v.saw_brief ||
+          v.signup !== "Not started" || signup !== "Not started" || scored.score > 0 ||
+          eventNames.some((name) => name !== "page_engaged" && name !== "page_view"),
+        lookupSucceeded: summaryBotLookupSucceeded,
+        detail: summaryBotDetails.get(String(vid)),
+      });
       journeys.push({
         visitor_id: vid,
         label,
@@ -969,8 +1018,9 @@ async function handler({ request }: { request: Request }) {
         steps: Number(v.steps) || 0,
         badges: computeBadges(!!v.saw_pricing, !!v.saw_brief),
         events: [], // timeline is lazy — fetched per-expanded-row via /api/admin/journeys-timeline
-        lead_score: { score: scored.score, level: scored.level, reasons: scored.reasons, automated: scored.automated },
-        ...(scored.opportunity ? { conversion_opportunity: scored.opportunity } : {}),
+        lead_score: summaryEvidence ? { score: 0, level: "Low", reasons: [], automated: summaryEvidence } :
+          { score: scored.score, level: scored.level, reasons: scored.reasons, automated: scored.automated },
+        ...(!summaryEvidence && scored.opportunity ? { conversion_opportunity: scored.opportunity } : {}),
       });
     }
 

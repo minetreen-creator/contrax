@@ -257,18 +257,13 @@ function SearchMap({ stats, visitors, now, onChat }: { stats: StateSearchStat[];
   );
 }
 
-function OnlineNow({ count, visitors, now, hidden, onTrack }: { count: number; visitors: OnlineVisitor[]; now: number; hidden: number; onTrack: (v: OnlineVisitor) => void }) {
+function OnlineNow({ count, visitors, now, onTrack }: { count: number; visitors: OnlineVisitor[]; now: number; onTrack: (v: OnlineVisitor) => void }) {
   return (
     <div className="live-online">
       <div className="flex items-baseline gap-3">
         <span className="live-online-count">{count}</span>
         <span className="text-sm text-slate-300">on the site right now<br /><span className="text-xs text-slate-500">tap one to see their trail</span></span>
       </div>
-      {hidden > 0 ? (
-        <p className="mt-2 text-xs text-slate-500">
-          {hidden} email link scanner{hidden === 1 ? "" : "s"} hidden (same page, same minute, or a data-center town)
-        </p>
-      ) : null}
       {visitors.length ? (
         <ul className="mt-3 space-y-1.5">
           {visitors.map((v) => (
@@ -1601,8 +1596,27 @@ function LivePage() {
                 </div>
               </div>
 
+              <section className="mc-panel mt-4" aria-labelledby="bot-watch-heading">
+                <h2 id="bot-watch-heading" className="mc-title flex items-center gap-2"><ScanEye size={14} aria-hidden="true" /> Bot &amp; scanner watch</h2>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-lg border border-slate-700 p-3">
+                    <p className="text-xs text-slate-400">Possible scanners hidden · last 5 min</p>
+                    <p className="mt-1 text-2xl font-bold text-amber-300">{data.scannersHidden == null ? "—" : data.scannersHidden.toLocaleString("en-US")}</p>
+                  </div>
+                  <div className="rounded-lg border border-slate-700 p-3">
+                    <p className="text-xs text-slate-400">Manually tracked visitors</p>
+                    <p className="mt-1 text-2xl font-bold text-slate-100">{data.tracked == null ? "—" : data.tracked.length.toLocaleString("en-US")}</p>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs text-slate-400">App-recorded signals only. Known crawlers, requests served at the edge, and requests without a visitor beacon may not appear here. These numbers are not added to buyer metrics.</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                  <button type="button" className="live-panel-btn" onClick={() => setPanel(true)}>Review tracked visitors</button>
+                  <a className="font-semibold text-sky-300 hover:underline" href="https://vercel.com/ch-5fe6/contrax/firewall/traffic" target="_blank" rel="noopener noreferrer">View full edge traffic in Vercel</a>
+                </div>
+              </section>
+
               <div className="mc-panel mt-4">
-                <OnlineNow count={data.onlineCount} visitors={data.online.slice(0, 5)} now={now} hidden={data.scannersHidden ?? 0} onTrack={openTrack} />
+                <OnlineNow count={data.onlineCount} visitors={data.online.slice(0, 5)} now={now} onTrack={openTrack} />
               </div>
             </>
           )}

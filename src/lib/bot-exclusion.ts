@@ -1,5 +1,5 @@
 import { charterHomeIpSql } from "./home-networks";
-import { BLOCKED_USER_AGENT_SQL, EMAIL_SCANNER_SQL, HIDDEN_AD_CLICK_SQL, LINUX_SEARCH_CRAWLER_SQL, STALE_CHROME_SCANNER_SQL } from "./blocked-user-agents";
+import { BLOCKED_USER_AGENT_SQL, EMAIL_SCANNER_SQL, HIDDEN_AD_CLICK_SQL, LINUX_FULL_BUILD_CRAWLER_SQL, LINUX_SEARCH_CRAWLER_SQL, SERVER_BLOCK_CRAWLER_SQL, STALE_CHROME_SCANNER_SQL } from "./blocked-user-agents";
 
 /**
  * Bot/crawler exclusion predicate against the analytics tables' shared columns
@@ -32,6 +32,9 @@ export const BOT_EXCLUSION_SQL = `
     ${STALE_CHROME_SCANNER_SQL} OR
     -- The one-page Linux desktop Chrome crawler that names Google as its referrer (owner 2026-12-04).
     ${LINUX_SEARCH_CRAWLER_SQL} OR
+    -- One-page crawlers on rented-server blocks and on Linux Chrome with a full build number (owner 2026-12-30).
+    ${SERVER_BLOCK_CRAWLER_SQL} OR
+    ${LINUX_FULL_BUILD_CRAWLER_SQL} OR
     -- Our own test / scraper IP (exclude always). The owner's home address
     -- was removed 2026-10-20 (owner: count household visits);
     -- the owner's own browsing stays out through the admin-email exclusion.

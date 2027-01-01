@@ -69,3 +69,10 @@ test("the board is on Mission Control, admin only, and returns counts with no em
   expect(readFileSync("src/routes/api/private-list/checkout.ts", "utf8")).toContain("PRIVATE_CHECKOUT_EVENT");
   expect(PRIVATE_CHECKOUT_EVENT).toBe("private_checkout_start");
 });
+
+test("weekly bulk feeds are not overdue after two days, but are after eight", () => {
+  const count = [{ source: "henrico_permits", n: 1, contractor: 0, week: 0 }];
+  const runs = [{ source: "henrico_permits", fetched: 1, added: 0, errors: null, at: "2026-12-20T10:00:00Z" }];
+  expect(boardSources(count, runs, Date.parse("2026-12-23T10:00:00Z")).find(s => s.source === "henrico_permits")!.stale).toBe(false);
+  expect(boardSources(count, runs, Date.parse("2026-12-29T10:00:00Z")).find(s => s.source === "henrico_permits")!.stale).toBe(true);
+});

@@ -298,7 +298,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(result.runId).toBeTruthy();
     expect(result.collisions).toEqual([]);
 
-    const stored = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const stored = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     expect(stored.totalCount).toBe(5);
     const byId = new Map(stored.results.map((r) => [r.externalId, r]));
     expect(byId.get("alpha")!.status).toBe("closed");
@@ -336,7 +336,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
   });
 
   test("re-running an unchanged page is IDEMPOTENT: same rows, no content writes", async () => {
-    const before = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const before = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     const beforeById = new Map(before.results.map((r) => [r.externalId, r]));
     await new Promise((r) => setTimeout(r, 1100)); // so a rewrite WOULD change fetched_at
 
@@ -354,7 +354,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(result.refreshedCount).toBe(5);
     expect(result.staledCount).toBe(0);
 
-    const after = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const after = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     expect(after.totalCount).toBe(before.totalCount);
     for (const row of after.results) {
       const previous = beforeById.get(row.externalId)!;
@@ -371,7 +371,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
   });
 
   test("changed content updates the SAME row (an amendment, never a duplicate)", async () => {
-    const before = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const before = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     const beforeById = new Map(before.results.map((r) => [r.externalId, r]));
     const betaBefore = beforeById.get("beta")!;
 
@@ -385,7 +385,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(result.unchangedCount).toBe(4);
     expect(result.touchedCount).toBe(1);
 
-    const after = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const after = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     expect(after.totalCount).toBe(5); // still five rows, not six
     const afterById = new Map(after.results.map((r) => [r.externalId, r]));
     const beta = afterById.get("beta")!;
@@ -398,7 +398,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
   });
 
   test("a row the source stops publishing flips to unverified — never left open", async () => {
-    const before = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const before = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     const beforeById = new Map(before.results.map((r) => [r.externalId, r]));
     await new Promise((r) => setTimeout(r, 1100));
 
@@ -411,7 +411,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(result.staledCount).toBe(1); // gamma (delta was already unverified)
     expect(result.insertedCount).toBe(0);
 
-    const after = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const after = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     const afterById = new Map(after.results.map((r) => [r.externalId, r]));
     // gamma was `rolling` and is now honestly unverified, with no deadline.
     expect(afterById.get("gamma")!.status).toBe("unverified");
@@ -448,7 +448,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(b.status).toBe("ok");
     expect(a.sourceId).not.toBe(b.sourceId);
 
-    const both = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const both = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     expect(both.totalCount).toBe(2); // TWO rows, one per source
     const winters = both.results.filter((r) => r.externalId === "winter");
     expect(winters.length).toBe(2);
@@ -463,14 +463,14 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(bAgain.status).toBe("ok");
     expect(bAgain.insertedCount).toBe(0);
     expect(bAgain.touchedCount).toBe(0);
-    const after = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const after = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     expect(after.totalCount).toBe(2);
 
     // Source-scoped filtering keeps the two apart.
-    const onlyB = await queryStateGrants({ sourceKey: SOURCE_B });
+    const onlyB = await queryStateGrants({ now: FIXTURE_NOW, sourceKey: SOURCE_B });
     expect(onlyB.totalCount).toBe(1);
     expect(onlyB.results[0].title).toBe("Housing Winter Fund");
-    const bothSources = await queryStateGrants({ sourceKeys: [SOURCE_A, SOURCE_B] });
+    const bothSources = await queryStateGrants({ now: FIXTURE_NOW, sourceKeys: [SOURCE_A, SOURCE_B] });
     expect(bothSources.totalCount).toBe(2);
     await resetSynthetic();
   });
@@ -482,7 +482,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
       now: FIXTURE_NOW,
     });
     expect(seeded.status).toBe("ok");
-    const before = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const before = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     const runsBefore = await listStateSyncRuns(HEALTHY_STATE, 20);
 
     const result = await runStateGrantSync(HEALTHY_STATE, {
@@ -498,7 +498,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(result.staledCount).toBe(0);
 
     // The corpus is byte-identical — a failed run does NOT stale-sweep.
-    const after = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const after = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     expect(after.results).toEqual(before.results);
     const runsAfter = await listStateSyncRuns(HEALTHY_STATE, 20);
     expect(runsAfter.length).toBe(runsBefore.length + 1);
@@ -509,14 +509,14 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
   });
 
   test("a malformed page fails the run instead of half-parsing it", async () => {
-    const before = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const before = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     const result = await runStateGrantSync(HEALTHY_STATE, {
       connector: connectorA(() => "<html><body>maintenance</body></html>"),
       now: new Date(FIXTURE_NOW.getTime() + 120_000),
     });
     expect(result.status).toBe("error");
     expect(result.error?.stage).toBe("parse");
-    expect((await queryStateGrants({ stateCode: HEALTHY_STATE })).results).toEqual(before.results);
+    expect((await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE })).results).toEqual(before.results);
   });
 
   test("connector failure isolation: a sibling state's data and runs are untouched", async () => {
@@ -526,7 +526,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
       now: FIXTURE_NOW,
     });
     expect(sibling.status).toBe("ok");
-    const siblingBefore = await queryStateGrants({ stateCode: SIBLING_STATE });
+    const siblingBefore = await queryStateGrants({ now: FIXTURE_NOW, stateCode: SIBLING_STATE });
     expect(siblingBefore.totalCount).toBe(5);
 
     const healthy = await runStateGrantSync(HEALTHY_STATE, {
@@ -542,7 +542,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     });
     expect(failed.status).toBe("error");
 
-    const siblingAfter = await queryStateGrants({ stateCode: SIBLING_STATE });
+    const siblingAfter = await queryStateGrants({ now: FIXTURE_NOW, stateCode: SIBLING_STATE });
     expect(siblingAfter.results).toEqual(siblingBefore.results);
     const siblingRuns = await listStateSyncRuns(SIBLING_STATE, 5);
     expect(siblingRuns.length).toBe(1);
@@ -560,7 +560,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     const runs = await listStateSyncRuns(REFUSED_STATE, 5);
     expect(runs.length).toBeGreaterThan(0);
     expect(runs[0].status).toBe("error");
-    expect((await queryStateGrants({ stateCode: REFUSED_STATE })).totalCount).toBe(0);
+    expect((await queryStateGrants({ now: FIXTURE_NOW, stateCode: REFUSED_STATE })).totalCount).toBe(0);
   });
 
   test("the sources table is seeded from the code registry and stays idempotent", async () => {
@@ -634,30 +634,30 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(statuses.closed).toBe(1);
     expect(statuses.unverified).toBe(1);
 
-    const open = await queryStateGrants({ stateCode: HEALTHY_STATE, status: "open" });
+    const open = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE, status: "open" });
     expect(open.totalCount).toBe(1);
     expect(open.results[0].externalId).toBe("epsilon");
 
-    const unverified = await queryStateGrants({ stateCode: HEALTHY_STATE, status: "unverified" });
+    const unverified = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE, status: "unverified" });
     expect(unverified.totalCount).toBe(1);
     expect(unverified.results[0].externalId).toBe("delta");
 
-    const byTerm = await queryStateGrants({ stateCode: HEALTHY_STATE, term: "beta" });
+    const byTerm = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE, term: "beta" });
     expect(byTerm.totalCount).toBe(1);
     expect(byTerm.results[0].title).toBe("Beta Grant");
 
-    const wildcard = await queryStateGrants({ stateCode: HEALTHY_STATE, term: "%" });
+    const wildcard = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE, term: "%" });
     expect(wildcard.totalCount).toBe(0); // a wildcard term never widens its own match
 
-    const page1 = await queryStateGrants({ stateCode: HEALTHY_STATE, limit: 2, offset: 0 });
-    const page2 = await queryStateGrants({ stateCode: HEALTHY_STATE, limit: 3, offset: 2 });
+    const page1 = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE, limit: 2, offset: 0 });
+    const page2 = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE, limit: 3, offset: 2 });
     expect(page1.totalCount).toBe(5);
     expect(page1.results.length).toBe(2);
     expect(page2.results.length).toBe(3);
     expect(page2.offset).toBe(2);
     // Canonical ordering: open → upcoming → rolling → closed → unverified.
     expect(page1.results.map((r) => r.status)).toEqual(["open", "upcoming"]);
-    const all = await queryStateGrants({ stateCode: HEALTHY_STATE });
+    const all = await queryStateGrants({ now: FIXTURE_NOW, stateCode: HEALTHY_STATE });
     expect(all.results.map((r) => r.status)).toEqual([
       "open",
       "upcoming",
@@ -666,7 +666,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
       "unverified",
     ]);
 
-    const both = await queryStateGrants({ stateCodes: [HEALTHY_STATE, SIBLING_STATE] });
+    const both = await queryStateGrants({ now: FIXTURE_NOW, stateCodes: [HEALTHY_STATE, SIBLING_STATE] });
     expect(both.totalCount).toBe(10);
   });
 
@@ -695,7 +695,7 @@ describe.skipIf(!DB_READY)("state grants integration (real DB)", () => {
     expect(await snapshotVaRows()).toEqual(vaBaseline);
     expect((await queryStateGrants({ stateCode: "VA" })).totalCount).toBe(vaBaseline.length);
     const leftover = await queryStateGrants({
-      stateCodes: [HEALTHY_STATE, SIBLING_STATE],
+      now: FIXTURE_NOW, stateCodes: [HEALTHY_STATE, SIBLING_STATE],
       term: "Alpha",
     });
     expect(leftover.totalCount).toBe(2); // ZZ + ZY each hold their own Alpha

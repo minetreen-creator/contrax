@@ -152,11 +152,11 @@ export function PrivateBoard() {
             {data.sources.map((s) => (
               <li key={s.source} className="flex items-baseline justify-between gap-3 border-t border-slate-700/50 py-1.5">
                 <span className="min-w-0 truncate"><span className={`mr-2 inline-block h-2 w-2 rounded-full ${s.stale ? "bg-rose-400" : s.pausedUntil ? "bg-sky-400" : s.retrying ? "bg-amber-400" : "bg-emerald-400"}`} aria-hidden="true" />{SOURCE_NAMES[s.source] ?? s.source}</span>
-                <span className="shrink-0 text-xs text-slate-400">{num(s.kept)} kept · last run {day(s.lastRunAt)}{s.pausedUntil ? ` · paused until ${pauseDay(s.pausedUntil)}` : s.retrying ? " · last read failed, retrying" : s.errors ? " · error" : ""}</span>
+                <span className="shrink-0 text-xs text-slate-400">{num(s.kept)} kept · last run {day(s.lastRunAt)}{s.pausedUntil ? ` · paused until ${pauseDay(s.pausedUntil)}` : /^(401|403|429)$/.test(s.errors ?? "") ? " · access refused" : s.retrying ? " · last read failed, retrying" : s.errors ? " · error" : ""}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-slate-500">Blue: paused by you until the date shown; stored projects are kept and nothing is asked of the site. Red: no clean read in two days, or nothing kept. Amber: the last read failed after a clean one in the past two days; stored projects are kept and the next run retries.</p>
+          <p className="mt-2 text-[11px] text-slate-500">Blue: paused by you until the date shown; stored projects are kept and nothing is asked of the site. Red: no clean read within the source's schedule plus one day, or nothing kept. Amber: the last read failed but an earlier clean read is still current. Fast feeds run daily, selected planning feeds Sun/Tue/Thu, and bulk sources weekly.</p>
         </div>
       </div>
 

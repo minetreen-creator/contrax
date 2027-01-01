@@ -20,6 +20,7 @@
  * an owner or a contractor. A source that cannot be read is skipped and keeps its stored rows.
  */
 import { SOURCE_PAUSES, sourcePausedUntil } from "~/lib/source-pauses";
+import { DAILY_PRIVATE_SOURCES, THREE_DAY_PRIVATE_SOURCES, privateReadDue, privateRefusal, privateRefusalHold } from "~/lib/private-source-cadence";
 import { sql } from "~/db";
 import {
   MOCO_SOURCE, mapMocoPermit, type MocoPermitRow, BALT_COUNTY_SOURCE, BALT_COUNTY_TYPES, mapBaltCountyPermit, type BaltCountyPermitRow, BALT_CITY_SOURCE, mapBaltCityPermit, type BaltCityPermitRow, CVILLE_SOURCE, CVILLE_TYPES, DC_MIN_FEE, DC_SOURCE, DC_SUBTYPES, mapDcPermit, type DcPermitRow, DEQ_SOURCE, mapDeqStormwater, type DeqStormwaterRow, HENRICO_SOURCE, mapHenricoPermit, NORFOLK_SOURCE, PRIVATE_LEAD_MIN_VALUE, VB_SOURCE, mapCvillePermit, mapNorfolkPermit, mapVbPermit,
@@ -266,7 +267,7 @@ async function readLayer<T>(label: string, base: string, where: string, fields: 
         if (body.error) throw Object.assign(new Error(`${label} answered ${body.error.code} ${body.error.message}`), { refused: body.error.code === 499 || body.error.code === 403 || body.error.code === 401 });
         j = body;
       } catch (e) {
-        if ((e as { refused?: boolean }).refused || attempt === 3) throw e;
+        if (privateRefusal(e) !== 1 || attempt === 3) throw e;
         console.log(`[private-leads] ${label}: try ${attempt} failed (${(e as Error).message}); trying again`);
         await new Promise((res) => setTimeout(res, attempt === 1 ? 5000 : 15000));
       }
@@ -697,7 +698,7 @@ async function readSocrata<T>(label: string, base: string, query: string, order:
         if (!r.ok) throw new Error(`${label} answered ${r.status}`);
         page = (await r.json()) as T[];
       } catch (e) {
-        if (attempt === 3) throw e;
+        if (attempt === 3 || privateRefusal(e) !== 1) throw e;
         await new Promise((res) => setTimeout(res, 4000 * attempt));
       }
     }
@@ -765,7 +766,7 @@ async function readCollin(): Promise<{ rows: PrivateLead[]; fetched: number; dro
  * three at a time with a short wait, so the first runs catch up over a couple of days and later
  * runs open only the day's new registrations. A refusal (401, 403, 429) stops the walk at once.
  */
-const TABS_MAX_PAGES = 2500;
+const TABS_MAX_PAGES = process.env.PRIVATE_SCHEDULED === "1" && new Date().getUTCDay() !== 0 ? 300 : 2500;
 const TABS_FIRST_2027 = 5000;
 const TABS_MISSES_TO_STOP = 60;
 let tabsWalk: Promise<{ rows: PrivateLead[]; opened: number }> | null = null;
@@ -1401,115 +1402,140 @@ async function readHartford(): Promise<{ rows: PrivateLead[]; fetched: number; d
 
 async function main() {
   await ensurePrivateLeadsTable();
-  let fetched = 0;
-  let added = 0;
-  let errors = 0;
-  try {
-    const n = await readNorfolk();
-    fetched = n.fetched;
-    const r = await upsertPrivateLeads(n.rows);
-    added = r.added;
-    console.log(`norfolk: ${n.fetched} permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for in ${LOOKBACK_DAYS} days; ${n.rows.length} kept (not residential); ${r.added} new, ${r.changed} changed status`);
-    console.log(`norfolk use classes: ${Object.entries(n.classes).map(([k, v]) => `${k}=${v}`).join("; ")}`);
-  } catch (e) {
-    errors = 1;
-    console.warn(`  ! norfolk not read this run; stored rows kept: ${(e as Error).message}`);
+  const scheduled = process.env.PRIVATE_SCHEDULED === "1";
+  const day = new Date().getUTCDay();
+  const now = Date.now();
+  const expanded = [...DAILY_PRIVATE_SOURCES, ...THREE_DAY_PRIVATE_SOURCES];
+  const previous = (await sql()`SELECT p.source, p.errors, p.at FROM unnest(${expanded}::text[]) AS s(source) CROSS JOIN LATERAL (SELECT source, errors::text AS errors, EXTRACT(EPOCH FROM created_at) * 1000 AS at FROM sync_logs WHERE source = s.source ORDER BY created_at DESC LIMIT 2) p ORDER BY p.at DESC`) as { source: string; errors: string | null; at: number | string }[];
+  const due = (source: string) => {
+    if (!privateReadDue(source, day, scheduled)) return false;
+    const recent = previous.filter((r) => r.source === source).map((r) => ({ errors: r.errors, at: Number(r.at) }));
+    if (privateRefusalHold(recent, now)) { console.log(`${source}: access refused; cooldown/hold, not read`); return false; }
+    return true;
+  };
+  if (due(NORFOLK_SOURCE)) {
+    let fetched = 0;
+    let added = 0;
+    let errors = 0;
+    try {
+      const n = await readNorfolk();
+      fetched = n.fetched;
+      const r = await upsertPrivateLeads(n.rows);
+      added = r.added;
+      console.log(`norfolk: ${n.fetched} permits of $${PRIVATE_LEAD_MIN_VALUE}+ applied for in ${LOOKBACK_DAYS} days; ${n.rows.length} kept (not residential); ${r.added} new, ${r.changed} changed status`);
+      console.log(`norfolk use classes: ${Object.entries(n.classes).map(([k, v]) => `${k}=${v}`).join("; ")}`);
+    } catch (e) {
+      errors = privateRefusal(e);
+      console.warn(`  ! norfolk not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${NORFOLK_SOURCE}, ${fetched}, ${added}, ${errors}, NOW())`;
   }
-  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${NORFOLK_SOURCE}, ${fetched}, ${added}, ${errors}, NOW())`;
 
-  let vbFetched = 0;
-  let vbAdded = 0;
-  let vbErrors = 0;
-  try {
-    const v = await readVirginiaBeach();
-    vbFetched = v.fetched;
-    const r = await upsertPrivateLeads(v.rows);
-    vbAdded = r.added;
-    console.log(`virginia beach: ${v.fetched} newest commercial building permits read; ${v.rows.length} applied for in ${LOOKBACK_DAYS} days (${v.undated} had no readable date); ${r.added} new, ${r.changed} changed status`);
-  } catch (e) {
-    vbErrors = 1;
-    console.warn(`  ! virginia beach not read this run; stored rows kept: ${(e as Error).message}`);
+  if (due(VB_SOURCE)) {
+    let vbFetched = 0;
+    let vbAdded = 0;
+    let vbErrors = 0;
+    try {
+      const v = await readVirginiaBeach();
+      vbFetched = v.fetched;
+      const r = await upsertPrivateLeads(v.rows);
+      vbAdded = r.added;
+      console.log(`virginia beach: ${v.fetched} newest commercial building permits read; ${v.rows.length} applied for in ${LOOKBACK_DAYS} days (${v.undated} had no readable date); ${r.added} new, ${r.changed} changed status`);
+    } catch (e) {
+      vbErrors = privateRefusal(e);
+      console.warn(`  ! virginia beach not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${VB_SOURCE}, ${vbFetched}, ${vbAdded}, ${vbErrors}, NOW())`;
   }
-  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${VB_SOURCE}, ${vbFetched}, ${vbAdded}, ${vbErrors}, NOW())`;
-  let cvFetched = 0;
-  let cvAdded = 0;
-  let cvErrors = 0;
-  try {
-    const c = await readCharlottesville();
-    cvFetched = c.fetched;
-    const r = await upsertPrivateLeads(c.rows);
-    cvAdded = r.added;
-    console.log(`charlottesville: ${c.fetched} commercial permits, site plans and planning cases applied for in ${LOOKBACK_DAYS} days; ${c.rows.length} kept (${c.plans} site plans or planning cases); ${r.added} new, ${r.changed} changed status`);
-  } catch (e) {
-    cvErrors = 1;
-    console.warn(`  ! charlottesville not read this run; stored rows kept: ${(e as Error).message}`);
+  if (due(CVILLE_SOURCE)) {
+    let cvFetched = 0;
+    let cvAdded = 0;
+    let cvErrors = 0;
+    try {
+      const c = await readCharlottesville();
+      cvFetched = c.fetched;
+      const r = await upsertPrivateLeads(c.rows);
+      cvAdded = r.added;
+      console.log(`charlottesville: ${c.fetched} commercial permits, site plans and planning cases applied for in ${LOOKBACK_DAYS} days; ${c.rows.length} kept (${c.plans} site plans or planning cases); ${r.added} new, ${r.changed} changed status`);
+    } catch (e) {
+      cvErrors = privateRefusal(e);
+      console.warn(`  ! charlottesville not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${CVILLE_SOURCE}, ${cvFetched}, ${cvAdded}, ${cvErrors}, NOW())`;
   }
-  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${CVILLE_SOURCE}, ${cvFetched}, ${cvAdded}, ${cvErrors}, NOW())`;
 
-  let heFetched = 0;
-  let heAdded = 0;
-  let heErrors = 0;
-  try {
-    const h = await readHenrico();
-    heFetched = h.fetched;
-    const r = await upsertPrivateLeads(h.rows);
-    heAdded = r.added;
-    console.log(`henrico: ${h.fetched} permits in the ${h.months} newest monthly sheets; ${h.rows.length} kept (not residential, $${PRIVATE_LEAD_MIN_VALUE}+); ${r.added} new, ${r.changed} changed status; ${h.rows.filter((x) => x.contractor).length} name a contractor`);
-  } catch (e) {
-    heErrors = 1;
-    console.warn(`  ! henrico not read this run; stored rows kept: ${(e as Error).message}`);
+  if (due(HENRICO_SOURCE)) {
+    let heFetched = 0;
+    let heAdded = 0;
+    let heErrors = 0;
+    try {
+      const h = await readHenrico();
+      heFetched = h.fetched;
+      const r = await upsertPrivateLeads(h.rows);
+      heAdded = r.added;
+      console.log(`henrico: ${h.fetched} permits in the ${h.months} newest monthly sheets; ${h.rows.length} kept (not residential, $${PRIVATE_LEAD_MIN_VALUE}+); ${r.added} new, ${r.changed} changed status; ${h.rows.filter((x) => x.contractor).length} name a contractor`);
+    } catch (e) {
+      heErrors = privateRefusal(e);
+      console.warn(`  ! henrico not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${HENRICO_SOURCE}, ${heFetched}, ${heAdded}, ${heErrors}, NOW())`;
   }
-  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${HENRICO_SOURCE}, ${heFetched}, ${heAdded}, ${heErrors}, NOW())`;
 
-  let dqFetched = 0;
-  let dqAdded = 0;
-  let dqErrors = 0;
-  try {
-    const d = await readDeqStormwater();
-    dqFetched = d.fetched;
-    const r = await upsertPrivateLeads(d.rows);
-    dqAdded = r.added;
-    const gone = d.dropped.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${DEQ_SOURCE} AND ref = ANY(${d.dropped}::text[]) RETURNING ref`) as unknown[]).length : 0;
-    if (gone) console.log(`deq stormwater: ${gone} stored filings taken out (public work under the current rules)`);
-    console.log(`deq stormwater (statewide): ${d.fetched} new permit applications received in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (private operator, not road or pipeline work) across ${d.localities} localities; ${r.added} new, ${r.changed} changed status`);
-  } catch (e) {
-    dqErrors = 1;
-    console.warn(`  ! deq stormwater not read this run; stored rows kept: ${(e as Error).message}`);
+  if (due(DEQ_SOURCE)) {
+    let dqFetched = 0;
+    let dqAdded = 0;
+    let dqErrors = 0;
+    try {
+      const d = await readDeqStormwater();
+      dqFetched = d.fetched;
+      const r = await upsertPrivateLeads(d.rows);
+      dqAdded = r.added;
+      const gone = d.dropped.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${DEQ_SOURCE} AND ref = ANY(${d.dropped}::text[]) RETURNING ref`) as unknown[]).length : 0;
+      if (gone) console.log(`deq stormwater: ${gone} stored filings taken out (public work under the current rules)`);
+      console.log(`deq stormwater (statewide): ${d.fetched} new permit applications received in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (private operator, not road or pipeline work) across ${d.localities} localities; ${r.added} new, ${r.changed} changed status`);
+    } catch (e) {
+      dqErrors = privateRefusal(e);
+      console.warn(`  ! deq stormwater not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DEQ_SOURCE}, ${dqFetched}, ${dqAdded}, ${dqErrors}, NOW())`;
   }
-  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DEQ_SOURCE}, ${dqFetched}, ${dqAdded}, ${dqErrors}, NOW())`;
 
-  let dcFetched = 0;
-  let dcAdded = 0;
-  let dcErrors = 0;
-  try {
-    const d = await readDc();
-    dcFetched = d.fetched;
-    const r = await upsertPrivateLeads(d.rows);
-    dcAdded = r.added;
-    const dcNamed = d.rows.filter((x) => Boolean(x.owner)).length;
-    const dcGone = d.dropped.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${DC_SOURCE} AND ref = ANY(${d.dropped}::text[]) RETURNING ref`) as unknown[]).length : 0;
-    if (dcGone) console.log(`washington dc: ${dcGone} stored permits taken out (homes, solar and small revisions under the current rules)`);
-    console.log(`washington dc: ${d.fetched} larger construction permits issued in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (outside house zones, not public owners); ${r.added} new, ${r.changed} changed status; ${dcNamed} name the owner`);
-  } catch (e) {
-    dcErrors = 1;
-    console.warn(`  ! washington dc not read this run; stored rows kept: ${(e as Error).message}`);
+  if (due(DC_SOURCE)) {
+    let dcFetched = 0;
+    let dcAdded = 0;
+    let dcErrors = 0;
+    try {
+      const d = await readDc();
+      dcFetched = d.fetched;
+      const r = await upsertPrivateLeads(d.rows);
+      dcAdded = r.added;
+      const dcNamed = d.rows.filter((x) => Boolean(x.owner)).length;
+      const dcGone = d.dropped.length ? ((await sql()`DELETE FROM private_leads WHERE source = ${DC_SOURCE} AND ref = ANY(${d.dropped}::text[]) RETURNING ref`) as unknown[]).length : 0;
+      if (dcGone) console.log(`washington dc: ${dcGone} stored permits taken out (homes, solar and small revisions under the current rules)`);
+      console.log(`washington dc: ${d.fetched} larger construction permits issued in ${LOOKBACK_DAYS} days; ${d.rows.length} kept (outside house zones, not public owners); ${r.added} new, ${r.changed} changed status; ${dcNamed} name the owner`);
+    } catch (e) {
+      dcErrors = privateRefusal(e);
+      console.warn(`  ! washington dc not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DC_SOURCE}, ${dcFetched}, ${dcAdded}, ${dcErrors}, NOW())`;
   }
-  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${DC_SOURCE}, ${dcFetched}, ${dcAdded}, ${dcErrors}, NOW())`;
 
-  let moFetched = 0;
-  let moAdded = 0;
-  let moErrors = 0;
-  try {
-    const m = await readMontgomery();
-    moFetched = m.fetched;
-    const r = await upsertPrivateLeads(m.rows);
-    moAdded = r.added;
-    console.log(`montgomery county md: ${m.fetched} commercial permits added in ${LOOKBACK_DAYS} days; ${m.rows.length} kept ($${PRIVATE_LEAD_MIN_VALUE}+, not solar, signs or public work); ${r.added} new, ${r.changed} changed status`);
-  } catch (e) {
-    moErrors = 1;
-    console.warn(`  ! montgomery county md not read this run; stored rows kept: ${(e as Error).message}`);
+  if (due(MOCO_SOURCE)) {
+    let moFetched = 0;
+    let moAdded = 0;
+    let moErrors = 0;
+    try {
+      const m = await readMontgomery();
+      moFetched = m.fetched;
+      const r = await upsertPrivateLeads(m.rows);
+      moAdded = r.added;
+      console.log(`montgomery county md: ${m.fetched} commercial permits added in ${LOOKBACK_DAYS} days; ${m.rows.length} kept ($${PRIVATE_LEAD_MIN_VALUE}+, not solar, signs or public work); ${r.added} new, ${r.changed} changed status`);
+    } catch (e) {
+      moErrors = privateRefusal(e);
+      console.warn(`  ! montgomery county md not read this run; stored rows kept: ${(e as Error).message}`);
+    }
+    await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${MOCO_SOURCE}, ${moFetched}, ${moAdded}, ${moErrors}, NOW())`;
   }
-  await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${MOCO_SOURCE}, ${moFetched}, ${moAdded}, ${moErrors}, NOW())`;
 
   for (const src of [
     { source: BALT_COUNTY_SOURCE, label: "baltimore county md", read: readBaltimoreCounty, what: "commercial permits applied for" },
@@ -1582,6 +1608,7 @@ async function main() {
     { source: ORLANDO_SOURCE, label: "orlando fl", read: readOrlando, what: `permit applications of $${PRIVATE_LEAD_MIN_VALUE}+` },
     { source: PHILLY_SOURCE, label: "philadelphia pa", read: readPhilly, what: "commercial building permits issued" },
   ]) {
+    if (!due(src.source)) continue;
     // Owner 2026-12-23: a paused source is not asked at all until its date. From that date it is tried once;
     // if that first try failed, it stays paused until the owner lifts the pause.
     const pause = SOURCE_PAUSES[src.source];
@@ -1607,7 +1634,7 @@ async function main() {
       try {
         m = await src.read();
       } catch (first) {
-        if (/\b403\b/.test(String(first))) throw first;
+        if (privateRefusal(first) !== 1) throw first;
         console.log(`${src.label}: first try failed, trying once more in 10 seconds`);
         await new Promise((res) => setTimeout(res, 10_000));
         m = await src.read();
@@ -1621,7 +1648,7 @@ async function main() {
       const named = m.rows.filter((x) => Boolean(x.contractor)).length;
       console.log(`${src.label}: ${m.fetched} ${src.what} in ${LOOKBACK_DAYS} days; ${m.rows.length} kept (not houses, small trades or public work); ${r.added} new, ${r.changed} changed status; ${named} name a contractor; ${m.rows.filter((x) => x.designer).length} name an architect or engineer`);
     } catch (e) {
-      err = 1;
+      err = privateRefusal(e);
       console.warn(`  ! ${src.label} not read this run; stored rows kept: ${(e as Error).message}`);
     }
     await sql()`INSERT INTO sync_logs (source, fetched, new, errors, created_at) VALUES (${src.source}, ${f}, ${a}, ${err}, NOW())`;
@@ -1630,7 +1657,7 @@ async function main() {
   // The subscriber map: place addresses that have no map point yet (US Census Bureau public lookup). A failure here never fails the read.
   try {
     const { geocodePending } = await import("~/lib/geocode.server");
-    const g = await geocodePending(Number(process.env.GEOCODE_LIMIT) > 0 ? Number(process.env.GEOCODE_LIMIT) : 6000);
+    const g = await geocodePending(Number(process.env.GEOCODE_LIMIT) > 0 ? Number(process.env.GEOCODE_LIMIT) : scheduled && day !== 0 ? 300 : 6000);
     const [pins] = (await sql()`SELECT COUNT(*) FILTER (WHERE lat IS NOT NULL)::int AS placed, COUNT(*) FILTER (WHERE geocoded_at IS NULL AND lat IS NULL AND address IS NOT NULL)::int AS waiting FROM private_leads`) as { placed: number; waiting: number }[];
     console.log(`map points: asked about ${g.asked}, placed ${g.placed}, ${g.skipped} had no street address to ask about, ${g.failed} not answered; ${pins.placed} projects now have a point, ${pins.waiting} still waiting`);
   } catch (e) {

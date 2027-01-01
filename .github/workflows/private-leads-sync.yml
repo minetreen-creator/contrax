@@ -4,9 +4,8 @@ name: Sync private building work
 # requests a day, two seconds apart, as ContraxBot. The log prints counts only. Daily, and by hand.
 on:
   schedule:
-    # Owner 2026-12-31 ("stop daily readers ... continue the one subscriber email only"): no longer daily.
-    # One read on Sunday, so the subscriber's Monday list has the week's new projects.
-    - cron: "41 10 * * 0"
+    # Daily fast feeds; Tue/Thu additionally read planning feeds; Sunday full read.
+    - cron: "41 10 * * *"
   workflow_dispatch:
 concurrency:
   group: private-leads-sync
@@ -31,4 +30,5 @@ jobs:
       - name: Read the public feeds and store private building work
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PRIVATE_SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: bun src/jobs/private-leads-sync.ts

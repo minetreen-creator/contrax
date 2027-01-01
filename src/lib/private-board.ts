@@ -5,6 +5,7 @@
  * reader's last run and the steps from the page to a payment.
  */
 import { sourcePausedUntil } from "./source-pauses";
+import { privateStaleMs } from "./private-source-cadence";
 import { PRIVATE_MARKETS, PRIVATE_PLANS, type PrivatePlanId } from "./private-list";
 import { ALL_ACCESS_EXTRA, MARKET_SOURCES } from "./private-delivery";
 
@@ -48,7 +49,7 @@ export function boardMarkets(counts: BoardSourceCount[], subs: BoardSubscriber[]
   });
 }
 
-/** Every source the list reads: what is stored and how its newest run went. A run older than two days, or none, is stale. */
+/** Every source the list reads: what is stored and how its newest run went. A run older than its cadence plus one day, or none, is stale. */
 export function boardSources(counts: BoardSourceCount[], runs: BoardSourceRun[], now: number): PrivateBoardData["sources"] {
   const known = [...new Set([...Object.values(MARKET_SOURCES).flat(), ...ALL_ACCESS_EXTRA, ...counts.map((c) => c.source)])];
   const kept = new Map(counts.map((c) => [c.source, c.n]));
@@ -61,10 +62,10 @@ export function boardSources(counts: BoardSourceCount[], runs: BoardSourceRun[],
     // The job stores an error count as text, so "0" and blank mean a clean run.
     const failed = Boolean(run?.errors && run.errors.trim() !== "0");
     // Owner 2026-12-21 ("norfolk is red again"): one dropped connection is not a broken source. A failed
-    // newest run turns a source red only when its last clean read is more than two days old.
+    // newest run turns a source red only when its last clean read is older than its expected cadence plus grace.
     const goodAt = run?.goodAt ? Date.parse(run.goodAt) : NaN;
-    const retrying = failed && !Number.isNaN(goodAt) && now - goodAt <= 2 * 86_400_000;
-    const stale = !run || Number.isNaN(ranAt) || now - ranAt > 2 * 86_400_000 || (failed && !retrying) || (kept.get(source) ?? 0) === 0;
+    const retrying = failed && !Number.isNaN(goodAt) && now - goodAt <= privateStaleMs(source);
+    const stale = !run || Number.isNaN(ranAt) || now - ranAt > privateStaleMs(source) || (failed && !retrying) || (kept.get(source) ?? 0) === 0;
     // Owner 2026-12-23: a source he paused is neither red nor "retrying" while the pause runs, as long as it still holds projects.
     const pausedUntil = sourcePausedUntil(source, now);
     if (pausedUntil && (kept.get(source) ?? 0) > 0) return { source, kept: kept.get(source) ?? 0, fetched: run ? run.fetched : null, added: run ? run.added : null, errors: null, lastRunAt: run?.at ?? null, stale: false, retrying: false, pausedUntil };

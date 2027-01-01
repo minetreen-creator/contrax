@@ -267,7 +267,7 @@ async function readLayer<T>(label: string, base: string, where: string, fields: 
         if (body.error) throw Object.assign(new Error(`${label} answered ${body.error.code} ${body.error.message}`), { refused: body.error.code === 499 || body.error.code === 403 || body.error.code === 401 });
         j = body;
       } catch (e) {
-        if ((e as { refused?: boolean }).refused || attempt === 3) throw e;
+        if (privateRefusal(e) !== 1 || attempt === 3) throw e;
         console.log(`[private-leads] ${label}: try ${attempt} failed (${(e as Error).message}); trying again`);
         await new Promise((res) => setTimeout(res, attempt === 1 ? 5000 : 15000));
       }
@@ -1634,7 +1634,7 @@ async function main() {
       try {
         m = await src.read();
       } catch (first) {
-        if (privateRefusal(first) !== 1 || /\b(?:401|403|429)\b/.test(String(first))) throw first;
+        if (privateRefusal(first) !== 1) throw first;
         console.log(`${src.label}: first try failed, trying once more in 10 seconds`);
         await new Promise((res) => setTimeout(res, 10_000));
         m = await src.read();

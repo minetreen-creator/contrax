@@ -14,6 +14,7 @@ test("refused sources cool off for seven days and stop after two refusals", () =
   const first = { errors: "403", at: now-86_400_000 };
   expect(privateRefusal("Texas registry answered 429")).toBe(429);
   expect(privateRefusal("socket closed")).toBe(1);
+  expect(privateRefusal(Object.assign(new Error("token required"), { refused: true }))).toBe(403);
   expect(privateRefusalHold([first], now)).toBe(true);
   expect(privateRefusalHold([first], now+7*86_400_000)).toBe(false);
   expect(privateRefusalHold([first,{errors:"403",at:0}], now+7*86_400_000)).toBe(true);

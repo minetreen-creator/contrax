@@ -17,7 +17,7 @@ export function privateReadDue(source: string, utcDay: number, scheduled: boolea
 export const privateStaleMs = (source: string) => (privateCadence(source) + 1) * DAY;
 export function privateRefusal(error: unknown): number {
   const status = String(error).match(/\b(?:answered|HTTP|status(?: code)?)\s*[:=]?\s*(401|403|429)\b/i);
-  return status ? Number(status[1]) : 1;
+  return status ? Number(status[1]) : (error as { refused?: boolean } | null)?.refused ? 403 : 1;
 }
 type RecentRead = { errors: string | null; at: number };
 const refused = (r?: RecentRead) => Boolean(r && /^(401|403|429)$/.test((r.errors ?? "").trim()));

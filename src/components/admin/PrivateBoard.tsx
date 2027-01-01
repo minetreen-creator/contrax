@@ -152,7 +152,7 @@ export function PrivateBoard() {
             {data.sources.map((s) => (
               <li key={s.source} className="flex items-baseline justify-between gap-3 border-t border-slate-700/50 py-1.5">
                 <span className="min-w-0 truncate"><span className={`mr-2 inline-block h-2 w-2 rounded-full ${s.stale ? "bg-rose-400" : s.pausedUntil ? "bg-sky-400" : s.retrying ? "bg-amber-400" : "bg-emerald-400"}`} aria-hidden="true" />{SOURCE_NAMES[s.source] ?? s.source}</span>
-                <span className="shrink-0 text-xs text-slate-400">{num(s.kept)} kept · last run {day(s.lastRunAt)}{s.pausedUntil ? ` · paused until ${pauseDay(s.pausedUntil)}` : s.retrying ? " · last read failed, retrying" : s.errors ? " · error" : ""}</span>
+                <span className="shrink-0 text-xs text-slate-400">{num(s.kept)} kept · last run {day(s.lastRunAt)}{s.pausedUntil ? ` · paused until ${pauseDay(s.pausedUntil)}` : /^(401|403|429)$/.test(s.errors ?? "") ? " · access refused" : s.retrying ? " · last read failed, retrying" : s.errors ? " · error" : ""}</span>
               </li>
             ))}
           </ul>

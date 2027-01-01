@@ -24,9 +24,10 @@ const MUTED_VISITOR_ALERT_LOCATIONS = new Set([
   "new york city|ny", "new york|ny",
   "newark|nj",
   "scalp level|pa",
+  "seattle|wa",
 ]);
 const ALERT_REGION_CODES: Record<string, string> = {
-  california: "ca", "new york": "ny", "new jersey": "nj", pennsylvania: "pa",
+  california: "ca", "new york": "ny", "new jersey": "nj", pennsylvania: "pa", washington: "wa",
 };
 function mutedVisitorAlertLocation(city: string | null, region: string | null): boolean {
   const c = String(city ?? "").trim().toLowerCase();

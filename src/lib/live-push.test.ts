@@ -30,6 +30,7 @@ describe("alertEligible", () => {
       ["Santa Clara", "CA"], ["Santa Clara", "California"], ["New York City", "NY"],
       ["New York", "New York"], ["Newark", "NJ"], ["Scalp Level", "PA"],
       ["  SANTA CLARA ", " ca "],
+      ["Seattle", "WA"], ["Seattle", "Washington"], ["  SEATTLE ", " wa "],
     ]) {
       for (const path of ["/private-projects", "/pricing", "/upgrade"]) {
         expect(alertEligible({ ...visit, city, region, path })).toBe(false);
@@ -38,7 +39,7 @@ describe("alertEligible", () => {
   });
 
   test("other cities in those states and similarly named cities still alert", () => {
-    for (const [city, region] of [["San Diego", "CA"], ["Buffalo", "NY"], ["Newark", "DE"], ["Pittsburgh", "PA"]]) {
+    for (const [city, region] of [["San Diego", "CA"], ["Buffalo", "NY"], ["Newark", "DE"], ["Pittsburgh", "PA"], ["Tacoma", "WA"], ["Seattle", "OR"]]) {
       expect(alertEligible({ ...visit, city, region })).toBe(true);
     }
   });

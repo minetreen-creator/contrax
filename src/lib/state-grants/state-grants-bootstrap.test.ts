@@ -530,7 +530,7 @@ describe.skipIf(!READY)("state grants — fresh database built from src/db/schem
       expect(sources[0].officialHost).toBe("www.vatc.org");
       expect(sources[0].officialUrl).toBe(VIRGINIA_SOURCE_URL);
 
-      const stored = await queryStateGrants({ stateCode: "VA" });
+      const stored = await queryStateGrants({ stateCode: "VA", now: FIXTURE_NOW });
       expect(stored.totalCount).toBe(5);
       const byId = new Map(stored.results.map((r) => [r.externalId, r]));
       expect(byId.get("bootstrap-closed")!.status).toBe("closed");
@@ -566,7 +566,7 @@ describe.skipIf(!READY)("state grants — fresh database built from src/db/schem
       });
       expect(second.status).toBe("ok");
       expect(second.sourceId).not.toBe(result.sourceId);
-      const both = await queryStateGrants({ stateCode: "VA" });
+      const both = await queryStateGrants({ stateCode: "VA", now: FIXTURE_NOW });
       expect(both.totalCount).toBe(6);
       const shared = both.results.filter((r) => r.externalId === "bootstrap-open");
       expect(shared.length).toBe(2);
@@ -583,7 +583,7 @@ describe.skipIf(!READY)("state grants — fresh database built from src/db/schem
         WHERE state_code = 'VA' AND source_id <> ${result.sourceId}::uuid
       `;
       await db`DELETE FROM state_grant_sources WHERE source_key = ${SECOND_SOURCE_ID}`;
-      const restored = await queryStateGrants({ stateCode: "VA" });
+      const restored = await queryStateGrants({ stateCode: "VA", now: FIXTURE_NOW });
       expect(restored.totalCount).toBe(5);
       expect(restored.results.every((r) => r.sourceKey === "va-vtc-grants")).toBe(true);
     });
